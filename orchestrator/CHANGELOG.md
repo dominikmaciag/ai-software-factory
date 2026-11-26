@@ -4,6 +4,14 @@
 
 
 
+
+
+## [0.5.1] - 2026-11-26
+- E007: allow na skrypt skilla testy-java w polityce (subagenci z preloadem)
+
+## [0.5.0] - 2026-11-26
+- E007: skille orkiestratora (java-spring, testy-java ze skryptem testy.mjs, review-java, angular) ladowane w sesji projektu przez --add-dir; skills: w kartach rol
+
 ## [0.4.0] - 2026-11-26
 - E006: kontrakty rol (kontrakty/<rola>.json, hooki kontrakt-wejscia/kontrakt-wyjscia), zespol minimalny: analityk (haiku) -> developer -> tester -> reviewer
 

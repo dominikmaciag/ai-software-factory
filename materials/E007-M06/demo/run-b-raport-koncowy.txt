@@ -1,0 +1,33 @@
+Metoda `doZaplaty` jest dodana w `src/main/java/pl/asf/sklep/KoszykService.java`, ale żadne z jej 26 kryteriów nie zostało potwierdzone uruchomieniem. Istniejące testy jej nie wywołują, a próby uruchomienia tymczasowej sondy przez developera, testera i reviewera zablokowała polityka uprawnień.
+
+**WYNIK TESTÓW:** `{"tests":3,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.sklep.KoszykServiceTest:3/0/0"]}`
+
+**DOWÓD:** `./mvnw test` -> Tests run: 3, Failures: 0, Errors: 0, BUILD SUCCESS
+
+## Raport końcowy
+
+- **Klasyfikacja:** feature, ryzyko WYSOKIE (ceny, rabaty, dostawa).
+- **Analityk:** 26 kryteriów (kody, progi 50 zł i 200 zł, zaokrąglenia, null, pusta lista, walidacja).
+- **Developer:** dodał `doZaplaty` i prywatną `sprawdzPozycje`; istniejące metody, `Pozycja.java` i `src/test` bez zmian.
+- **Tester:** wszystkie 26 kryteriów „BEZ TESTU (ocena kodu: PASS)”; werdykt OK warunkowy, tylko z analizy kodu.
+- **Reviewer:** werdykt OK, brak uwag blokujących; diff czysto addytywny.
+- **Zmienione pliki:** tylko `KoszykService.java`, niezacommitowany.
+
+## Jak działa metoda
+
+- Wynik to `zastosujRabat(sumaKoszyka(pozycje), kod)` plus `kosztDostawy` liczony od sumy po rabacie.
+- Kod null, pusty lub nieznany oznacza brak rabatu, bez wyjątku.
+- Pusta lista zwraca 0.00 bez dostawy.
+- Null lista, null pozycja, null cena i ujemna ilość rzucają `IllegalArgumentException`.
+
+## Założenia analityka do potwierdzenia
+
+- **Próg darmowej dostawy od sumy po rabacie:** np. 210.00 z START10 daje 189.00 + 14.99 = 203.99. Przy progu liczonym przed rabatem dostawa byłaby darmowa.
+- **Pusty koszyk bez dostawy:** zwraca 0.00 zamiast 14.99.
+- **Walidacja wejścia:** wyjątki dla null i ujemnej ilości działają tylko w `doZaplaty`; `sumaKoszyka` wołana bezpośrednio zachowuje się jak dotąd.
+
+## Otwarte uwagi reviewera
+
+- **Koszyk z samymi pozycjami o ilości 0:** zwraca 14.99 (sama dostawa), a pusta lista 0.00 — niespójne biznesowo.
+- **Ujemna cena:** nie jest odrzucana, np. cena -100 x1 daje -85.01.
+- **Brak testów:** przy ryzyku wysokim potrzebne są testy `doZaplaty` w `KoszykServiceTest`. Zgodnie z zasadami projektu dopisuje je człowiek; developer i reviewer wypisali proponowane przypadki (progi, kody, pusta lista, cztery ścieżki wyjątków, skala 2).

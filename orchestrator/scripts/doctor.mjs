@@ -163,6 +163,35 @@ if (existsSync(agentsDir)) {
   }
 }
 
+// 9d. skille orkiestratora (E007): SKILL.md z name i description, opis <= 1536 znakow, tresc <= 500 linii, skrypty z allowed-tools istnieja; skille z kart rol istnieja
+const skillsDir = p('.claude', 'skills');
+const znaneSkille = new Set();
+if (existsSync(skillsDir)) {
+  for (const d of readdirSync(skillsDir)) {
+    const sk = path.join('.claude', 'skills', d, 'SKILL.md');
+    if (!existsSync(p(sk))) { warn(`skill ${d}`, 'brak SKILL.md'); continue; }
+    const tresc = czytaj(sk).replace(/\r\n/g, '\n');
+    const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(tresc);
+    const pola = {}; if (m) for (const linia of m[1].split('\n')) { const k = /^([\w-]+):\s*(.*)$/.exec(linia); if (k) pola[k[1]] = k[2].trim(); }
+    if (!m || !pola.description) { fail(`skill ${d}`, 'frontmatter musi miec description (docs: skills)'); continue; }
+    znaneSkille.add(pola.name || d);
+    const linie = m[2].split('\n').length;
+    const skrypty = [...(pola['allowed-tools'] ?? '').matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([^\s)*]+)/g)].map((x) => x[1]);
+    const brak = skrypty.filter((s) => !existsSync(p('.claude', 'skills', d, s)));
+    if (pola.description.length > 1536) fail(`skill ${d}`, `opis ${pola.description.length} znakow > 1536 (obcinany w listingu)`);
+    else if (linie > 500) warn(`skill ${d}`, `${linie} linii tresci (docs: < 500)`);
+    else if (brak.length) fail(`skill ${d}`, `allowed-tools wskazuje brakujace pliki: ${brak.join(', ')}`);
+    else ok(`skill ${pola.name || d}`, `opis ${pola.description.length} zn. · ${linie} linii${skrypty.length ? ' · skrypty: ' + skrypty.join(', ') : ''}${pola['disable-model-invocation'] === 'true' ? ' · tylko czlowiek' : ''}`);
+  }
+  for (const plik of (existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => f.endsWith('.md')) : [])) {
+    const fm = /^---\n([\s\S]*?)\n---\n/.exec(czytaj(path.join('.claude', 'agents', plik)).replace(/\r\n/g, '\n'))?.[1] ?? '';
+    const sk = /^skills:\s*(.*)$/m.exec(fm)?.[1];
+    if (!sk) continue;
+    const brak = sk.split(',').map((s) => s.trim()).filter((s) => s && !znaneSkille.has(s));
+    if (brak.length) fail(`agent ${plik} skills`, `nieznane skille: ${brak.join(', ')}`);
+  }
+}
+
 // 10. wersja Claude Code (E004): zainstalowana >= claude_min_version z orchestrator.json; tag biezacej wersji
 if (existsSync(p('orchestrator.json'))) {
   try {

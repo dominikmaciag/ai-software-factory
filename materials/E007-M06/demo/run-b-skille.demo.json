@@ -1,0 +1,949 @@
+{
+ "valid": true,
+ "model": "claude-fable-5-2",
+ "cost": 3.05056875,
+ "num_turns": 6,
+ "duration_s": 381.608,
+ "fazy": [
+  "run-b-skille-faza1.demo.json",
+  "run-b-skille-faza2.demo.json"
+ ],
+ "events": [
+  {
+   "t": 0,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 34875,
+   "out": 2
+  },
+  {
+   "t": 0.58,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 34875,
+   "out": 2
+  },
+  {
+   "t": 0.58,
+   "kind": "text",
+   "detail": "Klasyfikacja: feature, ryzyko WYSOKIE (ceny, rabaty, koszt dostawy). Brak kryteriów akceptacji, więc zaczynam od analityka."
+  },
+  {
+   "t": 0.847,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 34875,
+   "out": 2
+  },
+  {
+   "t": 0.847,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "src/**/*.java"
+  },
+  {
+   "t": 8.221,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35243,
+   "out": 16
+  },
+  {
+   "t": 8.221,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Kryteria dla doZaplaty"
+  },
+  {
+   "t": 9.697,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5466,
+   "out": 5
+  },
+  {
+   "t": 9.98,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5466,
+   "out": 5
+  },
+  {
+   "t": 9.98,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java"
+  },
+  {
+   "t": 10.213,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5466,
+   "out": 5
+  },
+  {
+   "t": 10.213,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java"
+  },
+  {
+   "t": 10.47,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5466,
+   "out": 5
+  },
+  {
+   "t": 10.47,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\KoszykServiceTest.java"
+  },
+  {
+   "t": 10.728,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5466,
+   "out": 5
+  },
+  {
+   "t": 10.728,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "src/**/*.java"
+  },
+  {
+   "t": 23.185,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9163,
+   "out": 3
+  },
+  {
+   "t": 23.638,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9163,
+   "out": 3
+  },
+  {
+   "t": 23.638,
+   "kind": "tool",
+   "name": "Grep",
+   "detail": "doZaplaty|ZIMA15|kosztDostawy|PROG_|zastosujRabat"
+  },
+  {
+   "t": 60.087,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 12359,
+   "out": 3
+  },
+  {
+   "t": 70.625,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 12359,
+   "out": 3
+  },
+  {
+   "t": 70.625,
+   "kind": "text",
+   "detail": "KRYTERIA:\n1. pozycje=[A1 \"Kabel USB-C\" 19.99 x3, B2 \"Mysz\" 89.00 x1] (suma 148.97), kod=null -> 163.96 (brak rabatu, dostawa 14.99)\n2. ta sama lista, kod=\"\" ->…"
+  },
+  {
+   "t": 75.621,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 39286,
+   "out": 3
+  },
+  {
+   "t": 75.622,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 39286,
+   "out": 3
+  },
+  {
+   "t": 75.622,
+   "kind": "text",
+   "detail": "Analityk oddał 26 kryteriów i założenia; teraz zlecam implementację developerowi (tu zadziała bramka zgody człowieka)."
+  },
+  {
+   "t": 95.207,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 39286,
+   "out": 3
+  },
+  {
+   "t": 95.207,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Implementacja doZaplaty"
+  },
+  {
+   "t": 98.056,
+   "kind": "result",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "t": 100.056,
+   "kind": "faza",
+   "detail": "koniec fazy: run-b-skille-faza1.demo.json"
+  },
+  {
+   "t": 101.502,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10266,
+   "out": 16
+  },
+  {
+   "t": 101.502,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java"
+  },
+  {
+   "t": 102.133,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10266,
+   "out": 16
+  },
+  {
+   "t": 102.133,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java"
+  },
+  {
+   "t": 102.819,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10266,
+   "out": 16
+  },
+  {
+   "t": 102.819,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\KoszykServiceTest.java"
+  },
+  {
+   "t": 103.599,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10266,
+   "out": 16
+  },
+  {
+   "t": 103.599,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "**/skills/testy-java/**"
+  },
+  {
+   "t": 104.14,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10266,
+   "out": 16
+  },
+  {
+   "t": 104.14,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.5.1\\.claude\\skills\\java-spring\\konwencje.md"
+  },
+  {
+   "t": 105.469,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14859,
+   "out": 5
+  },
+  {
+   "t": 105.995,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14859,
+   "out": 5
+  },
+  {
+   "t": 105.995,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.5.1\\.claude\\skills\\testy-java\\SKILL.md"
+  },
+  {
+   "t": 106.446,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14859,
+   "out": 5
+  },
+  {
+   "t": 106.446,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.5.1\\.claude\\skills\\testy-java\\scripts\\testy.mjs"
+  },
+  {
+   "t": 118.733,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16833,
+   "out": 4
+  },
+  {
+   "t": 123.739,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16833,
+   "out": 4
+  },
+  {
+   "t": 123.739,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java"
+  },
+  {
+   "t": 124.374,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16833,
+   "out": 4
+  },
+  {
+   "t": 124.374,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test"
+  },
+  {
+   "t": 133.707,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19835,
+   "out": 4
+  },
+  {
+   "t": 134.767,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19835,
+   "out": 4
+  },
+  {
+   "t": 134.767,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.5.1/.claude/skills/testy-java/scripts/testy.mjs\" \"C:/D/KURS/…"
+  },
+  {
+   "t": 146.823,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19835,
+   "out": 4
+  },
+  {
+   "t": 146.823,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "D=$(mktemp -d) && cat > \"$D/Sprawdz.java\" <<'EOF'\nimport java.math.BigDecimal;\nimport java.util.ArrayList;\nim…"
+  },
+  {
+   "t": 146.837,
+   "kind": "result",
+   "ok": false,
+   "detail": "Contains brace with quote character (expansion obfuscation); under the read block (permissions.blockReadsOutsideWorkingDirectories) a comma…"
+  },
+  {
+   "t": 147.408,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19835,
+   "out": 4
+  },
+  {
+   "t": 147.408,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git -C \"C:/D/KURS/workspace/projects/sklep-demo\" status --short"
+  },
+  {
+   "t": 147.424,
+   "kind": "result",
+   "ok": false,
+   "detail": "This command requires approval"
+  },
+  {
+   "t": 150.502,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 22057,
+   "out": 3
+  },
+  {
+   "t": 161.392,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 22057,
+   "out": 3
+  },
+  {
+   "t": 161.392,
+   "kind": "tool",
+   "name": "Write",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\target\\tmp-sprawdz\\Sprawdz.java"
+  },
+  {
+   "t": 161.939,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 22057,
+   "out": 3
+  },
+  {
+   "t": 161.939,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "java -cp target/classes target/tmp-sprawdz/Sprawdz.java"
+  },
+  {
+   "t": 161.951,
+   "kind": "result",
+   "ok": false,
+   "detail": "This command requires approval"
+  },
+  {
+   "t": 163.569,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 24139,
+   "out": 5
+  },
+  {
+   "t": 164.053,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 24139,
+   "out": 5
+  },
+  {
+   "t": 164.053,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "rm -r target/tmp-sprawdz"
+  },
+  {
+   "t": 165.393,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 24290,
+   "out": 16
+  },
+  {
+   "t": 165.393,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "target/tmp-sprawdz/**"
+  },
+  {
+   "t": 179.88799999999998,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 24401,
+   "out": 1090
+  },
+  {
+   "t": 179.88799999999998,
+   "kind": "text",
+   "detail": "Metoda `doZaplaty` jest dodana i istniejące testy przechodzą, ale kryteriów 1-26 nie zweryfikowałem uruchomieniem — żaden test w `src/test` jej nie wywołuje, a…"
+  },
+  {
+   "t": 181.489,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 44231,
+   "out": 48
+  },
+  {
+   "t": 181.489,
+   "kind": "text",
+   "detail": "Developer skończył; teraz tester sprawdza kryteria po kolei."
+  },
+  {
+   "t": 195.33499999999998,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 44231,
+   "out": 48
+  },
+  {
+   "t": 195.33499999999998,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Test kryteriów doZaplaty"
+  },
+  {
+   "t": 197.027,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9018,
+   "out": 16
+  },
+  {
+   "t": 197.027,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java"
+  },
+  {
+   "t": 197.60399999999998,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9018,
+   "out": 16
+  },
+  {
+   "t": 197.60399999999998,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java"
+  },
+  {
+   "t": 198.236,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9018,
+   "out": 16
+  },
+  {
+   "t": 198.236,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\KoszykServiceTest.java"
+  },
+  {
+   "t": 199.075,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9018,
+   "out": 16
+  },
+  {
+   "t": 199.075,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git diff"
+  },
+  {
+   "t": 199.715,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9018,
+   "out": 16
+  },
+  {
+   "t": 199.715,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test"
+  },
+  {
+   "t": 209.065,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14919,
+   "out": 2
+  },
+  {
+   "t": 210.015,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14919,
+   "out": 2
+  },
+  {
+   "t": 210.015,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node C:/D/KURS/workspace/runtime/orchestrator/0.5.1/.claude/skills/testy-java/scripts/testy.mjs C:/D/KURS/wor…"
+  },
+  {
+   "t": 229.127,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14919,
+   "out": 2
+  },
+  {
+   "t": 229.127,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "T=$(mktemp -d) && mkdir -p \"$T/h\" && cat > \"$T/h/Harness.java\" <<'EOF'\nimport java.math.BigDecimal;\nimport ja…"
+  },
+  {
+   "t": 229.14499999999998,
+   "kind": "result",
+   "ok": false,
+   "detail": "Contains brace with quote character (expansion obfuscation); under the read block (permissions.blockReadsOutsideWorkingDirectories) a comma…"
+  },
+  {
+   "t": 229.776,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14919,
+   "out": 2
+  },
+  {
+   "t": 229.776,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --short"
+  },
+  {
+   "t": 245.793,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18310,
+   "out": 7
+  },
+  {
+   "t": 245.79899999999998,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18310,
+   "out": 7
+  },
+  {
+   "t": 260.87,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18310,
+   "out": 7
+  },
+  {
+   "t": 260.87,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "jshell --class-path target/classes - <<'EOF'\nimport pl.asf.sklep.*;\nimport java.math.BigDecimal;\nvar s = new …"
+  },
+  {
+   "t": 260.881,
+   "kind": "result",
+   "ok": false,
+   "detail": "Contains brace with quote character (expansion obfuscation); under the read block (permissions.blockReadsOutsideWorkingDirectories) a comma…"
+  },
+  {
+   "t": 280.11899999999997,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 21942,
+   "out": 8
+  },
+  {
+   "t": 293.274,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 21942,
+   "out": 8
+  },
+  {
+   "t": 293.274,
+   "kind": "text",
+   "detail": "Żadne z 26 kryteriów nie zostało zweryfikowane uruchomieniem `doZaplaty` — obie moje próby odrzuciła kontrola uprawnień, więc wszystkie oceny poniżej pochodzą …"
+  },
+  {
+   "t": 295.474,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 49486,
+   "out": 7
+  },
+  {
+   "t": 295.475,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 49486,
+   "out": 7
+  },
+  {
+   "t": 295.475,
+   "kind": "text",
+   "detail": "Zgoda przyjęta (bramka developera) — kontynuuję: ostatni krok to reviewer."
+  },
+  {
+   "t": 302.806,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 49486,
+   "out": 7
+  },
+  {
+   "t": 302.806,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Review doZaplaty"
+  },
+  {
+   "t": 304.889,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 7842,
+   "out": 16
+  },
+  {
+   "t": 304.889,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --short && git diff"
+  },
+  {
+   "t": 305.46999999999997,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 7842,
+   "out": 16
+  },
+  {
+   "t": 305.46999999999997,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java"
+  },
+  {
+   "t": 306.084,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 7842,
+   "out": 16
+  },
+  {
+   "t": 306.084,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java"
+  },
+  {
+   "t": 306.7,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 7842,
+   "out": 16
+  },
+  {
+   "t": 306.7,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\KoszykServiceTest.java"
+  },
+  {
+   "t": 307.313,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 7842,
+   "out": 16
+  },
+  {
+   "t": 307.313,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.5.1\\.claude\\skills\\review-java\\checklista.md"
+  },
+  {
+   "t": 307.94599999999997,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 7842,
+   "out": 16
+  },
+  {
+   "t": 307.94599999999997,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": ".claude/skills/testy-java/**"
+  },
+  {
+   "t": 309.658,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 13734,
+   "out": 3
+  },
+  {
+   "t": 310.18,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 13734,
+   "out": 3
+  },
+  {
+   "t": 310.18,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.5.1\\.claude\\skills\\testy-java\\SKILL.md"
+  },
+  {
+   "t": 310.751,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 13734,
+   "out": 3
+  },
+  {
+   "t": 310.751,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.5.1\\.claude\\skills\\testy-java\\scripts\\testy.mjs"
+  },
+  {
+   "t": 311.899,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 13734,
+   "out": 3
+  },
+  {
+   "t": 311.899,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --short --untracked-files=all && git diff --stat HEAD -- src/test pom.xml && grep -rn \"doZaplaty\" …"
+  },
+  {
+   "t": 313.736,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16010,
+   "out": 3
+  },
+  {
+   "t": 314.413,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16010,
+   "out": 3
+  },
+  {
+   "t": 314.413,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test"
+  },
+  {
+   "t": 321.295,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 17105,
+   "out": 7
+  },
+  {
+   "t": 322.361,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 17105,
+   "out": 7
+  },
+  {
+   "t": 322.361,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.5.1/.claude/skills/testy-java/scripts/testy.mjs\" \"C:/D/KURS/…"
+  },
+  {
+   "t": 322.378,
+   "kind": "result",
+   "ok": false,
+   "detail": "This Bash command contains multiple operations. The following part requires approval: echo \"exit $?\""
+  },
+  {
+   "t": 323.927,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 17390,
+   "out": 16
+  },
+  {
+   "t": 323.927,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.5.1/.claude/skills/testy-java/scripts/testy.mjs\" \"C:/D/KURS/…"
+  },
+  {
+   "t": 335.511,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 17620,
+   "out": 4
+  },
+  {
+   "t": 344.411,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 17620,
+   "out": 4
+  },
+  {
+   "t": 344.411,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "D=$(mktemp -d) && cat > \"$D/Sonda.java\" <<'EOF'\nimport java.math.BigDecimal;\nimport java.util.*;\nimport pl.as…"
+  },
+  {
+   "t": 344.424,
+   "kind": "result",
+   "ok": false,
+   "detail": "Contains brace with quote character (expansion obfuscation); under the read block (permissions.blockReadsOutsideWorkingDirectories) a comma…"
+  },
+  {
+   "t": 360.265,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19848,
+   "out": 7
+  },
+  {
+   "t": 369.26099999999997,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19848,
+   "out": 7
+  },
+  {
+   "t": 369.26099999999997,
+   "kind": "text",
+   "detail": "Zmiana jest zgodna ze zleceniem i czysto addytywna, ale żadnego kryterium `doZaplaty` nie potwierdza test — oceniłem je wyłącznie z lektury kodu. Próba uruchom…"
+  },
+  {
+   "t": 379.32099999999997,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 52929,
+   "out": 1059
+  },
+  {
+   "t": 379.32099999999997,
+   "kind": "text",
+   "detail": "Metoda `doZaplaty` jest dodana w `src/main/java/pl/asf/sklep/KoszykService.java`, ale żadne z jej 26 kryteriów nie zostało potwierdzone uruchomieniem. Istnieją…"
+  },
+  {
+   "t": 379.608,
+   "kind": "result",
+   "ok": true,
+   "detail": "Metoda `doZaplaty` jest dodana w `src/main/java/pl/asf/sklep/KoszykService.java`, ale żadne z jej 26 kryteriów nie zostało potwierdzone uruchomieniem. Istniejące testy jej nie wywołują, a próby uruch…"
+  },
+  {
+   "t": 381.608,
+   "kind": "faza",
+   "detail": "koniec fazy: run-b-skille-faza2.demo.json"
+  }
+ ]
+}

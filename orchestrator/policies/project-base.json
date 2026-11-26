@@ -1,5 +1,5 @@
 {
-  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004, E005). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit). Od 0.3.0 (E005): glowny agent deleguje, nie edytuje sam (hook glowny-nie-edytuje); delegacja do developera czeka na zgode czlowieka (hook bramka-czlowieka, defer w -p). Od 0.4.0 (E006): kazda rola ma kontrakt (kontrakty/<rola>.json): brief bez wymaganych sekcji jest odrzucany (hook kontrakt-wejscia, PreToolUse Agent, deny), raport bez wymaganych linii wraca do roli (hook kontrakt-wyjscia, SubagentStop, block; zastepuje dowod-w-raporcie).",
+  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004, E005). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit). Od 0.3.0 (E005): glowny agent deleguje, nie edytuje sam (hook glowny-nie-edytuje); delegacja do developera czeka na zgode czlowieka (hook bramka-czlowieka, defer w -p). Od 0.4.0 (E006): kazda rola ma kontrakt (kontrakty/<rola>.json): brief bez wymaganych sekcji jest odrzucany (hook kontrakt-wejscia, PreToolUse Agent, deny), raport bez wymaganych linii wraca do roli (hook kontrakt-wyjscia, SubagentStop, block; zastepuje dowod-w-raporcie). Od 0.5.1 (E007): allow na skrypt skilla testy-java (allowed-tools skilla to grant tylko w turze, ktora wywolala skill w sesji glownej; subagenci z preloadem potrzebuja allow w polityce).",
   "permissions": {
     "allow": [
       "Bash(./mvnw*)",
@@ -9,7 +9,8 @@
       "Bash(git diff*)",
       "Read",
       "Glob",
-      "Grep"
+      "Grep",
+      "Bash(node *testy.mjs*)"
     ],
     "deny": [
       "Read(./.env)",

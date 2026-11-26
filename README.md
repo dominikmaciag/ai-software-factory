@@ -30,6 +30,7 @@ ai-software-factory/
 | E004 | Numer wersji jak w pom.xml: orkiestrator z wersją, projekt wybiera, kiedy ją podnieść | [materials/E004-M23](materials/E004-M23/README.md) | `E004` (wydania `v0.1.0`, `v0.2.0`) |
 | E005 | Główny orkiestrator: tech lead z tablicą, który deleguje, pyta człowieka i żąda dowodu | [materials/E005-M03](materials/E005-M03/README.md) | `E005` (wydanie `v0.3.0`) |
 | E006 | Rola to kontrakt: zespół subagentów jak mikroserwisy, kontrakty wejścia/wyjścia egzekwowane hookami | [materials/E006-M04](materials/E006-M04/README.md) | `E006` (wydanie `v0.4.0`) |
+| E007 | Procedury na żądanie: skille jako lazy loading dla kontekstu (SKILL.md, zasoby, skrypty, dobór kompetencji) | [materials/E007-M06](materials/E007-M06/README.md) | `E007` (wydania `v0.5.0`, `v0.5.1`) |
 
 Linki do odcinków na YouTube są w README każdego odcinka po publikacji.
 

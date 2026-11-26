@@ -1,0 +1,7 @@
+C:/D/KURS/workspace/orchestrator                e5c8232 (detached HEAD)
+C:/D/KURS/workspace/runtime/orchestrator/0.1.0  7434be9 (detached HEAD)
+C:/D/KURS/workspace/runtime/orchestrator/0.2.0  8ca06c7 (detached HEAD)
+C:/D/KURS/workspace/runtime/orchestrator/0.3.0  9ff0f7f (detached HEAD)
+C:/D/KURS/workspace/runtime/orchestrator/0.4.0  0ebd13d (detached HEAD)
+C:/D/KURS/workspace/runtime/orchestrator/0.5.0  8ac7c30 (detached HEAD)
+C:/D/KURS/workspace/runtime/orchestrator/0.5.1  c97c8c0 (detached HEAD)

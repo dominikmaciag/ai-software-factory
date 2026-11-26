@@ -40,4 +40,32 @@ public class KoszykService {
 		}
 		return KOSZT_DOSTAWY.setScale(2, RoundingMode.HALF_UP);
 	}
+
+	public BigDecimal doZaplaty(List<Pozycja> pozycje, String kod) {
+		sprawdzPozycje(pozycje);
+		if (pozycje.isEmpty()) {
+			return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+		}
+		// zastosujRabat nie przyjmuje null (Map.of); brak kodu = kod nieznany, czyli bez rabatu
+		String kodRabatowy = kod == null ? "" : kod;
+		BigDecimal sumaPoRabacie = zastosujRabat(sumaKoszyka(pozycje), kodRabatowy);
+		return sumaPoRabacie.add(kosztDostawy(sumaPoRabacie)).setScale(2, RoundingMode.HALF_UP);
+	}
+
+	private void sprawdzPozycje(List<Pozycja> pozycje) {
+		if (pozycje == null) {
+			throw new IllegalArgumentException("lista pozycji nie moze byc null");
+		}
+		for (Pozycja p : pozycje) {
+			if (p == null) {
+				throw new IllegalArgumentException("pozycja nie moze byc null");
+			}
+			if (p.cena() == null) {
+				throw new IllegalArgumentException("cena pozycji nie moze byc null");
+			}
+			if (p.ilosc() < 0) {
+				throw new IllegalArgumentException("ilosc nie moze byc ujemna");
+			}
+		}
+	}
 }

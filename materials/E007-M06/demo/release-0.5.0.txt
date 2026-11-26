@@ -1,0 +1,2 @@
+release: 0.4.0 -> 0.5.0 (minor) · tag v0.5.0 · commit 8ac7c30
+release: projekty przypinasz w registry/projects.yaml (orchestrator_version: '0.5.0'); launcher uruchomi te wersje z tagu

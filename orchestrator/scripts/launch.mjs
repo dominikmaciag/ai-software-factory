@@ -9,6 +9,7 @@
 // do ../runtime/orchestrator/<wersja>/ (git worktree) i stamtad bierze polityke i hooki. 'latest' = biezacy checkout, bez pinningu.
 // Delegowanie (E005): definicje subagentow z .claude/agents/*.md przypietej wersji ida do sesji przez --agents <plik JSON>
 // (docs: sub-agents, headless); w projekcie nie kopiujemy niczego.
+// Skille (E007): procedury z .claude/skills/ przypietej wersji laduja sie przez --add-dir <katalog wersji> (docs: skills).
 // Kod wyjscia: 0 ok, 2 blad rejestru/argumentow/wersji.
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -90,6 +91,7 @@ export function czytajAgentow(dir) {
     const def = { description: pola.description, prompt: m[2].trim() };
     if (pola.tools) def.tools = pola.tools.split(',').map((t) => t.trim()).filter(Boolean);
     if (pola.model && pola.model !== 'inherit') def.model = pola.model;
+    if (pola.skills) def.skills = pola.skills.split(',').map((t) => t.trim()).filter(Boolean); // E007: preload pelnej tresci skilli roli
     agenci[pola.name] = def;
   }
   return agenci;
@@ -110,6 +112,10 @@ if (check) process.exit(0);
 
 // shell: true jest potrzebne na Windows (claude to skrypt .cmd/.ps1), wiec argumenty ze spacjami trzeba zacytowac samemu
 const cytuj = (a) => (/[\s"]/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a);
-const polecenie = ['claude', '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(plikAgentow)] : []), ...claudeArgs.map(cytuj)].join(' ');
+// E007 (ADR 0006): skille orkiestratora z przypietej wersji laduja sie w sesji projektu przez --add-dir (docs: skills), bez kopiowania
+const skillsDir = path.join(wersjaDir, '.claude', 'skills');
+const skille = existsSync(skillsDir) ? readdirSync(skillsDir).filter((d) => existsSync(path.join(skillsDir, d, 'SKILL.md'))) : [];
+console.error(`launch: skille: ${skille.join(', ') || 'brak'}${skille.length ? ' · --add-dir ' + wersjaDir : ''}`);
+const polecenie = ['claude', '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(plikAgentow)] : []), ...(skille.length ? ['--add-dir', cytuj(wersjaDir)] : []), ...claudeArgs.map(cytuj)].join(' ');
 const r = spawnSync(polecenie, { cwd: projektDir, env, stdio: 'inherit', shell: true });
 process.exit(r.status ?? 1);

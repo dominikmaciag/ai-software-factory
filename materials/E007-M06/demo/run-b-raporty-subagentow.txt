@@ -1,0 +1,129 @@
+Metoda `doZaplaty` jest dodana i istniejące testy przechodzą, ale kryteriów 1-26 nie zweryfikowałem uruchomieniem — żaden test w `src/test` jej nie wywołuje, a tymczasowe uruchomienie zostało zablokowane.
+
+```
+ZMIENIONE PLIKI: C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java
+CO ZROBIONO: Dodano publiczną doZaplaty(List<Pozycja>, String) oraz prywatną sprawdzPozycje; doZaplaty składa istniejące sumaKoszyka -> zastosujRabat -> kosztDostawy, a kod null zamienia na "" przed wywołaniem zastosujRabat. Istniejące metody, Pozycja.java i src/test bez zmian.
+WYNIK TESTÓW: {"tests":3,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.sklep.KoszykServiceTest:3/0/0"]}
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0, exit 0 (BUILD SUCCESS, status PASS z JSON)
+BLOKADY: Kryteria 1-26 niezweryfikowane uruchomieniem i niepokryte testami w src/test — szczegóły niżej.
+```
+
+**Weryfikacja kryteriów**
+- **Uruchomieniem:** żadne. 3 istniejące testy dotyczą tylko `sumaKoszyka` i `zastosujRabat`, więc potwierdzają jedynie brak regresji i to, że kod się kompiluje.
+- **Próba tymczasowa:** polecenie `java -cp target/classes target/tmp-sprawdz/Sprawdz.java` wymagało zatwierdzenia, którego nie miałem. Plik tymczasowy usunąłem, `target/tmp-sprawdz` nie istnieje.
+- **Analizą kodu i wyliczeniem ręcznym:** wszystkie wartości z kryteriów 1-21 zgadzają się z zachowaniem istniejących metod; nie znalazłem rozbieżności liczbowej. Przypadki zaokrągleń:
+  - 12: 50.01 × 0.85 = 42.5085 -> 42.51, + 14.99 = 57.50
+  - 13: 50.10 × 0.85 = 42.585 -> 42.59, + 14.99 = 57.58
+  - 18: 235.29 × 0.85 = 199.9965 -> 200.00, dostawa 0.00, razem 200.00
+  - 19: 10.005 -> 10.01, + 14.99 = 25.00
+- **Kryteria 22-26 (z kodu):** ilość 0 przechodzi walidację i wnosi 0.00; null lista, null pozycja, null cena i ilość ujemna rzucają `IllegalArgumentException`; każda ścieżka zwraca wynik po `setScale(2, HALF_UP)`.
+- **Uwaga analityka o NPE:** nie potwierdziłem jej uruchomieniem. `doZaplaty` i tak nigdy nie przekazuje null do `zastosujRabat`.
+
+**Decyzje do potwierdzenia**
+- **Koszyk z samymi pozycjami o ilości 0:** dostawa jest pomijana tylko dla pustej listy (dosłownie założenie C). Lista `[50.00 x0]` da więc 14.99 (0.00 + dostawa). Jeśli taki koszyk ma kosztować 0.00, warunek trzeba zmienić na „suma równa 0”; wtedy jednak darmowa pozycja (cena 0.00 x1) też nie miałaby dostawy.
+- **Cena ujemna:** nie jest walidowana, bo nie ma jej w kryteriach. Może dać ujemną sumę, do której zostanie doliczona dostawa.
+
+**Proponowane testy (dopisuje człowiek w `KoszykServiceTest`)**
+- Test parametryzowany dla kryteriów 1-20 (pozycje, kod, oczekiwana kwota).
+- Pusta lista -> 0.00 o skali 2 (kryteria 21 i 26).
+- Pozycja z ilością 0 obok zwykłej pozycji (22) oraz osobno sama pozycja x0, po rozstrzygnięciu decyzji wyżej.
+- `assertThatThrownBy` dla kryteriów 23, 24 (osobno null cena i null pozycja) i 25.
+
+-----
+
+Żadne z 26 kryteriów nie zostało zweryfikowane uruchomieniem `doZaplaty` — obie moje próby odrzuciła kontrola uprawnień, więc wszystkie oceny poniżej pochodzą wyłącznie z analizy kodu. W analizie nie znalazłem odstępstwa od żadnego kryterium.
+
+**Blokada uruchomienia**
+- Próbowałem dwa razy: tymczasową klasą w katalogu temp kompilowaną na `target/classes`, a potem `jshell --class-path target/classes` bez tworzenia plików.
+- Obie próby odrzucono z tym samym komunikatem: `Contains brace with quote character (expansion obfuscation); under the read block (permissions.blockReadsOutsideWorkingDirectories) a command the shell parser cannot analyze asks the person`.
+- Nie przerabiałem polecenia dalej, żeby nie obchodzić tej kontroli. Uruchomienie wymaga zgody człowieka albo testów dopisanych w `src/test/`.
+- Nic nie zostało utworzone; `git status` pokazuje tylko ` M src/main/java/pl/asf/sklep/KoszykService.java`.
+
+**Testy**
+- WYNIK TESTÓW: `{"tests":3,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.sklep.KoszykServiceTest:3/0/0"]}`
+- Żaden z 3 testów nie wywołuje `doZaplaty` ani `kosztDostawy`. Testy dopisuje człowiek, ja oceniam tylko kod.
+
+**Dodatkowe sprawdzenia**
+- **Istniejące metody:** `git diff` jest czysto addytywny — dopisano tylko `doZaplaty` i prywatne `sprawdzPozycje` po `kosztDostawy`. `sumaKoszyka`, `zastosujRabat`, `kosztDostawy` i stałe nie mają żadnej zmienionej linii. Dla `sumaKoszyka` i `zastosujRabat` potwierdzają to też 3 zielone testy; dla `kosztDostawy` tylko diff.
+- **`doZaplaty([50.00 x0])`:** faktycznego wyniku nie mam, bo uruchomienie było zablokowane. Z analizy kodu: lista nie jest pusta, więc suma 0.00, rabat 0.00, dostawa 14.99, razem 14.99 — zgodnie z twierdzeniem developera, ale niepotwierdzone uruchomieniem.
+- **Kryterium 24:** `List.of(...)` nie przyjmie `null`, więc test tego przypadku musi użyć np. `Arrays.asList`.
+
+```
+KRYTERIA:
+1. [19.99x3, 89.00x1], kod=null -> 163.96 -> BEZ TESTU (ocena kodu: PASS) [analiza: null zamieniany na "", 148.97 + 14.99]
+2. ta sama lista, kod="" -> 163.96 -> BEZ TESTU (ocena kodu: PASS) [analiza: getOrDefault daje 0]
+3. ta sama lista, kod="XXX" -> 163.96 -> BEZ TESTU (ocena kodu: PASS) [analiza]
+4. ta sama lista, kod="zima15" -> 163.96 -> BEZ TESTU (ocena kodu: PASS) [analiza: klucz mapy dokładny, bez zmiany wielkości liter]
+5. ta sama lista, kod=" ZIMA15" -> 163.96 -> BEZ TESTU (ocena kodu: PASS) [analiza: brak trim]
+6. 100.00, ZIMA15 -> 99.99 -> BEZ TESTU (ocena kodu: PASS) [analiza: 85.00 + 14.99]
+7. 100.00, START10 -> 104.99 -> BEZ TESTU (ocena kodu: PASS) [analiza: 90.00 + 14.99]
+8. 100.00, LATO20 -> 94.99 -> BEZ TESTU (ocena kodu: PASS) [analiza: 80.00 + 14.99]
+9. 100.00, XXX -> 114.99 -> BEZ TESTU (ocena kodu: PASS) [analiza: jak bez kodu]
+10. 49.99, ZIMA15 -> 64.98 -> BEZ TESTU (ocena kodu: PASS) [analiza: compareTo < 0 względem 50.00, brak rabatu]
+11. 50.00, ZIMA15 -> 57.49 -> BEZ TESTU (ocena kodu: PASS) [analiza: próg włącznie, 42.50 + 14.99]
+12. 50.01, ZIMA15 -> 57.50 -> BEZ TESTU (ocena kodu: PASS) [analiza: 42.5085 -> 42.51 HALF_UP]
+13. 50.10, ZIMA15 -> 57.58 -> BEZ TESTU (ocena kodu: PASS) [analiza: 42.585 -> 42.59 HALF_UP]
+14. 200.00, null -> 200.00 -> BEZ TESTU (ocena kodu: PASS) [analiza: compareTo >= 0, dostawa 0.00]
+15. 199.99, null -> 214.98 -> BEZ TESTU (ocena kodu: PASS) [analiza]
+16. 210.00, START10 -> 203.99 -> BEZ TESTU (ocena kodu: PASS) [analiza: dostawa liczona od sumy po rabacie 189.00]
+17. 200.00, START10 -> 194.99 -> BEZ TESTU (ocena kodu: PASS) [analiza: 180.00 + 14.99]
+18. 235.29, ZIMA15 -> 200.00 -> BEZ TESTU (ocena kodu: PASS) [analiza: 199.9965 -> 200.00 przed wyliczeniem dostawy]
+19. 10.005, null -> 25.00 -> BEZ TESTU (ocena kodu: PASS) [analiza: sumaKoszyka daje 10.01]
+20. 10.00, null -> 24.99 -> BEZ TESTU (ocena kodu: PASS) [analiza: null zamieniony na "" przed Map.getOrDefault, brak NPE]
+21. [], ZIMA15 -> 0.00 -> BEZ TESTU (ocena kodu: PASS) [analiza: wczesny return dla pustej listy]
+22. [50.00 x0] wnosi 0.00 -> BEZ TESTU (ocena kodu: PASS) [analiza: walidacja odrzuca tylko ilosc < 0; 50.00 * 0 = 0]
+23. pozycje=null -> IllegalArgumentException -> BEZ TESTU (ocena kodu: PASS) [analiza: sprawdzPozycje]
+24. cena=null lub pozycja=null -> IllegalArgumentException -> BEZ TESTU (ocena kodu: PASS) [analiza: oba warunki sprawdzane przed obliczeniami]
+25. ilosc=-1 -> IllegalArgumentException -> BEZ TESTU (ocena kodu: PASS) [analiza: p.ilosc() < 0]
+26. każdy wynik ma skalę 2 -> BEZ TESTU (ocena kodu: PASS) [analiza: oba return kończą się setScale(2, HALF_UP)]
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0, exit 0 (BUILD SUCCESS; kod wyjścia wnioskowany, polityka nie pozwala go wypisać; status z JSON: PASS); uruchomienie doZaplaty -> ZABLOKOWANE, brak wyniku
+WERDYKT: OK
+```
+
+Werdykt OK jest warunkowy: opiera się na analizie kodu, nie na uruchomieniu.
+
+Plik oceniany: `C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java`
+
+-----
+
+Zmiana jest zgodna ze zleceniem i czysto addytywna, ale żadnego kryterium `doZaplaty` nie potwierdza test — oceniłem je wyłącznie z lektury kodu. Próba uruchomienia jednorazowej sondy spoza repo została zablokowana przez politykę uprawnień, więc wyników dla wartości granicznych nie mam z wykonania.
+
+WYNIK TESTÓW: {"tests":3,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.sklep.KoszykServiceTest:3/0/0"]}
+
+**Zakres**
+- `git status` pokazuje jeden zmieniony plik: `C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java`.
+- Diff to same dodane linie (44–70); `sumaKoszyka`, `zastosujRabat` i `kosztDostawy` (linie 21–42) są nietknięte.
+- `src/test`, `pom.xml` i `Pozycja.java` bez zmian, brak nowych plików.
+
+**Zgodność ze zleceniem (z lektury)**
+
+| Kryterium | Linia | Ocena |
+|---|---|---|
+| wynik = `zastosujRabat(sumaKoszyka)` + `kosztDostawy(suma po rabacie)` | 51–52 | zgodne |
+| próg dostawy od sumy po rabacie, już zaokrąglonej HALF_UP | 52 (wartość z linii 34) | zgodne |
+| kod null / pusty / nieznany = brak rabatu bez wyjątku | 50, 30 | zgodne; zamiana null na `""` jest konieczna, bo `Map.of().getOrDefault(null)` rzuca NPE |
+| kody wrażliwe na wielkość liter, bez trim | 30 | zgodne |
+| pusta lista -> 0.00 bez dostawy | 46–48 | zgodne |
+| null lista / null pozycja / null cena / ilość ujemna -> `IllegalArgumentException` | 56–68 | zgodne |
+| ilość 0 dozwolona | 66 | zgodne |
+| wynik w skali 2 | 47, 52 | zgodne; `setScale` w linii 52 jest nadmiarowy, ale nieszkodliwy |
+
+**Wartości graniczne (wyliczone ręcznie, nie z uruchomienia)**
+
+| Koszyk i kod | Suma po rabacie | Dostawa | Do zapłaty |
+|---|---|---|---|
+| 250.00, LATO20 | 200.00 | 0.00 | 200.00 |
+| 249.99, LATO20 | 199.99 | 14.99 | 214.98 |
+| 222.22, START10 | 200.00 (z 199.998) | 0.00 | 200.00 |
+| 200.00, START10 | 180.00 | 14.99 | 194.99 |
+| 50.00, START10 | 45.00 | 14.99 | 59.99 |
+| 49.99, START10 | 49.99 (bez rabatu) | 14.99 | 64.98 |
+| 49.995, START10 | 45.00 (suma zaokrąglona do 50.00) | 14.99 | 59.99 |
+
+Wszystkie wiersze są zgodne ze zleceniem. Porównania idą przez `compareTo`, stałe są tworzone ze Stringa, a `BigDecimal.valueOf(int)` nie przepełnia się przy dużej ilości.
+
+```
+WERDYKT: OK
+UWAGI: blokujące: brak. Nieblokujące: (1) POKRYCIE: żaden test w src/test nie wywołuje doZaplaty (jedyne wystąpienie nazwy to KoszykService.java:44), więc 3/3 PASS dowodzi tylko braku regresji starych metod; przy ryzyku WYSOKIM potrzebne osobne zlecenie na testy: progi 50.00/49.99 i 200.00/199.99 po rabacie, przypadek 222.22+START10, kod null/""/"start10"/" START10", pusta lista, cztery ścieżki IllegalArgumentException, skala 2. (2) SAME POZYCJE Z ILOŚCIĄ 0: lista niepusta omija linię 46, suma 0.00, kosztDostawy(0.00) = 14.99, więc doZaplaty zwraca 14.99 za koszyk bez towaru, a pusta lista zwraca 0.00; literalnie zgodne ze wzorem ze zlecenia, ale niespójne biznesowo, do decyzji analityka (ewentualna poprawka: warunek "suma == 0 -> 0.00" zamiast isEmpty w liniach 46-48). (3) UJEMNA CENA: sprawdzPozycje (linie 59-69) jej nie odrzuca; cena -10 x1 daje 4.99, cena -100 x1 daje -85.01, a pozycja ujemna obniża sumę pozostałych; zlecenie tego nie wymaga, ale to ryzyko cenowe, zalecana walidacja cena < 0 -> IllegalArgumentException po decyzji analityka. (4) Walidacja działa tylko w doZaplaty; sumaKoszyka wołana bezpośrednio nadal rzuca NPE dla null, zgodnie z wymogiem braku zmian istniejących metod. (5) Kod uwzględniany dopiero od sumy >= 50.00 po zaokrągleniu sumy koszyka: cena 49.995 dostaje rabat; zgodne ze zleceniem, do świadomości. (6) Historia commitów wspomina ZIMA15, kosztDostawy i próg 50 zł, ale KoszykServiceTest ma tylko 3 testy bez tych przypadków: luka pokrycia istniała przed tą zmianą.
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0, exit 0 (BUILD SUCCESS; status PASS z JSON skryptu testy.mjs)
+```

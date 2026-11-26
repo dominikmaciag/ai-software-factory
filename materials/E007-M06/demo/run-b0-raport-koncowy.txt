@@ -1,0 +1,45 @@
+Metoda `doZaplaty` jest dodana i istniejące 3 testy przechodzą, ale nie mogę zgłosić zadania jako potwierdzonego. Żadne z 24 kryteriów nie zostało sprawdzone wykonaniem, a tester i reviewer dali werdykt DO POPRAWY.
+
+**Klasyfikacja:** feature, ryzyko WYSOKIE (ceny, rabaty, dostawa).
+
+## Wynik testów
+
+Linii JSON ze skryptu nie ma: `testy.mjs` (i sam skill `testy-java`) wymaga zatwierdzenia i został odrzucony u wszystkich ról oraz w sesji głównej. Wynik pochodzi z logu Mavena z mojego uruchomienia:
+
+```
+WYNIK TESTÓW: brak linii JSON (testy.mjs odrzucony przez uprawnienia)
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 (BUILD SUCCESS, z logu Mavena)
+```
+
+Te 3 testy nie dotykają `doZaplaty`, `kosztDostawy` ani kodu `null`, więc zielony wynik nie potwierdza samej zmiany.
+
+## Co zmieniono
+
+Jedyny zmieniony plik to `src/main/java/pl/asf/sklep/KoszykService.java` (niezacommitowany):
+
+```java
+public BigDecimal doZaplaty(List<Pozycja> pozycje, String kod) {
+    BigDecimal sumaPoRabacie = zastosujRabat(sumaKoszyka(pozycje), kod);
+    return sumaPoRabacie.add(kosztDostawy(sumaPoRabacie)).setScale(2, RoundingMode.HALF_UP);
+}
+```
+
+Dodatkowo w `zastosujRabat` kod `null` oznacza teraz brak rabatu; z lektury kodu wcześniej kończyłby się wyjątkiem (nie sprawdzono tego uruchomieniem).
+
+## Raporty ról
+
+- **Analityk:** 24 kryteria z przykładami liczbowymi, np. koszyk 148.97 z ZIMA15 → 126.62 + 14.99 = 141.61; bez kodu → 163.96; koszyk 200.00 bez kodu → 200.00 (darmowa dostawa).
+- **Developer:** zaimplementował zgodnie z kryteriami, rozbieżności ze stawkami i progami nie znalazł.
+- **Tester:** wszystkie 24 kryteria NIEZWERYFIKOWANE. Uruchomienie `jshell` i klasy tymczasowej zostało odrzucone przez uprawnienia; z samej lektury kodu nie znalazł wady.
+- **Reviewer:** DO POPRAWY. Zakres czysty, `src/test` nietknięte, arytmetyka i progi zgodne z opisem, ale brak testów i nierozstrzygnięte decyzje biznesowe.
+
+## Decyzje dla Ciebie
+
+1. **Podstawa kosztu dostawy.** Przyjąłem dostawę liczoną od sumy po rabacie: koszyk 200.00 z ZIMA15 daje 170.00 + 14.99 = 184.99. Przy liczeniu od sumy przed rabatem byłoby 170.00. Ani kod, ani testy tego nie przesądzają.
+2. **Pusty koszyk** zwraca 14.99 (sama dostawa). Czy ma być 0.00?
+3. **Lista `null`** rzuca `NullPointerException`, tak jak `sumaKoszyka`. Czy tak zostaje?
+
+## Co odblokuje weryfikację
+
+- Dodanie reguły `Skill(testy-java)` do `.claude/settings.local.json` oraz zgody na `node .../testy-java/scripts/testy.mjs` — wtedy podam linię JSON.
+- Testy dla `doZaplaty` w `src/test` (dopisuje człowiek), co najmniej: 49.99 / 50.00, 199.99 / 200.00, 200.00 z ZIMA15, kod `null`, pusta lista. Alternatywnie zgoda na `jshell --class-path target/classes` — tester ma gotowy skrypt ze wszystkimi kryteriami.

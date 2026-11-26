@@ -1,0 +1,43 @@
+Metoda `doZaplaty` jest dodana w `src/main/java/pl/asf/sklep/KoszykService.java:44` i istniejące testy przechodzą (3/3), ale linii JSON ze skryptu `testy.mjs` nie mam. Skryptu nie ma w projekcie, a odczyt katalogu orkiestratora blokuje ustawienie `blockReadsOutsideWorkingDirectories`.
+
+```
+WYNIK TESTÓW: brak linii JSON (skrypt testy.mjs niedostępny, patrz BLOKADY)
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0 (status z wyjścia Mavena: BUILD SUCCESS, nie z JSON)
+```
+
+Żaden z tych 3 testów nie wywołuje `doZaplaty`. Potwierdzają brak regresji, a poprawność nowej metody tester i reviewer ocenili wyłącznie z lektury kodu.
+
+**Klasyfikacja:** feature, ryzyko WYSOKIE (ceny, rabaty, kwota do zapłaty).
+
+**Co zrobiono:** metoda składa istniejące `sumaKoszyka` → `zastosujRabat` → `kosztDostawy` i zwraca sumę po rabacie plus dostawę w skali 2 (HALF_UP). Zmieniony jest tylko `KoszykService.java` (linie 44–49); `src/test/` i `pom.xml` są nietknięte.
+
+**Kryteria (analityk, K1–K19):** tester ocenił wszystkie 19 jako PASS z lektury. Najważniejsze przykłady:
+
+| Koszyk | Kod | Do zapłaty |
+|---|---|---|
+| 19.99 ×3 + 89.00 ×1 | `""` | 163.96 |
+| jw. | `START10` | 149.06 |
+| jw. | `ZIMA15` | 141.61 |
+| jw. | `LATO20` | 134.17 |
+| 25.00 ×2 (równo próg rabatu) | `START10` | 59.99 |
+| 49.99 ×1 (poniżej progu rabatu) | `START10` | 64.98 |
+| 200.00 ×1 | `START10` | 194.99 |
+| 200.00 ×1 (równo próg dostawy) | `""` | 200.00 |
+| 222.22 ×1 | `START10` | 200.00 |
+| pusty | `""` | 14.99 |
+
+**Założenia analityka, przyjęte bez Twojego potwierdzenia:**
+1. Próg darmowej dostawy (200.00) liczy się od sumy po rabacie. Przy liczeniu przed rabatem koszyk 200.00 z `START10` kosztowałby 180.00 zamiast 194.99.
+2. Kod `null` oraz `pozycje` `null` dają `NullPointerException`, tak jak w dotychczasowych metodach.
+3. Pusty koszyk kosztuje 14.99 (sama dostawa).
+4. Kody są wrażliwe na wielkość liter i spacje: `start10` nie daje rabatu.
+
+Jeśli któreś z nich ma być inaczej, to osobna zmiana.
+
+**Werdykt reviewera:** OK. Zakres, zgodność z kryteriami i testy się zgadzają; jego uwagi to brak testów dla `doZaplaty` i brak linii JSON.
+
+**BLOKADY:**
+- **Skrypt `testy.mjs`:** żeby dokończyć procedurę, dodaj katalog skilla przez `/add-dir` albo podaj pełną ścieżkę skryptu.
+- **Testy dla `doZaplaty`:** nie istnieją, a agent nie edytuje `src/test/`, więc dopisuje je człowiek. Tester proponuje zacząć od K8, K12, K16, K18 i K19 (null, zaokrąglenie przed progiem dostawy, skala).
+
+`CLAUDE.md` miał niezacommitowany diff jeszcze przed tym zadaniem i nie należy do tej zmiany. Niczego nie commitowałem.
