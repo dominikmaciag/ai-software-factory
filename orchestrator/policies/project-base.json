@@ -1,5 +1,5 @@
 {
-  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit), zmiane testu robi czlowiek lub osobne zadanie.",
+  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004, E005). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit). Od 0.3.0 (E005): glowny agent deleguje, nie edytuje sam (hook glowny-nie-edytuje); delegacja do developera czeka na zgode czlowieka (hook bramka-czlowieka, defer w -p); raport subagenta bez dowodu wraca do niego (hook dowod-w-raporcie, SubagentStop).",
   "permissions": {
     "allow": [
       "Bash(./mvnw*)",
@@ -25,6 +25,37 @@
           {
             "type": "command",
             "command": "node \"${ORCHESTRATOR}/.claude/hooks/stempel-sesji.mjs\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/bramka-czlowieka.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/glowny-nie-edytuje.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "developer|reviewer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/dowod-w-raporcie.mjs\""
           }
         ]
       }

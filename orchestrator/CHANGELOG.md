@@ -2,6 +2,10 @@
 
 
 
+
+## [0.3.0] - 2026-11-26
+- E005: delegowanie - subagenci developer i reviewer (--agents), hooki: glowny-nie-edytuje, bramka-czlowieka (defer), dowod-w-raporcie (SubagentStop), procedura delegowania przez stempel sesji
+
 ## [0.2.0] - 2026-11-26
 - polityka: sesje projektowe nie edytuja src/test (deny Edit)
 

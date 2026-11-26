@@ -1,0 +1,20 @@
+Zgoda przyjęta — obie karty są już wykonane, zmiana jest w kodzie, a testy przechodzą (3/3). Nowy kod nie ma jednak żadnego testu: zielony wynik potwierdza tylko brak regresji.
+
+**Klasyfikacja:** feature, ryzyko WYSOKIE (rabaty, ceny dostawy).
+
+**Karta 1 — developer**
+- Dodał `ZIMA15` = 15% do `KODY_RABATOWE`.
+- Dodał `kosztDostawy(BigDecimal suma)`: od 200,00 zł włącznie zwraca 0,00, poniżej 14,99.
+- DOWÓD: `./mvnw test` -> Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS
+
+**Karta 2 — reviewer: WERDYKT OK**
+- Zmieniony tylko `KoszykService.java`, `src/test/` nietknięte, istniejące metody i kody bez zmian.
+- Próg sprawdził czytaniem kodu: 199,99 -> 14,99; 200,00 -> 0,00; 200,01 -> 0,00.
+- DOWÓD: `./mvnw test` -> Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS
+
+**Zmienione pliki:** `src/main/java/pl/asf/sklep/KoszykService.java` (niezacommitowane).
+
+**Do Twojej decyzji**
+- **Testy:** zgodnie z zasadami projektu dopisujesz je Ty. Reviewer proponuje: ZIMA15 (200 -> 170,00) oraz `kosztDostawy` dla 199,99 / 200,00 / 200,01.
+- **Próg przed czy po rabacie:** metoda liczy od sumy, którą dostanie. Przykład: 220 zł z ZIMA15 daje 187,00, więc dostawa będzie płatna, jeśli wywołujący poda sumę po rabacie.
+- **Przypadki brzegowe:** `kosztDostawy(null)` rzuca NullPointerException (tak samo jak `zastosujRabat`), a suma zerowa lub ujemna zwraca 14,99 bez walidacji.

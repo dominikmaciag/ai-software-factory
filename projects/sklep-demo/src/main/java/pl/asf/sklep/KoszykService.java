@@ -11,7 +11,11 @@ public class KoszykService {
 
 	private static final Map<String, BigDecimal> KODY_RABATOWE = Map.of(
 			"START10", new BigDecimal("0.10"),
-			"LATO20", new BigDecimal("0.20"));
+			"LATO20", new BigDecimal("0.20"),
+			"ZIMA15", new BigDecimal("0.15"));
+
+	private static final BigDecimal PROG_DARMOWEJ_DOSTAWY = new BigDecimal("200.00");
+	private static final BigDecimal KOSZT_DOSTAWY = new BigDecimal("14.99");
 
 	public BigDecimal sumaKoszyka(List<Pozycja> pozycje) {
 		BigDecimal suma = BigDecimal.ZERO;
@@ -24,5 +28,12 @@ public class KoszykService {
 	public BigDecimal zastosujRabat(BigDecimal suma, String kod) {
 		BigDecimal procent = KODY_RABATOWE.getOrDefault(kod, BigDecimal.ZERO);
 		return suma.multiply(BigDecimal.ONE.subtract(procent)).setScale(2, RoundingMode.HALF_UP);
+	}
+
+	public BigDecimal kosztDostawy(BigDecimal suma) {
+		if (suma.compareTo(PROG_DARMOWEJ_DOSTAWY) >= 0) {
+			return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+		}
+		return KOSZT_DOSTAWY.setScale(2, RoundingMode.HALF_UP);
 	}
 }

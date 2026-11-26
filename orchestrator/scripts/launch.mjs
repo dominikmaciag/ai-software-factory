@@ -7,8 +7,10 @@
 // roboczego, wiec ich nie kopiujemy (E004: naprawa po audycie, wczesniej dublowalo hooki projektu).
 // Pinning (E004, ADR 0003): rejestr przypina projekt do wersji orkiestratora; launcher wyciaga te wersje z tagu Git
 // do ../runtime/orchestrator/<wersja>/ (git worktree) i stamtad bierze polityke i hooki. 'latest' = biezacy checkout, bez pinningu.
+// Delegowanie (E005): definicje subagentow z .claude/agents/*.md przypietej wersji ida do sesji przez --agents <plik JSON>
+// (docs: sub-agents, headless); w projekcie nie kopiujemy niczego.
 // Kod wyjscia: 0 ok, 2 blad rejestru/argumentow/wersji.
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -74,6 +76,28 @@ mkdirSync(runtime, { recursive: true });
 const plikEfektywny = path.join(runtime, 'settings.effective.json');
 writeFileSync(plikEfektywny, JSON.stringify(efektywne, null, 2));
 
+// --- subagenci orkiestratora (E005): .claude/agents/*.md przypietej wersji -> JSON dla --agents ---
+export function czytajAgentow(dir) {
+  const agenci = {};
+  if (!existsSync(dir)) return agenci;
+  for (const plik of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+    const tresc = readFileSync(path.join(dir, plik), 'utf8').replace(/\r\n/g, '\n');
+    const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(tresc);
+    if (!m) continue;
+    const pola = {};
+    for (const linia of m[1].split('\n')) { const k = /^([\w-]+):\s*(.*)$/.exec(linia); if (k) pola[k[1]] = k[2].trim(); }
+    if (!pola.name || !pola.description) continue;
+    const def = { description: pola.description, prompt: m[2].trim() };
+    if (pola.tools) def.tools = pola.tools.split(',').map((t) => t.trim()).filter(Boolean);
+    if (pola.model && pola.model !== 'inherit') def.model = pola.model;
+    agenci[pola.name] = def;
+  }
+  return agenci;
+}
+const agenci = czytajAgentow(path.join(wersjaDir, '.claude', 'agents'));
+const plikAgentow = path.join(runtime, 'agents.json');
+writeFileSync(plikAgentow, JSON.stringify(agenci, null, 2));
+
 const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime };
 delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
 
@@ -81,10 +105,11 @@ delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
 console.error(`launch: projekt ${id} (${wpis.profile}) · ${projektDir}`);
 console.error(`launch: orkiestrator ${wersja} · ${zrodlo}`);
 console.error(`launch: polityka: allow ${efektywne.permissions.allow.length} · deny ${efektywne.permissions.deny.length} · hooki: ${Object.keys(efektywne.hooks).join(', ') || 'brak'} · plik: ${plikEfektywny}`);
+console.error(`launch: subagenci: ${Object.keys(agenci).join(', ') || 'brak'}${Object.keys(agenci).length ? ' · plik: ' + plikAgentow : ''}`);
 if (check) process.exit(0);
 
 // shell: true jest potrzebne na Windows (claude to skrypt .cmd/.ps1), wiec argumenty ze spacjami trzeba zacytowac samemu
 const cytuj = (a) => (/[\s"]/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a);
-const polecenie = ['claude', '--settings', cytuj(plikEfektywny), ...claudeArgs.map(cytuj)].join(' ');
+const polecenie = ['claude', '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(plikAgentow)] : []), ...claudeArgs.map(cytuj)].join(' ');
 const r = spawnSync(polecenie, { cwd: projektDir, env, stdio: 'inherit', shell: true });
 process.exit(r.status ?? 1);

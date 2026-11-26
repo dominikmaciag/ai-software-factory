@@ -128,6 +128,22 @@ if (existsSync(p('policies', 'project-base.json'))) {
   } catch (e) { fail('policies/project-base.json', `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
 }
 
+// 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
+const agentsDir = p('.claude', 'agents');
+if (existsSync(agentsDir)) {
+  const pliki = readdirSync(agentsDir).filter((f) => f.endsWith('.md'));
+  for (const plik of pliki) {
+    const tresc = czytaj(path.join('.claude', 'agents', plik)).replace(/\r\n/g, '\n');
+    const m = /^---\n([\s\S]*?)\n---\n/.exec(tresc);
+    const pola = {};
+    if (m) for (const linia of m[1].split('\n')) { const k = /^([\w-]+):\s*(.*)$/.exec(linia); if (k) pola[k[1]] = k[2].trim(); }
+    if (!m || !pola.name || !pola.description) { fail(`agent ${plik}`, 'frontmatter musi miec name i description (docs: sub-agents)'); continue; }
+    if (pola.name !== plik.replace(/\.md$/, '')) warn(`agent ${plik}`, `name "${pola.name}" rozni sie od nazwy pliku (tozsamosc daje pole name)`);
+    ok(`agent ${pola.name}`, `${pola.tools ? 'tools: ' + pola.tools : 'wszystkie narzedzia'}${pola.model ? ' · model: ' + pola.model : ''}`);
+  }
+  if (pliki.length && !existsSync(p('policies', 'delegowanie.md'))) warn('policies/delegowanie.md', 'sa subagenci, ale brak procedury delegowania wstrzykiwanej przez stempel sesji');
+}
+
 // 10. wersja Claude Code (E004): zainstalowana >= claude_min_version z orchestrator.json; tag biezacej wersji
 if (existsSync(p('orchestrator.json'))) {
   try {

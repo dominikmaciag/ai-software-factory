@@ -3,7 +3,7 @@ Claude Code doctor
 Running: native (2.1.332)
 Commit: f2426755e0f1
 Platform: win32-x64
-Path: C:\Users\mail\.local\bin\claude.exe
+Path: C:\Users\<user>\.local\bin\claude.exe
 Config install method: native
 Search: OK (bundled)
 Auto-updates: disabled (set by env: DISABLE_AUTOUPDATER)

@@ -5,4 +5,10 @@ const profil = process.env.ASF_PROFILE ?? '(brak profilu)';
 const wersja = process.env.ASF_ORCHESTRATOR_VERSION ?? '?';
 const katalog = (process.env.ASF_ORCHESTRATOR ?? '(brak)').replace(/\\/g, '/');
 console.log(`[orkiestrator v${wersja}] projekt: ${projekt} (${profil}) · polityka z: ${katalog}/policies/project-base.json`);
+// E005: procedura delegowania przypietej wersji trafia do kontekstu razem ze stemplem (CLAUDE.md orkiestratora sesja projektu nie czyta)
+try {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const plik = `${katalog}/policies/delegowanie.md`;
+  if (existsSync(plik)) console.log(readFileSync(plik, 'utf8').trim());
+} catch {}
 process.exit(0);

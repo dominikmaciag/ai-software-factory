@@ -1,0 +1,24 @@
+Brief czekajacy na zgode (2026-11-26T17:08:24.468Z) · subagent: developer · Karta 1: ZIMA15 i kosztDostawy
+---
+Karta 1 (feature, ryzyko WYSOKIE: rabaty i ceny dostawy). Projekt: C:\D\KURS\workspace\projects\sklep-demo (Java 21, Spring Boot 4, Maven wrapper).
+
+Zmień WYŁĄCZNIE plik src/main/java/pl/asf/sklep/KoszykService.java. Nie dotykaj niczego w src/test/ (testy to wymagania, zmienia je człowiek).
+
+Stan obecny: klasa ma mapę `KODY_RABATOWE = Map.of("START10", new BigDecimal("0.10"), "LATO20", new BigDecimal("0.20"))`, metody `sumaKoszyka(List<Pozycja>)` i `zastosujRabat(BigDecimal suma, String kod)`; kwoty zwracane ze skalą 2, RoundingMode.HALF_UP.
+
+Do zrobienia:
+1. Dodaj do KODY_RABATOWE kod "ZIMA15" o wartości new BigDecimal("0.15") (15%). Istniejących kodów nie zmieniaj.
+2. Dodaj publiczną metodę `public BigDecimal kosztDostawy(BigDecimal suma)`:
+   - suma >= 200.00 zł (próg włącznie, porównanie przez compareTo, nie equals) -> zwraca 0.00
+   - w przeciwnym razie -> zwraca 14.99
+   - wynik ze skalą 2; próg i koszt jako nazwane stałe private static final BigDecimal (tworzone ze Stringów, nie z double).
+   Zachowaj styl pliku (wcięcia tabulatorami, polskie nazwy).
+
+Nie zmieniaj zachowania istniejących metod, nie dodawaj nowych plików ani zależności.
+
+Sprawdzenie: uruchom w katalogu projektu `./mvnw test` (lub `.\mvnw.cmd test` w PowerShell) — wszystkie testy muszą przejść (obecnie 3 testy w KoszykServiceTest).
+
+Raport zwrotny: lista zmienionych plików, krótki opis zmian oraz OBOWIĄZKOWO linia w formacie:
+DOWÓD: <dokładne polecenie> -> <wynik, np. Tests run: N, Failures: 0, Errors: 0, BUILD SUCCESS>
+Jeśli testy nie przechodzą albo czegoś nie udało się zrobić, napisz to wprost wraz z wyjściem błędu.
+---

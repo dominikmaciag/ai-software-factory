@@ -1,0 +1,63 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw*)",
+      "Bash(mvnw*)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push*)",
+      "Edit(./src/test/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.3.0/.claude/hooks/stempel-sesji.mjs\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.3.0/.claude/hooks/bramka-czlowieka.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.3.0/.claude/hooks/glowny-nie-edytuje.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "developer|reviewer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.3.0/.claude/hooks/dowod-w-raporcie.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

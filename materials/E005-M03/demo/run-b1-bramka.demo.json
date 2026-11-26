@@ -1,0 +1,48 @@
+{
+ "valid": true,
+ "model": "claude-fable-5-2",
+ "claude_code_version": "2.1.332",
+ "session_id": "58bf5ca8-71b6-41a9-ac77-c6eb9aa0bbad",
+ "permissionMode": "acceptEdits",
+ "exit": 0,
+ "cost": 0.29030540000000005,
+ "duration_s": 14.529,
+ "num_turns": 4,
+ "events": [
+  {
+   "t": 0.584,
+   "kind": "text",
+   "detail": "Klasyfikacja: feature, ryzyko WYSOKIE (rabaty, ceny dostawy). Najpierw czytam kod, żeby przygotować brief dla developera."
+  },
+  {
+   "t": 0.85,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "src/**/*.java"
+  },
+  {
+   "t": 2.194,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java"
+  },
+  {
+   "t": 2.772,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\KoszykServiceTest.java"
+  },
+  {
+   "t": 12.525,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Karta 1: ZIMA15 i kosztDostawy"
+  },
+  {
+   "t": 14.529,
+   "kind": "result",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

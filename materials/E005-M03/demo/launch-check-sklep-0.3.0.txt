@@ -1,0 +1,5 @@
+launch: wyciagnieto v0.3.0 do C:\D\KURS\workspace\runtime\orchestrator\0.3.0
+launch: projekt sklep-demo (java-spring) · C:\D\KURS\workspace\projects\sklep-demo
+launch: orkiestrator 0.3.0 · tag v0.3.0 -> runtime/orchestrator/0.3.0
+launch: polityka: allow 8 · deny 4 · hooki: SessionStart, PreToolUse, SubagentStop · plik: C:\D\KURS\workspace\runtime\sklep-demo\settings.effective.json
+launch: subagenci: developer, reviewer · plik: C:\D\KURS\workspace\runtime\sklep-demo\agents.json
