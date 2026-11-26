@@ -15,6 +15,6 @@ cd sklep-demo
 claude                 # zaakceptuj zaufanie do folderu, przejdz E001
 ```
 
-Tagi: `E001-start` = stan z początku E001 (koszyk z błędem), `E003-start` = oba projekty przed E003, `E003` = po E003 (sklep-demo z naprawą sumy koszyka i `.env` w .gitignore). Rozwiązania ćwiczeń są w `asf-course-materials`.
+Tagi: `E001-start` = stan z początku E001 (koszyk z błędem), `E003-start` = oba projekty przed E003, `E003` = po E003 (sklep-demo z naprawą sumy koszyka i `.env` w .gitignore). Rozwiązania ćwiczeń są w `materials/`.
 
 Dane w projektach są syntetyczne. Nie commituj sekretów ani plików `.claude/settings.local.json`.

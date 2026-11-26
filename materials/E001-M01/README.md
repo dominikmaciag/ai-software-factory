@@ -25,7 +25,7 @@ Level 1 · Foundation · moduł M01
 | MCP | standard podłączania zewnętrznych narzędzi i danych; transporty stdio / http; zakresy local / project / user |
 | Dobór | decyzja wymaga rozumowania → agent lub skill · reguła ma być nieomijalna → hook · dane poza repo → MCP |
 
-## Demo z odcinka (projekt `sklep-demo`, repozytorium `asf-projects`)
+## Demo z odcinka (projekt `sklep-demo`, repozytorium `projects/`)
 
 | Przebieg | Zlecenie | Co się stało | Dowód |
 |---|---|---|---|

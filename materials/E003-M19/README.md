@@ -1,6 +1,6 @@
 # E003 · Multi-Project Architecture
 
-Level 1 · Foundation · moduł M19 · repozytoria: `asf-orchestrator` @ `E003`, `asf-projects` @ `E003`
+Level 1 · Foundation · moduł M19 · repozytoria: `orchestrator/` @ tag `E003`, `projects/` @ tag `E003`
 
 ## Pytanie odcinka
 

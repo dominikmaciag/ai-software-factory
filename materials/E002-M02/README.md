@@ -1,6 +1,6 @@
 # E002 · Struktura katalogów
 
-Level 1 · Foundation · moduł M02 · repozytorium: `asf-orchestrator` @ tag `E002`
+Level 1 · Foundation · moduł M02 · repozytorium: `orchestrator/` @ tag `E002`
 
 ## Pytanie odcinka
 

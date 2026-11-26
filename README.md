@@ -1,0 +1,61 @@
+# AI Software Factory — repozytorium kursu
+
+Kurs **AI Software Factory** (Dominik Maciąg, [dominikmaciag.com](https://dominikmaciag.com)): 85 odcinków w 6 poziomach. Budujemy niezależnie wersjonowany orkiestrator zespołu agentów Claude Code, który prowadzi wiele repozytoriów Java/Spring Boot przez pełny cykl SDLC. Poziom: mid → senior/expert.
+
+To repozytorium to **jeden zbiór wszystkich materiałów kursu**: kod orkiestratora, projekty demo i materiały do każdego odcinka. Każdy odcinek ma tag (`E001`, `E002`, `E003`, …) = stan całego repozytorium na koniec tego odcinka.
+
+```
+ai-software-factory/
+├── orchestrator/        produkt budowany w kursie (od E002): CLAUDE.md, .claude/, scripts/, policies/, registry/, docs/decisions/
+├── projects/            projekty demo (Java 21 + Spring Boot): sklep-demo (E001), magazyn-demo (E003)
+└── materials/           per odcinek: README (ściągawka), exercise.md (ćwiczenie), demo/ (dowody z prawdziwych sesji claude -p)
+```
+
+| Poziom | Odcinki | Temat |
+|---|---|---|
+| 1 Foundation | E001–E016 | podstawowy orkiestrator |
+| 2 Professional | E017–E030 | samodzielny zespół developerski |
+| 3 Integrated | E031–E049 | integracja z Jira / GitLab / CI |
+| 4 Reliable | E050–E064 | niezawodna platforma |
+| 5 Intelligent | E065–E080 | platforma doskonaląca swoją pracę |
+| 6 Enterprise | E081–E085 | kompletna AI Software Factory |
+
+## Odcinki
+
+| # | Tytuł | Materiały | Tag |
+|---|---|---|---|
+| E001 | Claude Code od środka: pętla agenta, kontekst, hooki i MCP | [materials/E001-M01](materials/E001-M01/README.md) | `E001` |
+| E002 | Co jest czyje w repozytorium? settings.json, reguły i doctor | [materials/E002-M02](materials/E002-M02/README.md) | `E002` |
+| E003 | Jeden orkiestrator, wiele repozytoriów: rejestr, launcher i --settings | [materials/E003-M19](materials/E003-M19/README.md) | `E003` |
+
+Linki do odcinków na YouTube są w README każdego odcinka po publikacji.
+
+## Jak zacząć
+
+```powershell
+git clone https://github.com/dominikmaciag/ai-software-factory.git
+cd ai-software-factory
+git checkout E001                 # stan z początku kursu (sklep-demo z celowym błędem w koszyku)
+cd projects/sklep-demo
+.\mvnw.cmd test                   # oczekiwane: Tests run: 3, Failures: 1
+claude                            # zaakceptuj zaufanie do folderu i przejdź E001
+```
+
+Od E003 sesje w projektach uruchamia launcher orkiestratora:
+
+```powershell
+cd orchestrator
+node scripts/doctor.mjs                         # walidacja konfiguracji (exit 1 przy blokerach)
+node scripts/launch.mjs sklep-demo --check      # efektywne ustawienia bez uruchamiania sesji
+node scripts/launch.mjs sklep-demo              # sesja Claude Code w projekcie z polityką orkiestratora
+```
+
+Wymagania: Java 21, Node.js 20+, [Claude Code](https://code.claude.com/docs).
+
+## Zasady
+
+- Dowody z demo (`materials/*/demo/*.demo.json`) to przetworzone zapisy `claude -p --output-format stream-json`. Nic nie jest zainscenizowane; przypadki błędów wydarzyły się naprawdę.
+- Dane w projektach są syntetyczne. Pliki `.env`, `runtime/` i `.claude/settings.local.json` są poza Git.
+- Rozwiązania ćwiczeń: w materiałach kolejnego odcinka.
+
+Licencja: materiały kursu do użytku własnego uczestników kursu.
