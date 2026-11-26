@@ -15,11 +15,11 @@ Level 1 · Foundation · moduł M01
 |---|---|
 | Pętla | gather context → take action → verify results. Model rozumuje, harness wykonuje narzędzia, pilnuje uprawnień i zapisuje transkrypt. |
 | Narzędzia | Pliki: Read, Write, Edit · Szukanie: Glob, Grep · Wykonanie: Bash, PowerShell · Sieć: WebFetch, WebSearch · Delegowanie: Agent · MCP: `mcp__<serwer>__<narzędzie>` |
-| Tryby uprawnień | `default` (pyta), `acceptEdits` (edycje bez pytania, polecenia nadal pytają), `plan` (tylko czyta), `bypassPermissions` (nic nie pyta, tylko w izolacji) |
+| Tryby uprawnień | `default` = Manual (pyta), `acceptEdits` (edycje i proste polecenia plikowe w katalogu roboczym bez pytania; o resztę pyta), `plan` (czyta i uruchamia polecenia eksploracyjne, nie edytuje), `auto` (domyślny start sesji interaktywnej; klasyfikator ryzyka), `dontAsk` (nie pyta: odrzuca, czego nie ma na liście), `bypassPermissions` (nic nie pyta, tylko w izolowanym kontenerze). Reguła `deny` działa w każdym trybie. W `-p` sesja startuje w Manual, a pytanie o zgodę = odrzucenie. Docs: permission-modes (2.1.332) |
 | Kontekst | `/context` co zajmuje miejsce · `/compact <na czym się skupić>` streszczenie · `/clear` od zera. Streszczenie zachowuje prośby i kluczowy kod, może zgubić szczegółowe instrukcje z początku. CLAUDE.md wraca z dysku. |
 | CLAUDE.md | kolejność: zarządzany → `~/.claude/CLAUDE.md` → `./CLAUDE.md` → `./CLAUDE.local.md` (+ `.claude/rules/*.md`). Sklejane, nie nadpisywane. **To kontekst, nie wymuszona konfiguracja.** |
 | settings.json | pierwszeństwo: managed > `--settings` > `.claude/settings.local.json` > `.claude/settings.json` > `~/.claude/settings.json`; `permissions.allow` się sumują |
-| Hook | deterministyczny kod w zdarzeniu cyklu życia (np. `PreToolUse`). **exit 2 = blokada** (stderr trafia do modelu), exit 0 = przepuść, **exit 1 = błąd hooka, nie blokada**. PostToolUse nie blokuje. |
+| Hook | deterministyczny kod w zdarzeniu cyklu życia (np. `PreToolUse`). **exit 2 = blokada** (stderr trafia do modelu), exit 0 = przepuść, **exit 1 = błąd hooka, domyślnie przepuszcza**; blokuje też odpowiedź JSON `permissionDecision: "deny"`, a z `onFailure: "block"` wywrócony hook również blokuje. PostToolUse nie blokuje. Pewność dają też reguła `deny` i managed settings (nie tylko hook). |
 | Subagent | własne okno kontekstu, prompt i narzędzia; do rodzica wraca tylko podsumowanie |
 | Skill | `SKILL.md` z procedurą; w kontekście zawsze tylko opis, treść ładuje się na żądanie (progressive disclosure) |
 | MCP | standard podłączania zewnętrznych narzędzi i danych; transporty stdio / http; zakresy local / project / user |
@@ -47,4 +47,6 @@ Zobacz [exercise.md](exercise.md).
 
 - Hook, który się wywraca (exit 1), niczego nie blokuje. Sprawdź skrypt: `node --check` i wywołanie z przykładowym JSON na stdin.
 - Na Windows `$CLAUDE_PROJECT_DIR` w poleceniu hooka może nie zostać rozwinięte; używaj ścieżek względem katalogu projektu.
-- `acceptEdits` nie zwalnia z pytań o polecenia; dozwolone polecenia wpisz do `permissions.allow`.
+- `acceptEdits` nie zwalnia z pytań o polecenia inne niż proste operacje plikowe; dozwolone polecenia wpisz do `permissions.allow`. W trybie `-p` nie ma kogo zapytać, więc polecenie spoza listy jest odrzucane.
+- Po kompaktowaniu wracają tylko CLAUDE.md z korzenia projektu i reguły bez `paths`; zagnieżdżone CLAUDE.md i reguły z `paths` wracają po kolejnym dotknięciu pliku (docs: context-window).
+- Errata v2 (26.11.2026): lista trybów rozszerzona o `auto` i `dontAsk`; „blokuje wyłącznie exit 2” → patrz wiersz Hook. Źródła: `docs-check.md`.

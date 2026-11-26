@@ -1,0 +1,29 @@
+Claude Code doctor
+
+Running: native (2.1.332)
+Commit: f2426755e0f1
+Platform: win32-x64
+Path: C:\Users\mail\.local\bin\claude.exe
+Config install method: native
+Search: OK (bundled)
+Auto-updates: disabled (set by env: DISABLE_AUTOUPDATER)
+Auto-update channel: latest
+Last update attempt: failed (install_failed) — 2026-11-26
+Managed settings (remote): not fetched — requires an Enterprise or Team subscription
+Organization policy: not applicable to individual subscription plans
+
+API connectivity
+- API (api.anthropic.com): answered HTTP 200 in 187 ms
+- Sign-in (platform.claude.com): answered HTTP 200 in 200 ms
+- ANTHROPIC_BASE_URL: set to an Anthropic host · NODE_EXTRA_CA_CERTS: not set · CLAUDE_CODE_CLIENT_CERT: not set
+
+Invalid settings
+- C:\D\KURS\workspace\orchestrator\.claude\settings.json: Invalid or malformed JSON
+
+Remote Control
+Control this session from claude.ai/code or the Claude mobile app
+
+No installation issues found.
+
+For a full setup checkup that can also fix issues, run /doctor in a Claude Code session.
+exit 0

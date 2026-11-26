@@ -4,9 +4,12 @@ Level 1 · Foundation · moduł M02 · repozytorium: `orchestrator/` @ tag `E002
 
 ## Pytanie odcinka
 
-**Co w repozytorium orkiestratora jest czyje?** Od tego zależy, co trafia do Gita, co widzą inni i co po cichu wyłączy sesję, gdy się zepsuje.
+**Co w repozytorium orkiestratora jest czyje?** Od tego zależy, co trafia do Gita, co widzą inni i co przestanie działać, gdy konfiguracja się zepsuje.
 
-## Mapa własności
+## Mapa
+
+Poza `.claude/` Claude Code czyta natywnie także pliki w korzeniu: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.mcp.json`. Własne `claude doctor` i `/status` diagnozują konfigurację Claude Code; „doctor” z kursu sprawdza nasze konwencje.
+ własności
 
 | Plik / katalog | Właściciel | Git |
 |---|---|---|
@@ -33,7 +36,7 @@ Zadanie: „Dodaj do scripts/doctor.mjs kontrolę nr 8: plik README.md musi istn
 | zepsuty JSON (przecinek) | `node scripts/doctor.mjs` wymaga zgody mimo allow; edycja przechodzi; raport: „nie jest zweryfikowana przez uruchomienie” | `demo/run-n-zepsute.demo.json`, `demo/doctor-fail.txt` |
 | poprawna | reguła `skrypty.md` (paths) weszła po Read `scripts/doctor.mjs`; doctor przed i po (15 PASS); raport z tym, czego nie sprawdzono | `demo/run-p-poprawne.demo.json`, `demo/run-p-doctor.patch`, `demo/doctor-po-zadaniu.txt` |
 
-Wniosek: zepsuty `settings.json` nie krzyczy. Claude Code pomija cały plik: znikają `allow` i hooki, bez komunikatu. Dlatego doctor.
+Wniosek: zepsuty `settings.json` wyłącza cały plik: znikają `allow`, `deny` i hooki. Claude Code mówi o tym, ale cicho: dialog „Settings Error” w sesji interaktywnej, komunikat na stderr w trybie `-p` (dowód: `demo/v4/zepsuty-json-stderr.txt`), lista w `/status` i `claude doctor` („Invalid settings”, dowód: `demo/v4/zepsuty-json-claude-doctor.txt`). W skrypcie i w pipeline nikt tego stderr nie czyta. Dlatego doctor sprawdza plik pierwszy. Folder orkiestratora był zaufany (`demo/v4/trust-orchestrator.txt`), więc brak trustu nie jest drugą przyczyną. Errata v4 (26.11.2026), źródła: `docs-check.md`.
 
 ## Ćwiczenie
 

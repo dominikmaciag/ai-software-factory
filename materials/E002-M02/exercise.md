@@ -16,7 +16,7 @@
 
 ## Rozwiązanie wzorcowe (opis)
 
-Reguła z `paths` ładuje się dopiero przy odczycie lub edycji pasującego pliku, więc w kroku 3 Claude ma ją w kontekście, a w sesji o czymś innym nie. Zepsuty JSON powoduje, że Claude Code pomija cały plik ustawień: znikają `permissions.allow` (polecenia zaczynają wymagać zgody) i hooki (strażnicy przestają istnieć), bez komunikatu o błędzie w trybie `-p`. `doctor` wykrywa to deterministycznie (`FAIL .claude/settings.json`, exit 1), dlatego jest w hooku `SessionStart` i będzie w CI.
+Reguła z `paths` ładuje się dopiero przy odczycie lub edycji pasującego pliku, więc w kroku 3 Claude ma ją w kontekście, a w sesji o czymś innym nie. Zepsuty JSON powoduje, że Claude Code pomija cały plik ustawień: znikają `permissions.allow` (polecenia zaczynają wymagać zgody) i hooki (strażnicy przestają istnieć), z komunikatem tylko na stderr w trybie `-p` (oraz w `/status` i `claude doctor`). `doctor` wykrywa to deterministycznie (`FAIL .claude/settings.json`, exit 1), dlatego jest w hooku `SessionStart` i będzie w CI.
 
 ## Pułapka
 
