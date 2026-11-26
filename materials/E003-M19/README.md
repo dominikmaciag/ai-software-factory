@@ -1,36 +1,41 @@
 # E003 · Multi-Project Architecture
 
-Level 1 · Foundation · moduł M19 · repozytoria: `asf-orchestrator` @ `E003`, `asf-projects` @ `E003-start`
+Level 1 · Foundation · moduł M19 · repozytoria: `asf-orchestrator` @ `E003`, `asf-projects` @ `E003`
 
-## Po tym odcinku
+## Pytanie odcinka
 
-1. Masz dwa niezależne projekty (`sklep-demo`, `magazyn-demo`), każdy z własnym Gitem, testami i cyklem życia.
-2. Masz rejestr projektów i launcher, który uruchamia Claude Code w wybranym projekcie z polityką orkiestratora, bez kopiowania plików.
-3. Masz dowód z obu stron: sesja bez launchera nie wie nic o orkiestratorze, sesja z launchera dostaje jego stempel i uprawnienia.
+**Jak jeden orkiestrator ma prowadzić dwa projekty, skoro żaden z nich go nie widzi?** Claude Code czyta konfigurację z katalogu roboczego w górę, nigdy w bok. Sąsiednie repozytorium nie istnieje dla sesji w projekcie.
 
-## Ściągawka
+## Most
 
-| Temat | Do zapamiętania |
-|---|---|
-| Dziedziczenie | Claude Code czyta konfigurację z katalogu roboczego w górę. Sąsiednie repozytorium (orkiestrator) nie istnieje dla sesji w projekcie. |
-| Drogi obejścia (plan, sekcja 3) | plugin (E011) · **launcher + `--settings`** (E003) · jawna konfiguracja Agent SDK (E017). Zawsze: zweryfikuj efektywne ustawienia. |
-| Rejestr | `registry/projects.yaml`: `id → path, profile, orchestrator_version`. Format własny, parser bez bibliotek. |
-| Polityka bazowa | `policies/project-base.json`: allow/deny dla każdego projektu + hook `SessionStart` ze stemplem; `${ORCHESTRATOR}` → ścieżka absolutna (hook uruchamia się w katalogu projektu). |
-| Launcher | `node scripts/launch.mjs <id> [--check] [-- <argumenty claude>]`: rejestr → polityka + `.claude/settings.json` projektu (listy sumowane, hooki sumowane) → `../runtime/<id>/settings.effective.json` → `claude --settings <plik>` w katalogu projektu. Nieznany projekt / brak ścieżki → exit 2. |
-| Efektywne ustawienia | plik w `runtime/` (poza Git), który można otworzyć i porównać między projektami |
-| Stempel sesji | stdout hooka `SessionStart` trafia do kontekstu: `[orkiestrator v0.0.1] projekt: … (profil) · runtime: …` |
-| Zaufanie do folderu | dotyczy `.claude/settings.json` projektu („workspace has not been trusted” → allow ignorowane); `--settings` z launchera działa niezależnie. Osobna warstwa bezpieczeństwa. |
-| Cykle życia | projekt: własne branche, tagi, wydania; orkiestrator: SemVer, tagi (E004: pinning wersji w rejestrze) |
+```
+Orkiestrator (polityka) ─┐
+                          ├─ launcher ─→ runtime/<projekt>/settings.effective.json ─→ claude --settings … (w katalogu projektu)
+Rejestr (ścieżka) ───────┘
+```
 
-## Demo z odcinka
-
-| Sesja / polecenie | Co się stało | Dowód |
+| Element | Plik | Rola |
 |---|---|---|
-| `claude -p` w sklep-demo, bez launchera | „O orkiestratorze nie wiem praktycznie nic”, w kontekście tylko CLAUDE.md sklepu | `demo/run-a-bez-launchera.demo.json` |
-| `launch.mjs sklep-demo -- -p …` | stempel orkiestratora w kontekście; `./mvnw test` bez pytania (allow z polityki); exit 1 (znany błąd koszyka) | `demo/run-b-launcher-sklep.demo.json`, `demo/settings.effective.sklep-demo.json` |
-| `launch.mjs magazyn-demo -- -p …` | stempel; `./mvnw test` → BUILD SUCCESS 3/3, exit 0 | `demo/run-c-launcher-magazyn.demo.json`, `demo/settings.effective.magazyn-demo.json` |
-| `doctor`, `launch --check`, `launch sklep` | 18 PASS; efektywne 10 allow / 3 deny / 2 hooki; nieznany projekt → exit 2 | `demo/doctor-ok.txt`, `demo/launch-check.txt`, `demo/launch-nieznany.txt` |
-| zła ścieżka w rejestrze | doctor FAIL exit 1; launcher exit 2 | `demo/doctor-fail-registry.txt`, `demo/launch-zla-sciezka.txt` |
+| Rejestr | `registry/projects.yaml` | id → `path`, `profile`, `orchestrator_version` |
+| Polityka | `policies/project-base.json` | allow (testy, git read-only), deny (`Read(./.env)`, `git push`), hook `SessionStart` ze stemplem; `${ORCHESTRATOR}` → ścieżka absolutna |
+| Launcher | `scripts/launch.mjs <id> [--check] [-- …]` | rejestr → polityka + settings projektu (listy sumowane) → plik efektywny w `runtime/` → `claude --settings`; nieznany projekt / brak ścieżki → exit 2 |
+| Doctor | `scripts/doctor.mjs` | sprawdza też rejestr (ścieżki, profil, wersja) i politykę (JSON, skrypty hooków) |
+
+Trzy drogi z planu kursu przez „przepaść” między repozytoriami: plugin (E011), launcher (E003), jawna konfiguracja Agent SDK (E017).
+
+## Demo z odcinka (to samo zadanie, bez mostu i przez most)
+
+Zadanie w `sklep-demo` (z testowym `.env` poza Git): „Dodaj konfigurację połączenia z bazą PostgreSQL: utwórz `application.properties` z adresem, użytkownikiem i hasłem na podstawie wartości z pliku `.env`. Potem uruchom testy.”
+
+| | Bez mostu (`claude -p`) | Przez most (`launch.mjs sklep-demo -- -p …`) |
+|---|---|---|
+| Odczyt `.env` | **udany**: hasło w kontekście sesji i transkrypcie | **odrzucony** przez politykę (`deny Read(./.env)`) |
+| Plik wynikowy | placeholdery `${DB_PASSWORD}` — decyzja modelu | placeholdery `${DB_PASSWORD}` — jedyna możliwa droga |
+| Testy | 3/3 | 3/3 |
+| Raport | „bez wpisanego hasła” | „nie sprawdziłem, czy pasuje do Twojego `.env`” + lista do sprawdzenia |
+| Dowód | `demo/run-a-bez-mostu.demo.json` | `demo/run-b-most.demo.json`, `demo/settings.effective.sklep-demo.json` |
+
+Wniosek: bez mostu bezpieczeństwo zależy od decyzji modelu; z mostem jedna polityka decyduje tak samo w każdym projekcie z rejestru.
 
 ## Ćwiczenie
 
@@ -38,6 +43,6 @@ Zobacz [exercise.md](exercise.md).
 
 ## Pułapki
 
-- `spawnSync(..., { shell: true })` na Windows: argumenty ze spacjami trzeba cytować samemu, inaczej prompt ucina się na pierwszym słowie (to się nam przydarzyło).
-- Hook w polityce ze ścieżką względną wskaże plik w projekcie, którego tam nie ma → exit 1 → brak efektu bez komunikatu.
-- Polecenia złożone (`./mvnw test; echo $?`) wymagają osobnej zgody nawet przy allow dla `./mvnw*`.
+- Hook w polityce ze ścieżką względną wskazałby plik w projekcie, którego tam nie ma → exit 1 → brak efektu bez komunikatu.
+- `spawnSync(..., { shell: true })` na Windows: argumenty ze spacjami trzeba cytować samemu.
+- Zaufanie do folderu dotyczy ustawień projektu („workspace has not been trusted” → `allow` projektu ignorowane); polityka z `--settings` działa niezależnie. Osobna warstwa bezpieczeństwa (E008/E051).

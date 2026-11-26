@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "allow": ["Bash(./mvnw*)", "Bash(mvnw*)", "Read", "Glob", "Grep"]
+  }
+}

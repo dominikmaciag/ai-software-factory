@@ -1,4 +1,5 @@
 {
+  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003). Launcher laczy ja z ustawieniami projektu i zapisuje efektywny plik w ../runtime/<projekt>/. ${ORCHESTRATOR} jest zastepowane sciezka absolutna.",
   "permissions": {
     "allow": [
       "Bash(./mvnw*)",
@@ -20,10 +21,7 @@
     "SessionStart": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "node \"C:/D/KURS/workspace/orchestrator/.claude/hooks/stempel-sesji.mjs\""
-          }
+          { "type": "command", "command": "node \"${ORCHESTRATOR}/.claude/hooks/stempel-sesji.mjs\"" }
         ]
       }
     ]

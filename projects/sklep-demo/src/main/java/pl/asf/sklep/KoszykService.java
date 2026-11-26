@@ -16,7 +16,7 @@ public class KoszykService {
 	public BigDecimal sumaKoszyka(List<Pozycja> pozycje) {
 		BigDecimal suma = BigDecimal.ZERO;
 		for (Pozycja p : pozycje) {
-			suma = suma.add(p.cena());
+			suma = suma.add(p.cena().multiply(BigDecimal.valueOf(p.ilosc())));
 		}
 		return suma.setScale(2, RoundingMode.HALF_UP);
 	}

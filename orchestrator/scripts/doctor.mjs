@@ -1,4 +1,4 @@
-// doctor.mjs - walidacja konfiguracji repozytorium orkiestratora (E002: wersja minimalna, rozbudowa w E063).
+// doctor.mjs - walidacja konfiguracji repozytorium orkiestratora (E002: wersja minimalna, E003: rejestr i polityka, rozbudowa w E063).
 // Uzycie: node scripts/doctor.mjs [--kontekst]
 //   bez flag     pelny raport, exit 1 gdy sa blokery
 //   --kontekst   jedna linia dla hooka SessionStart (trafia do kontekstu sesji), zawsze exit 0
@@ -15,12 +15,14 @@ const warn = (nazwa, info) => wyniki.push({ nazwa, status: 'WARN', info });
 const fail = (nazwa, info) => wyniki.push({ nazwa, status: 'FAIL', info });
 const p = (...s) => path.join(root, ...s);
 const czytaj = (f) => readFileSync(p(f), 'utf8');
+const sprawdzSkladnie = (skrypt) => spawnSync(process.execPath, ['--check', p(skrypt)], { encoding: 'utf8' }).status === 0;
 
 // 1. VERSION: SemVer
+let wersja = null;
 if (!existsSync(p('VERSION'))) fail('VERSION', 'brak pliku');
 else {
-  const v = czytaj('VERSION').trim();
-  /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(v) ? ok('VERSION', v) : fail('VERSION', `nie jest SemVer: "${v}"`);
+  wersja = czytaj('VERSION').trim();
+  /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(wersja) ? ok('VERSION', wersja) : fail('VERSION', `nie jest SemVer: "${wersja}"`);
 }
 
 // 2. CLAUDE.md: istnieje, <= 200 linii, importy @plik wskazuja na istniejace pliki
@@ -50,8 +52,7 @@ if (settings?.hooks) {
       const skrypt = m[1].replace(/^\$CLAUDE_PROJECT_DIR\//, '');
       if (m[1].includes('$CLAUDE_PROJECT_DIR')) warn(`hook ${zdarzenie}`, '$CLAUDE_PROJECT_DIR nie jest rozwijany na Windows; uzyj sciezki wzglednej');
       if (!existsSync(p(skrypt))) { fail(`hook ${zdarzenie}`, `brak skryptu ${skrypt}`); continue; }
-      const r = spawnSync(process.execPath, ['--check', p(skrypt)], { encoding: 'utf8' });
-      r.status === 0 ? ok(`hook ${zdarzenie}`, skrypt) : fail(`hook ${zdarzenie}`, `${skrypt}: blad skladni -> hook zakonczy sie exit 1 i NIE zablokuje`);
+      sprawdzSkladnie(skrypt) ? ok(`hook ${zdarzenie}`, skrypt) : fail(`hook ${zdarzenie}`, `${skrypt}: blad skladni -> hook zakonczy sie exit 1 i NIE zablokuje`);
     }
   }
 }
@@ -61,9 +62,9 @@ const rulesDir = p('.claude', 'rules');
 if (existsSync(rulesDir)) {
   for (const f of readdirSync(rulesDir).filter((x) => x.endsWith('.md'))) {
     const tresc = czytaj(`.claude/rules/${f}`);
-    const fm = /^---\n([\s\S]*?)\n---/.exec(tresc);
+    const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(tresc);
     if (!fm) { ok(`rule ${f}`, 'zawsze ladowana'); continue; }
-    const paths = [...fm[1].matchAll(/^\s*-\s*"?([^"\n]+)"?\s*$/gm)].map((m) => m[1].trim());
+    const paths = [...fm[1].matchAll(/^\s*-\s*"?([^"\r\n]+)"?\s*$/gm)].map((m) => m[1].trim());
     if (!/^paths:/m.test(fm[1])) warn(`rule ${f}`, 'frontmatter bez paths');
     else if (!paths.length) fail(`rule ${f}`, 'paths jest puste');
     else ok(`rule ${f}`, `paths: ${paths.join(', ')}`);
@@ -82,8 +83,42 @@ if (existsSync(p('.gitignore'))) {
 } else fail('.gitignore', 'brak pliku');
 
 // 7. katalogi zadeklarowane w CLAUDE.md istnieja
-for (const d of ['.claude/hooks', '.claude/rules', 'scripts', 'registry', 'docs/decisions']) {
+for (const d of ['.claude/hooks', '.claude/rules', 'scripts', 'registry', 'docs/decisions', 'policies']) {
   existsSync(p(d)) && statSync(p(d)).isDirectory() ? ok(`katalog ${d}`) : fail(`katalog ${d}`, 'brak');
+}
+
+// 8. rejestr projektow (E003): kazdy wpis ma istniejaca sciezke, profil i wersje orkiestratora
+if (existsSync(p('registry', 'projects.yaml'))) {
+  let biezacy = null;
+  const wpisy = {};
+  for (const linia of czytaj('registry/projects.yaml').split(/\r?\n/)) {
+    const m2 = /^  ([\w-]+):\s*$/.exec(linia);
+    const m4 = /^    ([\w_]+):\s*'?([^'#]+?)'?\s*(#.*)?$/.exec(linia);
+    if (m2) { biezacy = m2[1]; wpisy[biezacy] = {}; }
+    else if (m4 && biezacy) wpisy[biezacy][m4[1]] = m4[2].trim();
+  }
+  if (!Object.keys(wpisy).length) warn('registry', 'brak projektow');
+  for (const [id, w] of Object.entries(wpisy)) {
+    if (!w.path || !existsSync(p(w.path))) { fail(`registry ${id}`, `sciezka nie istnieje: ${w.path}`); continue; }
+    if (!w.profile) warn(`registry ${id}`, 'brak profilu');
+    if (w.orchestrator_version && wersja && w.orchestrator_version !== wersja) warn(`registry ${id}`, `przypiety do ${w.orchestrator_version}, biezacy ${wersja}`);
+    else ok(`registry ${id}`, `${w.path} · ${w.profile ?? '?'} · v${w.orchestrator_version ?? '?'}`);
+  }
+}
+
+// 9. polityka bazowa projektow: poprawny JSON, hooki wskazuja na istniejace skrypty w orkiestratorze
+if (existsSync(p('policies', 'project-base.json'))) {
+  try {
+    const pol = JSON.parse(czytaj('policies/project-base.json'));
+    let hooki = 0;
+    for (const grupy of Object.values(pol.hooks ?? {})) for (const g of grupy) for (const h of g.hooks ?? []) {
+      hooki++;
+      const m = /node\s+"?\$\{ORCHESTRATOR\}\/([^\s"]+\.mjs)"?/.exec(h.command ?? '');
+      if (m && !existsSync(p(m[1]))) fail('policies/project-base.json', `brak skryptu ${m[1]}`);
+      else if (m && !sprawdzSkladnie(m[1])) fail('policies/project-base.json', `${m[1]}: blad skladni`);
+    }
+    ok('policies/project-base.json', `${(pol.permissions?.allow ?? []).length} allow · ${(pol.permissions?.deny ?? []).length} deny · ${hooki} hook`);
+  } catch (e) { fail('policies/project-base.json', `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
 }
 
 const fails = wyniki.filter((w) => w.status === 'FAIL');

@@ -8,11 +8,13 @@ Niezależny produkt (osobne repozytorium, SemVer w `VERSION`), który prowadzi z
 - Status PASS bez dowodu (wynik polecenia, exit code, SHA) nie istnieje.
 - Brak dostępu lub brak dowodu oznacza blokadę, nie domniemany sukces.
 
-## Struktura (stan po E002)
+## Struktura (stan po E003)
 
 - `.claude/` — natywne elementy Claude Code: `settings.json`, `rules/`, `hooks/`, `agents/`, `skills/`.
 - `scripts/doctor.mjs` — walidacja konfiguracji repozytorium (`node scripts/doctor.mjs`), exit 1 przy blokerach.
-- `registry/` — rejestr projektów (wypełniany od E003).
+- `registry/projects.yaml` — rejestr projektów: identyfikator, ścieżka, profil, przypięta wersja orkiestratora.
+- `policies/project-base.json` — polityka bazowa dla sesji w projektach (uprawnienia, hook stempla); `${ORCHESTRATOR}` = ścieżka orkiestratora.
+- `scripts/launch.mjs <projekt>` — uruchamia Claude Code w projekcie z efektywnymi ustawieniami (polityka + ustawienia projektu) zapisanymi w `../runtime/<projekt>/`.
 - `docs/decisions/` — rejestr decyzji architektonicznych (ADR).
 
 Katalogi spoza `.claude/` są naszą konwencją, nie mechanizmem Claude Code. Nowy katalog powstaje dopiero wtedy, gdy odcinek go używa.

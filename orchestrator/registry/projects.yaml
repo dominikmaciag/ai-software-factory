@@ -1,2 +1,10 @@
-# Rejestr projektow (E003)
-projects: {}
+# Rejestr projektow orkiestratora (wlasny format, E003). Sciezki wzgledem katalogu orkiestratora.
+projects:
+  sklep-demo:
+    path: ../projects/sklep-demo
+    profile: java-spring
+    orchestrator_version: '0.0.1'
+  magazyn-demo:
+    path: ../projects/magazyn-demo
+    profile: java-spring
+    orchestrator_version: '0.0.1'

@@ -2,7 +2,7 @@
 
 Orkiestrator budowany w kursie **AI Software Factory**: niezależnie wersjonowana platforma zarządzająca zespołem agentów Claude Code, wieloma repozytoriami i cyklem SDLC.
 
-## Stan: E002 — szkielet repozytorium
+## Stan: E003 — wiele projektów z jednego orkiestratora
 
 ```
 orchestrator/
@@ -15,8 +15,10 @@ orchestrator/
 │   ├── rules/             dowody.md (zawsze), skrypty.md (paths: scripts/**, .claude/hooks/**)
 │   ├── hooks/             chron-wersje.mjs (PreToolUse, exit 2)
 │   ├── agents/ · skills/  puste do E006 / E007
-├── scripts/doctor.mjs     walidacja konfiguracji
-├── registry/              rejestr projektow (E003)
+├── scripts/doctor.mjs     walidacja konfiguracji (rowniez rejestr i polityka)
+├── scripts/launch.mjs     uruchamia Claude Code w projekcie z rejestru z polityka orkiestratora
+├── policies/project-base.json  polityka bazowa sesji projektowych
+├── registry/projects.yaml rejestr projektow (sklep-demo, magazyn-demo)
 └── docs/decisions/        ADR
 ```
 
@@ -25,4 +27,6 @@ orchestrator/
 ```powershell
 node scripts/doctor.mjs            # raport, exit 1 przy blokerach
 node scripts/doctor.mjs --kontekst # jedna linia (uzywana przez hook SessionStart)
+node scripts/launch.mjs sklep-demo --check          # efektywne ustawienia bez uruchamiania
+node scripts/launch.mjs magazyn-demo -- -p "..."   # sesja Claude w projekcie z polityka orkiestratora
 ```
