@@ -1,0 +1,19 @@
+diff --git a/scripts/doctor.mjs b/scripts/doctor.mjs
+index 1f3d8fc..2ba434a 100644
+--- a/scripts/doctor.mjs
++++ b/scripts/doctor.mjs
+@@ -86,6 +86,14 @@ for (const d of ['.claude/hooks', '.claude/rules', 'scripts', 'registry', 'docs/
+   existsSync(p(d)) && statSync(p(d)).isDirectory() ? ok(`katalog ${d}`) : fail(`katalog ${d}`, 'brak');
+ }
+ 
++// 8. README.md: istnieje; koncowy znak nowej linii nie jest liczony jako dodatkowa linia
++if (!existsSync(p('README.md'))) fail('README.md', 'brak pliku');
++else {
++  const linie = czytaj('README.md').split('\n');
++  if (linie.at(-1) === '') linie.pop();
++  ok('README.md', `${linie.length} linii`);
++}
++
+ const fails = wyniki.filter((w) => w.status === 'FAIL');
+ const warns = wyniki.filter((w) => w.status === 'WARN');
+ if (kontekst) {

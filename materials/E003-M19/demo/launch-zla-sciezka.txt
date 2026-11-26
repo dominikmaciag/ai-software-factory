@@ -1,0 +1,2 @@
+launch: sciezka projektu "magazyn-demo" nie istnieje: C:\D\KURS\workspace\projects\magazyn
+exit: 2

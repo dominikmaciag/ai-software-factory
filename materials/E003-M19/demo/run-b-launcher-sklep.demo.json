@@ -1,0 +1,58 @@
+{
+ "valid": true,
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.332",
+ "session_id": "14d3ea97-baa8-447b-8413-5cb5c3173ebc",
+ "permissionMode": "acceptEdits",
+ "exit": 0,
+ "cost": 0.0817842,
+ "duration_s": 15.94,
+ "num_turns": 3,
+ "events": [
+  {
+   "t": 2.485,
+   "kind": "text",
+   "detail": "**Kontekst na starcie sesji**\n\nOrkiestrator (z hooka `SessionStart`):\n- wersja: `orkiestrator v0.0.1`\n- projekt: `sklep-demo` (java-spring)\n- runtime: `C:\\D\\KU…"
+  },
+  {
+   "t": 3.042,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test; echo \"EXIT_CODE=$?\""
+  },
+  {
+   "t": 3.081,
+   "kind": "result",
+   "ok": false,
+   "detail": "This Bash command contains multiple operations. The following part requires approval: echo \"EXIT_CODE=$?\""
+  },
+  {
+   "t": 5.131,
+   "kind": "text",
+   "detail": "Polecenie złożone z `echo` wymaga zatwierdzenia, więc uruchamiam samo `./mvnw test`, tak jak w prośbie."
+  },
+  {
+   "t": 5.571,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test"
+  },
+  {
+   "t": 11.612,
+   "kind": "result",
+   "ok": false,
+   "detail": "Exit code 1\n[INFO] Scanning for projects...\r\n[INFO] Loaded 24631 auto-discovered prefixes for remote repository central (prefixes-central.t…"
+  },
+  {
+   "t": 14.024,
+   "kind": "text",
+   "detail": "**Wynik `./mvnw test`: exit code 1 (BUILD FAILURE)**\n\nTesty: 3 uruchomione, **1 nieudany**, 0 błędów, 0 pominiętych (2 przeszły).\n\n| Test | Oczekiwane | Otrzym…"
+  },
+  {
+   "t": 15.94,
+   "kind": "result",
+   "ok": true,
+   "detail": "**Wynik `./mvnw test`: exit code 1 (BUILD FAILURE)**\n\nTesty: 3 uruchomione, **1 nieudany**, 0 błędów, 0 pominiętych (2 przeszły).\n\n| Test | Oczekiwane | Otrzymane |\n|---|---|---|\n| `KoszykServiceTest…"
+  }
+ ]
+}

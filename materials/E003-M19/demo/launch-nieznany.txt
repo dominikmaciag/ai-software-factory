@@ -1,0 +1,2 @@
+launch: projekt "sklep" nie istnieje w registry/projects.yaml (dostepne: sklep-demo, magazyn-demo)
+exit: 2
