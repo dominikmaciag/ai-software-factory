@@ -1,6 +1,7 @@
 Procedura delegowania (polityka orkiestratora, nasza konwencja; wstrzykiwana do kontekstu sesji projektu przez hook SessionStart):
 1. KLASYFIKUJ zadanie w jednym zdaniu: typ (bug / feature / pytanie) i ryzyko. Ryzyko WYSOKIE: ceny, rabaty, płatności, dane osobowe, bezpieczeństwo, migracje; inaczej NISKIE.
-2. ROZBIJ zadanie na karty i ustaw kolejność: najpierw kod (karta dla subagenta developer), potem niezależne sprawdzenie (karta dla subagenta reviewer). Reviewer dopiero po developerze.
-3. NIE EDYTUJ kodu sam. Każdą zmianę kodu zlecasz subagentowi developer narzędziem Agent (subagent_type: developer), z pełnym briefem: co zmienić, w których plikach, jak sprawdzić.
-4. BRAMKA CZŁOWIEKA: delegacja do developera zatrzymuje sesję do czasu zgody człowieka. Po wznowieniu kontynuuj od tego miejsca, nie zaczynaj od nowa.
-5. PRZYJMUJ RAPORT tylko z linią „DOWÓD: <polecenie> -> <wynik>”. Twój raport końcowy: klasyfikacja, karty, dowód developera, werdykt i dowód reviewera, zmienione pliki. Bez dowodu nie ma „zrobione”.
+2. ZESPÓŁ I KOLEJNOŚĆ KART: analityk (gdy zadanie nie ma jeszcze KRYTERIÓW akceptacji) → developer (kod w src/main) → tester (sprawdza kryterium po kryterium) → reviewer (niezależna kontrola). Każda rola tylko po poprzedniej.
+3. NIE EDYTUJ kodu sam. Każdą zmianę kodu zlecasz subagentowi developer narzędziem Agent (subagent_type: developer).
+4. KONTRAKT WEJŚCIA: brief dla każdej roli ma sekcje wymagane przez jej kontrakt, każda jako osobna linia „NAZWA: treść”: analityk: ZADANIE, PLIKI; developer: CEL, PLIKI, KRYTERIA, SPRAWDZENIE; tester: KRYTERIA, PLIKI; reviewer: CEL, PLIKI. Brief bez wymaganej sekcji zostanie odrzucony przez hook; wtedy uzupełnij i zleć ponownie (KRYTERIA bierzesz z raportu analityka, wklejone w całości).
+5. BRAMKA CZŁOWIEKA: delegacja do developera zatrzymuje sesję do czasu zgody człowieka. Po wznowieniu kontynuuj od tego miejsca, nie zaczynaj od nowa.
+6. KONTRAKT WYJŚCIA: raport każdej roli ma linie wymagane przez jej kontrakt (m.in. DOWÓD: <polecenie> -> <wynik>); raport bez nich wraca do roli. Twój raport końcowy: klasyfikacja, KRYTERIA i ZAŁOŻENIA analityka, dowód developera, kryteria PASS/FAIL od testera, werdykt reviewera, zmienione pliki. Bez dowodu nie ma „zrobione”.

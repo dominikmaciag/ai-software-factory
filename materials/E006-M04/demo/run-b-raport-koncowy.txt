@@ -1,0 +1,42 @@
+Zmiana wdrożona i przeszła przegląd, ale próg 50 zł jest potwierdzony tylko lekturą kodu, nie wykonaniem — żaden test go nie pokrywa.
+
+**Klasyfikacja:** feature, ryzyko WYSOKIE (rabaty/ceny).
+
+**Zmienione pliki:** tylko `src/main/java/pl/asf/sklep/KoszykService.java` (niezacommitowane). Doszła stała `PROG_MINIMALNEJ_SUMY_RABATU = 50.00` i warunek w `zastosujRabat`: dla sumy poniżej 50,00 metoda zwraca sumę bez rabatu. `src/test/` nietknięte.
+
+**Dowód developera:** `./mvnw test` -> Tests run: 3, Failures: 0, Errors: 0, BUILD SUCCESS.
+
+**Kryteria (tester):**
+
+| # | Kryterium | Wynik |
+|---|---|---|
+| 1 | 200,00 + START10 -> 180,00 | PASS (test) |
+| 2 | 200 + nieznany kod -> 200,00 | PASS (test) |
+| 3 | 50,00 + START10 -> 45,00 | PASS z kodu, niewykonane |
+| 4 | 50 + ZIMA15 -> 42,50 | PASS z kodu, niewykonane |
+| 5 | 50,01 + START10 -> 45,01 | PASS z kodu, niewykonane |
+| 6 | 49,99 + START10 -> 49,99 | PASS z kodu, niewykonane |
+| 7 | 49,99 + LATO20 -> 49,99; 50,00 + LATO20 -> 40,00 | PASS z kodu, niewykonane |
+| 8 | 0,00 + START10 -> 0,00 | PASS z kodu, niewykonane |
+| 9 | -10,00 + START10 -> -10,00, bez wyjątku | PASS z kodu, niewykonane |
+| 10 | 49,995 + START10 -> 50,00 | PASS z kodu, niewykonane |
+| 11 | `start10` i ` START10` -> 200,00 | PASS z kodu, niewykonane |
+| 12 | kod `null` -> NullPointerException | PASS z kodu, niewykonane |
+| 13 | suma `null` -> NullPointerException | PASS z kodu, niewykonane |
+| 14 | `kosztDostawy` bez zmian (199,99 -> 14,99; 200,00 -> 0,00) | PASS z kodu, niewykonane |
+| 15 | próg jako nazwana stała, `compareTo` | PASS (przegląd kodu) |
+| 16 | wszystkie testy przechodzą | PASS (3/3) |
+
+Wykonanie kryteriów 3–14 w `jshell` zablokowały uprawnienia — testerowi, reviewerowi i mnie.
+
+**Werdykt reviewera:** OK, z uwagami:
+- **Brak testów progu:** oba istniejące testy rabatu używają sumy 200, więc usunięcie warunku albo zamiana `<` na `<=` przeszłaby niezauważona.
+- **Skok ceny na progu:** 49,99 zł z START10 kosztuje 49,99, a 50,00 zł kosztuje 45,00. To skutek samego wymagania, nie błąd implementacji.
+
+**Założenia analityka do potwierdzenia:**
+- Koszyk za dokładnie 50,00 zł dostaje rabat (próg włączny).
+- Próg liczony od sumy przed rabatem i bez kosztu dostawy.
+- Poniżej progu kod jest po cichu ignorowany, tak jak nieznany kod — bez wyjątku i bez komunikatu.
+- Kod `null` nadal rzuca NullPointerException, także poniżej progu.
+
+**Do zrobienia po Twojej stronie:** dopisz testy dla kryteriów 3–14 w `KoszykServiceTest` (co najmniej 49,99 / 50,00 / 50,01 dla każdego kodu). Do tego czasu nie uznawałbym zadania za „zrobione porządnie”.

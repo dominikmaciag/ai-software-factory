@@ -3,6 +3,10 @@
 
 
 
+
+## [0.4.0] - 2026-11-26
+- E006: kontrakty rol (kontrakty/<rola>.json, hooki kontrakt-wejscia/kontrakt-wyjscia), zespol minimalny: analityk (haiku) -> developer -> tester -> reviewer
+
 ## [0.3.0] - 2026-11-26
 - E005: delegowanie - subagenci developer i reviewer (--agents), hooki: glowny-nie-edytuje, bramka-czlowieka (defer), dowod-w-raporcie (SubagentStop), procedura delegowania przez stempel sesji
 

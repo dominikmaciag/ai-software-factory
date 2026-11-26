@@ -29,6 +29,7 @@ ai-software-factory/
 | E003 | Jeden orkiestrator, wiele repozytoriów: rejestr, launcher i --settings | [materials/E003-M19](materials/E003-M19/README.md) | `E003` |
 | E004 | Numer wersji jak w pom.xml: orkiestrator z wersją, projekt wybiera, kiedy ją podnieść | [materials/E004-M23](materials/E004-M23/README.md) | `E004` (wydania `v0.1.0`, `v0.2.0`) |
 | E005 | Główny orkiestrator: tech lead z tablicą, który deleguje, pyta człowieka i żąda dowodu | [materials/E005-M03](materials/E005-M03/README.md) | `E005` (wydanie `v0.3.0`) |
+| E006 | Rola to kontrakt: zespół subagentów jak mikroserwisy, kontrakty wejścia/wyjścia egzekwowane hookami | [materials/E006-M04](materials/E006-M04/README.md) | `E006` (wydanie `v0.4.0`) |
 
 Linki do odcinków na YouTube są w README każdego odcinka po publikacji.
 

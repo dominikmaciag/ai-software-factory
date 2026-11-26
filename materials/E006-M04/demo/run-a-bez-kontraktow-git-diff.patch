@@ -1,0 +1,22 @@
+diff --git a/src/main/java/pl/asf/sklep/KoszykService.java b/src/main/java/pl/asf/sklep/KoszykService.java
+index 5a00f60..751a29f 100644
+--- a/src/main/java/pl/asf/sklep/KoszykService.java
++++ b/src/main/java/pl/asf/sklep/KoszykService.java
+@@ -16,6 +16,7 @@ public class KoszykService {
+ 
+ 	private static final BigDecimal PROG_DARMOWEJ_DOSTAWY = new BigDecimal("200.00");
+ 	private static final BigDecimal KOSZT_DOSTAWY = new BigDecimal("14.99");
++	private static final BigDecimal MINIMALNA_SUMA_DLA_RABATU = new BigDecimal("50.00");
+ 
+ 	public BigDecimal sumaKoszyka(List<Pozycja> pozycje) {
+ 		BigDecimal suma = BigDecimal.ZERO;
+@@ -26,6 +27,9 @@ public class KoszykService {
+ 	}
+ 
+ 	public BigDecimal zastosujRabat(BigDecimal suma, String kod) {
++		if (suma.compareTo(MINIMALNA_SUMA_DLA_RABATU) < 0) {
++			return suma.setScale(2, RoundingMode.HALF_UP);
++		}
+ 		BigDecimal procent = KODY_RABATOWE.getOrDefault(kod, BigDecimal.ZERO);
+ 		return suma.multiply(BigDecimal.ONE.subtract(procent)).setScale(2, RoundingMode.HALF_UP);
+ 	}

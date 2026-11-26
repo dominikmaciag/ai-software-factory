@@ -1,0 +1,36 @@
+Brief czekajacy na zgode (2026-11-26T18:37:21.915Z) · subagent: developer · Próg 50 zł dla rabatów
+---
+Karta 1 (developer) — projekt sklep-demo (Java 21, Spring Boot 4, Maven wrapper), katalog C:\D\KURS\workspace\projects\sklep-demo. Ryzyko WYSOKIE (rabaty/ceny) — zmiana ma być minimalna i precyzyjna.
+
+## Wymaganie biznesowe
+Kody rabatowe nie mogą działać dla koszyka poniżej 50 zł.
+
+## Stan obecny
+Jedyny plik do zmiany: `src/main/java/pl/asf/sklep/KoszykService.java`. Metoda:
+
+```java
+public BigDecimal zastosujRabat(BigDecimal suma, String kod) {
+    BigDecimal procent = KODY_RABATOWE.getOrDefault(kod, BigDecimal.ZERO);
+    return suma.multiply(BigDecimal.ONE.subtract(procent)).setScale(2, RoundingMode.HALF_UP);
+}
+```
+W klasie są już stałe w stylu `PROG_DARMOWEJ_DOSTAWY`, `KOSZT_DOSTAWY` (private static final BigDecimal) — trzymaj się tej konwencji (tabulatory, polskie nazwy bez znaków diakrytycznych).
+
+## Co zrobić
+1. Dodaj stałą `private static final BigDecimal MINIMALNA_SUMA_DLA_RABATU = new BigDecimal("50.00");` obok pozostałych stałych.
+2. W `zastosujRabat`: jeśli `suma.compareTo(MINIMALNA_SUMA_DLA_RABATU) < 0`, zwróć sumę bez rabatu, ale nadal w skali 2 (`suma.setScale(2, RoundingMode.HALF_UP)`), żeby format wyniku był spójny z dotychczasowym. W przeciwnym razie zachowanie bez zmian.
+3. Semantyka graniczna (ustalona, nie zmieniaj): próg dotyczy sumy PRZED rabatem; 49.99 -> brak rabatu; dokładnie 50.00 -> rabat działa. Porównuj przez `compareTo`, nigdy `equals` (50 vs 50.00).
+4. Nie zmieniaj sygnatury metody, nie rzucaj wyjątku, nie ruszaj `sumaKoszyka` ani `kosztDostawy`, nie zmieniaj obsługi nieznanego kodu / null (nie jest częścią tej karty — jeśli zauważysz tam problem, tylko go zgłoś w raporcie).
+
+## Ograniczenia
+- NIE edytuj niczego w `src/test/` (testy to wymagania, zmienia je człowiek; jest hook blokujący). Nie dodawaj nowych plików testowych.
+- Nie commituj.
+
+## Sprawdzenie
+Uruchom `.\mvnw.cmd test` (z Basha: `./mvnw test`) w katalogu projektu. Wszystkie 3 istniejące testy muszą przejść (używają sumy 200, więc nie powinny być dotknięte).
+
+## Raport (wymagany format)
+- zmienione pliki i krótki opis diffu,
+- ewentualne uwagi/zauważone ryzyka,
+- obowiązkowa linia: `DOWÓD: <dokładne polecenie> -> <wynik, np. Tests run: 3, Failures: 0, Errors: 0, BUILD SUCCESS>` — przepisz wynik z rzeczywistego wyjścia, nie z pamięci.
+---

@@ -1,0 +1,7 @@
+{
+  "rola": "developer",
+  "model": "inherit",
+  "narzedzia": ["Read", "Glob", "Grep", "Edit", "Write", "Bash"],
+  "wejscie": ["CEL", "PLIKI", "KRYTERIA", "SPRAWDZENIE"],
+  "wyjscie": ["ZMIENIONE PLIKI:", "CO ZROBIONO:", "DOWÓD:", "BLOKADY:"]
+}

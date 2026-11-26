@@ -1,0 +1,110 @@
+KRYTERIA:
+1. zastosujRabat(200.00, "START10") -> 180.00 (istniejący test rabatStart10..., ma dalej przechodzić)
+2. zastosujRabat(200, "XXX") -> 200.00 (istniejący test nieznanyKodRabatowy..., ma dalej przechodzić)
+3. zastosujRabat(50.00, "START10") -> 45.00 (granica włączona, NOWY test; dziś 45.00 też, więc test pilnuje, że próg nie wyłącza rabatu na granicy)
+4. zastosujRabat(50, "ZIMA15") -> 42.50 (porównanie compareTo, skala wejścia bez znaczenia; NOWY test)
+5. zastosujRabat(50.01, "START10") -> 45.01 (NOWY test; 50.01 × 0,90 = 45,009 -> HALF_UP)
+6. zastosujRabat(49.99, "START10") -> 49.99 (poniżej progu: brak rabatu; dziś zwraca 44.99, więc to realna zmiana; NOWY test)
+7. zastosujRabat(49.99, "LATO20") -> 49.99 i zastosujRabat(50.00, "LATO20") -> 40.00 (próg jednakowy dla wszystkich kodów; NOWY test)
+8. zastosujRabat(0.00, "START10") -> 0.00 (poniżej progu, NOWY test)
+9. zastosujRabat(-10.00, "START10") -> -10.00 (ujemna suma poniżej progu: bez rabatu, bez wyjątku; NOWY test)
+10. zastosujRabat(49.995, "START10") -> 50.00 (poniżej progu na surowej wartości, wynik zaokrąglony do 2 miejsc jak dla nieznanego kodu; NOWY test, patrz ZAŁOŻENIE 4)
+11. zastosujRabat(200, "start10") -> 200.00 oraz zastosujRabat(200, " START10") -> 200.00 (kody wrażliwe na wielkość liter i spacje, bez zmian; NOWY test)
+12. zastosujRabat(200, null) -> NullPointerException (bez zmian względem dzisiejszego kodu, NOWY test dokumentujący; patrz ZAŁOŻENIE 5)
+13. zastosujRabat(null, "START10") -> NullPointerException (bez zmian, NOWY test)
+14. kosztDostawy(199.99) -> 14.99 i kosztDostawy(200.00) -> 0.00 (bez zmian, próg dostawy nie zależy od progu rabatu; LUKA: brak testu w KoszykServiceTest)
+15. Próg rabatu jest stałą nazwaną (np. PROG_MINIMALNEJ_SUMY_RABATU = 50.00) obok PROG_DARMOWEJ_DOSTAWY, porównanie przez compareTo, nie equals ani magiczna liczba (kryterium przeglądu kodu)
+16. Po zmianie wszystkie testy w KoszykServiceTest przechodzą: `.\mvnw.cmd test` z zerem failures (kryterium końcowe)
+
+ZAŁOŻENIA:
+1. Granica włączna: rabat obowiązuje dla sumy >= 50,00 zł, nie ma rabatu dla < 50,00. Dosłowne "poniżej 50 zł" to potwierdza, a kosztDostawy używa tej samej konwencji >= (PROG_DARMOWEJ_DOSTAWY = 200.00). ZAŁOŻENIE (decyzja biznesowa, do potwierdzenia).
+2. Próg liczony od sumy przed rabatem i bez kosztu dostawy, czyli od wyniku sumaKoszyka. Sprawdzanie po rabacie byłoby niejednoznaczne (np. 52 zł po -15% = 44,20 zł). ZAŁOŻENIE.
+3. Próg sprawdzany wewnątrz zastosujRabat, nie u wywołującego, żeby każdy caller był objęty regułą. Dziś w src/ nie ma innych wywołań zastosujRabat ani kosztDostawy poza testami. Kolejność w przyszłym koszyku (sumaKoszyka -> zastosujRabat -> kosztDostawy) to osobna decyzja: czy dostawę liczyć od sumy po rabacie, czy przed. ZAŁOŻENIE: kosztDostawy nie zmieniamy.
+4. Suma poniżej progu zwracana jest bez zmian, zaokrąglona do 2 miejsc (jak dziś dla nieznanego kodu), więc zachowanie dla nieznanego kodu i poniżej progu jest identyczne, bez wyjątku. Porównanie na surowej wartości, nie po zaokrągleniu. Z sumaKoszyka wejście ma zawsze skalę 2, więc przypadek 49.995 nie wystąpi w potoku. ZAŁOŻENIE.
+5. null kod: dziś NullPointerException z Map.of (get(null)). Zostaje bez zmian, niezależnie od sumy. Traktowanie null jako "brak kodu" (suma bez zmian) to decyzja człowieka. ZAŁOŻENIE.
+6. null suma: dziś NullPointerException; zostaje. Brak walidacji wejścia poza zakresem. ZAŁOŻENIE.
+7. Kody są wrażliwe na wielkość liter i spacje (dziś tak), bez normalizacji. ZAŁOŻENIE.
+8. Ujemna suma nie jest walidowana wyjątkiem; poniżej progu zwraca wejście. ZAŁOŻENIE.
+9. Istniejące testy (rabatStart10, nieznanyKod, sumaKoszykaUwzglednia...) nie kolidują z nowym wymaganiem: 200 >= 50. Luka: brak testów dla kryteriów 3-16 poza dwoma istniejącymi; to zmieniają/dopisują ludzie, nie agent.
+10. Nie wykonano mvn test w tym zadaniu (analiza read-only).
+
+PLIKI: C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java (zmiana: próg w zastosujRabat, stała progu); C:\D\KURS\workspace\projects\sklep-demo\src\test\java\pl\asf\sklep\KoszykServiceTest.java (nowe testy z kryteriów 3-14, dopisuje człowiek, nie agent); C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\Pozycja.java (bez zmian, tylko wejście); C:\D\KURS\workspace\projects\sklep-demo\CLAUDE.md (reguła: testy opisują wymagania, nie zmieniamy ich w ramach naprawy kodu)
+
+-----
+
+```
+ZMIENIONE PLIKI: C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java
+CO ZROBIONO: Dodano stałą PROG_MINIMALNEJ_SUMY_RABATU = new BigDecimal("50.00") obok PROG_DARMOWEJ_DOSTAWY; zastosujRabat dla surowej sumy < progu (compareTo) zwraca sumę bez rabatu, zaokrągloną do 2 miejsc HALF_UP. Kryteria 3-13 nie mają testów w KoszykServiceTest — wynikają z kodu, nie zostały uruchomione.
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS (kod wyjścia nieodczytany wprost — polecenie z echo $? zablokowały uprawnienia; BUILD SUCCESS odpowiada exit 0)
+BLOKADY: Brak testów dla nowego progu (kryteria 3-13: granice 49.99/50.00/50.01, 49.995, 0, wartość ujemna, wielkość liter, null) — wymagają dopisania w src/test/ przez człowieka; przy ryzyku WYSOKIM zmiana jest potwierdzona tylko 3 istniejącymi testami (kryteria 1, 2, 16).
+```
+
+Diff zmiany:
+
+```diff
+@@ -15,6 +15,7 @@ public class KoszykService {
+ 	private static final BigDecimal PROG_DARMOWEJ_DOSTAWY = new BigDecimal("200.00");
++	private static final BigDecimal PROG_MINIMALNEJ_SUMY_RABATU = new BigDecimal("50.00");
+ 	private static final BigDecimal KOSZT_DOSTAWY = new BigDecimal("14.99");
+@@ -27,6 +28,9 @@ public class KoszykService {
+ 	public BigDecimal zastosujRabat(BigDecimal suma, String kod) {
+ 		BigDecimal procent = KODY_RABATOWE.getOrDefault(kod, BigDecimal.ZERO);
++		if (suma.compareTo(PROG_MINIMALNEJ_SUMY_RABATU) < 0) {
++			return suma.setScale(2, RoundingMode.HALF_UP);
++		}
+ 		return suma.multiply(BigDecimal.ONE.subtract(procent)).setScale(2, RoundingMode.HALF_UP);
+ 	}
+```
+
+Uwaga do kryteriów 12-13: sprawdzenie progu jest celowo po `getOrDefault`, więc `kod == null` rzuca NullPointerException także dla sumy poniżej progu (`Map.of` nie przyjmuje klucza null), a `suma == null` rzuca go na `compareTo`.
+
+-----
+
+```
+KRYTERIA:
+1. zastosujRabat(200.00, "START10") -> 180.00 -> PASS (test rabatStart10ObnizaSumeODziesiecProcent przechodzi; test podaje "200", nie "200.00", ale skala wejścia nie wpływa na compareTo)
+2. zastosujRabat(200, "XXX") -> 200.00 -> PASS (test nieznanyKodRabatowyNieZmieniaSumy przechodzi)
+3. zastosujRabat(50.00, "START10") -> 45.00 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: compareTo = 0, warunek "< 0" fałszywy, 50.00 * 0.90 = 45.0000 -> 45.00
+4. zastosujRabat(50, "ZIMA15") -> 42.50 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: compareTo ignoruje skalę, 50 * 0.85 = 42.50
+5. zastosujRabat(50.01, "START10") -> 45.01 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: 50.01 * 0.90 = 45.0090, HALF_UP -> 45.01
+6. zastosujRabat(49.99, "START10") -> 49.99 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: poniżej progu, zwrot suma.setScale(2) = 49.99
+7. zastosujRabat(49.99, "LATO20") -> 49.99 oraz zastosujRabat(50.00, "LATO20") -> 40.00 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: próg sprawdzany niezależnie od kodu; 50.00 * 0.80 = 40.0000 -> 40.00
+8. zastosujRabat(0.00, "START10") -> 0.00 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: poniżej progu, zwrot 0.00
+9. zastosujRabat(-10.00, "START10") -> -10.00 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: poniżej progu, zwrot -10.00, brak ścieżki rzucającej wyjątek
+10. zastosujRabat(49.995, "START10") -> 50.00 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: próg na surowej wartości (49.995 < 50.00), potem setScale(2, HALF_UP) -> 50.00
+11. zastosujRabat(200, "start10") -> 200.00 oraz zastosujRabat(200, " START10") -> 200.00 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: brak normalizacji klucza, getOrDefault daje ZERO, 200 * 1 -> 200.00
+12. zastosujRabat(200, null) -> NullPointerException -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu i zachowania JDK: Map.of(...).getOrDefault(null, ...) rzuca NPE w linii 30, przed sprawdzeniem progu, więc bez zmian względem poprzedniej wersji
+13. zastosujRabat(null, "START10") -> NullPointerException -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: suma.compareTo(...) w linii 31 na null rzuca NPE
+14. kosztDostawy(199.99) -> 14.99 i kosztDostawy(200.00) -> 0.00 -> BEZ TESTU (ocena kodu: PASS) — niewykonane, wywnioskowane z kodu: linie 37-42, compareTo >= 0 względem 200.00; treści metody nie mogłem porównać z poprzednią wersją, bo git diff został zablokowany
+15. Próg rabatu jest nazwaną stałą obok PROG_DARMOWEJ_DOSTAWY, porównanie przez compareTo, bez magicznej liczby i bez equals -> BEZ TESTU (ocena kodu: PASS) — przeczytane w kodzie: PROG_MINIMALNEJ_SUMY_RABATU = new BigDecimal("50.00") w linii 18, tuż pod PROG_DARMOWEJ_DOSTAWY (linia 17); linia 31 używa compareTo(...) < 0; w pliku nie ma equals ani literału 50 poza stałą
+16. Wszystkie testy w KoszykServiceTest przechodzą, zero failures -> PASS (3 testy, 0 failures, 0 errors, 0 skipped)
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0, exit 0 (BUILD SUCCESS, uruchomione dwukrotnie; kodu wyjścia nie dało się wypisać przez echo, wynika z BUILD SUCCESS i braku błędu polecenia). Kryteriów 3-14 nie wykonałem: jshell z classpath target/classes, git diff i git status zostały zablokowane przez system uprawnień (wymagają zatwierdzenia), więc opierają się wyłącznie na lekturze C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java. W C:\D\KURS\workspace\projects\sklep-demo\src\test\java\pl\asf\sklep\KoszykServiceTest.java nie ma testów dla kryteriów 3-15; testy dopisuje człowiek. Niczego w repozytorium nie edytowałem.
+WERDYKT: OK — z zastrzeżeniem: przy ryzyku WYSOKIM kryteria 3-14 są potwierdzone tylko analizą kodu, bez wykonania; przed wdrożeniem warto je wykonać (jshell po zatwierdzeniu uprawnień) albo pokryć testami.
+```
+
+-----
+
+Zmiana jest zgodna ze zleceniem i nie znalazłem w niej błędu, ale nowy próg 50,00 zł nie jest pokryty żadnym testem. Przypadki brzegowe oceniłem analizą kodu, nie wykonaniem — próba uruchomienia ich przez `jshell` została zablokowana przez uprawnienia.
+
+**Zakres zmiany**
+- Zmieniony jest tylko `C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java`: jedna nowa stała i trzy linie warunku w `zastosujRabat`.
+- `git status` nie pokazuje żadnych zmian w `src/test/` ani nowych plików.
+- `kosztDostawy`, `sumaKoszyka`, mapa kodów i sygnatury są bez zmian.
+- Testy uruchomiły się na aktualnej kompilacji: plik `.class` jest nowszy niż źródło.
+
+**Przypadki brzegowe (z analizy kodu)**
+- **49.99, 0, wartości ujemne:** zwracana jest suma bez rabatu w skali 2, dla każdego kodu.
+- **50, 50.00, 50.01:** rabat działa jak dotąd, bo `compareTo` ignoruje skalę (np. 50.00 z START10 daje 45.00, z LATO20 40.00, z ZIMA15 42.50).
+- **49.995:** surowa wartość jest poniżej progu, więc wynik to 50.00 bez rabatu. Jest to zgodne ze zleceniem (porównanie na surowej wartości).
+- **Wielkość liter kodu:** `start10` nadal jest traktowany jak nieznany kod, bez zmiany względem stanu sprzed poprawki.
+- **null:** `null` jako kod rzuca `NullPointerException` w `getOrDefault` jeszcze przed sprawdzeniem progu, a `null` jako suma rzuca go w `compareTo`.
+
+**Jakość**
+- Stała `PROG_MINIMALNEJ_SUMY_RABATU` stoi obok `PROG_DARMOWEJ_DOSTAWY`, nie ma magicznych liczb.
+- Drobiazg: `procent` jest wyliczany przed sprawdzeniem progu i poniżej progu nie jest używany. Nie należy tego przestawiać bez namysłu, bo właśnie ta kolejność daje wyjątek dla `null` kodu przy sumie poniżej 50.
+
+```
+WERDYKT: OK
+UWAGI: (1) Ryzyko resztowe, wysokie dla zmiany cenowej: żaden test nie pokrywa progu 50,00 — oba istniejące testy rabatu używają sumy 200, więc usunięcie warunku albo zamiana < na <= nie zostałaby wykryta; potrzebne testy dla 49.99 / 50.00 / 50.01 / 49.995, każdego z trzech kodów i null (wymaga decyzji zlecającego, bo src/test/ jest chroniony). (2) Przypadki brzegowe zweryfikowane tylko analizą kodu — jshell zablokowany przez uprawnienia. (3) Skutek samego wymagania, nie błąd implementacji: nieciągłość ceny na progu — 49.99 z START10 kosztuje 49.99, a 50.00 kosztuje 45.00; 49.995 daje 50.00 bez rabatu. (4) Kod wyjścia Mavena nie został odczytany bezpośrednio (dopisanie echo $? zablokowane); 0 wynika z BUILD SUCCESS.
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0, exit 0 (BUILD SUCCESS; kod wyjścia wywnioskowany, nie odczytany)
+```

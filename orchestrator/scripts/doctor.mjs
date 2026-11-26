@@ -142,6 +142,25 @@ if (existsSync(agentsDir)) {
     ok(`agent ${pola.name}`, `${pola.tools ? 'tools: ' + pola.tools : 'wszystkie narzedzia'}${pola.model ? ' · model: ' + pola.model : ''}`);
   }
   if (pliki.length && !existsSync(p('policies', 'delegowanie.md'))) warn('policies/delegowanie.md', 'sa subagenci, ale brak procedury delegowania wstrzykiwanej przez stempel sesji');
+  // 9c. kontrakty rol (E006): kontrakty/<rola>.json zgodne z frontmatterem (model, narzedzia), wejscie/wyjscie niepuste
+  for (const plik of pliki) {
+    const rola = plik.replace(/\.md$/, '');
+    const kp = p('kontrakty', rola + '.json');
+    if (!existsSync(kp)) { warn(`kontrakt ${rola}`, 'brak kontrakty/' + rola + '.json (rola bez kontraktu wejscia/wyjscia)'); continue; }
+    try {
+      const k = JSON.parse(czytaj(path.join('kontrakty', rola + '.json')));
+      const tresc = czytaj(path.join('.claude', 'agents', plik)).replace(/\r\n/g, '\n');
+      const fm = /^---\n([\s\S]*?)\n---\n/.exec(tresc)?.[1] ?? '';
+      const pola = {}; for (const linia of fm.split('\n')) { const m = /^([\w-]+):\s*(.*)$/.exec(linia); if (m) pola[m[1]] = m[2].trim(); }
+      const narz = (pola.tools ?? '').split(',').map((t) => t.trim()).filter(Boolean).sort().join(',');
+      const kn = [...(k.narzedzia ?? [])].sort().join(',');
+      const model = pola.model ?? 'inherit';
+      if (narz !== kn) fail(`kontrakt ${rola}`, `narzedzia w kontrakcie (${kn || 'brak'}) != tools w agencie (${narz || 'wszystkie'})`);
+      else if ((k.model ?? 'inherit') !== model) fail(`kontrakt ${rola}`, `model w kontrakcie (${k.model}) != model agenta (${model})`);
+      else if (!(k.wejscie ?? []).length || !(k.wyjscie ?? []).length) fail(`kontrakt ${rola}`, 'wejscie i wyjscie musza byc niepuste');
+      else ok(`kontrakt ${rola}`, `model ${model} · ${k.narzedzia.length} narz. · wejscie ${k.wejscie.join('/')} · wyjscie ${k.wyjscie.length} linii`);
+    } catch (e) { fail(`kontrakt ${rola}`, `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
+  }
 }
 
 // 10. wersja Claude Code (E004): zainstalowana >= claude_min_version z orchestrator.json; tag biezacej wersji

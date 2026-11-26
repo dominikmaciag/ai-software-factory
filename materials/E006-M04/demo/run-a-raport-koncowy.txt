@@ -1,0 +1,26 @@
+Zmiana jest w kodzie: kod rabatowy nie działa dla sumy poniżej 50,00 zł. Istniejące testy przechodzą (3/3), ale żaden z nich nie sprawdza nowego progu, a przypadków granicznych nie udało się uruchomić — `jshell` blokują uprawnienia, więc ich ocena pochodzi z lektury kodu.
+
+**Klasyfikacja:** feature, ryzyko WYSOKIE (rabaty/ceny).
+
+**Karty:**
+1. **Developer:** dodał w `zastosujRabat` warunek: suma < 50,00 → zwrot sumy bez rabatu, w skali 2. Próg trzyma nowa stała `MINIMALNA_SUMA_DLA_RABATU`.
+2. **Reviewer:** werdykt AKCEPTUJĘ Z UWAGAMI.
+
+**Dowody:**
+- DOWÓD (developer): `./mvnw test` -> Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS
+- DOWÓD (reviewer): `./mvnw test` -> Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS
+- DOWÓD (reviewer, przypadki graniczne): `jshell --class-path target/classes -` -> niewykonane, wymaga zatwierdzenia
+- `git diff` sprawdziłem sam: 1 linia stałej i 3 linie warunku, nic poza tym.
+
+**Zmienione pliki:** tylko `src/main/java/pl/asf/sklep/KoszykService.java`. Nic nie jest zacommitowane.
+
+**Przyjęta semantyka** (moja interpretacja „poniżej 50 zł”):
+- Próg dotyczy sumy przed rabatem.
+- 49,99 → brak rabatu; dokładnie 50,00 → rabat działa.
+
+**Uwagi reviewera do Twojej wiedzy:**
+- **Brak testów progu.** Testy zmienia człowiek, więc do dopisania w `src/test/` są co najmniej: 49.99 + START10 → 49.99, 50.00 + START10 → 45.00, 50.01 + START10 → 45.01.
+- **`kod == null` zachowuje się teraz niespójnie.** Poniżej 50 zł metoda zwraca sumę, od 50 zł nadal rzuca `NullPointerException` (wcześniej rzucała zawsze).
+- **Skok ceny na progu.** 49,99 zostaje 49,99, a 50,00 z LATO20 daje 40,00 — to skutek samego wymagania.
+
+**Decyzja dla Ciebie:** czy `kod == null` ma znaczyć „brak kodu, brak rabatu” dla każdej sumy? To mała poprawka dla developera, ale zmienia obecne zachowanie (wyjątek), więc nie zleciłem jej bez pytania.
