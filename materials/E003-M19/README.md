@@ -4,7 +4,7 @@ Level 1 · Foundation · moduł M19 · repozytoria: `orchestrator/` @ tag `E003`
 
 ## Pytanie odcinka
 
-**Jak jeden orkiestrator ma prowadzić dwa projekty, skoro żaden z nich go nie widzi?** Claude Code czyta konfigurację z katalogu roboczego w górę, nigdy w bok. Sąsiednie repozytorium nie istnieje dla sesji w projekcie.
+**Jak jeden orkiestrator ma prowadzić dwa projekty, skoro żaden z nich go nie widzi?** Claude Code czyta CLAUDE.md z katalogu roboczego w górę, aż do korzenia dysku, a `settings.json` tylko z katalogu roboczego i z `~/.claude`; w bok nie patrzy nigdy. Sąsiednie repozytorium nie istnieje dla sesji w projekcie jako źródło konfiguracji (pliki są dostępne przez `--add-dir` lub za zgodą).
 
 ## Most
 
