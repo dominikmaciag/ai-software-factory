@@ -3,6 +3,6 @@
 const projekt = process.env.ASF_PROJECT ?? '(nieznany)';
 const profil = process.env.ASF_PROFILE ?? '(brak profilu)';
 const wersja = process.env.ASF_ORCHESTRATOR_VERSION ?? '?';
-const runtime = process.env.ASF_RUNTIME ?? '(brak)';
-console.log(`[orkiestrator v${wersja}] projekt: ${projekt} (${profil}) · runtime: ${runtime} · polityka: policies/project-base.json`);
+const katalog = (process.env.ASF_ORCHESTRATOR ?? '(brak)').replace(/\\/g, '/');
+console.log(`[orkiestrator v${wersja}] projekt: ${projekt} (${profil}) · polityka z: ${katalog}/policies/project-base.json`);
 process.exit(0);

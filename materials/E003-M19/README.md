@@ -8,6 +8,8 @@ Level 1 · Foundation · moduł M19 · repozytoria: `orchestrator/` @ tag `E003`
 
 ## Most
 
+> **Nazwa z kursu.** „Most” to nasza nazwa na launcher, który uruchamia sesję projektu z polityką orkiestratora. Oficjalna dokumentacja nie ma takiego pojęcia; mechanizm pod spodem to flaga [`--settings`](https://code.claude.com/docs/en/settings) i reguły [precedencji ustawień](https://code.claude.com/docs/en/settings#settings-precedence). Słowa „bridge” docs używają tylko dla Remote Control, to co innego.
+
 ```
 Orkiestrator (polityka) ─┐
                           ├─ launcher ─→ runtime/<projekt>/settings.effective.json ─→ claude --settings … (w katalogu projektu)

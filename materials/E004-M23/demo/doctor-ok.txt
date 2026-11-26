@@ -1,0 +1,23 @@
+PASS VERSION  0.2.0
+PASS CLAUDE.md  29 linii
+PASS .claude/settings.json  poprawny JSON
+PASS hook SessionStart  scripts/doctor.mjs
+PASS hook PreToolUse  .claude/hooks/chron-wersje.mjs
+PASS rule dowody.md  zawsze ladowana
+PASS rule skrypty.md  paths: scripts/**, .claude/hooks/**
+PASS .mcp.json  0 serwerow
+PASS .gitignore  settings.local.json ignorowany
+PASS katalog .claude/hooks
+PASS katalog .claude/rules
+PASS katalog scripts
+PASS katalog registry
+PASS katalog docs/decisions
+PASS katalog policies
+PASS registry sklep-demo  ../projects/sklep-demo · java-spring · v0.2.0
+PASS registry magazyn-demo  ../projects/magazyn-demo · java-spring · v0.1.0 (biezacy 0.2.0)
+PASS policies/project-base.json  8 allow · 4 deny · 1 hook
+PASS claude --version  2.1.332 >= 2.1.300
+PASS tag wersji  v0.2.0
+
+PASS 20 · WARN 0 · FAIL 0
+exit: 0

@@ -24,6 +24,13 @@ public class StanMagazynowyService {
 		stany.put(sku, dostepne - ilosc);
 	}
 
+	public void rezerwuj(String sku, int ilosc) {
+		if (ilosc <= 0) {
+			throw new IllegalArgumentException("Ilosc musi byc dodatnia: " + ilosc);
+		}
+		wydaj(sku, ilosc);
+	}
+
 	public int stan(String sku) {
 		return stany.getOrDefault(sku, 0);
 	}

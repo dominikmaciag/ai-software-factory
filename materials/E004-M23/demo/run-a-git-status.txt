@@ -1,0 +1,5 @@
+ M src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+warning: LF will be replaced by CRLF in src/main/java/pl/asf/magazyn/StanMagazynowyService.java.
+The file will have its original line endings in your working directory
+ src/main/java/pl/asf/magazyn/StanMagazynowyService.java | 7 +++++++
+ 1 file changed, 7 insertions(+)

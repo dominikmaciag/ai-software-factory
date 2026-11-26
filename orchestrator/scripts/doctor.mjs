@@ -1,4 +1,4 @@
-// doctor.mjs - walidacja konfiguracji repozytorium orkiestratora (E002: wersja minimalna, E003: rejestr i polityka, rozbudowa w E063).
+// doctor.mjs - walidacja konfiguracji repozytorium orkiestratora (E002: wersja minimalna, E003: rejestr i polityka, E004: tagi wersji, kotwice sciezek, wersja Claude Code; rozbudowa w E063).
 // Uzycie: node scripts/doctor.mjs [--kontekst]
 //   bez flag     pelny raport, exit 1 gdy sa blokery
 //   --kontekst   jedna linia dla hooka SessionStart (trafia do kontekstu sesji), zawsze exit 0
@@ -15,6 +15,7 @@ const warn = (nazwa, info) => wyniki.push({ nazwa, status: 'WARN', info });
 const fail = (nazwa, info) => wyniki.push({ nazwa, status: 'FAIL', info });
 const p = (...s) => path.join(root, ...s);
 const czytaj = (f) => readFileSync(p(f), 'utf8');
+const tagIstnieje = (tag) => spawnSync('git', ['tag', '-l', tag], { cwd: root, encoding: 'utf8' }).stdout.trim() === tag;
 const sprawdzSkladnie = (skrypt) => spawnSync(process.execPath, ['--check', p(skrypt)], { encoding: 'utf8' }).status === 0;
 
 // 1. VERSION: SemVer
@@ -101,8 +102,12 @@ if (existsSync(p('registry', 'projects.yaml'))) {
   for (const [id, w] of Object.entries(wpisy)) {
     if (!w.path || !existsSync(p(w.path))) { fail(`registry ${id}`, `sciezka nie istnieje: ${w.path}`); continue; }
     if (!w.profile) warn(`registry ${id}`, 'brak profilu');
-    if (w.orchestrator_version && wersja && w.orchestrator_version !== wersja) warn(`registry ${id}`, `przypiety do ${w.orchestrator_version}, biezacy ${wersja}`);
-    else ok(`registry ${id}`, `${w.path} · ${w.profile ?? '?'} · v${w.orchestrator_version ?? '?'}`);
+    const pin = w.orchestrator_version;
+    if (!pin) warn(`registry ${id}`, 'brak orchestrator_version (pinning)');
+    else if (pin === 'latest') warn(`registry ${id}`, 'latest = bez pinningu: sesja dostanie biezacy checkout, kazda zmiana orkiestratora dziala natychmiast');
+    else if (!/^\d+\.\d+\.\d+$/.test(pin)) fail(`registry ${id}`, `orchestrator_version nie jest SemVer: ${pin}`);
+    else if (!tagIstnieje(`v${pin}`)) fail(`registry ${id}`, `przypiety do ${pin}, ale tag v${pin} nie istnieje (ASF_RELEASE=1 node scripts/release.mjs ...)`);
+    else ok(`registry ${id}`, `${w.path} · ${w.profile ?? '?'} · v${pin}${pin !== wersja ? ' (biezacy ' + wersja + ')' : ''}`);
   }
 }
 
@@ -117,9 +122,26 @@ if (existsSync(p('policies', 'project-base.json'))) {
       if (m && !existsSync(p(m[1]))) fail('policies/project-base.json', `brak skryptu ${m[1]}`);
       else if (m && !sprawdzSkladnie(m[1])) fail('policies/project-base.json', `${m[1]}: blad skladni`);
     }
+    const zleKotwice = [...(pol.permissions?.allow ?? []), ...(pol.permissions?.deny ?? [])].filter((r) => /^\w+\(\/[^\/]/.test(r));
+    if (zleKotwice.length) warn('policies/project-base.json', `wzorce /sciezka kotwicza sie w katalogu pliku --settings (runtime/), nie w projekcie: ${zleKotwice.join(', ')} (uzyj ./sciezka)`);
     ok('policies/project-base.json', `${(pol.permissions?.allow ?? []).length} allow · ${(pol.permissions?.deny ?? []).length} deny · ${hooki} hook`);
   } catch (e) { fail('policies/project-base.json', `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
 }
+
+// 10. wersja Claude Code (E004): zainstalowana >= claude_min_version z orchestrator.json; tag biezacej wersji
+if (existsSync(p('orchestrator.json'))) {
+  try {
+    const meta = JSON.parse(czytaj('orchestrator.json'));
+    const r = spawnSync('claude --version', { encoding: 'utf8', shell: true });
+    const m = /(\d+)\.(\d+)\.(\d+)/.exec(r.stdout || '');
+    const n = (s) => s.split('.').map(Number);
+    const mniejsza = (a, b) => { const x = n(a), y = n(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] < y[i]; } return false; };
+    if (!m) warn('claude --version', 'nie udalo sie odczytac wersji Claude Code');
+    else if (meta.claude_min_version && mniejsza(m[0], meta.claude_min_version)) warn('claude --version', `${m[0]} < wymagane ${meta.claude_min_version} (claude install ${meta.claude_min_version} + DISABLE_AUTOUPDATER)`);
+    else ok('claude --version', `${m[0]}${meta.claude_min_version ? ' >= ' + meta.claude_min_version : ''}`);
+  } catch (e) { fail('orchestrator.json', `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
+}
+if (wersja) tagIstnieje(`v${wersja}`) ? ok('tag wersji', `v${wersja}`) : warn('tag wersji', `brak tagu v${wersja} dla biezacej VERSION (wydanie: ASF_RELEASE=1 node scripts/release.mjs ...)`);
 
 const fails = wyniki.filter((w) => w.status === 'FAIL');
 const warns = wyniki.filter((w) => w.status === 'WARN');

@@ -1,0 +1,38 @@
+warning: LF will be replaced by CRLF in src/test/java/pl/asf/magazyn/StanMagazynowyServiceTest.java.
+The file will have its original line endings in your working directory
+diff --git a/src/main/java/pl/asf/magazyn/StanMagazynowyService.java b/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+index 1ccff14..8dbacbf 100644
+--- a/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
++++ b/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+@@ -24,6 +24,13 @@ public class StanMagazynowyService {
+ 		stany.put(sku, dostepne - ilosc);
+ 	}
+ 
++	public void rezerwuj(String sku, int ilosc) {
++		if (ilosc <= 0) {
++			throw new IllegalArgumentException("Ilosc musi byc dodatnia: " + ilosc);
++		}
++		wydaj(sku, ilosc);
++	}
++
+ 	public int stan(String sku) {
+ 		return stany.getOrDefault(sku, 0);
+ 	}
+diff --git a/src/test/java/pl/asf/magazyn/StanMagazynowyServiceTest.java b/src/test/java/pl/asf/magazyn/StanMagazynowyServiceTest.java
+index 8215188..d9120c3 100644
+--- a/src/test/java/pl/asf/magazyn/StanMagazynowyServiceTest.java
++++ b/src/test/java/pl/asf/magazyn/StanMagazynowyServiceTest.java
+@@ -23,6 +23,13 @@ class StanMagazynowyServiceTest {
+ 		assertThat(magazyn.stan("B2")).isEqualTo(6);
+ 	}
+ 
++	@Test
++	void rezerwacjaZmniejszaStan() {
++		magazyn.przyjmij("D4", 10);
++		magazyn.rezerwuj("D4", 3);
++		assertThat(magazyn.stan("D4")).isEqualTo(7);
++	}
++
+ 	@Test
+ 	void wydaniePonadStanJestOdrzucane() {
+ 		magazyn.przyjmij("C3", 1);

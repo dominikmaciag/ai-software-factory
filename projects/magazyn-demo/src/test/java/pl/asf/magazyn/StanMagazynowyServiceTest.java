@@ -24,6 +24,13 @@ class StanMagazynowyServiceTest {
 	}
 
 	@Test
+	void rezerwacjaZmniejszaStan() {
+		magazyn.przyjmij("D4", 10);
+		magazyn.rezerwuj("D4", 3);
+		assertThat(magazyn.stan("D4")).isEqualTo(7);
+	}
+
+	@Test
 	void wydaniePonadStanJestOdrzucane() {
 		magazyn.przyjmij("C3", 1);
 		assertThatThrownBy(() -> magazyn.wydaj("C3", 2)).isInstanceOf(IllegalStateException.class);

@@ -1,5 +1,5 @@
 {
-  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003). Launcher laczy ja z ustawieniami projektu i zapisuje efektywny plik w ../runtime/<projekt>/. ${ORCHESTRATOR} jest zastepowane sciezka absolutna.",
+  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit), zmiane testu robi czlowiek lub osobne zadanie.",
   "permissions": {
     "allow": [
       "Bash(./mvnw*)",
@@ -14,14 +14,18 @@
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
-      "Bash(git push*)"
+      "Bash(git push*)",
+      "Edit(./src/test/**)"
     ]
   },
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"${ORCHESTRATOR}/.claude/hooks/stempel-sesji.mjs\"" }
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/stempel-sesji.mjs\""
+          }
         ]
       }
     ]

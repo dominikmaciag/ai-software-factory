@@ -1,0 +1,3 @@
+b7f78e1
+v0.1.0          orkiestrator 0.1.0: E002-E004: szkielet, doctor, rejestr projektow, launcher z pinningiem wersji, polityka bazowa
+v0.2.0          orkiestrator 0.2.0: polityka: sesje projektowe nie edytuja src/test (deny Edit)

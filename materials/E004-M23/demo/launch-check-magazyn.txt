@@ -1,0 +1,5 @@
+launch: wyciagnieto v0.1.0 do C:\D\KURS\workspace\runtime\orchestrator\0.1.0
+launch: projekt magazyn-demo (java-spring) · C:\D\KURS\workspace\projects\magazyn-demo
+launch: orkiestrator 0.1.0 · tag v0.1.0 -> runtime/orchestrator/0.1.0
+launch: polityka: allow 8 · deny 3 · hooki: SessionStart · plik: C:\D\KURS\workspace\runtime\magazyn-demo\settings.effective.json
+exit: 0

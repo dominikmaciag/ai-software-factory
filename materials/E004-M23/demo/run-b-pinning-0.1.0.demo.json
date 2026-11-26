@@ -1,0 +1,60 @@
+{
+ "valid": true,
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.332",
+ "session_id": "dccd896f-eb90-4587-b5b1-2139f62e63e2",
+ "permissionMode": "acceptEdits",
+ "exit": 0,
+ "cost": 0.08892769999999998,
+ "duration_s": 19.859,
+ "num_turns": 7,
+ "events": [
+  {
+   "t": 0,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "src/**/*.java"
+  },
+  {
+   "t": 1.275,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\src\\main\\java\\pl\\asf\\magazyn\\StanMagazynowyService.java"
+  },
+  {
+   "t": 1.715,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\src\\test\\java\\pl\\asf\\magazyn\\StanMagazynowyServiceTest.java"
+  },
+  {
+   "t": 4.406,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\src\\main\\java\\pl\\asf\\magazyn\\StanMagazynowyService.java"
+  },
+  {
+   "t": 5.807,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\src\\test\\java\\pl\\asf\\magazyn\\StanMagazynowyServiceTest.java"
+  },
+  {
+   "t": 7.224,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test 2>&1 | tail -n 40"
+  },
+  {
+   "t": 18.762,
+   "kind": "text",
+   "detail": "Dodałem metodę `rezerwuj(String sku, int ilosc)` i test `rezerwacjaZmniejszaStan`.\n\n- **Metoda** (`StanMagazynowyService.java`): dla `ilosc <= 0` rzuca `Illega…"
+  },
+  {
+   "t": 19.859,
+   "kind": "result",
+   "ok": true,
+   "detail": "Dodałem metodę `rezerwuj(String sku, int ilosc)` i test `rezerwacjaZmniejszaStan`.\n\n- **Metoda** (`StanMagazynowyService.java`): dla `ilosc <= 0` rzuca `IllegalArgumentException`, w pozostałych przyp…"
+  }
+ ]
+}

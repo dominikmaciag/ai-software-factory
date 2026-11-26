@@ -1,10 +1,13 @@
-// launch.mjs - uruchamia Claude Code w wybranym projekcie z rejestru, z polityka orkiestratora (E003).
+// launch.mjs - uruchamia Claude Code w projekcie z rejestru, z polityka PRZYPIETEJ wersji orkiestratora (E003 + E004).
 // Uzycie:
 //   node scripts/launch.mjs <projekt> [--check] [-- <argumenty claude...>]
-//   --check   wypisz efektywna konfiguracje i zakoncz (bez uruchamiania Claude)
-// Dlaczego launcher: konfiguracja z sasiedniego repozytorium NIE jest dziedziczona. Launcher sklada
-// efektywne ustawienia (polityka orkiestratora + ustawienia projektu), zapisuje je w ../runtime/<projekt>/
-// i przekazuje do Claude przez --settings. Kod wyjscia: 0 ok, 2 blad rejestru/argumentow.
+//   --check   wypisz rozwiazana wersje i efektywna polityke, zakoncz bez uruchamiania Claude
+// Dlaczego launcher: konfiguracja z sasiedniego repozytorium NIE jest dziedziczona (ADR 0002). Launcher przekazuje
+// polityke orkiestratora przez --settings; ustawienia projektu (.claude/settings.json) Claude Code czyta sam z katalogu
+// roboczego, wiec ich nie kopiujemy (E004: naprawa po audycie, wczesniej dublowalo hooki projektu).
+// Pinning (E004, ADR 0003): rejestr przypina projekt do wersji orkiestratora; launcher wyciaga te wersje z tagu Git
+// do ../runtime/orchestrator/<wersja>/ (git worktree) i stamtad bierze polityke i hooki. 'latest' = biezacy checkout, bez pinningu.
+// Kod wyjscia: 0 ok, 2 blad rejestru/argumentow/wersji.
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -19,6 +22,7 @@ const check = wlasne.includes('--check');
 const id = wlasne.find((a) => !a.startsWith('--'));
 
 const blad = (msg) => { console.error(`launch: ${msg}`); process.exit(2); };
+const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
 if (!id) blad('podaj identyfikator projektu: node scripts/launch.mjs <projekt> [--check] [-- <argumenty claude>]');
 
 // --- rejestr: minimalny parser YAML dla struktury projects.<id>.<klucz>: <wartosc> ---
@@ -40,37 +44,43 @@ const wpis = rejestr[id];
 if (!wpis) blad(`projekt "${id}" nie istnieje w registry/projects.yaml (dostepne: ${Object.keys(rejestr).join(', ') || 'brak'})`);
 const projektDir = path.resolve(root, wpis.path ?? '');
 if (!wpis.path || !existsSync(projektDir)) blad(`sciezka projektu "${id}" nie istnieje: ${projektDir}`);
-const wersja = readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
-if (wpis.orchestrator_version && wpis.orchestrator_version !== wersja) console.warn(`launch: UWAGA projekt przypiety do orkiestratora ${wpis.orchestrator_version}, uruchamiam ${wersja} (pinning: E004)`);
 
-// --- efektywne ustawienia: polityka orkiestratora + ustawienia projektu (listy sumowane, hooki sumowane) ---
-const polityka = JSON.parse(readFileSync(path.join(root, 'policies', 'project-base.json'), 'utf8').split('${ORCHESTRATOR}').join(root.replace(/\\/g, '/')));
-delete polityka._opis;
-let projektowe = {};
-const plikProjektu = path.join(projektDir, '.claude', 'settings.json');
-if (existsSync(plikProjektu)) { try { projektowe = JSON.parse(readFileSync(plikProjektu, 'utf8')); } catch (e) { blad(`niepoprawny JSON w ${plikProjektu}: ${e.message.split('\n')[0]}`); } }
-const unikalne = (a = [], b = []) => [...new Set([...a, ...b])];
-const efektywne = {
-  permissions: {
-    allow: unikalne(polityka.permissions?.allow, projektowe.permissions?.allow),
-    deny: unikalne(polityka.permissions?.deny, projektowe.permissions?.deny),
-  },
-  hooks: { ...(projektowe.hooks ?? {}) },
-};
-for (const [zd, grupy] of Object.entries(polityka.hooks ?? {})) efektywne.hooks[zd] = [...(efektywne.hooks[zd] ?? []), ...grupy];
+// --- pinning: ktora wersja orkiestratora prowadzi te sesje ---
+const biezacaWersja = readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
+const przypieta = wpis.orchestrator_version || 'latest';
+let wersja = biezacaWersja, wersjaDir = root, zrodlo = 'biezacy checkout (latest, bez pinningu)';
+if (przypieta !== 'latest') {
+  if (!/^\d+\.\d+\.\d+$/.test(przypieta)) blad(`orchestrator_version projektu "${id}" nie jest SemVer: "${przypieta}"`);
+  const tag = `v${przypieta}`;
+  if (!git(root, 'tag', '-l', tag).stdout.trim()) blad(`projekt "${id}" jest przypiety do ${przypieta}, ale tag ${tag} nie istnieje (wydaj: ASF_RELEASE=1 node scripts/release.mjs ...)`);
+  wersjaDir = path.resolve(root, '..', 'runtime', 'orchestrator', przypieta);
+  if (!existsSync(wersjaDir)) {
+    mkdirSync(path.dirname(wersjaDir), { recursive: true });
+    const r = git(root, 'worktree', 'add', '--detach', wersjaDir, tag);
+    if (r.status !== 0) blad(`nie udalo sie wyciagnac ${tag}: ${(r.stderr || r.stdout).trim()}`);
+    console.error(`launch: wyciagnieto ${tag} do ${wersjaDir}`);
+  }
+  wersja = przypieta; zrodlo = `tag ${tag} -> runtime/orchestrator/${przypieta}`;
+}
+
+// --- efektywna polityka: TYLKO polityka orkiestratora z przypietej wersji (ustawienia projektu czyta sam Claude Code) ---
+const plikPolityki = path.join(wersjaDir, 'policies', 'project-base.json');
+if (!existsSync(plikPolityki)) blad(`wersja ${wersja} nie ma policies/project-base.json`);
+const polityka = JSON.parse(readFileSync(plikPolityki, 'utf8').split('${ORCHESTRATOR}').join(wersjaDir.replace(/\\/g, '/')));
+const efektywne = { permissions: { allow: polityka.permissions?.allow ?? [], deny: polityka.permissions?.deny ?? [] }, hooks: polityka.hooks ?? {} };
 
 const runtime = path.resolve(root, '..', 'runtime', id);
 mkdirSync(runtime, { recursive: true });
 const plikEfektywny = path.join(runtime, 'settings.effective.json');
 writeFileSync(plikEfektywny, JSON.stringify(efektywne, null, 2));
 
-const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: root, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime };
+const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime };
 delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
 
 // komunikaty launchera na stderr, zeby stdout sesji (np. --output-format stream-json) pozostal czysty
 console.error(`launch: projekt ${id} (${wpis.profile}) · ${projektDir}`);
-console.error(`launch: orkiestrator ${wersja} · efektywne ustawienia: ${plikEfektywny}`);
-console.error(`launch: allow ${efektywne.permissions.allow.length} · deny ${efektywne.permissions.deny.length} · hooki: ${Object.keys(efektywne.hooks).join(', ') || 'brak'}`);
+console.error(`launch: orkiestrator ${wersja} · ${zrodlo}`);
+console.error(`launch: polityka: allow ${efektywne.permissions.allow.length} · deny ${efektywne.permissions.deny.length} · hooki: ${Object.keys(efektywne.hooks).join(', ') || 'brak'} · plik: ${plikEfektywny}`);
 if (check) process.exit(0);
 
 // shell: true jest potrzebne na Windows (claude to skrypt .cmd/.ps1), wiec argumenty ze spacjami trzeba zacytowac samemu

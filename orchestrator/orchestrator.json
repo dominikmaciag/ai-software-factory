@@ -1,0 +1,5 @@
+{
+  "_opis": "Metadane orkiestratora (E004). claude_min_version: najnizsza wersja Claude Code, z ktora testowano polityki i hooki; doctor ostrzega, gdy zainstalowana jest nizsza. Sama wersje CLI przypina sie poleceniem: claude install <wersja>.",
+  "name": "asf-orchestrator",
+  "claude_min_version": "2.1.300"
+}

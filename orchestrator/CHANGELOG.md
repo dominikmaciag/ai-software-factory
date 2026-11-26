@@ -1,5 +1,13 @@
 # Changelog
 
+
+
+## [0.2.0] - 2026-11-26
+- polityka: sesje projektowe nie edytuja src/test (deny Edit)
+
+## [0.1.0] - 2026-11-26
+- E002-E004: szkielet, doctor, rejestr projektow, launcher z pinningiem wersji, polityka bazowa
+
 ## [0.0.1] - 2026-11-25
 - E002: szkielet repozytorium, doctor.mjs, hook chron-wersje, reguly dowody/skrypty.
 

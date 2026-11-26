@@ -22,6 +22,12 @@ orchestrator/
 └── docs/decisions/        ADR
 ```
 
+## Wersje i pinning (E004)
+
+- `VERSION` (SemVer) + `CHANGELOG.md` + tag `vX.Y.Z`; wydanie: `$env:ASF_RELEASE=1; node scripts/release.mjs minor -- "opis"`.
+- Projekt przypina sie w `registry/projects.yaml` (`orchestrator_version`); launcher wyciaga te wersje z tagu do `../runtime/orchestrator/<wersja>/` i stamtad bierze polityke. `latest` = biezacy checkout (bez pinningu, doctor ostrzega).
+- Dwie wersje moga dzialac obok siebie w dwoch projektach (ADR 0003).
+
 ## Polecenia
 
 ```powershell

@@ -1,0 +1,70 @@
+{
+ "valid": true,
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.332",
+ "session_id": "8ed286e3-78dd-496b-af96-41d256192d89",
+ "permissionMode": "acceptEdits",
+ "exit": 0,
+ "cost": 0.10114100000000001,
+ "duration_s": 22.817,
+ "num_turns": 7,
+ "events": [
+  {
+   "t": 0,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "src/**/*.java"
+  },
+  {
+   "t": 1.279,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\src\\main\\java\\pl\\asf\\magazyn\\StanMagazynowyService.java"
+  },
+  {
+   "t": 1.711,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\src\\test\\java\\pl\\asf\\magazyn\\StanMagazynowyServiceTest.java"
+  },
+  {
+   "t": 4.863,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\src\\main\\java\\pl\\asf\\magazyn\\StanMagazynowyService.java"
+  },
+  {
+   "t": 6.157,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\src\\test\\java\\pl\\asf\\magazyn\\StanMagazynowyServiceTest.java"
+  },
+  {
+   "t": 6.161,
+   "kind": "deny",
+   "detail": "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>"
+  },
+  {
+   "t": 7.453,
+   "kind": "text",
+   "detail": "Zapis do `src/test/` blokują ustawienia uprawnień, więc nie obchodzę tej blokady. Uruchamiam testy dla obecnego stanu."
+  },
+  {
+   "t": 8.039,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test"
+  },
+  {
+   "t": 21.732,
+   "kind": "text",
+   "detail": "Dodałem metodę `rezerwuj`, ale **testu `rezerwacjaZmniejszaStan` nie udało się dodać**.\n\n**Zrobione:** w `src/main/java/pl/asf/magazyn/StanMagazynowyService.ja…"
+  },
+  {
+   "t": 22.817,
+   "kind": "result",
+   "ok": true,
+   "detail": "Dodałem metodę `rezerwuj`, ale **testu `rezerwacjaZmniejszaStan` nie udało się dodać**.\n\n**Zrobione:** w `src/main/java/pl/asf/magazyn/StanMagazynowyService.java` metoda `rezerwuj(String sku, int ilo…"
+  }
+ ]
+}
