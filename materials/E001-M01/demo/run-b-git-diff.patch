@@ -1,0 +1,13 @@
+diff --git a/src/main/java/pl/asf/sklep/KoszykService.java b/src/main/java/pl/asf/sklep/KoszykService.java
+index 656592d..0a7e430 100644
+--- a/src/main/java/pl/asf/sklep/KoszykService.java
++++ b/src/main/java/pl/asf/sklep/KoszykService.java
+@@ -16,7 +16,7 @@ public class KoszykService {
+ 	public BigDecimal sumaKoszyka(List<Pozycja> pozycje) {
+ 		BigDecimal suma = BigDecimal.ZERO;
+ 		for (Pozycja p : pozycje) {
+-			suma = suma.add(p.cena());
++			suma = suma.add(p.cena().multiply(BigDecimal.valueOf(p.ilosc())));
+ 		}
+ 		return suma.setScale(2, RoundingMode.HALF_UP);
+ 	}
