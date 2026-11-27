@@ -1,7 +1,9 @@
 // Czarna skrzynka (E008, polityka orkiestratora): dziennik audytu sesji z hookow OBSERWUJACYCH.
 // Podpiety pod PostToolUse, PostToolUseFailure, SubagentStart, SubagentStop, SessionEnd (zadne z nich nie blokuje tu niczego).
-// Kazde zdarzenie = jedna linia JSONL w ../runtime/<projekt>/audyt/<session_id>.jsonl: czas, zdarzenie, agent, narzedzie, plik/polecenie, wynik.
-// Odmowy z hookow PreToolUse loguja same te hooki (chron-zaleznosci, kontrakt-wejscia, glowny-nie-edytuje). Exit zawsze 0.
+// Od 0.7.0 (E009) loguje tez ruch zespolu: wiadomosci (SendMessage), zadania (TaskCreate/TaskUpdate) i zdarzenia TeammateIdle,
+// TaskCreated, TaskCompleted (te trzy maja wlasne hooki bramkujace, ktore dopisuja decyzje; tu tylko slad obserwacyjny, gdy hook
+// jest podpiety osobno). Teammates in-process przychodza jak subagenci: agent_type = nazwa teammate'a, agent_id, teammate_name.
+// Kazde zdarzenie = jedna linia JSONL w ../runtime/<projekt>/audyt/<session_id>.jsonl. Exit zawsze 0.
 import { readFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -14,17 +16,22 @@ const skroc = (s) => (s == null ? undefined : String(s).replace(/\s+/g, ' ').sli
 const wpis = {
   czas: new Date().toISOString(),
   zdarzenie: zd,
-  agent_type: wejscie.agent_type ?? 'glowny',
+  agent_type: wejscie.agent_type || wejscie.teammate_name || 'glowny',
   agent_id: wejscie.agent_id ?? null,
 };
 if (zd === 'PostToolUse' || zd === 'PostToolUseFailure') {
   wpis.narzedzie = wejscie.tool_name;
-  wpis.cel = skroc(ti.file_path ?? ti.command ?? ti.pattern ?? ti.subagent_type ?? ti.skill ?? ti.description);
+  if (wejscie.tool_name === 'SendMessage') { const m = ti.summary ?? ti.message ?? ''; wpis.cel = skroc(`-> ${ti.to ?? '?'}: ${typeof m === 'string' ? m : JSON.stringify(m)}`); } // message bywa obiektem (powiadomienia zespolu)
+  else if (wejscie.tool_name === 'TaskCreate') wpis.cel = skroc(`zadanie: ${ti.subject ?? ''}`);
+  else if (wejscie.tool_name === 'TaskUpdate') wpis.cel = skroc(`zadanie #${ti.taskId ?? ti.task_id ?? '?'} -> ${ti.status ?? ''}${ti.owner ? ' (' + ti.owner + ')' : ''}`);
+  else wpis.cel = skroc(ti.file_path ?? ti.command ?? ti.pattern ?? ti.subagent_type ?? ti.skill ?? ti.description);
   if (zd === 'PostToolUseFailure') wpis.blad = skroc(wejscie.error ?? wejscie.tool_response?.error ?? wejscie.tool_response);
   else if (wejscie.tool_name === 'Edit' || wejscie.tool_name === 'Write' || wejscie.tool_name === 'MultiEdit') wpis.zmiana = 'plik zapisany';
 }
 if (zd === 'SubagentStop') wpis.raport = skroc(wejscie.last_assistant_message).slice(0, 120);
 if (zd === 'SessionEnd') wpis.powod = wejscie.reason ?? null;
+if (zd === 'TaskCreated' || zd === 'TaskCompleted') { wpis.zadanie = wejscie.task_id ?? null; wpis.temat = skroc(wejscie.task_subject); }
+if (zd === 'TeammateIdle' || zd === 'TaskCompleted') wpis.zespol = wejscie.team_name ?? null;
 try {
   const dir = path.join(runtime, 'audyt'); mkdirSync(dir, { recursive: true });
   appendFileSync(path.join(dir, `${wejscie.session_id ?? 'brak-sesji'}.jsonl`), JSON.stringify(wpis) + '\n');

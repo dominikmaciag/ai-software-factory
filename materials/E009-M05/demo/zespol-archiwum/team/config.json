@@ -1,0 +1,23 @@
+{
+  "name": "session-31dcea4f",
+  "createdAt": 1795780219049,
+  "leadAgentId": "team-lead@session-31dcea4f",
+  "leadSessionId": "31dcea4f-d3cc-4a3c-930d-c5c66a2dc5eb",
+  "leadProcess": {
+    "pid": 40400,
+    "pidSpace": "<komputer>",
+    "claimedAt": 1795780219049
+  },
+  "members": [
+    {
+      "agentId": "team-lead@session-31dcea4f",
+      "name": "team-lead",
+      "agentType": "team-lead",
+      "joinedAt": 1795780219049,
+      "tmuxPaneId": "leader",
+      "cwd": "C:\\D\\KURS\\workspace\\projects\\sklep-demo",
+      "subscriptions": [],
+      "backendType": "in-process"
+    }
+  ]
+}

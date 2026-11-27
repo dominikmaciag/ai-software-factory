@@ -7,6 +7,14 @@
 
 
 
+
+
+## [0.7.1] - 2026-11-27
+- E009: hook prosty-bash w sesji zespolowej (potoki/zmienne/przekierowania -> deny zamiast pytania do czlowieka)
+
+## [0.7.0] - 2026-11-27
+- E009: tor badawczy Agent Teams (launch --zespol, hooki TaskCreated/TaskCompleted/TeammateIdle, zespol.mjs, ADR 0008), allow Skill(testy-java), launcher bez powloki z rolami inline
+
 ## [0.6.0] - 2026-11-27
 - E008: semafor chron-zaleznosci (pliki zaleznosci tylko czlowiek) i czarna skrzynka audyt.mjs (dziennik audytu sesji)
 

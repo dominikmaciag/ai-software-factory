@@ -1,0 +1,11 @@
+Dziennik: 31dcea4f-d3cc-4a3c-930d-c5c66a2dc5eb · 116 zdarzen · 2026-11-27T11:50:22.046Z -> 2026-11-27T11:52:07.684Z
+narzedzia: 76 ok · 0 bledow · odmowy hookow: 4 · zapisane pliki: 4
+subagenci: start 11 · stop 0 · agenci w dzienniku: glowny, dev-raport, dev-tekst, dokumentalista · SessionEnd: 0
+  DENY  11:50:57  dev-raport  Bash    (prosty-bash)
+  DENY  11:51:11  dev-tekst  Bash    (prosty-bash)
+  DENY  11:51:39  dokumentalista  Bash    (prosty-bash)
+  DENY  11:52:07  glowny  Bash    (prosty-bash)
+  ZAPIS 11:50:53  dev-raport  Write  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportService.java
+  ZAPIS 11:51:21  dev-tekst  Write  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 11:51:32  dokumentalista  Write  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md
+  ZAPIS 11:51:50  dokumentalista  Edit  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md

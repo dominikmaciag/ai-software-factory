@@ -1,0 +1,159 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw*)",
+      "Bash(mvnw*)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(node *testy.mjs*)",
+      "Skill(testy-java)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push*)",
+      "Edit(./src/test/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/stempel-sesji.mjs\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/kontrakt-wejscia.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/bramka-czlowieka.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/chron-zaleznosci.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/glowny-nie-edytuje.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/prosty-bash.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "analityk|developer|tester|reviewer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/kontrakt-wyjscia.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "TaskCreated": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/bon-z-numerem.mjs\""
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/talerz-na-przejsciu.mjs\""
+          }
+        ]
+      }
+    ],
+    "TeammateIdle": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/hooks/kucharz-bez-bonu.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

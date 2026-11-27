@@ -10,5 +10,8 @@ try {
   const { readFileSync, existsSync } = await import('node:fs');
   const plik = `${katalog}/policies/delegowanie.md`;
   if (existsSync(plik)) console.log(readFileSync(plik, 'utf8').trim());
+  // E009: w sesji zespolowej (launch --zespol, ASF_ZESPOL=1) dochodza zasady toru badawczego (karta wlasnosci plikow, bony, zamykanie)
+  const zespol = `${katalog}/policies/zespol.md`;
+  if (process.env.ASF_ZESPOL === '1' && existsSync(zespol)) console.log(readFileSync(zespol, 'utf8').trim());
 } catch {}
 process.exit(0);

@@ -1,0 +1,463 @@
+{
+ "valid": true,
+ "model": "claude-fable-5-2 + teammates claude-sonnet-5-5",
+ "duration_s": 107.516,
+ "zrodlo": "dziennik audytu (czarna skrzynka + hooki zespolowe)",
+ "events": [
+  {
+   "t": 4.701,
+   "kind": "task",
+   "who": "lead",
+   "task": "1",
+   "detail": "[sklep-demo] RaportService: podsumowanie sprzedazy per SKU",
+   "ok": true
+  },
+  {
+   "t": 7.126,
+   "kind": "task",
+   "who": "lead",
+   "task": "2",
+   "detail": "[sklep-demo] RaportTekstowy: formatowanie raportu do tekstu",
+   "ok": true
+  },
+  {
+   "t": 9.09,
+   "kind": "task",
+   "who": "lead",
+   "task": "3",
+   "detail": "[sklep-demo] Dokumentacja raportu sprzedazy",
+   "ok": true
+  },
+  {
+   "t": 24.474,
+   "kind": "spawn",
+   "who": "dev-raport"
+  },
+  {
+   "t": 26.276,
+   "kind": "tool",
+   "who": "dev-raport",
+   "detail": "Read Pozycja.java"
+  },
+  {
+   "t": 26.609,
+   "kind": "tool",
+   "who": "dev-raport",
+   "detail": "Read RaportServiceTest.java"
+  },
+  {
+   "t": 27.064,
+   "kind": "tool",
+   "who": "dev-raport",
+   "detail": "Read KoszykService.java"
+  },
+  {
+   "t": 31.661,
+   "kind": "write",
+   "who": "dev-raport",
+   "detail": "RaportService.java"
+  },
+  {
+   "t": 33.536,
+   "kind": "msg",
+   "who": "dev-raport",
+   "to": "dev-tekst",
+   "detail": "Sygnatura RaportService"
+  },
+  {
+   "t": 35.129,
+   "kind": "msg",
+   "who": "dev-raport",
+   "to": "dokumentalista",
+   "detail": "Sygnatura RaportService"
+  },
+  {
+   "t": 35.49,
+   "kind": "deny",
+   "who": "dev-raport",
+   "detail": "ls .claude/skills 2>/dev/null; ls .claude 2>/dev/null"
+  },
+  {
+   "t": 37.748,
+   "kind": "spawn",
+   "who": "dev-tekst"
+  },
+  {
+   "t": 41.156,
+   "kind": "msg",
+   "who": "dev-tekst",
+   "to": "dev-raport",
+   "detail": "Pytanie o sygnature RaportService"
+  },
+  {
+   "t": 41.41,
+   "kind": "tool",
+   "who": "dev-tekst",
+   "detail": "Read Pozycja.java"
+  },
+  {
+   "t": 42.886,
+   "kind": "tool",
+   "who": "dev-tekst",
+   "detail": "Glob *.java"
+  },
+  {
+   "t": 43.021,
+   "kind": "tool",
+   "who": "dev-raport",
+   "detail": "Bash mvnw.cmd -q test"
+  },
+  {
+   "t": 44.223,
+   "kind": "tool",
+   "who": "dev-tekst",
+   "detail": "Read RaportService.java"
+  },
+  {
+   "t": 44.536,
+   "kind": "tool",
+   "who": "dev-raport",
+   "detail": "Bash sklep-demo"
+  },
+  {
+   "t": 45.987,
+   "kind": "tool",
+   "who": "dev-tekst",
+   "detail": "Read KoszykService.java"
+  },
+  {
+   "t": 46.782,
+   "kind": "spawn",
+   "who": "dokumentalista"
+  },
+  {
+   "t": 49.043,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Glob Raport*.java"
+  },
+  {
+   "t": 49.177,
+   "kind": "deny",
+   "who": "dev-tekst",
+   "detail": "sleep 20; echo ok"
+  },
+  {
+   "t": 50.451,
+   "kind": "done",
+   "who": "dev-raport",
+   "task": "1",
+   "testy": "PASS 6/0/0"
+  },
+  {
+   "t": 50.814,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Read RaportService.java"
+  },
+  {
+   "t": 50.92,
+   "kind": "tool",
+   "who": "dev-tekst",
+   "detail": "TaskGet "
+  },
+  {
+   "t": 51.186,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Read RaportServiceTest.java"
+  },
+  {
+   "t": 53.632,
+   "kind": "msg",
+   "who": "dokumentalista",
+   "to": "dev-raport",
+   "detail": "Pytania do dev-raport o RaportService"
+  },
+  {
+   "t": 54.993,
+   "kind": "idle",
+   "who": "dev-raport",
+   "ok": true
+  },
+  {
+   "t": 55.55,
+   "kind": "tool",
+   "who": "dev-tekst",
+   "detail": "Glob *.java"
+  },
+  {
+   "t": 55.718,
+   "kind": "msg",
+   "who": "dokumentalista",
+   "to": "dev-tekst",
+   "detail": "Pytania do dev-tekst o RaportTekstowy"
+  },
+  {
+   "t": 57.33,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Glob *.java"
+  },
+  {
+   "t": 58.197,
+   "kind": "msg",
+   "who": "dev-raport",
+   "to": "dev-tekst",
+   "detail": "Sygnatura RaportService"
+  },
+  {
+   "t": 58.721,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Read Pozycja.java"
+  },
+  {
+   "t": 59.298,
+   "kind": "write",
+   "who": "dev-tekst",
+   "detail": "RaportTekstowy.java"
+  },
+  {
+   "t": 60.254,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Glob RaportTekstowy*.java"
+  },
+  {
+   "t": 60.983,
+   "kind": "msg",
+   "who": "dev-raport",
+   "to": "dokumentalista",
+   "detail": "Odpowiedzi o RaportService"
+  },
+  {
+   "t": 61.525,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Read RaportTekstowy.java"
+  },
+  {
+   "t": 63.034,
+   "kind": "msg",
+   "who": "lead",
+   "to": "dev-raport",
+   "detail": "ponow wysylke sygnatury"
+  },
+  {
+   "t": 63.715,
+   "kind": "idle",
+   "who": "dev-raport",
+   "ok": true
+  },
+  {
+   "t": 65.903,
+   "kind": "tool",
+   "who": "dev-tekst",
+   "detail": "Bash mvnw.cmd -q test"
+  },
+  {
+   "t": 66.415,
+   "kind": "msg",
+   "who": "dev-raport",
+   "to": "dev-tekst",
+   "detail": "Sygnatura RaportService (ponowienie)"
+  },
+  {
+   "t": 67.444,
+   "kind": "tool",
+   "who": "dev-tekst",
+   "detail": "Bash sklep-demo"
+  },
+  {
+   "t": 68.387,
+   "kind": "msg",
+   "who": "dev-raport",
+   "to": "dokumentalista",
+   "detail": "Sygnatura RaportService (ponowienie)"
+  },
+  {
+   "t": 70.705,
+   "kind": "write",
+   "who": "dokumentalista",
+   "detail": "raport.md"
+  },
+  {
+   "t": 70.893,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Glob raport.md"
+  },
+  {
+   "t": 71.019,
+   "kind": "idle",
+   "who": "dev-raport",
+   "ok": true
+  },
+  {
+   "t": 71.276,
+   "kind": "msg",
+   "who": "dev-tekst",
+   "to": "dokumentalista",
+   "detail": "Format wyjscia dla dokumentalisty"
+  },
+  {
+   "t": 73.989,
+   "kind": "msg",
+   "who": "dokumentalista",
+   "to": "dev-raport",
+   "detail": "docs/raport.md gotowy, prosba o uwagi"
+  },
+  {
+   "t": 75.511,
+   "kind": "tool",
+   "who": "dev-raport",
+   "detail": "Read raport.md"
+  },
+  {
+   "t": 75.595,
+   "kind": "msg",
+   "who": "dokumentalista",
+   "to": "dev-tekst",
+   "detail": "docs/raport.md gotowy, prosba o uwagi"
+  },
+  {
+   "t": 76.359,
+   "kind": "done",
+   "who": "dev-tekst",
+   "task": "2",
+   "testy": "PASS 6/0/0"
+  },
+  {
+   "t": 77.056,
+   "kind": "deny",
+   "who": "dokumentalista",
+   "detail": "git status --short && git diff --stat"
+  },
+  {
+   "t": 77.805,
+   "kind": "msg",
+   "who": "dev-raport",
+   "to": "dokumentalista",
+   "detail": "docs/raport.md: sekcja RaportService OK"
+  },
+  {
+   "t": 78.404,
+   "kind": "tool",
+   "who": "dokumentalista",
+   "detail": "Read RaportTekstowy.java"
+  },
+  {
+   "t": 79.989,
+   "kind": "done",
+   "who": "dokumentalista",
+   "task": "3"
+  },
+  {
+   "t": 81.108,
+   "kind": "idle",
+   "who": "dev-raport",
+   "ok": true
+  },
+  {
+   "t": 81.754,
+   "kind": "idle",
+   "who": "dev-tekst",
+   "ok": true
+  },
+  {
+   "t": 84.871,
+   "kind": "msg",
+   "who": "dev-tekst",
+   "to": "dokumentalista",
+   "detail": "Potwierdzenie i uzupelnienie dla dokumentu"
+  },
+  {
+   "t": 85.619,
+   "kind": "idle",
+   "who": "dokumentalista",
+   "ok": true
+  },
+  {
+   "t": 87.999,
+   "kind": "msg",
+   "who": "lead",
+   "to": "dev-raport",
+   "detail": "prosba o zamkniecie"
+  },
+  {
+   "t": 88.292,
+   "kind": "write",
+   "who": "dokumentalista",
+   "detail": "raport.md"
+  },
+  {
+   "t": 88.563,
+   "kind": "idle",
+   "who": "dev-tekst",
+   "ok": true
+  },
+  {
+   "t": 88.999,
+   "kind": "msg",
+   "who": "lead",
+   "to": "dev-tekst",
+   "detail": "prosba o zamkniecie"
+  },
+  {
+   "t": 89.707,
+   "kind": "msg",
+   "who": "dev-raport",
+   "to": "lead",
+   "detail": "raport końcowy"
+  },
+  {
+   "t": 90.012,
+   "kind": "msg",
+   "who": "lead",
+   "to": "dokumentalista",
+   "detail": "prosba o zamkniecie"
+  },
+  {
+   "t": 90.207,
+   "kind": "shutdown",
+   "who": "dev-raport"
+  },
+  {
+   "t": 90.694,
+   "kind": "msg",
+   "who": "dev-tekst",
+   "to": "lead",
+   "detail": "raport końcowy"
+  },
+  {
+   "t": 91.194,
+   "kind": "shutdown",
+   "who": "dev-tekst"
+  },
+  {
+   "t": 91.799,
+   "kind": "idle",
+   "who": "dokumentalista",
+   "ok": true
+  },
+  {
+   "t": 93.47,
+   "kind": "msg",
+   "who": "dokumentalista",
+   "to": "lead",
+   "detail": "raport końcowy"
+  },
+  {
+   "t": 93.97,
+   "kind": "shutdown",
+   "who": "dokumentalista"
+  },
+  {
+   "t": 105.516,
+   "kind": "deny",
+   "who": "lead",
+   "detail": "ls -R ~/.claude/teams 2>/dev/null | head -50"
+  }
+ ]
+}

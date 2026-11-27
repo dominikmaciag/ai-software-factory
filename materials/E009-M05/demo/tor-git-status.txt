@@ -1,0 +1,3 @@
+?? docs/
+?? src/main/java/pl/asf/sklep/RaportService.java
+?? src/main/java/pl/asf/sklep/RaportTekstowy.java

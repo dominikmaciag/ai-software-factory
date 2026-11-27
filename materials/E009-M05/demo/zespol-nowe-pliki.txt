@@ -1,0 +1,130 @@
+=== docs/raport.md
+# Raport sprzedazy per SKU (E009)
+
+Raport zamienia liste pozycji (`Pozycja(sku, nazwa, cena, ilosc)`) na podsumowanie per SKU.
+Skladaja sie na niego dwie klasy w pakiecie `pl.asf.sklep`.
+
+## RaportService
+
+`List<Wiersz> podsumuj(List<Pozycja> pozycje)` — bean Springa (`@Service`).
+
+Rekord wyniku: `RaportService.Wiersz(String sku, String nazwa, int sztuki, BigDecimal suma)`.
+
+Reguly:
+- **Sumowanie per SKU**: pozycje o tym samym `sku` lacza sie w jeden wiersz. `sztuki` to suma `ilosc`, `suma` to suma `cena * ilosc`.
+- **Nazwa**: bierzemy z pierwszej pozycji danego SKU.
+- **Sortowanie**: wiersze rosnaco po `sku` (porzadek naturalny `String`).
+- **Skala kwot**: `suma` ma zawsze 2 miejsca po przecinku (`setScale(2, HALF_UP)`), np. `89.00`.
+- **Pusta lista**: zwraca pusta liste.
+- **Ilosc 0**: daje wiersz z 0 sztuk i suma `0.00`.
+- **Bledy**: `null` jako lista, `null` jako pozycja lub `null` jako cena rzuca `IllegalArgumentException`.
+
+## RaportTekstowy
+
+`String formatuj(List<Pozycja> pozycje)` — bean Springa (`@Component`); konstruktor bezargumentowy
+tworzy wlasny `RaportService`, drugi przyjmuje go jako zaleznosc. Wiersze pochodza z `RaportService.podsumuj`.
+
+Format:
+- Linia wiersza: `SKU;nazwa;sztuki;suma`, kwota w zapisie dziesietnym z kropka i 2 miejscami (`toPlainString`).
+- Linia koncowa: `RAZEM;;sztuki;suma` (puste pole nazwy), sumy ze wszystkich wierszy, kwota z 2 miejscami.
+- Separator linii: `\n`, bez konczacego znaku nowej linii po ostatniej linii.
+- Pusta lista: wynik to jedna linia `RAZEM;;0;0.00`.
+- Bledy wejscia jak w `RaportService` (`IllegalArgumentException`).
+
+## Przyklad
+
+```java
+var raport = new RaportTekstowy();
+String tekst = raport.formatuj(List.of(
+        new Pozycja("B2", "Mysz", new BigDecimal("89.00"), 1),
+        new Pozycja("A1", "Kabel USB-C", new BigDecimal("19.99"), 3),
+        new Pozycja("A1", "Kabel USB-C", new BigDecimal("19.99"), 2)));
+```
+
+Wynik (`tekst`):
+
+```
+A1;Kabel USB-C;5;99.95
+B2;Mysz;1;89.00
+RAZEM;;6;188.95
+```
+
+Dla `List.of()` wynik to `RAZEM;;0;0.00`.
+=== src/main/java/pl/asf/sklep/RaportService.java
+package pl.asf.sklep;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Service;
+
+@Service
+public class RaportService {
+
+	public record Wiersz(String sku, String nazwa, int sztuki, BigDecimal suma) {
+	}
+
+	public List<Wiersz> podsumuj(List<Pozycja> pozycje) {
+		if (pozycje == null) {
+			throw new IllegalArgumentException("lista pozycji nie moze byc null");
+		}
+		Map<String, Wiersz> wiersze = new LinkedHashMap<>();
+		for (Pozycja p : pozycje) {
+			if (p == null) {
+				throw new IllegalArgumentException("pozycja nie moze byc null");
+			}
+			if (p.cena() == null) {
+				throw new IllegalArgumentException("cena pozycji nie moze byc null");
+			}
+			BigDecimal wartosc = p.cena().multiply(BigDecimal.valueOf(p.ilosc()));
+			wiersze.merge(p.sku(), new Wiersz(p.sku(), p.nazwa(), p.ilosc(), wartosc),
+					(stary, nowy) -> new Wiersz(stary.sku(), stary.nazwa(),
+							stary.sztuki() + nowy.sztuki(), stary.suma().add(nowy.suma())));
+		}
+		List<Wiersz> wynik = new ArrayList<>();
+		for (Wiersz w : wiersze.values()) {
+			wynik.add(new Wiersz(w.sku(), w.nazwa(), w.sztuki(), w.suma().setScale(2, RoundingMode.HALF_UP)));
+		}
+		wynik.sort(Comparator.comparing(Wiersz::sku));
+		return wynik;
+	}
+}
+=== src/main/java/pl/asf/sklep/RaportTekstowy.java
+package pl.asf.sklep;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Component;
+
+@Component
+public class RaportTekstowy {
+
+	private final RaportService raportService;
+
+	public RaportTekstowy() {
+		this(new RaportService());
+	}
+
+	public RaportTekstowy(RaportService raportService) {
+		this.raportService = raportService;
+	}
+
+	public String formatuj(List<Pozycja> pozycje) {
+		List<String> linie = new ArrayList<>();
+		int sztuki = 0;
+		BigDecimal suma = BigDecimal.ZERO;
+		for (RaportService.Wiersz w : raportService.podsumuj(pozycje)) {
+			linie.add(w.sku() + ";" + w.nazwa() + ";" + w.sztuki() + ";" + w.suma().toPlainString());
+			sztuki += w.sztuki();
+			suma = suma.add(w.suma());
+		}
+		linie.add("RAZEM;;" + sztuki + ";" + suma.setScale(2, RoundingMode.HALF_UP).toPlainString());
+		return String.join("\n", linie);
+	}
+}

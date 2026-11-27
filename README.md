@@ -32,6 +32,7 @@ ai-software-factory/
 | E006 | Rola to kontrakt: zespół subagentów jak mikroserwisy, kontrakty wejścia/wyjścia egzekwowane hookami | [materials/E006-M04](materials/E006-M04/README.md) | `E006` (wydanie `v0.4.0`) |
 | E007 | Procedury na żądanie: skille jako lazy loading dla kontekstu (SKILL.md, zasoby, skrypty, dobór kompetencji) | [materials/E007-M06](materials/E007-M06/README.md) | `E007` (wydania `v0.5.0`, `v0.5.1`) |
 | E008 | Semafor na stacji, nie w promptcie: 34 zdarzenia hooków, decyzje w kodzie, czarna skrzynka | [materials/E008-M08](materials/E008-M08/README.md) | `E008` (wydanie `v0.6.0`) |
+| E009 | Kucharze przy stole: Agent Teams kontra subagenci, lista zadań, hooki zespołowe, dwa tory | [materials/E009-M05](materials/E009-M05/README.md) | `E009` (wydania `v0.7.0`, `v0.7.1`) |
 
 Linki do odcinków na YouTube są w README każdego odcinka po publikacji.
 

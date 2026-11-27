@@ -1,0 +1,1167 @@
+{
+ "valid": true,
+ "model": "claude-fable-5-2",
+ "cost": 3.3491284300000004,
+ "num_turns": 8,
+ "duration_s": 367.125,
+ "fazy": [
+  "tor-faza1.demo.json",
+  "tor-faza2.demo.json"
+ ],
+ "events": [
+  {
+   "t": 0,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35498,
+   "out": 2
+  },
+  {
+   "t": 0.688,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35498,
+   "out": 2
+  },
+  {
+   "t": 0.688,
+   "kind": "text",
+   "detail": "Klasyfikacja: feature (raport sprzedaży per SKU), ryzyko WYSOKIE (kwoty/ceny). Najpierw czytam wymagania z testu, żeby przygotować brief."
+  },
+  {
+   "t": 1.408,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35498,
+   "out": 2
+  },
+  {
+   "t": 1.408,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportServiceTest.java",
+   "sub": false
+  },
+  {
+   "t": 1.744,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35498,
+   "out": 2
+  },
+  {
+   "t": 1.744,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "src/main/java/pl/asf/sklep/*.java",
+   "sub": false
+  },
+  {
+   "t": 2.014,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35498,
+   "out": 2
+  },
+  {
+   "t": 2.014,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "docs/**",
+   "sub": false
+  },
+  {
+   "t": 6.418,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 36910,
+   "out": 3
+  },
+  {
+   "t": 14.592,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 36910,
+   "out": 3
+  },
+  {
+   "t": 14.592,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Kryteria raportu sprzedaży",
+   "sub": false,
+   "rola": "analityk"
+  },
+  {
+   "t": 16.151,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5742,
+   "out": 5
+  },
+  {
+   "t": 16.372,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5742,
+   "out": 5
+  },
+  {
+   "t": 16.372,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportServiceTest.java",
+   "sub": true
+  },
+  {
+   "t": 16.63,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5742,
+   "out": 5
+  },
+  {
+   "t": 16.63,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java",
+   "sub": true
+  },
+  {
+   "t": 16.867,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5742,
+   "out": 5
+  },
+  {
+   "t": 16.867,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java",
+   "sub": true
+  },
+  {
+   "t": 17.162,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 5742,
+   "out": 5
+  },
+  {
+   "t": 17.162,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "src/test/java/pl/asf/sklep/**/*.java",
+   "sub": true
+  },
+  {
+   "t": 18.997,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10321,
+   "out": 7
+  },
+  {
+   "t": 19.257,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10321,
+   "out": 7
+  },
+  {
+   "t": 19.257,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\KoszykServiceTest.java",
+   "sub": true
+  },
+  {
+   "t": 19.516,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10321,
+   "out": 7
+  },
+  {
+   "t": 19.516,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "src/main/java/pl/asf/sklep/**/*.java",
+   "sub": true
+  },
+  {
+   "t": 54.261,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 11335,
+   "out": 3
+  },
+  {
+   "t": 64.264,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 11335,
+   "out": 3
+  },
+  {
+   "t": 64.264,
+   "kind": "text",
+   "detail": "KRYTERIA:\n1. `podsumuj([])` -> pusta lista (`isEmpty()`).\n2. `podsumuj([Pozycja(\"A1\",\"Kabel USB-C\",19.99,3)])` -> jeden Wiersz: sku \"A1\", nazwa \"Kabel USB-C\", …"
+  },
+  {
+   "t": 66.024,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 41377,
+   "out": 77
+  },
+  {
+   "t": 66.024,
+   "kind": "text",
+   "detail": "Mam kryteria od analityka (29 punktów + założenia). Teraz zlecam implementację developerowi — ta delegacja przechodzi przez bramkę człowieka."
+  },
+  {
+   "t": 87.877,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 41377,
+   "out": 77
+  },
+  {
+   "t": 87.877,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Implementacja raportu sprzedaży",
+   "sub": false,
+   "rola": "developer"
+  },
+  {
+   "t": 89.757,
+   "kind": "result",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "t": 91.757,
+   "kind": "faza",
+   "detail": "koniec fazy: tor-faza1.demo.json"
+  },
+  {
+   "t": 93.29400000000001,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10796,
+   "out": 16
+  },
+  {
+   "t": 93.29400000000001,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java",
+   "sub": true
+  },
+  {
+   "t": 93.924,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10796,
+   "out": 16
+  },
+  {
+   "t": 93.924,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java",
+   "sub": true
+  },
+  {
+   "t": 94.503,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10796,
+   "out": 16
+  },
+  {
+   "t": 94.503,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportServiceTest.java",
+   "sub": true
+  },
+  {
+   "t": 95.292,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10796,
+   "out": 16
+  },
+  {
+   "t": 95.292,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "**/skills/testy-java/**",
+   "sub": true
+  },
+  {
+   "t": 95.92,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 10796,
+   "out": 16
+  },
+  {
+   "t": 95.92,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "docs/**",
+   "sub": true
+  },
+  {
+   "t": 97.22800000000001,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 15501,
+   "out": 5
+  },
+  {
+   "t": 97.57600000000001,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 15501,
+   "out": 5
+  },
+  {
+   "t": 97.57600000000001,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.7.1\\.claude\\skills\\testy-java\\SKILL.md",
+   "sub": true
+  },
+  {
+   "t": 105.12700000000001,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 15501,
+   "out": 5
+  },
+  {
+   "t": 105.12700000000001,
+   "kind": "tool",
+   "name": "Write",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportService.java",
+   "sub": true
+  },
+  {
+   "t": 110.053,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 15501,
+   "out": 5
+  },
+  {
+   "t": 110.053,
+   "kind": "tool",
+   "name": "Write",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 120.84100000000001,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 15501,
+   "out": 5
+  },
+  {
+   "t": 120.84100000000001,
+   "kind": "tool",
+   "name": "Write",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 123.436,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19778,
+   "out": 7
+  },
+  {
+   "t": 123.95700000000001,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19778,
+   "out": 7
+  },
+  {
+   "t": 123.95700000000001,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test",
+   "sub": true
+  },
+  {
+   "t": 133.577,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 21108,
+   "out": 16
+  },
+  {
+   "t": 133.577,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/skills/testy-java/scripts/testy.mjs\" \"C:/D/KURS/…",
+   "sub": true
+  },
+  {
+   "t": 134.224,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 21108,
+   "out": 16
+  },
+  {
+   "t": 134.224,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git -C \"C:/D/KURS/workspace/projects/sklep-demo\" status --short --untracked-files=all",
+   "sub": true
+  },
+  {
+   "t": 134.389,
+   "kind": "result",
+   "ok": false,
+   "detail": "This command requires approval"
+  },
+  {
+   "t": 135.457,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 21523,
+   "out": 16
+  },
+  {
+   "t": 135.457,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --short",
+   "sub": true
+  },
+  {
+   "t": 145.15200000000002,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 21662,
+   "out": 1002
+  },
+  {
+   "t": 145.15200000000002,
+   "kind": "text",
+   "detail": "WYNIK TESTÓW: {\"tests\":6,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"pl.asf.sklep.KoszykServiceTest:3/0/0\",\"pl.asf.sklep.RaportServiceTest:3/…"
+  },
+  {
+   "t": 146.914,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 45887,
+   "out": 57
+  },
+  {
+   "t": 146.914,
+   "kind": "text",
+   "detail": "Developer skończył (6/6 testów zielonych). Teraz tester sprawdza kryterium po kryterium."
+  },
+  {
+   "t": 162.813,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 45887,
+   "out": 57
+  },
+  {
+   "t": 162.813,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Test kryteriów raportu",
+   "sub": false,
+   "rola": "tester"
+  },
+  {
+   "t": 164.566,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9410,
+   "out": 16
+  },
+  {
+   "t": 164.566,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportService.java",
+   "sub": true
+  },
+  {
+   "t": 165.144,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9410,
+   "out": 16
+  },
+  {
+   "t": 165.144,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 165.67000000000002,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9410,
+   "out": 16
+  },
+  {
+   "t": 165.67000000000002,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 166.262,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9410,
+   "out": 16
+  },
+  {
+   "t": 166.262,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java",
+   "sub": true
+  },
+  {
+   "t": 166.882,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9410,
+   "out": 16
+  },
+  {
+   "t": 166.882,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportServiceTest.java",
+   "sub": true
+  },
+  {
+   "t": 167.68400000000003,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9410,
+   "out": 16
+  },
+  {
+   "t": 167.68400000000003,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test",
+   "sub": true
+  },
+  {
+   "t": 176.644,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16898,
+   "out": 3
+  },
+  {
+   "t": 177.649,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16898,
+   "out": 3
+  },
+  {
+   "t": 177.649,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/skills/testy-java/scripts/testy.mjs C:/D/KURS/wor…",
+   "sub": true
+  },
+  {
+   "t": 179.96699999999998,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16898,
+   "out": 3
+  },
+  {
+   "t": 179.96699999999998,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --porcelain --untracked-files=all && echo \"--- diff HEAD:\" && git diff HEAD --stat && echo \"--- lo…",
+   "sub": true
+  },
+  {
+   "t": 180.111,
+   "kind": "result",
+   "ok": false,
+   "detail": "Text with escape codes in this command can't be checked before it runs; under the read block (permissions.blockReadsOutsideWorkingDirectori…"
+  },
+  {
+   "t": 181.607,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16898,
+   "out": 3
+  },
+  {
+   "t": 181.607,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "mkdir -p \"$TEMP/e009-weryfikacja\" && cd /c/D/KURS/workspace/projects/sklep-demo && ./mvnw -q dependency:build…",
+   "sub": true
+  },
+  {
+   "t": 181.75,
+   "kind": "result",
+   "ok": false,
+   "detail": "A variable in this command can't be checked before it runs; under the read block (permissions.blockReadsOutsideWorkingDirectories) a comman…"
+  },
+  {
+   "t": 183.803,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18056,
+   "out": 8
+  },
+  {
+   "t": 184.76,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18056,
+   "out": 8
+  },
+  {
+   "t": 184.76,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --porcelain --untracked-files=all && git diff HEAD --stat && git log --oneline -3 -- src/test pom.…",
+   "sub": true
+  },
+  {
+   "t": 186.08100000000002,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18056,
+   "out": 8
+  },
+  {
+   "t": 186.08100000000002,
+   "kind": "tool",
+   "name": "Grep",
+   "detail": "\\r",
+   "sub": true
+  },
+  {
+   "t": 186.92700000000002,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18056,
+   "out": 8
+  },
+  {
+   "t": 186.92700000000002,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "java -version; which jshell javac; ls /c/D/KURS/workspace/projects/sklep-demo/target/classes/pl/asf/sklep/",
+   "sub": true
+  },
+  {
+   "t": 187.067,
+   "kind": "result",
+   "ok": false,
+   "detail": "This Bash command contains multiple operations. The following part requires approval: java -version"
+  },
+  {
+   "t": 188.294,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18947,
+   "out": 3
+  },
+  {
+   "t": 188.699,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18947,
+   "out": 3
+  },
+  {
+   "t": 188.699,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "which jshell javac java",
+   "sub": true
+  },
+  {
+   "t": 189.914,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18947,
+   "out": 3
+  },
+  {
+   "t": 189.914,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "ls /c/D/KURS/workspace/projects/sklep-demo/target/classes/pl/asf/sklep/ /c/D/KURS/workspace/projects/sklep-de…",
+   "sub": true
+  },
+  {
+   "t": 193.293,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19630,
+   "out": 8
+  },
+  {
+   "t": 212.288,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19630,
+   "out": 8
+  },
+  {
+   "t": 212.288,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "jshell --class-path C:/D/KURS/workspace/projects/sklep-demo/target/classes - <<'EOF'\nimport pl.asf.sklep.*;\ni…",
+   "sub": true
+  },
+  {
+   "t": 212.429,
+   "kind": "result",
+   "ok": false,
+   "detail": "Contains brace with quote character (expansion obfuscation); under the read block (permissions.blockReadsOutsideWorkingDirectories) a comma…"
+  },
+  {
+   "t": 220.403,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 22556,
+   "out": 7
+  },
+  {
+   "t": 236.741,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 22556,
+   "out": 7
+  },
+  {
+   "t": 236.741,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "jshell --class-path C:/D/KURS/workspace/projects/sklep-demo/target/classes - <<'EOF'\nimport pl.asf.sklep.*;\ni…",
+   "sub": true
+  },
+  {
+   "t": 236.89600000000002,
+   "kind": "result",
+   "ok": false,
+   "detail": "This command requires approval"
+  },
+  {
+   "t": 250.113,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 25698,
+   "out": 8
+  },
+  {
+   "t": 250.695,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 25698,
+   "out": 8
+  },
+  {
+   "t": 250.695,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\SklepApplication.java",
+   "sub": true
+  },
+  {
+   "t": 251.59900000000002,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 25698,
+   "out": 8
+  },
+  {
+   "t": 251.59900000000002,
+   "kind": "tool",
+   "name": "Grep",
+   "detail": "SpringBootTest|ApplicationContext|RaportTekstowy",
+   "sub": true
+  },
+  {
+   "t": 281.98199999999997,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 27441,
+   "out": 1051
+  },
+  {
+   "t": 281.98199999999997,
+   "kind": "text",
+   "detail": "Testy przechodzą (6/6) i żadne kryterium nie jest niespełnione, ale kryteriów 4–18 i 20–27 nie udało się faktycznie uruchomić — są ocenione tylko z lektury kod…"
+  },
+  {
+   "t": 284.091,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 52434,
+   "out": 2
+  },
+  {
+   "t": 284.093,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 52434,
+   "out": 2
+  },
+  {
+   "t": 284.093,
+   "kind": "text",
+   "detail": "Zgoda przyjęta; developer i tester są już po pracy, zostaje ostatnia karta: niezależny reviewer."
+  },
+  {
+   "t": 292.68399999999997,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 52434,
+   "out": 2
+  },
+  {
+   "t": 292.68399999999997,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Review raportu sprzedaży",
+   "sub": false,
+   "rola": "reviewer"
+  },
+  {
+   "t": 296.045,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8027,
+   "out": 16
+  },
+  {
+   "t": 296.045,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --short && git diff --stat && git status --short --ignored | head -20 && ls docs && ls /c/D/KURS/w…",
+   "sub": true
+  },
+  {
+   "t": 296.679,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8027,
+   "out": 16
+  },
+  {
+   "t": 296.679,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportService.java",
+   "sub": true
+  },
+  {
+   "t": 297.25800000000004,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8027,
+   "out": 16
+  },
+  {
+   "t": 297.25800000000004,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 297.786,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8027,
+   "out": 16
+  },
+  {
+   "t": 297.786,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 298.366,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8027,
+   "out": 16
+  },
+  {
+   "t": 298.366,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java",
+   "sub": true
+  },
+  {
+   "t": 298.98,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8027,
+   "out": 16
+  },
+  {
+   "t": 298.98,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java",
+   "sub": true
+  },
+  {
+   "t": 299.476,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8027,
+   "out": 16
+  },
+  {
+   "t": 299.476,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportServiceTest.java",
+   "sub": true
+  },
+  {
+   "t": 301.019,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16434,
+   "out": 3
+  },
+  {
+   "t": 302.666,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16434,
+   "out": 3
+  },
+  {
+   "t": 302.666,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "cd /c/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/skills && cat testy-java/SKILL.md && ls -la testy-j…",
+   "sub": true
+  },
+  {
+   "t": 302.837,
+   "kind": "result",
+   "ok": false,
+   "detail": "cat names a path that is computed at run time, which cannot be checked against the read block (permissions.blockReadsOutsideWorkingDirector…"
+  },
+  {
+   "t": 304.087,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16774,
+   "out": 16
+  },
+  {
+   "t": 304.087,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.7.1\\.claude\\skills\\testy-java\\SKILL.md",
+   "sub": true
+  },
+  {
+   "t": 304.66700000000003,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16774,
+   "out": 16
+  },
+  {
+   "t": 304.66700000000003,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.7.1\\.claude\\skills\\review-java\\checklista.md",
+   "sub": true
+  },
+  {
+   "t": 305.375,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16774,
+   "out": 16
+  },
+  {
+   "t": 305.375,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": "**/*",
+   "sub": true
+  },
+  {
+   "t": 306.98199999999997,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18585,
+   "out": 16
+  },
+  {
+   "t": 306.98199999999997,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test",
+   "sub": true
+  },
+  {
+   "t": 315.267,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19722,
+   "out": 5
+  },
+  {
+   "t": 316.32,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19722,
+   "out": 5
+  },
+  {
+   "t": 316.32,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node \"C:/D/KURS/workspace/runtime/orchestrator/0.7.1/.claude/skills/testy-java/scripts/testy.mjs\" \"C:/D/KURS/…",
+   "sub": true
+  },
+  {
+   "t": 317.16200000000003,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19722,
+   "out": 5
+  },
+  {
+   "t": 317.16200000000003,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git -C /c/D/KURS/workspace/projects/sklep-demo status --short -- src/test pom.xml",
+   "sub": true
+  },
+  {
+   "t": 317.31,
+   "kind": "result",
+   "ok": false,
+   "detail": "This command requires approval"
+  },
+  {
+   "t": 317.9,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19722,
+   "out": 5
+  },
+  {
+   "t": 317.9,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git -C /c/D/KURS/workspace/projects/sklep-demo diff HEAD --stat",
+   "sub": true
+  },
+  {
+   "t": 318.045,
+   "kind": "result",
+   "ok": false,
+   "detail": "This command requires approval"
+  },
+  {
+   "t": 318.865,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 19722,
+   "out": 5
+  },
+  {
+   "t": 318.865,
+   "kind": "tool",
+   "name": "Grep",
+   "detail": "\\r",
+   "sub": true
+  },
+  {
+   "t": 344.55,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20586,
+   "out": 6
+  },
+  {
+   "t": 349.918,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20586,
+   "out": 6
+  },
+  {
+   "t": 349.918,
+   "kind": "text",
+   "detail": "WYNIK TESTÓW: {\"tests\":6,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"pl.asf.sklep.KoszykServiceTest:3/0/0\",\"pl.asf.sklep.RaportServiceTest:3/…"
+  },
+  {
+   "t": 360.333,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 55654,
+   "out": 6
+  },
+  {
+   "t": 364.91700000000003,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 55654,
+   "out": 6
+  },
+  {
+   "t": 364.91700000000003,
+   "kind": "text",
+   "detail": "## Raport końcowy: E009 raport sprzedaży per SKU\n\nZrobione: `RaportService`, `RaportTekstowy` i `docs/raport.md` powstały, testy są zielone (6/6), ale `RaportT…"
+  },
+  {
+   "t": 365.125,
+   "kind": "result",
+   "ok": true,
+   "detail": "## Raport końcowy: E009 raport sprzedaży per SKU\n\nZrobione: `RaportService`, `RaportTekstowy` i `docs/raport.md` powstały, testy są zielone (6/6), ale `RaportTekstowy` nie ma żadnego testu i jego zac…"
+  },
+  {
+   "t": 367.125,
+   "kind": "faza",
+   "detail": "koniec fazy: tor-faza2.demo.json"
+  }
+ ]
+}

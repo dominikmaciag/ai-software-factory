@@ -1,0 +1,6 @@
+Dziennik: 0b7b5136-a111-4d8b-a4c2-c322864f6465 · 64 zdarzen · 2026-11-27T12:06:38.694Z -> 2026-11-27T12:12:41.081Z
+narzedzia: 51 ok · 0 bledow · odmowy hookow: 0 · zapisane pliki: 3
+subagenci: start 4 · stop 4 · agenci w dzienniku: glowny, analityk, developer, tester, reviewer · SessionEnd: 2
+  ZAPIS 12:08:21  developer  Write  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportService.java
+  ZAPIS 12:08:26  developer  Write  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 12:08:37  developer  Write  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md

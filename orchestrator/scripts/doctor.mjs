@@ -201,6 +201,17 @@ try {
   else ok('czarna skrzynka', `audyt.mjs na ${zdarzenia.length} zdarzeniach obserwujacych`);
 } catch {}
 
+// 9f. tor badawczy (E009, ADR 0008): hooki zespolowe w polityce na TaskCreated/TaskCompleted/TeammateIdle, zasady policies/zespol.md, skrypt zespol.mjs
+try {
+  const pol = JSON.parse(czytaj('policies/project-base.json'));
+  const pary = { TaskCreated: 'bon-z-numerem', TaskCompleted: 'talerz-na-przejsciu', TeammateIdle: 'kucharz-bez-bonu' };
+  const brakuje = Object.entries(pary).filter(([z, h]) => !(pol.hooks?.[z] ?? []).some((g) => (g.hooks ?? []).some((x) => new RegExp(h + '\.mjs').test(x.command ?? '')))).map(([z]) => z);
+  if (brakuje.length) warn('tor badawczy', `brak hookow zespolowych na: ${brakuje.join(', ')}`);
+  else if (!existsSync(p('policies', 'zespol.md'))) fail('tor badawczy', 'hooki sa, ale brak policies/zespol.md (zasady wstrzykiwane przy --zespol)');
+  else if (!existsSync(p('scripts', 'zespol.mjs'))) warn('tor badawczy', 'brak scripts/zespol.mjs (archiwum skrzynek i zadan)');
+  else ok('tor badawczy', 'hooki TaskCreated/TaskCompleted/TeammateIdle · zespol.md · zespol.mjs');
+} catch {}
+
 // 10. wersja Claude Code (E004): zainstalowana >= claude_min_version z orchestrator.json; tag biezacej wersji
 if (existsSync(p('orchestrator.json'))) {
   try {

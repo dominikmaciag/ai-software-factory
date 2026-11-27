@@ -1,0 +1,35 @@
+Sesja zespolowa: 31dcea4f-d3cc-4a3c-930d-c5c66a2dc5eb · zespol session-31dcea4f · archiwum: C:\D\KURS\workspace\runtime\sklep-demo\zespol\31dcea4f-d3cc-4a3c-930d-c5c66a2dc5eb (team, tasks)
+teammates: dev-raport, dev-tekst, dokumentalista · wiadomosci: 21 (lead 4, teammates 17)
+zadania: utworzone 3 · odrzucone przez bon-z-numerem 0 · zamkniete 3 · zatrzymane przez talerz-na-przejsciu 0 · idle: 8 (block 0)
+narzedzia: 76 ok · 0 bledow · zapisane pliki: 4 · odmowy PreToolUse: 4
+  BON   #1  ok  [sklep-demo] RaportService: podsumowanie sprzedazy per SKU
+  BON   #2  ok  [sklep-demo] RaportTekstowy: formatowanie raportu do tekstu
+  BON   #3  ok  [sklep-demo] Dokumentacja raportu sprzedazy
+  TALERZ #1  OK  dev-raport  testy PASS (6/0/0)
+  TALERZ #2  OK  dev-tekst  testy PASS (6/0/0)
+  TALERZ #3  OK  dokumentalista  zadanie bez kodu w src/main: bez testow
+  MSG   11:50:55  dev-raport  -> dev-tekst: Sygnatura RaportService
+  MSG   11:50:57  dev-raport  -> dokumentalista: Sygnatura RaportService
+  MSG   11:51:03  dev-tekst  -> dev-raport: Pytanie o sygnature RaportService
+  MSG   11:51:15  dokumentalista  -> dev-raport: Pytania do dev-raport o RaportService
+  MSG   11:51:17  dokumentalista  -> dev-tekst: Pytania do dev-tekst o RaportTekstowy
+  MSG   11:51:20  dev-raport  -> dev-tekst: Sygnatura RaportService
+  MSG   11:51:23  dev-raport  -> dokumentalista: Odpowiedzi o RaportService
+  MSG   11:51:25  glowny  -> dev-raport: ponow wysylke sygnatury
+  MSG   11:51:28  dev-raport  -> dev-tekst: Sygnatura RaportService (ponowienie)
+  MSG   11:51:30  dev-raport  -> dokumentalista: Sygnatura RaportService (ponowienie)
+  MSG   11:51:33  dev-tekst  -> dokumentalista: Format wyjscia dla dokumentalisty
+  MSG   11:51:36  dokumentalista  -> dev-raport: docs/raport.md gotowy, prosba o uwagi
+  MSG   11:51:37  dokumentalista  -> dev-tekst: docs/raport.md gotowy, prosba o uwagi
+  MSG   11:51:39  dev-raport  -> dokumentalista: docs/raport.md: sekcja RaportService OK
+  MSG   11:51:46  dev-tekst  -> dokumentalista: Potwierdzenie i uzupelnienie dla dokumentu
+  MSG   11:51:50  glowny  -> dev-raport: prosba o zamkniecie
+  MSG   11:51:51  glowny  -> dev-tekst: prosba o zamkniecie
+  MSG   11:51:51  dev-raport  -> team-lead: [object Object]
+  MSG   11:51:52  glowny  -> dokumentalista: prosba o zamkniecie
+  MSG   11:51:52  dev-tekst  -> team-lead: [object Object]
+  MSG   11:51:55  dokumentalista  -> team-lead: [object Object]
+  ZAPIS 11:50:53  dev-raport  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportService.java
+  ZAPIS 11:51:21  dev-tekst  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 11:51:32  dokumentalista  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md
+  ZAPIS 11:51:50  dokumentalista  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md

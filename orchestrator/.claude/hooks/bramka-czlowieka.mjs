@@ -19,6 +19,9 @@ const odpowiedz = (decision, reason) => {
 };
 if (wejscie.tool_name !== 'Agent' || typ !== 'developer') process.exit(0); // inne delegacje (np. reviewer) bez bramki
 if (!runtime) odpowiedz('deny', 'bramka czlowieka: brak ASF_RUNTIME (sesja nie z launchera orkiestratora)');
+// E009: tor badawczy (launch --zespol) to sesja INTERAKTYWNA z czlowiekiem przy stole; "defer" dziala tylko w -p (docs: hooks),
+// a prosby o uprawnienia teammates i tak trafiaja do sesji leada (docs: agent-teams). Bramka przepuszcza i zostawia slad.
+if (process.env.ASF_ZESPOL === '1') odpowiedz('allow', 'bramka czlowieka: sesja zespolowa (interaktywna), czlowiek siedzi przy stole i widzi kazda delegacje; bramka defer dotyczy toru produkcyjnego -p');
 
 const sesja = String(wejscie.session_id ?? 'brak-sesji');
 const katalog = path.join(runtime, 'zgody');

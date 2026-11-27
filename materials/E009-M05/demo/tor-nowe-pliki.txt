@@ -1,0 +1,103 @@
+=== docs/
+=== src/main/java/pl/asf/sklep/RaportService.java
+package pl.asf.sklep;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import org.springframework.stereotype.Service;
+
+@Service
+public class RaportService {
+
+	public record Wiersz(String sku, String nazwa, int sztuki, BigDecimal suma) {
+	}
+
+	public List<Wiersz> podsumuj(List<Pozycja> pozycje) {
+		sprawdzPozycje(pozycje);
+		// TreeMap sortuje po String.compareTo (wielkosc liter ma znaczenie, bez locale)
+		Map<String, Wiersz> wierszePoSku = new TreeMap<>();
+		for (Pozycja p : pozycje) {
+			BigDecimal wartosc = p.cena().multiply(BigDecimal.valueOf(p.ilosc()));
+			Wiersz dotychczasowy = wierszePoSku.get(p.sku());
+			if (dotychczasowy == null) {
+				wierszePoSku.put(p.sku(), new Wiersz(p.sku(), p.nazwa(), p.ilosc(), wartosc));
+			} else {
+				// nazwa z pierwszej napotkanej pozycji; suma dokladna, zaokraglenie dopiero na koncu
+				wierszePoSku.put(p.sku(), new Wiersz(
+						dotychczasowy.sku(),
+						dotychczasowy.nazwa(),
+						Math.addExact(dotychczasowy.sztuki(), p.ilosc()),
+						dotychczasowy.suma().add(wartosc)));
+			}
+		}
+		List<Wiersz> wiersze = new ArrayList<>();
+		for (Wiersz w : wierszePoSku.values()) {
+			wiersze.add(new Wiersz(w.sku(), w.nazwa(), w.sztuki(), w.suma().setScale(2, RoundingMode.HALF_UP)));
+		}
+		return wiersze;
+	}
+
+	private void sprawdzPozycje(List<Pozycja> pozycje) {
+		if (pozycje == null) {
+			throw new IllegalArgumentException("lista pozycji nie moze byc null");
+		}
+		for (Pozycja p : pozycje) {
+			if (p == null) {
+				throw new IllegalArgumentException("pozycja nie moze byc null");
+			}
+			if (p.sku() == null) {
+				throw new IllegalArgumentException("sku pozycji nie moze byc null");
+			}
+			if (p.cena() == null) {
+				throw new IllegalArgumentException("cena pozycji nie moze byc null");
+			}
+			if (p.ilosc() < 0) {
+				throw new IllegalArgumentException("ilosc nie moze byc ujemna");
+			}
+		}
+	}
+}
+=== src/main/java/pl/asf/sklep/RaportTekstowy.java
+package pl.asf.sklep;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import org.springframework.stereotype.Service;
+
+@Service
+public class RaportTekstowy {
+
+	private static final String SEPARATOR_POL = ";";
+	private static final String SEPARATOR_LINII = "\n";
+	private static final String ETYKIETA_RAZEM = "RAZEM";
+
+	private final RaportService raportService;
+
+	public RaportTekstowy(RaportService raportService) {
+		this.raportService = raportService;
+	}
+
+	public String formatuj(List<Pozycja> pozycje) {
+		StringBuilder tekst = new StringBuilder();
+		int sztukiRazem = 0;
+		BigDecimal sumaRazem = BigDecimal.ZERO;
+		for (RaportService.Wiersz w : raportService.podsumuj(pozycje)) {
+			tekst.append(linia(w.sku(), w.nazwa() == null ? "" : w.nazwa(), w.sztuki(), w.suma()))
+					.append(SEPARATOR_LINII);
+			sztukiRazem = Math.addExact(sztukiRazem, w.sztuki());
+			sumaRazem = sumaRazem.add(w.suma());
+		}
+		tekst.append(linia(ETYKIETA_RAZEM, "", sztukiRazem, sumaRazem.setScale(2, RoundingMode.HALF_UP)));
+		return tekst.toString();
+	}
+
+	private String linia(String sku, String nazwa, int sztuki, BigDecimal suma) {
+		return sku + SEPARATOR_POL + nazwa + SEPARATOR_POL + Integer.toString(sztuki) + SEPARATOR_POL
+				+ suma.toPlainString();
+	}
+}

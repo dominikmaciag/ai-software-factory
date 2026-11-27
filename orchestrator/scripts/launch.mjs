@@ -22,6 +22,7 @@ const sep = args.indexOf('--');
 const wlasne = sep >= 0 ? args.slice(0, sep) : args;
 const claudeArgs = sep >= 0 ? args.slice(sep + 1) : [];
 const check = wlasne.includes('--check');
+const zespol = wlasne.includes('--zespol'); // E009: tor badawczy (Agent Teams), tylko sesja interaktywna
 const id = wlasne.find((a) => !a.startsWith('--'));
 
 const blad = (msg) => { console.error(`launch: ${msg}`); process.exit(2); };
@@ -102,20 +103,38 @@ writeFileSync(plikAgentow, JSON.stringify(agenci, null, 2));
 
 const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime };
 delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
+// E009 (ADR 0008): --zespol = tor badawczy: Agent Teams (docs: eksperymentalne, CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1), wspolna lista zadan
+// (docs tools-reference: narzedzia TaskCreate/TaskUpdate/TaskList/TaskGet sa domyslnie tylko na starszych modelach; na innych
+// wlacza je CLAUDE_CODE_ENABLE_TODO_TOOLS=1), teammates na tanszym modelu (docs costs). W -p teammates nie startuja (docs agent-teams), wiec odmowa.
+if (zespol) {
+  if (claudeArgs.some((a) => a === '-p' || a === '--print')) blad('--zespol dziala tylko w sesji interaktywnej: w trybie -p Claude Code nie uruchamia teammates (docs: agent-teams). Tor produkcyjny to zwykly launch bez --zespol.');
+  Object.assign(env, { ASF_ZESPOL: '1', CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: '1', CLAUDE_CODE_ENABLE_TODO_TOOLS: '1', CLAUDE_CODE_SUBAGENT_MODEL: env.CLAUDE_CODE_SUBAGENT_MODEL ?? 'claude-sonnet-5-5' });
+}
 
 // komunikaty launchera na stderr, zeby stdout sesji (np. --output-format stream-json) pozostal czysty
 console.error(`launch: projekt ${id} (${wpis.profile}) · ${projektDir}`);
 console.error(`launch: orkiestrator ${wersja} · ${zrodlo}`);
 console.error(`launch: polityka: allow ${efektywne.permissions.allow.length} · deny ${efektywne.permissions.deny.length} · hooki: ${Object.keys(efektywne.hooks).join(', ') || 'brak'} · plik: ${plikEfektywny}`);
 console.error(`launch: subagenci: ${Object.keys(agenci).join(', ') || 'brak'}${Object.keys(agenci).length ? ' · plik: ' + plikAgentow : ''}`);
+if (zespol) console.error(`launch: ZESPOL (tor badawczy, ADR 0008): Agent Teams + lista zadan wlaczone · teammates: ${env.CLAUDE_CODE_SUBAGENT_MODEL} · hooki zespolowe: ${['TaskCreated', 'TaskCompleted', 'TeammateIdle'].filter((z) => efektywne.hooks[z]).join(', ') || 'brak'} · zasady: policies/zespol.md`);
 if (check) process.exit(0);
 
-// shell: true jest potrzebne na Windows (claude to skrypt .cmd/.ps1), wiec argumenty ze spacjami trzeba zacytowac samemu
-const cytuj = (a) => (/[\s"]/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a);
+// E009: claude jako natywny plik .exe (claude install) uruchamiamy BEZ powloki: argumenty ida 1:1 (JSON, spacje, znaki > | &).
+// Gdy claude to skrypt .cmd/.ps1 (instalacja npm), zostaje shell: true i wlasne cytowanie argumentow ze spacjami.
+const gdzie = spawnSync(process.platform === 'win32' ? 'where.exe' : 'which', ['claude'], { encoding: 'utf8' }).stdout.split(/\r?\n/).map((l) => l.trim()).find(Boolean) ?? '';
+const natywny = process.platform === 'win32' ? /\.exe$/i.test(gdzie) : Boolean(gdzie);
+const cytuj = natywny ? (a) => a : (a) => (/[\s"]/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a);
+// E009: --agents z pliku dziala tylko w -p (docs: headless); sesja interaktywna (zespol, Agent Teams) dostaje definicje inline jako JSON
+const trybP = claudeArgs.some((a) => a === '-p' || a === '--print');
+const agentsArg = trybP ? plikAgentow : JSON.stringify(agenci);
 // E007 (ADR 0006): skille orkiestratora z przypietej wersji laduja sie w sesji projektu przez --add-dir (docs: skills), bez kopiowania
 const skillsDir = path.join(wersjaDir, '.claude', 'skills');
 const skille = existsSync(skillsDir) ? readdirSync(skillsDir).filter((d) => existsSync(path.join(skillsDir, d, 'SKILL.md'))) : [];
 console.error(`launch: skille: ${skille.join(', ') || 'brak'}${skille.length ? ' · --add-dir ' + wersjaDir : ''}`);
-const polecenie = ['claude', '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(plikAgentow)] : []), ...(skille.length ? ['--add-dir', cytuj(wersjaDir)] : []), ...claudeArgs.map(cytuj)].join(' ');
-const r = spawnSync(polecenie, { cwd: projektDir, env, stdio: 'inherit', shell: true });
+// --add-dir jest wieloargumentowy (zjada kolejne tokeny az do nastepnej opcji), wiec idzie PIERWSZY, przed --settings; prompt z claudeArgs zostaje promptem
+const argumenty = [...(skille.length ? ['--add-dir', cytuj(wersjaDir)] : []), '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(agentsArg)] : []), ...claudeArgs.map(cytuj)];
+console.error(`launch: claude: ${natywny ? gdzie + ' (bez powloki)' : 'przez powloke'} · agenci: ${trybP ? 'z pliku (-p)' : 'inline JSON (sesja interaktywna)'}`);
+const r = natywny
+  ? spawnSync(gdzie, argumenty, { cwd: projektDir, env, stdio: 'inherit' })
+  : spawnSync(['claude', ...argumenty].join(' '), { cwd: projektDir, env, stdio: 'inherit', shell: true });
 process.exit(r.status ?? 1);
