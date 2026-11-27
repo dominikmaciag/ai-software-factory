@@ -1,0 +1,5 @@
+{"czas":"2026-11-27T14:37:45.663Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"ToolSearch"}
+{"czas":"2026-11-27T14:37:47.255Z","zdarzenie":"PreToolUse","hook":"wlasny-projekt","agent_type":"glowny","agent_id":null,"narzedzie":"mcp__orkiestrator__stan_projektu","serwer":"orkiestrator","projekt":"magazyn-demo","decyzja":"deny"}
+{"czas":"2026-11-27T14:37:49.072Z","zdarzenie":"PreToolUse","hook":"wlasny-projekt","agent_type":"glowny","agent_id":null,"narzedzie":"mcp__orkiestrator__stan_projektu","serwer":"orkiestrator","projekt":"sklep-demo","decyzja":"allow"}
+{"czas":"2026-11-27T14:37:49.280Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"mcp__orkiestrator__stan_projektu","serwer":"orkiestrator","argumenty":"{\"projekt\":\"sklep-demo\"}"}
+{"czas":"2026-11-27T14:37:53.259Z","zdarzenie":"SessionEnd","agent_type":"glowny","agent_id":null,"powod":"other"}

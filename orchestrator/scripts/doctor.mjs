@@ -212,6 +212,22 @@ try {
   else ok('tor badawczy', 'hooki TaskCreated/TaskCompleted/TeammateIdle · zespol.md · zespol.mjs');
 } catch {}
 
+// 9g. centrala MCP (E010, ADR 0009): .mcp.json z serwerami stdio wskazujacymi istniejace skrypty, allow mcp__<serwer>__* w polityce, hook wlasny-projekt
+try {
+  const mcp = JSON.parse(czytaj('.mcp.json'));
+  const serwery = Object.entries(mcp.mcpServers ?? {});
+  if (!serwery.length) warn('.mcp.json', 'brak serwerow MCP (centrala pusta)');
+  const pol = JSON.parse(czytaj('policies/project-base.json'));
+  for (const [nazwa, s] of serwery) {
+    const skrypt = (s.args ?? []).map((a) => String(a).replace('${ORCHESTRATOR}/', '')).find((a) => a.endsWith('.mjs'));
+    if ((s.type ?? 'stdio') === 'stdio' && skrypt && !existsSync(p(skrypt))) fail(`mcp ${nazwa}`, `brak skryptu ${skrypt}`);
+    else if ((s.type ?? 'stdio') === 'stdio' && skrypt && !sprawdzSkladnie(skrypt)) fail(`mcp ${nazwa}`, `${skrypt}: blad skladni`);
+    else if (!(pol.permissions?.allow ?? []).some((r) => r === `mcp__${nazwa}__*` || r === `mcp__${nazwa}`)) fail(`mcp ${nazwa}`, `polityka nie ma allow mcp__${nazwa}__* (w -p kazde wywolanie byloby odrzucone)`);
+    else if (!(pol.hooks?.PreToolUse ?? []).some((g) => new RegExp(`^mcp__${nazwa}`).test(g.matcher ?? '') && (g.hooks ?? []).some((h) => /wlasny-projekt\.mjs/.test(h.command ?? '')))) warn(`mcp ${nazwa}`, 'brak hooka wlasny-projekt na PreToolUse (argument projekt nieograniczony)');
+    else ok(`mcp ${nazwa}`, `${s.type ?? 'stdio'} · ${skrypt ?? s.url ?? '?'} · allow mcp__${nazwa}__* · hook wlasny-projekt`);
+  }
+} catch (e) { fail('.mcp.json', `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
+
 // 10. wersja Claude Code (E004): zainstalowana >= claude_min_version z orchestrator.json; tag biezacej wersji
 if (existsSync(p('orchestrator.json'))) {
   try {

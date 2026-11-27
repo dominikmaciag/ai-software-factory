@@ -1,0 +1,14 @@
+Dziennik: bfe1496a-9369-4dc6-a29d-22585f60731b · 63 zdarzen · 2026-11-27T14:24:10.204Z -> 2026-11-27T14:27:51.113Z
+narzedzia: 41 ok · 2 bledow · odmowy hookow: 0 · zapisane pliki: 6
+subagenci: start 4 · stop 4 · agenci w dzienniku: analityk, glowny, developer, tester, reviewer · SessionEnd: 2
+MCP: 4 wywolan (orkiestrator) · bledy narzedzi MCP: 2 · rozlaczenia wlasny-projekt: 0
+  MCP   14:24:12  analityk  mcp__orkiestrator__stan_projektu  {"projekt":"sklep-demo"}
+  MCP   14:24:12  analityk  mcp__orkiestrator__dziennik_audytu  {"projekt":"sklep-demo","sesja":"ostatnia"}  BLAD: BLAD: brak dziennika audytu dla projektu "sklep-demo" (C:/D/KURS/workspace/runtime/orchestrator/runtime/sklep-demo/audyt)
+  MCP   14:26:56  reviewer  mcp__orkiestrator__dziennik_audytu  {"projekt":"sklep-demo","sesja":"ostatnia"}  BLAD: BLAD: brak dziennika audytu dla projektu "sklep-demo" (C:/D/KURS/workspace/runtime/orchestrator/runtime/sklep-demo/audyt)
+  MCP   14:27:01  reviewer  mcp__orkiestrator__stan_projektu  {"projekt":"sklep-demo"}
+  ZAPIS 14:25:17  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 14:25:18  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 14:25:19  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 14:25:24  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md
+  ZAPIS 14:25:25  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md
+  ZAPIS 14:25:27  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md

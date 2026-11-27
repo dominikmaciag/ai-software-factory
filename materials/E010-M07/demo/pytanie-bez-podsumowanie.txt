@@ -1,0 +1,10 @@
+0.3s USE ToolSearch {"query":"orkiestrator dziennik_audytu stan_projektu"}
+6.1s USE Bash {"command":"git show --stat --format='%h %ad %s' --date=iso HEAD","description":"Show files changed in the last commit"}
+10.3s TEXT Nie mogę rzetelnie podać dwóch z trzech liczb: dziennik sesji jest dostępny tylko przez MCP `dziennik_audytu` (ma je analityk i reviewer, ja nie), a polityka zabrania mi czytać `runtime/` samodzielnie.
+
+1. Odmowy: nieznane, są tylko w dzienniku audytu.
+2. Zapisane pliki: z gita wynika tylko `src/main/java/pl/asf/sklep/RaportTekstowy.java` (commit 584e843, E010, +18/−1). To stan commita, a nie lista zapisów sesji z dziennika.
+3. Uruchomienia testów: nieznane, są tylko w dzienniku audytu.
+
+Żeby do
+RESULT success dur 15.2s koszt 0.3363214

@@ -1,0 +1,5 @@
+launch: projekt sklep-demo (java-spring) · C:\D\KURS\workspace\projects\sklep-demo
+launch: MCP: orkiestrator (stdio: C:/Program Files/nodejs/node.exe C:/D/KURS/workspace/runtime/orchestrator/0.8.2/mcp/orkiestrator/server.mjs) · --mcp-config C:\D\KURS\workspace\runtime\sklep-demo\mcp.json --strict-mcp-config
+launch: orkiestrator 0.8.2 · tag v0.8.2 -> runtime/orchestrator/0.8.2
+launch: polityka: allow 11 · deny 4 · hooki: SessionStart, PreToolUse, SubagentStop, PostToolUse, PostToolUseFailure, SubagentStart, SessionEnd, TaskCreated, TaskCompleted, TeammateIdle · plik: C:\D\KURS\workspace\runtime\sklep-demo\settings.effective.json
+launch: subagenci: analityk, developer, reviewer, tester · plik: C:\D\KURS\workspace\runtime\sklep-demo\agents.json

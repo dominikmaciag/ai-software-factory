@@ -1,0 +1,10 @@
+Dziennik: 10e0fa3b-c531-44ea-b5ca-1e17e1d3f6b9 · 79 zdarzen · 2026-11-27T14:18:52.138Z -> 2026-11-27T14:23:41.818Z
+narzedzia: 63 ok · 0 bledow · odmowy hookow: 0 · zapisane pliki: 6
+subagenci: start 4 · stop 4 · agenci w dzienniku: glowny, analityk, developer, tester, reviewer · SessionEnd: 2
+MCP: 0 wywolan · bledy narzedzi MCP: 0 · rozlaczenia wlasny-projekt: 0
+  ZAPIS 14:21:02  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 14:21:04  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 14:21:05  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\RaportTekstowy.java
+  ZAPIS 14:21:09  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md
+  ZAPIS 14:21:11  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md
+  ZAPIS 14:21:12  developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\docs\raport.md

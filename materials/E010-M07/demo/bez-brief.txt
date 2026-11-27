@@ -1,0 +1,27 @@
+Brief czekajacy na zgode (2026-11-27T14:20:49.519Z) · subagent: developer · Implementacja sekcji TOP 3
+---
+CEL: Raport tekstowy (RaportTekstowy.formatuj) ma zaczynać się sekcją TOP 3: linia "TOP 3", potem do trzech linii "N. SKU;nazwa;suma" dla produktów o największej sumie sprzedaży (malejąco po sumie, remis alfabetycznie po SKU, mniej niż trzy produkty = tyle linii, ile jest), a po niej bez pustej linii dotychczasowa treść raportu bez zmian. Testy RaportTekstowyTest (wymagania człowieka, obecnie czerwone) mają być zielone; testów nie edytujesz. Logika TOP w RaportTekstowy na bazie RaportService.podsumuj; RaportService bez zmian. Zaktualizuj też docs/raport.md.
+PLIKI: src/main/java/pl/asf/sklep/RaportTekstowy.java (główna zmiana), docs/raport.md (opis formatu, przykład, wiersz o pustej liście); tylko do odczytu: src/test/java/pl/asf/sklep/RaportTekstowyTest.java, src/test/java/pl/asf/sklep/RaportServiceTest.java, src/main/java/pl/asf/sklep/RaportService.java, src/main/java/pl/asf/sklep/Pozycja.java
+KRYTERIA: (raport analityka, w całości)
+1. Pozycje A1 (19.99 x 5), B2 (89.00 x 1), C3 (150.00 x 2), D4 (10.00 x 1) -> linia 1 "TOP 3", potem "1. C3;Klawiatura;300.00", "2. A1;Kabel USB-C;99.95", "3. B2;Mysz;89.00". D4 nie trafia do TOP 3. Po TOP nastepuja linie szczegolowe A1, B2, C3, D4 w kolejnosci SKU, a na koncu "RAZEM".
+2. Trzy SKU Z9 "Zasilacz", A1 "Adapter", M5 "Monitor", kazdy suma 50.00 -> "TOP 3", "1. A1;Adapter;50.00", "2. M5;Monitor;50.00", "3. Z9;Zasilacz;50.00".
+3. Cztery SKU z suma 50.00: Z9, A1, M5, K0 -> TOP zawiera A1, K0, M5 (remis rozstrzygany alfabetycznie, Z9 odpada).
+4. Dokladnie 3 SKU o roznych sumach (np. 300.00, 99.95, 89.00) -> w TOP sa wszystkie 3, malejaco po sumie; liczba linii szczegolowych = 3, plus RAZEM.
+5. Jeden produkt B2 "Mysz", 89.00 x 1 -> dokladnie: "TOP 3", "1. B2;Mysz;89.00", "B2;Mysz;1;89.00", "RAZEM;;1;89.00" (4 linie, bez pustych linii).
+6. Pozycje A1 19.99 x 3, A1 19.99 x 2, B2 89.00 x 1 -> sumowanie po SKU przed rankingiem: "1. A1;Kabel USB-C;99.95", "2. B2;Mysz;89.00".
+7. Remis z wielkoscia liter: SKU "a1" i "B2", obie sumy 50.00 -> "1. B2;...", "2. a1;..." (porownanie String.compareTo, "B2" przed "a1").
+8. Pusta lista -> wynik zawiera "TOP 3" (bez linii numerowanych) i nastepnie "RAZEM;;0;0.00". Patrz ZALOZENIE Z1.
+9. Pozycja z nazwa null (SKU "A1", suma 99.95) -> "1. A1;;99.95" (pusta kolumna, jak w szczegolach).
+10. Kwota 1000.5 x 1 -> "1000.50"; cena BigDecimal("1E+3") x 1 -> "1000.00"; zadna kwota w TOP ani w szczegolach nie ma notacji wykladniczej i zawsze ma 2 miejsca po kropce.
+11. Pozycja cena 0.00 lub ilosc 0 (suma 0.00) przy co najmniej 3 innych SKU o sumie > 0 -> SKU z zerem nie pojawia sie w TOP. Gdy jest jedynym produktem -> "1. X;nazwa;0.00". Patrz ZALOZENIE Z4.
+12. Wiersze po TOP: dla dowolnego wejscia linie po sekcji TOP sa identyczne z dotychczasowym wynikiem formatuj(pozycje). Format "SKU;nazwa;sztuki;suma" i "RAZEM;;sztuki;suma" bez zmian.
+13. Struktura wyniku: brak pustej linii miedzy sekcja TOP a szczegolami; liczba linii = 1 (TOP 3) + min(3, liczba SKU) + liczba SKU + 1 (RAZEM); tekst nie konczy sie znakiem "\n" po linii RAZEM.
+14. Numeracja to dokladnie "N. " (cyfra, kropka, spacja), bez zer wiodacych i bez dopelnienia.
+15. Wejscie null, pozycja null, sku null, cena null lub ilosc ujemna -> IllegalArgumentException z tym samym komunikatem co RaportService.podsumuj; zadnego czesciowego wyniku.
+16. Przepelnienie sztuk w int (sumowanie przez RaportService) -> ArithmeticException, bez zmian.
+17. Uruchomienie `.\mvnw.cmd test` -> RaportTekstowyTest (3/3) zielony, RaportServiceTest (3/3) zielony bez zmian w tym tescie.
+18. Plik RaportServiceTest.java pozostaje bez zmian, a RaportService.podsumuj zachowuje dotychczasowy kontrakt (wiersze, kolejnosc po SKU, zaokraglenie).
+19. docs/raport.md zostaje zaktualizowany: sekcja RaportTekstowy opisuje TOP 3 (regula rankingu, remis, format linii, zachowanie dla pustej listy); linia "Pusta lista daje sama linie RAZEM;;0;0.00" zostaje poprawiona zgodnie z Z1; przyklad wyjscia pokazuje sekcje TOP 3 (dla danych z przykladu: "TOP 3", "1. A1;Kabel USB-C;99.95", "2. B2;Mysz;89.00", potem dotychczasowe 3 linie).
+ZAŁOŻENIA analityka: Z1 pusta lista: naglowek "TOP 3" zawsze obecny, wynik "TOP 3" + "RAZEM;;0;0.00". Z2 brak pustej linii miedzy TOP a szczegolami. Z3 ranking po Wiersz.suma (juz zaokraglonej HALF_UP do 2 miejsc). Z4 produkty z zerowa suma licza sie w rankingu. Z5 remis: String.compareTo po SKU. Z6 nazwa null = pusta kolumna. Z7 logika TOP w RaportTekstowy, RaportService bez zmian. Z8 ranking po sumie kwot, nie po sztukach.
+SPRAWDZENIE: użyj skilla java-spring przed zmianą; po zmianie uruchom testy skillem testy-java (`.\mvnw.cmd test`) i podaj linię WYNIK TESTÓW: z JSON skryptu oraz DOWÓD: <polecenie> -> <wynik>; oczekiwane: wszystkie testy zielone (w tym RaportTekstowyTest 3/3, RaportServiceTest 3/3), `git diff --stat` pokazuje tylko RaportTekstowy.java i docs/raport.md.
+---

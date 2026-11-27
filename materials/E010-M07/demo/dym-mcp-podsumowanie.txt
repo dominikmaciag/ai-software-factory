@@ -1,0 +1,6 @@
+MCP tool_use: mcp__orkiestrator__stan_projektu {"projekt":"sklep-demo"}
+MCP tool_use: mcp__orkiestrator__dziennik_audytu {"projekt":"sklep-demo","sesja":"ostatnia","limit":5}
+RESULT: success - **Wersja przypięta:** 0.7.1 (tag istnieje, wersja niewyciągnięta; bieżąca sesja działa na orkiestratorze 0.8.0).
+- **Odmowy ostatniej sesji:** brak danych — `dziennik_audytu` zwrócił błąd „brak dziennika audytu dla projektu sklep-demo”, a `stan_projektu` pokazuje `liczba_dziennikow: 0`.
+- **Wynik testów:** brak danych — z tego samego powodu nie ma zapisanego wyniku; testów sam nie uruchamiałem.
+wywolan mcp: 2 bledow: 1

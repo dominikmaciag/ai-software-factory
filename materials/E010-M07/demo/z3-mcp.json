@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "orkiestrator": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:/D/KURS/workspace/runtime/orchestrator/0.8.2/mcp/orkiestrator/server.mjs"
+      ],
+      "env": {
+        "ASF_RUNTIME": "C:/D/KURS/workspace/runtime/sklep-demo",
+        "ASF_PROJECT": "sklep-demo",
+        "ASF_REJESTR": "C:/D/KURS/workspace/orchestrator/registry/projects.yaml"
+      }
+    }
+  }
+}

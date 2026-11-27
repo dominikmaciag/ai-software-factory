@@ -22,8 +22,11 @@ const licz = (f) => wpisy.filter(f).length;
 const odmowy = wpisy.filter((w) => w.decyzja === 'deny');
 const zmiany = wpisy.filter((w) => w.zmiana);
 const agenci = [...new Set(wpisy.map((w) => w.agent_type))];
+const mcp = wpisy.filter((w) => typeof w.narzedzie === 'string' && w.narzedzie.startsWith('mcp__') && w.zdarzenie !== 'PreToolUse'); // E010: tasma bilingowa centrali
 console.log(`Dziennik: ${plik.replace('.jsonl', '')} · ${wpisy.length} zdarzen · ${wpisy[0]?.czas ?? '?'} -> ${wpisy.at(-1)?.czas ?? '?'}`);
 console.log(`narzedzia: ${licz((w) => w.zdarzenie === 'PostToolUse')} ok · ${licz((w) => w.zdarzenie === 'PostToolUseFailure')} bledow · odmowy hookow: ${odmowy.length} · zapisane pliki: ${zmiany.length}`);
 console.log(`subagenci: start ${licz((w) => w.zdarzenie === 'SubagentStart')} · stop ${licz((w) => w.zdarzenie === 'SubagentStop')} · agenci w dzienniku: ${agenci.join(', ')} · SessionEnd: ${licz((w) => w.zdarzenie === 'SessionEnd')}`);
-for (const o of odmowy) console.log(`  DENY  ${o.czas.slice(11, 19)}  ${o.agent_type}  ${o.narzedzie}  ${o.plik ?? ''}  (${o.hook})`);
+console.log(`MCP: ${mcp.length} wywolan${mcp.length ? ' (' + [...new Set(mcp.map((w) => w.serwer ?? '?'))].join(', ') + ')' : ''} · bledy narzedzi MCP: ${mcp.filter((w) => w.blad).length} · rozlaczenia wlasny-projekt: ${odmowy.filter((o) => o.hook === 'wlasny-projekt').length}`);
+for (const m of mcp) console.log(`  MCP   ${m.czas.slice(11, 19)}  ${m.agent_type}  ${m.narzedzie}  ${m.argumenty ?? ''}${m.blad ? '  BLAD: ' + m.blad : ''}`);
+for (const o of odmowy) console.log(`  DENY  ${o.czas.slice(11, 19)}  ${o.agent_type}  ${o.narzedzie}  ${o.plik ?? o.polecenie ?? o.projekt ?? ''}  (${o.hook})`);
 for (const z of zmiany) console.log(`  ZAPIS ${z.czas.slice(11, 19)}  ${z.agent_type}  ${z.narzedzie}  ${z.cel ?? ''}`);

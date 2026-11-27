@@ -111,8 +111,26 @@ if (zespol) {
   Object.assign(env, { ASF_ZESPOL: '1', CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: '1', CLAUDE_CODE_ENABLE_TODO_TOOLS: '1', CLAUDE_CODE_SUBAGENT_MODEL: env.CLAUDE_CODE_SUBAGENT_MODEL ?? 'claude-sonnet-5-5' });
 }
 
+// E010 (ADR 0009): serwery MCP przypietej wersji (.mcp.json orkiestratora) ida do sesji projektu przez --mcp-config <wygenerowany plik>
+// + --strict-mcp-config (docs: cli-reference; zakres project to .mcp.json PROJEKTU, nie orkiestratora, a w -p serwery uzytkownika/projektu
+// ladowalyby sie bez pytania). ${ORCHESTRATOR}, ${ASF_RUNTIME}, ${ASF_PROJECT} podstawiane tutaj; "node" -> pelna sciezka biezacego Node
+// (docs milcza o rozwiazywaniu node z PATH przez Claude Code na Windows).
+const plikMcpWersji = path.join(wersjaDir, '.mcp.json');
+let mcp = { mcpServers: {} };
+if (existsSync(plikMcpWersji)) {
+  try {
+    const tresc = readFileSync(plikMcpWersji, 'utf8').split('${ORCHESTRATOR}').join(wersjaDir.replace(/\\/g, '/')).split('${ASF_RUNTIME}').join(runtime.replace(/\\/g, '/')).split('${ASF_PROJECT}').join(id).split('${ASF_REJESTR}').join(path.join(root, 'registry', 'projects.yaml').replace(/\\/g, '/')); // 0.8.1: zywy rejestr dla serwera MCP (kopia wersji ma zamrozony)
+    mcp = JSON.parse(tresc);
+    for (const s of Object.values(mcp.mcpServers ?? {})) if (s.command === 'node') s.command = process.execPath;
+  } catch (e) { blad(`niepoprawny .mcp.json wersji ${wersja}: ${e.message}`); }
+}
+const serweryMcp = Object.keys(mcp.mcpServers ?? {});
+const plikMcp = path.join(runtime, 'mcp.json');
+writeFileSync(plikMcp, JSON.stringify(mcp, null, 2));
+
 // komunikaty launchera na stderr, zeby stdout sesji (np. --output-format stream-json) pozostal czysty
 console.error(`launch: projekt ${id} (${wpis.profile}) · ${projektDir}`);
+console.error(`launch: MCP: ${serweryMcp.length ? serweryMcp.map((s) => `${s} (${mcp.mcpServers[s].type ?? 'stdio'}: ${[mcp.mcpServers[s].command, ...(mcp.mcpServers[s].args ?? [])].join(' ').replace(/\\/g, '/').slice(0, 120)})`).join(', ') : 'brak serwerow'} · --mcp-config ${plikMcp} --strict-mcp-config`);
 console.error(`launch: orkiestrator ${wersja} · ${zrodlo}`);
 console.error(`launch: polityka: allow ${efektywne.permissions.allow.length} · deny ${efektywne.permissions.deny.length} · hooki: ${Object.keys(efektywne.hooks).join(', ') || 'brak'} · plik: ${plikEfektywny}`);
 console.error(`launch: subagenci: ${Object.keys(agenci).join(', ') || 'brak'}${Object.keys(agenci).length ? ' · plik: ' + plikAgentow : ''}`);
@@ -132,7 +150,7 @@ const skillsDir = path.join(wersjaDir, '.claude', 'skills');
 const skille = existsSync(skillsDir) ? readdirSync(skillsDir).filter((d) => existsSync(path.join(skillsDir, d, 'SKILL.md'))) : [];
 console.error(`launch: skille: ${skille.join(', ') || 'brak'}${skille.length ? ' · --add-dir ' + wersjaDir : ''}`);
 // --add-dir jest wieloargumentowy (zjada kolejne tokeny az do nastepnej opcji), wiec idzie PIERWSZY, przed --settings; prompt z claudeArgs zostaje promptem
-const argumenty = [...(skille.length ? ['--add-dir', cytuj(wersjaDir)] : []), '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(agentsArg)] : []), ...claudeArgs.map(cytuj)];
+const argumenty = [...(skille.length ? ['--add-dir', cytuj(wersjaDir)] : []), '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(agentsArg)] : []), '--mcp-config', cytuj(plikMcp), '--strict-mcp-config', ...claudeArgs.map(cytuj)];
 console.error(`launch: claude: ${natywny ? gdzie + ' (bez powloki)' : 'przez powloke'} · agenci: ${trybP ? 'z pliku (-p)' : 'inline JSON (sesja interaktywna)'}`);
 const r = natywny
   ? spawnSync(gdzie, argumenty, { cwd: projektDir, env, stdio: 'inherit' })

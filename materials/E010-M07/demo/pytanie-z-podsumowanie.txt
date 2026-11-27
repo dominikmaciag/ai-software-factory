@@ -1,0 +1,6 @@
+0.0s USE ToolSearch {"query":"select:mcp__orkiestrator__dziennik_audytu,mcp__orkiestrator__stan_projektu"}
+1.9s USE mcp__orkiestrator__dziennik_audytu {"projekt":"sklep-demo","sesja":"poprzednia"}
+4.5s TEXT - Odmowy: 0 (żaden hook niczego nie odrzucił).
+- Zapisane pliki: `RaportTekstowy.java` (3 zapisy) i `raport.md` (6 zapisów), wszystkie przez developera — razem 9 zapisów w 2 plikach.
+- Testy: uruchomione 3 razy; dziennik nie zapisał ich wyników (`wyniki_testow` puste), jedynie raporty testera i reviewera mówią o 9/9.
+RESULT success dur 6.1s koszt 0.3103212

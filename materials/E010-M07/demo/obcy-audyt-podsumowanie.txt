@@ -1,0 +1,6 @@
+Dziennik: 8d47f87b-0bf2-4e0d-8d6d-d0107107a6ee · 5 zdarzen · 2026-11-27T14:37:45.663Z -> 2026-11-27T14:37:53.259Z
+narzedzia: 2 ok · 0 bledow · odmowy hookow: 1 · zapisane pliki: 0
+subagenci: start 0 · stop 0 · agenci w dzienniku: glowny · SessionEnd: 1
+MCP: 1 wywolan (orkiestrator) · bledy narzedzi MCP: 0 · rozlaczenia wlasny-projekt: 1
+  MCP   14:37:49  glowny  mcp__orkiestrator__stan_projektu  {"projekt":"sklep-demo"}
+  DENY  14:37:47  glowny  mcp__orkiestrator__stan_projektu  magazyn-demo  (wlasny-projekt)

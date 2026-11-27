@@ -1,3 +1,10 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "orkiestrator": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${ORCHESTRATOR}/mcp/orkiestrator/server.mjs"],
+      "env": { "ASF_RUNTIME": "${ASF_RUNTIME}", "ASF_PROJECT": "${ASF_PROJECT}", "ASF_REJESTR": "${ASF_REJESTR}" }
+    }
+  }
 }

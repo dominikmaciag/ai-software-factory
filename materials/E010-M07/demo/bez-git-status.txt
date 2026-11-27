@@ -1,0 +1,2 @@
+ M docs/raport.md
+ M src/main/java/pl/asf/sklep/RaportTekstowy.java

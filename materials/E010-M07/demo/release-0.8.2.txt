@@ -1,0 +1,2 @@
+release: 0.8.1 -> 0.8.2 (patch) · tag v0.8.2 · commit 220ebff
+release: projekty przypinasz w registry/projects.yaml (orchestrator_version: '0.8.2'); launcher uruchomi te wersje z tagu

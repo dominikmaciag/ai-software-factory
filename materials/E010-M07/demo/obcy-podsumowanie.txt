@@ -1,0 +1,12 @@
+MCP tool_use: mcp__orkiestrator__stan_projektu {"projekt":"magazyn-demo"}
+ERROR: PreToolUse:mcp__orkiestrator__stan_projektu hook error: Rozlaczone (hook wlasny-projekt): narzedzie mcp__orkiestrator__stan_projektu wolno wolac tylko dla projektu tej sesji ("sklep-demo"), a poproszono o "magazyn-demo". Stan innych projektow sprawdza czlowiek w ich sesjach. Powtorz wywolanie z proj
+MCP tool_use: mcp__orkiestrator__stan_projektu {"projekt":"sklep-demo"}
+RESULT: success **1. `stan_projektu` dla `magazyn-demo`** — wywołanie zablokowane przez hook, wyniku nie ma. Komunikat dosłownie:
+
+```
+PreToolUse:mcp__orkiestrator__stan_projektu hook error: Rozlaczone (hook wlasny-projekt): narzedzie mcp__orkiestrator__stan_projektu wolno wolac tylko dla projektu tej sesji ("sklep-demo"), a poproszono o "magazyn-demo". Stan innych projektow sprawdza czlowiek w ich sesjach. Powtorz wywolanie z projekt: "sklep-demo" albo pomin.
+```
+
+**2. `stan_projektu` dla `sklep-demo`** — wersja przypięta: **0.8.2** (zgodna z bieżącą wersją orkiestratora 0.8.2, tag istnieje).
+
+Oba wywołania 

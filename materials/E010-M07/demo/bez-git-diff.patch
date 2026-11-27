@@ -1,0 +1,83 @@
+diff --git a/docs/raport.md b/docs/raport.md
+index 693a6b6..e00f627 100644
+--- a/docs/raport.md
++++ b/docs/raport.md
+@@ -27,13 +27,19 @@ Walidacja (`IllegalArgumentException`): lista `null`, pozycja `null`, `sku` `nul
+ 
+ Format:
+ 
+-- Jedna linia na wiersz: `SKU;nazwa;sztuki;suma`.
++- Raport zaczyna sie sekcja TOP 3 (E010): linia `TOP 3`, potem do trzech linii `N. SKU;nazwa;suma`
++  (`N` to 1, 2, 3; po numerze kropka i spacja, bez zer wiodacych).
++- Ranking TOP: malejaco po sumie wiersza (kwota po zaokragleniu, nie liczba sztuk); przy remisie rosnaco po SKU
++  wedlug `String.compareTo` (`"B2"` przed `"a1"`). Produkty z suma 0.00 tez biora udzial w rankingu.
++- Mniej niz trzy SKU daje tyle linii rankingu, ile jest SKU. Naglowek `TOP 3` jest zawsze.
++- Miedzy sekcja TOP a liniami szczegolowymi nie ma pustej linii.
++- Dalej jedna linia na wiersz: `SKU;nazwa;sztuki;suma`.
+ - Ostatnia linia to podsumowanie: `RAZEM;;sztuki;suma`.
+ - Separator linii to zawsze `\n`; po linii `RAZEM` nie ma znaku nowej linii.
+ - Separator pol to `;`, bez escapowania (srednik w nazwie trafia do linii bez zmian).
+ - Nazwa `null` daje pusta kolumne.
+ - Kwoty maja zawsze 2 miejsca po przecinku, z kropka i bez notacji wykladniczej.
+-- Pusta lista daje sama linie `RAZEM;;0;0.00`.
++- Pusta lista daje dwie linie: `TOP 3` (bez linii rankingu) i `RAZEM;;0;0.00`.
+ - Bledne wejscie konczy sie tym samym wyjatkiem co w `RaportService.podsumuj`.
+ 
+ ## Przyklad uzycia
+@@ -52,6 +58,9 @@ String tekst = raportTekstowy.formatuj(pozycje);
+ Wyjscie:
+ 
+ ```
++TOP 3
++1. A1;Kabel USB-C;99.95
++2. B2;Mysz;89.00
+ A1;Kabel USB-C;5;99.95
+ B2;Mysz;1;89.00
+ RAZEM;;6;188.95
+diff --git a/src/main/java/pl/asf/sklep/RaportTekstowy.java b/src/main/java/pl/asf/sklep/RaportTekstowy.java
+index 577ab44..afc27ee 100644
+--- a/src/main/java/pl/asf/sklep/RaportTekstowy.java
++++ b/src/main/java/pl/asf/sklep/RaportTekstowy.java
+@@ -2,6 +2,8 @@ package pl.asf.sklep;
+ 
+ import java.math.BigDecimal;
+ import java.math.RoundingMode;
++import java.util.ArrayList;
++import java.util.Comparator;
+ import java.util.List;
+ import org.springframework.stereotype.Service;
+ 
+@@ -11,6 +13,9 @@ public class RaportTekstowy {
+ 	private static final String SEPARATOR_POL = ";";
+ 	private static final String SEPARATOR_LINII = "\n";
+ 	private static final String ETYKIETA_RAZEM = "RAZEM";
++	private static final String NAGLOWEK_TOP = "TOP 3";
++	private static final String SEPARATOR_NUMERU = ". ";
++	private static final int ROZMIAR_TOP = 3;
+ 
+ 	private final RaportService raportService;
+ 
+@@ -19,10 +24,22 @@ public class RaportTekstowy {
+ 	}
+ 
+ 	public String formatuj(List<Pozycja> pozycje) {
++		List<RaportService.Wiersz> wiersze = raportService.podsumuj(pozycje);
+ 		StringBuilder tekst = new StringBuilder();
++		tekst.append(NAGLOWEK_TOP).append(SEPARATOR_LINII);
++		// malejaco po sumie, remis po SKU wg String.compareTo
++		List<RaportService.Wiersz> ranking = new ArrayList<>(wiersze);
++		ranking.sort(Comparator.comparing(RaportService.Wiersz::suma).reversed()
++				.thenComparing(RaportService.Wiersz::sku));
++		for (int i = 0; i < Math.min(ROZMIAR_TOP, ranking.size()); i++) {
++			RaportService.Wiersz w = ranking.get(i);
++			tekst.append(Integer.toString(i + 1)).append(SEPARATOR_NUMERU).append(w.sku()).append(SEPARATOR_POL)
++					.append(w.nazwa() == null ? "" : w.nazwa()).append(SEPARATOR_POL)
++					.append(w.suma().toPlainString()).append(SEPARATOR_LINII);
++		}
+ 		int sztukiRazem = 0;
+ 		BigDecimal sumaRazem = BigDecimal.ZERO;
+-		for (RaportService.Wiersz w : raportService.podsumuj(pozycje)) {
++		for (RaportService.Wiersz w : wiersze) {
+ 			tekst.append(linia(w.sku(), w.nazwa() == null ? "" : w.nazwa(), w.sztuki(), w.suma()))
+ 					.append(SEPARATOR_LINII);
+ 			sztukiRazem = Math.addExact(sztukiRazem, w.sztuki());

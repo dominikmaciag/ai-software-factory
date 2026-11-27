@@ -9,6 +9,18 @@
 
 
 
+
+
+
+## [0.8.2] - 2026-11-27
+- E010: dziennik_audytu rozroznia sesje poprzednia (zakonczona) i ostatnia (biezaca)
+
+## [0.8.1] - 2026-11-27
+- E010: serwer MCP bierze rejestr i runtime z zywego orkiestratora (ASF_REJESTR, ASF_RUNTIME), nie z kopii przypietej wersji
+
+## [0.8.0] - 2026-11-27
+- E010: wlasny serwer MCP tylko do odczytu (stan projektu, dziennik audytu) przez --mcp-config, hook wlasny-projekt, role analityk/reviewer ze stanem fabryki
+
 ## [0.7.1] - 2026-11-27
 - E009: hook prosty-bash w sesji zespolowej (potoki/zmienne/przekierowania -> deny zamiast pytania do czlowieka)
 

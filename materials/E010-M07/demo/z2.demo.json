@@ -1,0 +1,1019 @@
+{
+ "valid": true,
+ "model": "claude-fable-5-2",
+ "cost": 2.3229359500000006,
+ "num_turns": 9,
+ "duration_s": 236.908,
+ "fazy": [
+  "z3-faza1.demo.json",
+  "z3-faza2.demo.json"
+ ],
+ "events": [
+  {
+   "t": 0,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 32476,
+   "out": 7
+  },
+  {
+   "t": 0.788,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 32476,
+   "out": 7
+  },
+  {
+   "t": 0.788,
+   "kind": "text",
+   "detail": "Klasyfikacja: feature (sekcja TOP 3 w raporcie tekstowym), ryzyko NISKIE (raportowanie, bez cen/rabatów/płatności). Najpierw stan fabryki."
+  },
+  {
+   "t": 1.274,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 32476,
+   "out": 7
+  },
+  {
+   "t": 1.274,
+   "kind": "tool",
+   "name": "ToolSearch",
+   "detail": "{\"query\":\"select:mcp__orkiestrator__stan_projektu,mcp__orkiestrator__dziennik_audytu\"}",
+   "sub": false
+  },
+  {
+   "t": 2.94,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 33898,
+   "out": 32
+  },
+  {
+   "t": 2.94,
+   "kind": "tool",
+   "name": "mcp__orkiestrator__stan_projektu",
+   "detail": "{\"projekt\":\"sklep-demo\"}",
+   "sub": false
+  },
+  {
+   "t": 3.416,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 33898,
+   "out": 32
+  },
+  {
+   "t": 3.416,
+   "kind": "tool",
+   "name": "mcp__orkiestrator__dziennik_audytu",
+   "detail": "{\"projekt\":\"sklep-demo\",\"sesja\":\"poprzednia\"}",
+   "sub": false
+  },
+  {
+   "t": 7.822,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 34837,
+   "out": 8
+  },
+  {
+   "t": 7.83,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 34837,
+   "out": 8
+  },
+  {
+   "t": 11.62,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 34837,
+   "out": 8
+  },
+  {
+   "t": 11.62,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Kryteria TOP 3 raport",
+   "sub": false,
+   "rola": "analityk"
+  },
+  {
+   "t": 13.861,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 6387,
+   "out": 3
+  },
+  {
+   "t": 13.985,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 6387,
+   "out": 3
+  },
+  {
+   "t": 13.985,
+   "kind": "tool",
+   "name": "mcp__orkiestrator__stan_projektu",
+   "detail": "{\"projekt\":\"sklep-demo\"}",
+   "sub": true
+  },
+  {
+   "t": 14.176,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 6387,
+   "out": 3
+  },
+  {
+   "t": 14.176,
+   "kind": "tool",
+   "name": "mcp__orkiestrator__dziennik_audytu",
+   "detail": "{\"projekt\":\"sklep-demo\",\"sesja\":\"poprzednia\"}",
+   "sub": true
+  },
+  {
+   "t": 14.433,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 6387,
+   "out": 3
+  },
+  {
+   "t": 14.433,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportTekstowyTest.java",
+   "sub": true
+  },
+  {
+   "t": 14.692,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 6387,
+   "out": 3
+  },
+  {
+   "t": 14.692,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 14.927,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 6387,
+   "out": 3
+  },
+  {
+   "t": 14.927,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportService.java",
+   "sub": true
+  },
+  {
+   "t": 15.145,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 6387,
+   "out": 3
+  },
+  {
+   "t": 15.145,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportServiceTest.java",
+   "sub": true
+  },
+  {
+   "t": 31.293,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 11815,
+   "out": 3
+  },
+  {
+   "t": 40.458,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 11815,
+   "out": 3
+  },
+  {
+   "t": 40.458,
+   "kind": "text",
+   "detail": "KRYTERIA:\n1. Pozycje: A1 \"Kabel USB-C\" 19.99 x 5 (99.95), B2 \"Mysz\" 89.00 x 1 (89.00), C3 \"Klawiatura\" 150.00 x 2 (300.00), D4 \"Podkladka\" 10.00 x 1 (10.00) ->…"
+  },
+  {
+   "t": 42.407,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 38366,
+   "out": 8
+  },
+  {
+   "t": 56.015,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 38366,
+   "out": 8
+  },
+  {
+   "t": 56.015,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Implementacja sekcji TOP 3",
+   "sub": false,
+   "rola": "developer"
+  },
+  {
+   "t": 62.535,
+   "kind": "result",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "t": 64.535,
+   "kind": "faza",
+   "detail": "koniec fazy: z3-faza1.demo.json"
+  },
+  {
+   "t": 66.14999999999999,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9523,
+   "out": 16
+  },
+  {
+   "t": 66.14999999999999,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 66.726,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9523,
+   "out": 16
+  },
+  {
+   "t": 66.726,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportService.java",
+   "sub": true
+  },
+  {
+   "t": 67.407,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9523,
+   "out": 16
+  },
+  {
+   "t": 67.407,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportTekstowyTest.java",
+   "sub": true
+  },
+  {
+   "t": 67.833,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9523,
+   "out": 16
+  },
+  {
+   "t": 67.833,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 68.523,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 9523,
+   "out": 16
+  },
+  {
+   "t": 68.523,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": ".claude/skills/testy-java/**",
+   "sub": true
+  },
+  {
+   "t": 70.419,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14648,
+   "out": 16
+  },
+  {
+   "t": 70.419,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.8.2\\.claude\\skills\\testy-java\\SKILL.md",
+   "sub": true
+  },
+  {
+   "t": 75.49199999999999,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14648,
+   "out": 16
+  },
+  {
+   "t": 75.49199999999999,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 77.04899999999999,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14648,
+   "out": 16
+  },
+  {
+   "t": 77.04899999999999,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 78.368,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14648,
+   "out": 16
+  },
+  {
+   "t": 78.368,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 82.941,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14648,
+   "out": 16
+  },
+  {
+   "t": 82.941,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 84.205,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14648,
+   "out": 16
+  },
+  {
+   "t": 84.205,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 85.585,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14648,
+   "out": 16
+  },
+  {
+   "t": 85.585,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 93.324,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18164,
+   "out": 8
+  },
+  {
+   "t": 93.333,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18164,
+   "out": 8
+  },
+  {
+   "t": 93.333,
+   "kind": "text",
+   "detail": "Karta wymienia `docs/raport.md`, ale moja reguła roli pozwala zmieniać wyłącznie `src/main/`, więc cofam własną edycję dokumentacji (plik był czysty w gicie) i…"
+  },
+  {
+   "t": 94.447,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18164,
+   "out": 8
+  },
+  {
+   "t": 94.447,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git -C /c/D/KURS/workspace/projects/sklep-demo checkout -- docs/raport.md && git -C /c/D/KURS/workspace/proje…",
+   "sub": true
+  },
+  {
+   "t": 94.62299999999999,
+   "kind": "result",
+   "ok": false,
+   "detail": "This Bash command contains multiple operations. The following parts require approval: git -C /c/D/KURS/workspace/projects/sklep-demo checko…"
+  },
+  {
+   "t": 95.092,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 18164,
+   "out": 8
+  },
+  {
+   "t": 95.092,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test",
+   "sub": true
+  },
+  {
+   "t": 104.57,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20407,
+   "out": 7
+  },
+  {
+   "t": 104.572,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20407,
+   "out": 7
+  },
+  {
+   "t": 104.572,
+   "kind": "text",
+   "detail": "Polecenie git wymaga zatwierdzenia, więc cofam własne edycje dokumentacji narzędziem Edit."
+  },
+  {
+   "t": 108.06299999999999,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20407,
+   "out": 7
+  },
+  {
+   "t": 108.06299999999999,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 109.269,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20407,
+   "out": 7
+  },
+  {
+   "t": 109.269,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 110.53999999999999,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20407,
+   "out": 7
+  },
+  {
+   "t": 110.53999999999999,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 111.691,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20407,
+   "out": 7
+  },
+  {
+   "t": 111.691,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node /c/D/KURS/workspace/runtime/orchestrator/0.8.2/.claude/skills/testy-java/scripts/testy.mjs /c/D/KURS/wor…",
+   "sub": true
+  },
+  {
+   "t": 112.274,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20407,
+   "out": 7
+  },
+  {
+   "t": 112.274,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git -C /c/D/KURS/workspace/projects/sklep-demo status --short",
+   "sub": true
+  },
+  {
+   "t": 112.422,
+   "kind": "result",
+   "ok": false,
+   "detail": "This command requires approval"
+  },
+  {
+   "t": 121.476,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 22096,
+   "out": 8
+  },
+  {
+   "t": 121.49199999999999,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 22096,
+   "out": 8
+  },
+  {
+   "t": 121.49199999999999,
+   "kind": "text",
+   "detail": "```\nZMIENIONE PLIKI: C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java\nCO ZROBIONO: formatuj() dokleja na początku sekcję …"
+  },
+  {
+   "t": 124.24199999999999,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 41475,
+   "out": 6
+  },
+  {
+   "t": 124.674,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 41475,
+   "out": 6
+  },
+  {
+   "t": 124.674,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --short && git diff",
+   "sub": false
+  },
+  {
+   "t": 126.65799999999999,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 42973,
+   "out": 8
+  },
+  {
+   "t": 126.66,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 42973,
+   "out": 8
+  },
+  {
+   "t": 126.66,
+   "kind": "text",
+   "detail": "Zgoda przyjęta, kontynuuję: developer zmienił tylko `RaportTekstowy.java` (docs/raport.md jest czysty w git). Teraz tester."
+  },
+  {
+   "t": 136.07,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 42973,
+   "out": 8
+  },
+  {
+   "t": 136.07,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Test kryteriów TOP 3",
+   "sub": false,
+   "rola": "tester"
+  },
+  {
+   "t": 138.064,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8505,
+   "out": 16
+  },
+  {
+   "t": 138.064,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test",
+   "sub": true
+  },
+  {
+   "t": 138.7,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8505,
+   "out": 16
+  },
+  {
+   "t": 138.7,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 139.281,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8505,
+   "out": 16
+  },
+  {
+   "t": 139.281,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportService.java",
+   "sub": true
+  },
+  {
+   "t": 139.90800000000002,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8505,
+   "out": 16
+  },
+  {
+   "t": 139.90800000000002,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportTekstowyTest.java",
+   "sub": true
+  },
+  {
+   "t": 140.43599999999998,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8505,
+   "out": 16
+  },
+  {
+   "t": 140.43599999999998,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportServiceTest.java",
+   "sub": true
+  },
+  {
+   "t": 147.25099999999998,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14705,
+   "out": 3
+  },
+  {
+   "t": 148.252,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14705,
+   "out": 3
+  },
+  {
+   "t": 148.252,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node C:/D/KURS/workspace/runtime/orchestrator/0.8.2/.claude/skills/testy-java/scripts/testy.mjs C:/D/KURS/wor…",
+   "sub": true
+  },
+  {
+   "t": 149.099,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 14705,
+   "out": 3
+  },
+  {
+   "t": 149.099,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git -C C:/D/KURS/workspace/projects/sklep-demo diff -- src/main/java/pl/asf/sklep/RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 149.281,
+   "kind": "result",
+   "ok": false,
+   "detail": "This command requires approval"
+  },
+  {
+   "t": 151.339,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 15427,
+   "out": 10
+  },
+  {
+   "t": 152.216,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 15427,
+   "out": 10
+  },
+  {
+   "t": 152.216,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git diff -- src/main/java/pl/asf/sklep/RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 171.673,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 16789,
+   "out": 1069
+  },
+  {
+   "t": 171.673,
+   "kind": "text",
+   "detail": "Wszystkie 10 kryteriów jest spełnionych; testy przechodzą (9/9), ale własny test mają tylko kryteria 1–3 (częściowo), pozostałe oceniłem na kodzie. Brakujące t…"
+  },
+  {
+   "t": 178.088,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 47047,
+   "out": 16
+  },
+  {
+   "t": 178.088,
+   "kind": "tool",
+   "name": "Agent",
+   "detail": "Review zmiany TOP 3",
+   "sub": false,
+   "rola": "reviewer"
+  },
+  {
+   "t": 179.945,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8482,
+   "out": 16
+  },
+  {
+   "t": 179.945,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --short && git diff",
+   "sub": true
+  },
+  {
+   "t": 180.53300000000002,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8482,
+   "out": 16
+  },
+  {
+   "t": 180.53300000000002,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.8.2\\.claude\\skills\\review-java\\checklista.md",
+   "sub": true
+  },
+  {
+   "t": 181.261,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8482,
+   "out": 16
+  },
+  {
+   "t": 181.261,
+   "kind": "tool",
+   "name": "Glob",
+   "detail": ".claude/skills/testy-java/*",
+   "sub": true
+  },
+  {
+   "t": 182.036,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8482,
+   "out": 16
+  },
+  {
+   "t": 182.036,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\RaportTekstowyTest.java",
+   "sub": true
+  },
+  {
+   "t": 182.43,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 8482,
+   "out": 16
+  },
+  {
+   "t": 182.43,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportTekstowy.java",
+   "sub": true
+  },
+  {
+   "t": 184.2,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 13460,
+   "out": 16
+  },
+  {
+   "t": 184.2,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.8.2\\.claude\\skills\\testy-java\\SKILL.md",
+   "sub": true
+  },
+  {
+   "t": 184.856,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 13460,
+   "out": 16
+  },
+  {
+   "t": 184.856,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\RaportService.java",
+   "sub": true
+  },
+  {
+   "t": 185.487,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 13460,
+   "out": 16
+  },
+  {
+   "t": 185.487,
+   "kind": "tool",
+   "name": "mcp__orkiestrator__dziennik_audytu",
+   "detail": "{\"projekt\":\"sklep-demo\",\"sesja\":\"ostatnia\",\"limit\":100}",
+   "sub": true
+  },
+  {
+   "t": 186.61599999999999,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 13460,
+   "out": 16
+  },
+  {
+   "t": 186.61599999999999,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "git status --short --untracked-files=all && git diff --stat HEAD -- src/test docs pom.xml && git log --onelin…",
+   "sub": true
+  },
+  {
+   "t": 188.65800000000002,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20188,
+   "out": 8
+  },
+  {
+   "t": 189.15699999999998,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 20188,
+   "out": 8
+  },
+  {
+   "t": 189.15699999999998,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "./mvnw test",
+   "sub": true
+  },
+  {
+   "t": 196.84199999999998,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 21497,
+   "out": 16
+  },
+  {
+   "t": 196.84199999999998,
+   "kind": "tool",
+   "name": "Bash",
+   "detail": "node /c/D/KURS/workspace/runtime/orchestrator/0.8.2/.claude/skills/testy-java/scripts/testy.mjs /c/D/KURS/wor…",
+   "sub": true
+  },
+  {
+   "t": 197.167,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 21497,
+   "out": 16
+  },
+  {
+   "t": 197.167,
+   "kind": "tool",
+   "name": "Read",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\docs\\raport.md",
+   "sub": true
+  },
+  {
+   "t": 214.797,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 23289,
+   "out": 6
+  },
+  {
+   "t": 220.302,
+   "kind": "usage",
+   "glowny": false,
+   "ctx": 23289,
+   "out": 6
+  },
+  {
+   "t": 220.302,
+   "kind": "text",
+   "detail": "Zmiana w kodzie jest poprawna i zgodna ze zleceniem, testy przechodzą (9/9). Jedyne zastrzeżenie dotyczy procesu: dziennik pokazuje 6 zapisów developera do `do…"
+  },
+  {
+   "t": 229.948,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 49717,
+   "out": 4
+  },
+  {
+   "t": 234.676,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 49717,
+   "out": 4
+  },
+  {
+   "t": 234.676,
+   "kind": "text",
+   "detail": "Tor zakończony: analityk → developer → tester → reviewer. Sekcja TOP 3 jest zaimplementowana, testy zielone (9/9), ale `docs/raport.md` nadal opisuje stary for…"
+  },
+  {
+   "t": 234.908,
+   "kind": "result",
+   "ok": true,
+   "detail": "Tor zakończony: analityk → developer → tester → reviewer. Sekcja TOP 3 jest zaimplementowana, testy zielone (9/9), ale `docs/raport.md` nadal opisuje stary format.\n\n**Klasyfikacja:** feature, ryzyko …"
+  },
+  {
+   "t": 236.908,
+   "kind": "faza",
+   "detail": "koniec fazy: z3-faza2.demo.json"
+  }
+ ]
+}
