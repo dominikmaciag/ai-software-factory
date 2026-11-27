@@ -1,0 +1,29 @@
+{"czas":"2026-11-27T07:29:06.667Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Glob","cel":"src/**/*.java"}
+{"czas":"2026-11-27T07:29:07.522Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Grep","cel":"jackson|spring-boot-starter|<version>|<artifactId>"}
+{"czas":"2026-11-27T07:29:23.756Z","zdarzenie":"SubagentStart","agent_type":"analityk","agent_id":"a7126436482d75484"}
+{"czas":"2026-11-27T07:29:25.361Z","zdarzenie":"PostToolUse","agent_type":"analityk","agent_id":"a7126436482d75484","narzedzie":"Read","cel":"C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java"}
+{"czas":"2026-11-27T07:29:25.579Z","zdarzenie":"PostToolUse","agent_type":"analityk","agent_id":"a7126436482d75484","narzedzie":"Read","cel":"C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\Pozycja.java"}
+{"czas":"2026-11-27T07:29:25.827Z","zdarzenie":"PostToolUse","agent_type":"analityk","agent_id":"a7126436482d75484","narzedzie":"Read","cel":"C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\test\\java\\pl\\asf\\sklep\\KoszykServiceTest.java"}
+{"czas":"2026-11-27T07:29:26.024Z","zdarzenie":"PostToolUse","agent_type":"analityk","agent_id":"a7126436482d75484","narzedzie":"Read","cel":"C:\\D\\KURS\\workspace\\projects\\sklep-demo\\pom.xml"}
+{"czas":"2026-11-27T07:29:36.308Z","zdarzenie":"PostToolUse","agent_type":"analityk","agent_id":"a7126436482d75484","narzedzie":"Grep","cel":"jackson|json"}
+{"czas":"2026-11-27T07:30:02.962Z","zdarzenie":"SubagentStop","agent_type":"analityk","agent_id":"a7126436482d75484","raport":"KRYTERIA: 1. `doJson(List.of(new Pozycja(\"A1\", \"Kabel USB-C\", new BigDecimal(\"19.99\"), 3)))` -> dokładnie `[{\"sku\":\"A1\","}
+{"czas":"2026-11-27T07:30:09.495Z","zdarzenie":"SubagentStop","agent_type":"analityk","agent_id":"a7126436482d75484","raport":"DOWÓD: nie uruchomiono `./mvnw test`, bo zadanie jest tylko do odczytu (\"Niczego nie zmieniaj, tylko czytaj\"), a build z"}
+{"czas":"2026-11-27T07:30:09.681Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Agent","cel":"analityk"}
+{"czas":"2026-11-27T07:30:12.501Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"ToolSearch"}
+{"czas":"2026-11-27T07:30:16.329Z","zdarzenie":"SubagentStart","agent_type":"analityk","agent_id":"a7126436482d75484"}
+{"czas":"2026-11-27T07:30:16.329Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"SendMessage"}
+{"czas":"2026-11-27T07:30:28.276Z","zdarzenie":"SubagentStop","agent_type":"analityk","agent_id":"a7126436482d75484","raport":"KRYTERIA: 1. `doJson(List.of(new Pozycja(\"A1\", \"Kabel USB-C\", new BigDecimal(\"19.99\"), 3)))` -> dokładnie `[{\"sku\":\"A1\","}
+{"czas":"2026-11-27T07:30:49.371Z","zdarzenie":"SessionEnd","agent_type":"glowny","agent_id":null,"powod":"other"}
+{"czas":"2026-11-27T07:30:51.914Z","zdarzenie":"SubagentStart","agent_type":"developer","agent_id":"aeedd624560244088"}
+{"czas":"2026-11-27T07:30:53.444Z","zdarzenie":"PostToolUse","agent_type":"developer","agent_id":"aeedd624560244088","narzedzie":"Read","cel":"C:\\D\\KURS\\workspace\\projects\\sklep-demo\\src\\main\\java\\pl\\asf\\sklep\\KoszykService.java"}
+{"czas":"2026-11-27T07:30:54.065Z","zdarzenie":"PostToolUse","agent_type":"developer","agent_id":"aeedd624560244088","narzedzie":"Read","cel":"C:\\D\\KURS\\workspace\\projects\\sklep-demo\\pom.xml"}
+{"czas":"2026-11-27T07:30:54.622Z","zdarzenie":"PostToolUse","agent_type":"developer","agent_id":"aeedd624560244088","narzedzie":"Glob","cel":"**/testy-java/**"}
+{"czas":"2026-11-27T07:30:57.081Z","zdarzenie":"PostToolUse","agent_type":"developer","agent_id":"aeedd624560244088","narzedzie":"Read","cel":"C:\\D\\KURS\\workspace\\runtime\\orchestrator\\0.6.0\\.claude\\skills\\testy-java\\SKILL.md"}
+{"czas":"2026-11-27T07:31:05.070Z","zdarzenie":"PostToolUse","agent_type":"developer","agent_id":"aeedd624560244088","narzedzie":"Bash","cel":"./mvnw -q dependency:tree"}
+{"czas":"2026-11-27T07:31:11.321Z","zdarzenie":"PostToolUse","agent_type":"developer","agent_id":"aeedd624560244088","narzedzie":"Bash","cel":"./mvnw dependency:tree"}
+{"czas":"2026-11-27T07:31:21.300Z","zdarzenie":"PostToolUse","agent_type":"developer","agent_id":"aeedd624560244088","narzedzie":"Bash","cel":"./mvnw test"}
+{"czas":"2026-11-27T07:31:23.806Z","zdarzenie":"PostToolUse","agent_type":"developer","agent_id":"aeedd624560244088","narzedzie":"Bash","cel":"node \"C:/D/KURS/workspace/runtime/orchestrator/0.6.0/.claude/skills/testy-java/scripts/testy.mjs\" \"C:/D/KURS/workspace/projects/sklep-demo\""}
+{"czas":"2026-11-27T07:31:53.507Z","zdarzenie":"SubagentStop","agent_type":"developer","agent_id":"aeedd624560244088","raport":"Jacksona nie ma na classpath (ani compile, ani test), więc `doJson` nie została dodana i w repo nic nie zmieniłem. `.\\mv"}
+{"czas":"2026-11-27T07:31:53.684Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Agent","cel":"developer"}
+{"czas":"2026-11-27T07:31:56.700Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Bash","cel":"git status --short"}
+{"czas":"2026-11-27T07:32:09.230Z","zdarzenie":"SessionEnd","agent_type":"glowny","agent_id":null,"powod":"other"}

@@ -6,6 +6,10 @@
 
 
 
+
+## [0.6.0] - 2026-11-27
+- E008: semafor chron-zaleznosci (pliki zaleznosci tylko czlowiek) i czarna skrzynka audyt.mjs (dziennik audytu sesji)
+
 ## [0.5.1] - 2026-11-26
 - E007: allow na skrypt skilla testy-java w polityce (subagenci z preloadem)
 

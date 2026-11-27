@@ -192,6 +192,15 @@ if (existsSync(skillsDir)) {
   }
 }
 
+// 9e. czarna skrzynka (E008): hook audyt.mjs w polityce na zdarzeniach obserwujacych; ostatni dziennik ma SessionEnd
+try {
+  const pol = JSON.parse(czytaj('policies/project-base.json'));
+  const zdarzenia = ['PostToolUse', 'PostToolUseFailure', 'SubagentStart', 'SubagentStop', 'SessionEnd'];
+  const brakuje = zdarzenia.filter((z) => !(pol.hooks?.[z] ?? []).some((g) => (g.hooks ?? []).some((h) => /audyt\.mjs/.test(h.command ?? ''))));
+  if (brakuje.length) warn('czarna skrzynka', `audyt.mjs nie jest podpiety pod: ${brakuje.join(', ')}`);
+  else ok('czarna skrzynka', `audyt.mjs na ${zdarzenia.length} zdarzeniach obserwujacych`);
+} catch {}
+
 // 10. wersja Claude Code (E004): zainstalowana >= claude_min_version z orchestrator.json; tag biezacej wersji
 if (existsSync(p('orchestrator.json'))) {
   try {

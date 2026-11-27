@@ -1,5 +1,5 @@
 {
-  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004, E005). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit). Od 0.3.0 (E005): glowny agent deleguje, nie edytuje sam (hook glowny-nie-edytuje); delegacja do developera czeka na zgode czlowieka (hook bramka-czlowieka, defer w -p). Od 0.4.0 (E006): kazda rola ma kontrakt (kontrakty/<rola>.json): brief bez wymaganych sekcji jest odrzucany (hook kontrakt-wejscia, PreToolUse Agent, deny), raport bez wymaganych linii wraca do roli (hook kontrakt-wyjscia, SubagentStop, block; zastepuje dowod-w-raporcie). Od 0.5.1 (E007): allow na skrypt skilla testy-java (allowed-tools skilla to grant tylko w turze, ktora wywolala skill w sesji glownej; subagenci z preloadem potrzebuja allow w polityce).",
+  "_opis": "Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004, E005). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit). Od 0.3.0 (E005): glowny agent deleguje, nie edytuje sam (hook glowny-nie-edytuje); delegacja do developera czeka na zgode czlowieka (hook bramka-czlowieka, defer w -p). Od 0.4.0 (E006): kazda rola ma kontrakt (kontrakty/<rola>.json): brief bez wymaganych sekcji jest odrzucany (hook kontrakt-wejscia, PreToolUse Agent, deny), raport bez wymaganych linii wraca do roli (hook kontrakt-wyjscia, SubagentStop, block; zastepuje dowod-w-raporcie). Od 0.5.1 (E007): allow na skrypt skilla testy-java (allowed-tools skilla to grant tylko w turze, ktora wywolala skill w sesji glownej; subagenci z preloadem potrzebuja allow w polityce). Od 0.6.0 (E008): hook chron-zaleznosci (PreToolUse Edit|Write|MultiEdit: pom.xml/build.gradle/package.json zarezerwowane dla czlowieka -> deny) i czarna skrzynka audyt.mjs (PostToolUse, PostToolUseFailure, SubagentStart, SubagentStop, SessionEnd -> runtime/<projekt>/audyt/<sesja>.jsonl).",
   "permissions": {
     "allow": [
       "Bash(./mvnw*)",
@@ -49,6 +49,10 @@
         "hooks": [
           {
             "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/chron-zaleznosci.mjs\""
+          },
+          {
+            "type": "command",
             "command": "node \"${ORCHESTRATOR}/.claude/hooks/glowny-nie-edytuje.mjs\""
           }
         ]
@@ -61,6 +65,53 @@
           {
             "type": "command",
             "command": "node \"${ORCHESTRATOR}/.claude/hooks/kontrakt-wyjscia.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/audyt.mjs\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/audyt.mjs\""
           }
         ]
       }

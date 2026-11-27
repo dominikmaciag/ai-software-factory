@@ -1,0 +1,42 @@
+Metoda `doJson` jest dodana i istniejące testy przechodzą (3/3), ale **jej działanie nie jest potwierdzone uruchomieniem** — żaden test jej nie wywołuje, a `java`/`jshell` wymagały zgody, której nie było. Zadanie nie jest więc jeszcze „zrobione” w rozumieniu polityki.
+
+**Klasyfikacja:** feature, ryzyko NISKIE (eksport, bez zmiany logiki cen i rabatów).
+
+**Co zmieniono** (bez commita):
+- `pom.xml` — dodana zależność `spring-boot-starter-jackson` (Jackson 3.1.8, wersja z parenta).
+- `src/main/java/pl/asf/sklep/KoszykService.java` — metoda `doJson`, która:
+  - waliduje wejście istniejącą `sprawdzPozycje`,
+  - serializuje statycznym `JsonMapper` z jawnie wyłączonym sortowaniem alfabetycznym kluczy,
+  - opakowuje `JacksonException` w `IllegalStateException`.
+
+**Dowód developera:** `./mvnw test` -> Tests run: 3, Failures: 0, Errors: 0, BUILD SUCCESS
+`WYNIK TESTÓW: {"tests":3,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.sklep.KoszykServiceTest:3/0/0"]}`
+
+**Kryteria analityka i ocena testera** (werdykt testera: DO POPRAWY, żadnego FAIL):
+
+| Kryteria | Treść | Ocena |
+|---|---|---|
+| 16, 18 | istniejące testy zielone, `new KoszykService()` działa bez Springa | PASS (uruchomienie) |
+| 5–8, 17 | `null` / błędne pozycje -> `IllegalArgumentException` z komunikatami `sprawdzPozycje`; błąd serializacji -> `IllegalStateException` z cause | PASS tylko z lektury kodu |
+| 1–4, 9–15 | dokładny kształt JSON: `[{"sku":"A1","nazwa":"Kabel USB-C","cena":19.99,"ilosc":3}]`, skala `89.00`, `1E+3`, `[]`, polskie znaki wprost, `"nazwa":null`, kolejność listy, tylko 4 pola | NIEZWERYFIKOWANE |
+
+**Założenia analityka:**
+- Wynik to kompaktowa tablica JSON samych pozycji, bez sumy, rabatu i dostawy.
+- `BigDecimal` jest zapisywany domyślnie, więc nietypowa skala może dać notację naukową (`1E+3`).
+- Eksport odrzuca te same błędne pozycje co `doZaplaty`.
+
+**Werdykt reviewera:** DO POPRAWY, dwie uwagi blokujące:
+1. Kolejność kluczy zależała od domyślnych ustawień Jackson 3 (prawdopodobnie sortowanie alfabetyczne) — poprawione przez developera jawną konfiguracją mappera. Po tej poprawce testy są zielone, ale tester i reviewer nie sprawdzali jej ponownie.
+2. `doJson` nigdy nie została uruchomiona — nadal otwarte.
+
+Nieblokujące uwagi reviewera:
+- Zamiast startera wystarczyłby sam `tools.jackson.core:jackson-databind`.
+- `sku = null` przechodzi walidację.
+
+**Do decyzji:** żeby zamknąć uwagę 2, potrzebne jest jedno z dwóch:
+- dopisanie przez Ciebie testów `doJson` w `KoszykServiceTest` (w pierwszej kolejności kryterium 1 z asercją na dokładny string), albo
+- zgoda na jednorazowe uruchomienie `java` z classpath projektu.
+
+Rekomenduję testy, bo zostają w repo jako wymaganie.
+
+Tester zgłosił też, że jego nieudane polecenie z `-Dmdep.outputFile=/dev/stdout` mogło utworzyć plik `C:\dev\stdout` poza repo; nie mogłem tego sprawdzić (odczyt zablokowany).

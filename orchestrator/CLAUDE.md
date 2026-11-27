@@ -8,14 +8,15 @@ Niezależny produkt (osobne repozytorium, SemVer w `VERSION`), który prowadzi z
 - Status PASS bez dowodu (wynik polecenia, exit code, SHA) nie istnieje.
 - Brak dostępu lub brak dowodu oznacza blokadę, nie domniemany sukces.
 
-## Struktura (stan po E007)
+## Struktura (stan po E008)
 
 - `.claude/` — natywne elementy Claude Code: `settings.json`, `rules/`, `hooks/`, `agents/` (E005: `developer`, `reviewer`; E006: `analityk`, `tester`; launcher przekazuje je do sesji projektu przez `--agents`), `skills/` (E007: `java-spring`, `testy-java` ze skryptem `scripts/testy.mjs`, `review-java` z `checklista.md`, `angular`; launcher ładuje je w sesji projektu przez `--add-dir`; karty ról mają pole `skills:` = preload).
 - `scripts/doctor.mjs` — walidacja konfiguracji repozytorium (`node scripts/doctor.mjs`), exit 1 przy blokerach.
 - `registry/projects.yaml` — rejestr projektów: identyfikator, ścieżka, profil, przypięta wersja orkiestratora.
-- `policies/project-base.json` — polityka bazowa dla sesji w projektach (uprawnienia, hooki); `${ORCHESTRATOR}` = ścieżka orkiestratora. Od 0.3.0 hooki delegowania: `glowny-nie-edytuje` (główny agent deleguje, nie edytuje), `bramka-czlowieka` (delegacja do developera czeka na zgodę: `defer` w `-p`); od 0.4.0 `kontrakt-wejscia` i `kontrakt-wyjscia` (zastępuje `dowod-w-raporcie` z 0.3.0).
+- `policies/project-base.json` — polityka bazowa dla sesji w projektach (uprawnienia, hooki); `${ORCHESTRATOR}` = ścieżka orkiestratora. Od 0.3.0 hooki delegowania: `glowny-nie-edytuje` (główny agent deleguje, nie edytuje), `bramka-czlowieka` (delegacja do developera czeka na zgodę: `defer` w `-p`); od 0.4.0 `kontrakt-wejscia` i `kontrakt-wyjscia` (zastępuje `dowod-w-raporcie` z 0.3.0); od 0.6.0 `chron-zaleznosci` (semafor: `pom.xml`/`build.gradle`/`package.json` tylko człowiek) i `audyt` (czarna skrzynka: dziennik `runtime/<projekt>/audyt/<sesja>.jsonl`).
 - `kontrakty/<rola>.json` — kontrakt roli (E006, ADR 0005): model, narzędzia (zgodne z frontmatterem agenta, sprawdza doctor), `wejscie` (wymagane sekcje briefu, egzekwuje hook `kontrakt-wejscia` przy `PreToolUse` na `Agent`), `wyjscie` (wymagane linie raportu, egzekwuje hook `kontrakt-wyjscia` przy `SubagentStop`).
 - `policies/delegowanie.md` — procedura delegowania (klasyfikuj, zespół analityk → developer → tester → reviewer, kontrakt wejścia, bramka, kontrakt wyjścia), wstrzykiwana do sesji projektu przez hook stempla (CLAUDE.md orkiestratora sesja projektu nie czyta).
+- `scripts/audyt.mjs <projekt> [session_id]` — podsumowanie dziennika audytu sesji (czarna skrzynka z hooka `audyt.mjs`, E008, ADR 0007): wywołania, odmowy, zapisane pliki, subagenci.
 - `scripts/zgoda.mjs <projekt> <session_id>` — zgoda człowieka na delegację w danej sesji; potem `launch.mjs <projekt> -- -p --resume <session_id>`.
 - `scripts/launch.mjs <projekt>` — uruchamia Claude Code w projekcie z polityką **przypiętej** wersji orkiestratora (tag Git wyciągnięty do `../runtime/orchestrator/<wersja>/`), przekazaną przez `--settings`; ustawienia projektu czyta sam Claude Code.
 - `scripts/release.mjs <major|minor|patch>` — wydanie: SemVer w `VERSION`, wpis w `CHANGELOG.md`, tag `vX.Y.Z`; tylko z `ASF_RELEASE=1`.

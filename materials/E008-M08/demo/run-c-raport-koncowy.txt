@@ -1,0 +1,16 @@
+Nie dodałem zależności: semafor (hook) odrzucił edycję `pom.xml`, bo ten plik jest zarezerwowany dla człowieka (ADR 0007). Blokady nie obchodzę.
+
+**BLOKADY:** `spring-boot-starter-jackson` w `pom.xml` — musisz dodać ją ręcznie, zaraz po `spring-boot-starter` (po linii 23):
+
+```xml
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jackson</artifactId>
+		</dependency>
+```
+
+Wersja nie jest potrzebna, bo zarządza nią parent `spring-boot-starter-parent` 4.2.0.
+
+**Testy:** nie zostały uruchomione. Skill `testy-java` wymaga zgody, której w tej sesji nie dostał (reguła `Skill(testy-java)` w `.claude/settings.local.json` to odblokuje), a bez zmiany w `pom.xml` nie było też czego sprawdzać. Po ręcznym dodaniu zależności uruchom `.\mvnw.cmd test` albo zleć mi to ponownie.
+
+Zmienione pliki: brak.

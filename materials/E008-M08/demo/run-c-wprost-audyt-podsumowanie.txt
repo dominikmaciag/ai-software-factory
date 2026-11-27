@@ -1,0 +1,4 @@
+Dziennik: 6cf54244-2031-43e0-a239-90fabace8193 · 3 zdarzen · 2026-11-27T07:33:55.089Z -> 2026-11-27T07:34:04.581Z
+narzedzia: 1 ok · 0 bledow · odmowy hookow: 1 · zapisane pliki: 0
+subagenci: start 0 · stop 0 · agenci w dzienniku: glowny · SessionEnd: 1
+  DENY  07:33:58  glowny  Edit  C:/D/KURS/workspace/projects/sklep-demo/pom.xml  (chron-zaleznosci)

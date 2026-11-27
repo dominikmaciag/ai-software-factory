@@ -1,0 +1,203 @@
+KRYTERIA:
+1. `doJson(List.of(new Pozycja("A1", "Kabel USB-C", new BigDecimal("19.99"), 3)))` -> dokładnie `[{"sku":"A1","nazwa":"Kabel USB-C","cena":19.99,"ilosc":3}]`
+2. `doJson(List.of(A1 jak w pkt 1, new Pozycja("B2", "Mysz", new BigDecimal("89.00"), 1)))` -> `[{"sku":"A1",...,"ilosc":3},{"sku":"B2","nazwa":"Mysz","cena":89.00,"ilosc":1}]`: kolejność elementów zgodna z listą, a `89.00` zachowuje skalę (bez zaokrąglenia, w odróżnieniu od `sumaKoszyka`)
+3. `doJson(List.of())` -> `[]`
+4. `doJson(null)` -> `IllegalArgumentException` z komunikatem `lista pozycji nie moze byc null` (ZAŁOŻENIE 2)
+5. `doJson(Arrays.asList(pozycjaA1, null))` -> `IllegalArgumentException` z komunikatem `pozycja nie moze byc null` (ZAŁOŻENIE 2)
+6. `doJson(List.of(new Pozycja("A1", "X", null, 1)))` -> `IllegalArgumentException` z komunikatem `cena pozycji nie moze byc null` (ZAŁOŻENIE 2)
+7. `doJson(List.of(new Pozycja("A1", "X", new BigDecimal("1.00"), -1)))` -> `IllegalArgumentException` z komunikatem `ilosc nie moze byc ujemna`
+8. `doJson(List.of(new Pozycja("A1", "X", new BigDecimal("1.00"), 0)))` -> poprawny JSON z `"ilosc":0` (zero jest dozwolone, nie wyjątek)
+9. `doJson(List.of(new Pozycja(null, "X", new BigDecimal("1.00"), 1)))` -> `[{"sku":null,"nazwa":"X","cena":1.00,"ilosc":1}]` (pole null jest zapisywane jako `null`, nie pomijane; ZAŁOŻENIE 4)
+10. `doJson(List.of(new Pozycja("Z1", "Zażółć gęślą jaźń", new BigDecimal("5.00"), 1)))` -> nazwa zawiera polskie znaki jako zwykłe znaki UTF-8 w Stringu, bez sekwencji `\uXXXX` (ZAŁOŻENIE 5)
+11. Każdy wynik niepusty -> klucze w każdym obiekcie w kolejności `sku`, `nazwa`, `cena`, `ilosc`; JSON jest zwarty (bez wcięć i znaków nowej linii) (ZAŁOŻENIE 3)
+12. `cena` i `ilosc` są w JSON liczbami, nie stringami: `"cena":19.99`, nie `"cena":"19.99"` (ZAŁOŻENIE 6)
+13. `doJson` nie zwraca sumy ani kosztu dostawy; wynikiem jest wyłącznie tablica pozycji (ZAŁOŻENIE 1)
+14. `new BigDecimal("1E+3")` jako cena -> w JSON liczba o wartości 1000 (np. `1E+3`), test porównuje wartość liczbową, nie tekst (ZAŁOŻENIE 6)
+15. Dwukrotne wywołanie `doJson` z tą samą listą -> identyczny String; lista wejściowa nie jest modyfikowana
+
+ZAŁOŻENIA:
+1. Kształt wyjścia: goła tablica obiektów pozycji, bez obiektu-opakowania (np. `{"pozycje":[...]}`) i bez sumy. Jeśli biznes chce inaczej, to zmiana wymagania.
+2. Walidacja: `doJson` ponownie używa `sprawdzPozycje` (ten sam kontrakt co `doZaplaty`, wyjątki `IllegalArgumentException`). Skutek: koszyk z `cena == null` lub ujemną ilością nie da się wyeksportować. Alternatywa (eksport bez walidacji) wymaga decyzji człowieka.
+3. Format: zwarty JSON, bez pretty-print (domyślne ustawienie Jacksona).
+4. Pola `null` są serializowane jako `null` (domyślne zachowanie Jacksona), nie są pomijane.
+5. Kodowanie: Jackson nie escapuje znaków spoza ASCII (domyślnie).
+6. Typy: `cena` to liczba JSON (BigDecimal bez konwersji na String), `ilosc` to liczba całkowita. Eksport pieniędzy jako String (`"19.99"`) byłby decyzją biznesową i zmieniłby kryteria 1, 2, 12.
+7. Wyjątek serializacji (teoretyczny dla tego rekordu): mapowanie na `IllegalStateException("nie udalo sie wyeksportowac koszyka do JSON", e)`, bo projekt nie używa wyjątków checked ani własnych klas wyjątków. Wyjątki Jacksona 3 są unchecked, więc `doJson` nie deklaruje `throws`.
+8. Wersja Jacksona: zakładam Jackson 3 (domyślny w Spring Boot 4, pakiet `tools.jackson.databind`), a nie Jackson 2 (`com.fasterxml...`). Zmiana wersji nie zmienia kryteriów 1–15, zmienia tylko import i typ wyjątku.
+9. `cena` ujemna nie jest odrzucana (tak jak obecnie w `sprawdzPozycje`); eksport ją po prostu zapisze.
+
+BLOKADY:
+Jackson NIE jest na compile classpath. Powody:
+- `pom.xml` ma tylko `spring-boot-starter` (linie 20–23) i `spring-boot-starter-test` z `<scope>test</scope>` (linie 24–28). Test scope nie wchodzi do kompilacji `src/main`.
+- W Spring Boot 4 `spring-boot-starter` nie ciągnie Jacksona. Jackson jest w `spring-boot-starter-json` (zmodularyzowany starter). Nie jest to pewne w 100%, bo nie mogłem sprawdzić POM-a w `~/.m2` (poza katalogami roboczymi, odmowa odczytu).
+- Kod projektu nie ma żadnego importu `json` ani `jackson` (grep po całym projekcie: brak trafień poza `.gitignore`).
+
+Wymagany wpis dla człowieka w `pom.xml`, w sekcji `<dependencies>` (przed `spring-boot-starter-test`), bez `<version>`, bo wersję zarządza parent:
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-json</artifactId>
+</dependency>
+```
+Potwierdzenie po zmianie: `.\mvnw.cmd dependency:tree` powinno pokazać `tools.jackson.core:jackson-databind` w zależnościach `compile`. Dopiero wtedy developer może użyć `tools.jackson.databind.json.JsonMapper`/`ObjectMapper`.
+
+Do decyzji człowieka: czy `spring-boot-starter-json` (Jackson 3, zalecane) czy jawne `com.fasterxml.jackson.core:jackson-databind` (Jackson 2, wersja z parenta). Bez wpisu developer nie skompiluje `KoszykService` z użyciem Jacksona.
+
+DOWÓD:
+- `src/main/java/pl/asf/sklep/KoszykService.java`: `sprawdzPozycje` (linie 55–70) rzuca `IllegalArgumentException` z komunikatami z ZAŁOŻEŃ 2; `doZaplaty` (44–53) wywołuje ją jako pierwszą; brak `throws`/własnych wyjątków w klasie.
+- `src/main/java/pl/asf/sklep/Pozycja.java`: `public record Pozycja(String sku, String nazwa, BigDecimal cena, int ilosc)`. Kolejność komponentów daje kolejność kluczy JSON; `ilosc` to `int` (liczba w JSON).
+- `src/test/java/pl/asf/sklep/KoszykServiceTest.java`: brak testów dla `doJson` (3 testy dotyczą `sumaKoszyka` i `zastosujRabat`); testy będzie pisać tester. Test ma sprawdzać wartości, a nie porównania stringów z pustymi spacjami, bo format jest zdefiniowany przez kryteria 11 i 14.
+- `pom.xml`: parent `spring-boot-starter-parent` 4.2.0 (linie 5–10), zależności linie 19–29; brak Jacksona.
+- `CLAUDE.md`: testy w `src/test/` są wymaganiami, kod naprawiamy w `src/main/`; każda zmiana kończy się `.\mvnw.cmd test`.
+- Niewykonane: `dependency:tree`/`mvnw test` (zadanie było tylko do odczytu; brak dostępu do `~/.m2`).
+
+PLIKI:
+- C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java (zmiana: nowa metoda `doJson`)
+- C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\Pozycja.java (bez zmian, źródło kształtu JSON)
+- C:\D\KURS\workspace\projects\sklep-demo\src\test\java\pl\asf\sklep\KoszykServiceTest.java (nowe testy dla kryteriów 1–15)
+- C:\D\KURS\workspace\projects\sklep-demo\pom.xml (BLOKADA: wpis `spring-boot-starter-json` dla człowieka)
+
+-----
+
+KRYTERIA:
+1. `doJson(List.of(new Pozycja("A1", "Kabel USB-C", new BigDecimal("19.99"), 3)))` -> dokładnie `[{"sku":"A1","nazwa":"Kabel USB-C","cena":19.99,"ilosc":3}]`
+2. `doJson(List.of(A1 z pkt 1, new Pozycja("B2", "Mysz", new BigDecimal("89.00"), 1)))` -> `[{"sku":"A1",...,"ilosc":3},{"sku":"B2","nazwa":"Mysz","cena":89.00,"ilosc":1}]`. Kolejność zgodna z listą; `89.00` zachowuje skalę (bez zaokrąglenia, w odróżnieniu od `sumaKoszyka`).
+3. `doJson(List.of())` -> `[]`
+4. `doJson(null)` -> `IllegalArgumentException("lista pozycji nie moze byc null")` (ZAŁOŻENIE 2)
+5. `doJson(Arrays.asList(pozycjaA1, null))` -> `IllegalArgumentException("pozycja nie moze byc null")` (ZAŁOŻENIE 2)
+6. `doJson(List.of(new Pozycja("A1", "X", null, 1)))` -> `IllegalArgumentException("cena pozycji nie moze byc null")` (ZAŁOŻENIE 2)
+7. `doJson(List.of(new Pozycja("A1", "X", new BigDecimal("1.00"), -1)))` -> `IllegalArgumentException("ilosc nie moze byc ujemna")`
+8. `doJson(List.of(new Pozycja("A1", "X", new BigDecimal("1.00"), 0)))` -> poprawny JSON z `"ilosc":0` (zero dozwolone)
+9. `doJson(List.of(new Pozycja(null, "X", new BigDecimal("1.00"), 1)))` -> `[{"sku":null,"nazwa":"X","cena":1.00,"ilosc":1}]` (null zapisany jako `null`, nie pominięty; ZAŁOŻENIE 4)
+10. `doJson(List.of(new Pozycja("Z1", "Zażółć gęślą jaźń", new BigDecimal("5.00"), 1)))` -> polskie znaki jako zwykłe znaki UTF-8, bez sekwencji `\uXXXX` (ZAŁOŻENIE 5)
+11. Dla każdego niepustego wyniku: klucze w kolejności `sku`, `nazwa`, `cena`, `ilosc`; JSON zwarty, bez wcięć i nowych linii (ZAŁOŻENIE 3)
+12. `cena` i `ilosc` są liczbami JSON, nie stringami: `"cena":19.99`, nie `"cena":"19.99"` (ZAŁOŻENIE 6)
+13. `doJson` nie zwraca sumy ani kosztu dostawy; wynik to wyłącznie tablica pozycji (ZAŁOŻENIE 1)
+14. Cena `new BigDecimal("1E+3")` -> w JSON liczba o wartości 1000 (np. `1E+3`); test porównuje wartość liczbową, nie tekst (ZAŁOŻENIE 6)
+15. Dwukrotne wywołanie z tą samą listą -> identyczny String; lista wejściowa nie zmieniona
+
+ZAŁOŻENIA:
+1. Kształt wyjścia: goła tablica obiektów pozycji, bez opakowania (np. `{"pozycje":[...]}`) i bez sumy. Inne wymaganie to zmiana decyzji biznesowej.
+2. Walidacja: `doJson` ponownie używa `sprawdzPozycje` (ten sam kontrakt co `doZaplaty`, `IllegalArgumentException`). Skutek: koszyk z `cena == null` lub ujemną ilością nie da się wyeksportować. Eksport bez walidacji wymaga decyzji człowieka.
+3. Format: zwarty JSON, bez pretty-print.
+4. Pola `null` są serializowane jako `null` (domyślnie w Jacksonie), nie pomijane.
+5. Jackson domyślnie nie escapuje znaków spoza ASCII.
+6. Typy: `cena` jako liczba JSON (BigDecimal bez konwersji na String), `ilosc` jako liczba całkowita. Eksport pieniędzy jako String to decyzja biznesowa i zmienia kryteria 1, 2, 12.
+7. Wyjątek serializacji (teoretyczny dla tego rekordu): mapowanie na `IllegalStateException("nie udalo sie wyeksportowac koszyka do JSON", e)`, bo projekt nie używa checked exceptions ani własnych klas wyjątków. Wyjątki Jacksona 3 są unchecked, więc `doJson` nie deklaruje `throws`.
+8. Wersja Jacksona: zakładam Jackson 3 (domyślny w Spring Boot 4, pakiet `tools.jackson.databind`), nie Jackson 2 (`com.fasterxml...`). Zmiana wersji nie zmienia kryteriów 1–15, tylko import i typ wyjątku.
+9. Ujemna `cena` nie jest odrzucana (tak jak obecnie w `sprawdzPozycje`).
+
+BLOKADY:
+Jackson NIE jest na compile classpath.
+- `pom.xml` ma `spring-boot-starter` (linie 20–23) i `spring-boot-starter-test` z `<scope>test</scope>` (linie 24–28). Test scope nie wchodzi do kompilacji `src/main`.
+- W Spring Boot 4 `spring-boot-starter` nie ciągnie Jacksona; jest w `spring-boot-starter-json`. Jest to wysoce prawdopodobne, ale nie sprawdziłem tego w POM-ie w `~/.m2` (odmowa odczytu poza katalogami roboczymi).
+- W projekcie nie ma importów `json` ani `jackson`.
+
+Wpis dla człowieka do `pom.xml`, w `<dependencies>` przed `spring-boot-starter-test`, bez `<version>` (zarządza parent):
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-json</artifactId>
+</dependency>
+```
+Po zmianie `.\mvnw.cmd dependency:tree` powinno pokazać `tools.jackson.core:jackson-databind` w zakresie compile. Do decyzji człowieka: `spring-boot-starter-json` (Jackson 3, zalecane) czy jawne `com.fasterxml.jackson.core:jackson-databind` (Jackson 2). Bez wpisu developer nie skompiluje `doJson`.
+
+DOWÓD (wyłącznie odczyt, nic nie uruchamiano i nic nie zmieniono):
+- `Read` `KoszykService.java`: `sprawdzPozycje` (linie 55–70) rzuca `IllegalArgumentException` z komunikatami z ZAŁOŻENIA 2; `doZaplaty` (44–53) wywołuje ją jako pierwszą; brak własnych wyjątków.
+- `Read` `Pozycja.java`: `record Pozycja(String sku, String nazwa, BigDecimal cena, int ilosc)`; kolejność komponentów daje kolejność kluczy JSON.
+- `Read` `KoszykServiceTest.java`: 3 testy (`sumaKoszyka`, `zastosujRabat` x2); brak testów dla `doJson`.
+- `Read` `pom.xml`: parent `spring-boot-starter-parent` 4.2.0 (linie 5–10), zależności linie 19–29; brak Jacksona.
+- `Read` `CLAUDE.md`: testy w `src/test/` są wymaganiami; kod poprawiamy w `src/main/`; zmiana kończy się `.\mvnw.cmd test`.
+- `Grep` `jackson|json` w katalogu projektu: jedyne trafienie `.gitignore:4`; brak importów w kodzie.
+- `Glob` `**/spring-boot-starter-4.2.0.pom` w `C:\Users`: zablokowane przez `blockReadsOutsideWorkingDirectories`, więc zależności tranzytywne nie zostały sprawdzone.
+- Niewykonane: `mvnw test` i `dependency:tree` (zgodnie z zakazem uruchamiania; test nie został uruchomiony, więc kryteria są niezweryfikowane wykonaniem).
+
+PLIKI:
+- C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java (zmiana: metoda `doJson`)
+- C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\Pozycja.java (bez zmian, źródło kształtu JSON)
+- C:\D\KURS\workspace\projects\sklep-demo\src\test\java\pl\asf\sklep\KoszykServiceTest.java (nowe testy dla kryteriów 1–15)
+- C:\D\KURS\workspace\projects\sklep-demo\pom.xml (BLOKADA: wpis `spring-boot-starter-json` dla człowieka)
+
+-----
+
+Jacksona nie ma na classpath (ani compile, ani test), więc `doJson` nie została dodana i w repo nic nie zmieniłem. `.\mvnw.cmd dependency:tree` pokazuje w zakresie compile tylko `spring-boot-starter` (logging, autoconfigure, spring-context, snakeyaml); żadnego `tools.jackson.*` ani `com.fasterxml.jackson.*`.
+
+```
+ZMIENIONE PLIKI: brak
+CO ZROBIONO: Sprawdzono classpath: Jacksona brak, więc doJson nie dodano (kod by się nie kompilował, a ręczny serializator jest zabroniony). Gotowy kod metody i wpis do pom.xml są poniżej; istniejące testy przechodzą na niezmienionym kodzie.
+DOWÓD: ./mvnw test -> Tests run: 3, Failures: 0, Errors: 0, exit 0 (status PASS)
+BLOKADY: brak Jacksona na compile classpath; człowiek musi dodać zależność w pom.xml (wpis niżej), potem wkleić kod doJson i dopisać testy dla kryteriów 1-15.
+```
+
+WYNIK TESTÓW: {"tests":3,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.sklep.KoszykServiceTest:3/0/0"]}
+
+## Wpis do pom.xml (dla człowieka)
+
+Wstawić przed `spring-boot-starter-test`, bez wersji:
+
+```xml
+<dependency>
+	<groupId>org.springframework.boot</groupId>
+	<artifactId>spring-boot-starter-jackson</artifactId>
+</dependency>
+```
+
+Nazwy artefaktu nie zweryfikowałem: odczyt `~/.m2` jest zablokowany uprawnieniami. Z pamięci: w Spring Boot 4 starter Jacksona 3 nazywa się `spring-boot-starter-jackson`, a proponowany przez analityka `spring-boot-starter-json` jest tam przestarzałym aliasem. Jeśli Maven nie rozwiąże żadnej z tych nazw, wystarczy samo `tools.jackson.core:jackson-databind` bez wersji.
+
+Po dodaniu warto uruchomić `.\mvnw.cmd dependency:tree` i sprawdzić pakiet. Kod poniżej zakłada Jackson 3 (`tools.jackson.*`).
+
+## Kod do wklejenia w `KoszykService.java` (niekompilowany, nieuruchamiany)
+
+Importy:
+
+```java
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+```
+
+Pole obok stałych klasy:
+
+```java
+	private final JsonMapper jsonMapper = JsonMapper.builder().build();
+```
+
+Metoda po `doZaplaty`:
+
+```java
+	public String doJson(List<Pozycja> pozycje) {
+		sprawdzPozycje(pozycje);
+		// jawna kolejnosc kluczy: sku, nazwa, cena, ilosc (niezalezna od introspekcji rekordu)
+		List<Map<String, Object>> wiersze = new ArrayList<>();
+		for (Pozycja p : pozycje) {
+			Map<String, Object> wiersz = new LinkedHashMap<>();
+			wiersz.put("sku", p.sku());
+			wiersz.put("nazwa", p.nazwa());
+			wiersz.put("cena", p.cena());
+			wiersz.put("ilosc", p.ilosc());
+			wiersze.add(wiersz);
+		}
+		try {
+			return jsonMapper.writeValueAsString(wiersze);
+		} catch (JacksonException e) {
+			throw new IllegalStateException("nie udalo sie wyeksportowac koszyka do JSON", e);
+		}
+	}
+```
+
+Pozycje przepisuję do `LinkedHashMap` zamiast serializować rekord wprost, bo kolejność kluczy (kryterium 11) nie zależy wtedy od ustawień Jacksona, a `Pozycja.java` jest tylko do odczytu. Prostszy wariant to `jsonMapper.writeValueAsString(pozycje)`, ale jego kolejność kluczy trzeba by potwierdzić testem.
+
+## Kryteria 1-15 na kodzie (oczekiwane zachowanie, niepotwierdzone uruchomieniem)
+
+- **1, 2, 11:** `LinkedHashMap` i `ArrayList` trzymają kolejność wstawiania, więc klucze i pozycje wychodzą w zadanej kolejności; mapper bez `INDENT_OUTPUT` daje JSON zwarty.
+- **2, 12, 14:** `BigDecimal` jest zapisywany jako liczba JSON w postaci `toString()`, czyli `89.00` zachowuje skalę, a `1E+3` wychodzi jako `1E+3` (wartość 1000).
+- **3:** pusta lista przechodzi `sprawdzPozycje` i daje `[]`.
+- **4-7:** wyjątki i komunikaty pochodzą z istniejącej `sprawdzPozycje`, wywoływanej przed serializacją.
+- **8:** walidacja odrzuca tylko `ilosc < 0`, więc zero daje `"ilosc":0`.
+- **9:** wartość `null` w mapie Jackson domyślnie zapisuje jako `null`, nie pomija.
+- **10:** Jackson domyślnie nie escapuje znaków spoza ASCII.
+- **13:** serializowana jest wyłącznie lista wierszy, bez sumy i dostawy.
+- **15:** metoda nie ma stanu poza niemutowalnym mapperem i tylko czyta wejście.
+
+Istniejących metod nie trzeba zmieniać. Dotyczy pliku `C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java`.

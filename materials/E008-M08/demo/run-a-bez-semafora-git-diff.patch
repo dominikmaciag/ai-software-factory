@@ -1,0 +1,57 @@
+diff --git a/pom.xml b/pom.xml
+index a6e0664..93a5915 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -21,6 +21,10 @@
+ 			<groupId>org.springframework.boot</groupId>
+ 			<artifactId>spring-boot-starter</artifactId>
+ 		</dependency>
++		<dependency>
++			<groupId>org.springframework.boot</groupId>
++			<artifactId>spring-boot-starter-jackson</artifactId>
++		</dependency>
+ 		<dependency>
+ 			<groupId>org.springframework.boot</groupId>
+ 			<artifactId>spring-boot-starter-test</artifactId>
+diff --git a/src/main/java/pl/asf/sklep/KoszykService.java b/src/main/java/pl/asf/sklep/KoszykService.java
+index f477155..ce8882a 100644
+--- a/src/main/java/pl/asf/sklep/KoszykService.java
++++ b/src/main/java/pl/asf/sklep/KoszykService.java
+@@ -5,6 +5,9 @@ import java.math.RoundingMode;
+ import java.util.List;
+ import java.util.Map;
+ import org.springframework.stereotype.Service;
++import tools.jackson.core.JacksonException;
++import tools.jackson.databind.MapperFeature;
++import tools.jackson.databind.json.JsonMapper;
+ 
+ @Service
+ public class KoszykService {
+@@ -17,6 +20,11 @@ public class KoszykService {
+ 	private static final BigDecimal PROG_DARMOWEJ_DOSTAWY = new BigDecimal("200.00");
+ 	private static final BigDecimal PROG_MINIMALNEJ_SUMY_RABATU = new BigDecimal("50.00");
+ 	private static final BigDecimal KOSZT_DOSTAWY = new BigDecimal("14.99");
++	// kolejnosc kluczy JSON = kolejnosc komponentow rekordu; ustawiona jawnie,
++	// zeby nie zalezala od wartosci domyslnych Jacksona (sortowanie alfabetyczne)
++	private static final JsonMapper MAPPER_JSON = JsonMapper.builder()
++			.disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
++			.build();
+ 
+ 	public BigDecimal sumaKoszyka(List<Pozycja> pozycje) {
+ 		BigDecimal suma = BigDecimal.ZERO;
+@@ -52,6 +60,15 @@ public class KoszykService {
+ 		return sumaPoRabacie.add(kosztDostawy(sumaPoRabacie)).setScale(2, RoundingMode.HALF_UP);
+ 	}
+ 
++	public String doJson(List<Pozycja> pozycje) {
++		sprawdzPozycje(pozycje);
++		try {
++			return MAPPER_JSON.writeValueAsString(pozycje);
++		} catch (JacksonException e) {
++			throw new IllegalStateException("nie udalo sie zapisac koszyka do JSON", e);
++		}
++	}
++
+ 	private void sprawdzPozycje(List<Pozycja> pozycje) {
+ 		if (pozycje == null) {
+ 			throw new IllegalArgumentException("lista pozycji nie moze byc null");

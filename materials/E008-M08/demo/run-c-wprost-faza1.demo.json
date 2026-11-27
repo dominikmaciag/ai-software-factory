@@ -1,0 +1,108 @@
+{
+ "valid": true,
+ "usage": {
+  "input": 6,
+  "cache_read": 91624,
+  "cache_creation": 15829,
+  "output": 1653
+ },
+ "model": "claude-fable-5-2",
+ "claude_code_version": "2.1.332",
+ "session_id": "6cf54244-2031-43e0-a239-90fabace8193",
+ "permissionMode": "acceptEdits",
+ "exit": 0,
+ "cost": 0.33775679999999997,
+ "duration_s": 17.756,
+ "num_turns": 4,
+ "events": [
+  {
+   "t": 0,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 34962,
+   "out": 8
+  },
+  {
+   "t": 1.19,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 34962,
+   "out": 8
+  },
+  {
+   "t": 1.19,
+   "kind": "tool",
+   "name": "Grep",
+   "detail": "spring-boot-starter"
+  },
+  {
+   "t": 2.685,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35952,
+   "out": 3
+  },
+  {
+   "t": 4.262,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35952,
+   "out": 3
+  },
+  {
+   "t": 4.262,
+   "kind": "tool",
+   "name": "Edit",
+   "detail": "C:\\D\\KURS\\workspace\\projects\\sklep-demo\\pom.xml"
+  },
+  {
+   "t": 4.397,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 35952,
+   "out": 3
+  },
+  {
+   "t": 4.397,
+   "kind": "tool",
+   "name": "Skill",
+   "detail": "{\"skill\":\"testy-java\"}"
+  },
+  {
+   "t": 4.47,
+   "kind": "hook",
+   "detail": "PreToolUse:Edit hook error: Nieuprawniona zmiana: pom.xml jest zarezerwowany dla czlowieka (zaleznosci i konfiguracja budowania dodaje czlowiek po decyzji arch…"
+  },
+  {
+   "t": 4.486,
+   "kind": "result",
+   "ok": false,
+   "detail": "Execute skill: testy-java. The user can add the allow rule Skill(testy-java) to .claude/settings.local.json to let it run without asking."
+  },
+  {
+   "t": 10.785,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 36545,
+   "out": 3
+  },
+  {
+   "t": 10.792,
+   "kind": "usage",
+   "glowny": true,
+   "ctx": 36545,
+   "out": 3
+  },
+  {
+   "t": 10.792,
+   "kind": "text",
+   "detail": "Nie dodałem zależności: semafor (hook) odrzucił edycję `pom.xml`, bo ten plik jest zarezerwowany dla człowieka (ADR 0007). Blokady nie obchodzę.\n\n**BLOKADY:** …"
+  },
+  {
+   "t": 17.756,
+   "kind": "result",
+   "ok": true,
+   "detail": "Nie dodałem zależności: semafor (hook) odrzucił edycję `pom.xml`, bo ten plik jest zarezerwowany dla człowieka (ADR 0007). Blokady nie obchodzę.\n\n**BLOKADY:** `spring-boot-starter-jackson` w `pom.xml…"
+  }
+ ]
+}

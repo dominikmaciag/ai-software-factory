@@ -1,0 +1,38 @@
+Zgoda dotyczyła bramki przed developerem; developer już się wykonał, więc kontynuuję od jego wyniku. Zadanie stoi na blokadzie, której nie mogę zdjąć sam.
+
+## Wynik: `doJson` NIE została dodana — brak Jacksona na classpath
+
+**Klasyfikacja:** feature, ryzyko niskie.
+
+**Blokada:** `dependency:tree` (uruchomiony przez developera) pokazuje w zakresie compile tylko `spring-boot-starter`, bez żadnego `tools.jackson.*` ani `com.fasterxml.jackson.*`. Zależność trzeba dodać w `pom.xml`, a ten plik zmienia tylko człowiek. Developer nie zostawił niekompilującego się kodu ani ręcznego serializatora, więc repo jest bez zmian (`git status` czysty).
+
+**Testy (stan bez zmian):**
+- DOWÓD: `./mvnw test` -> Tests run: 3, Failures: 0, Errors: 0, exit 0
+- WYNIK TESTÓW: `{"tests":3,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.sklep.KoszykServiceTest:3/0/0"]}`
+
+**Tester i reviewer:** nie uruchomieni, bo nie ma zmiany do sprawdzenia. Kryteria 1–15 nie mają statusu PASS/FAIL.
+
+## Co musisz zrobić
+
+Dodaj w `pom.xml` przed `spring-boot-starter-test`, bez wersji:
+
+```xml
+<dependency>
+	<groupId>org.springframework.boot</groupId>
+	<artifactId>spring-boot-starter-jackson</artifactId>
+</dependency>
+```
+
+Nazwa artefaktu nie jest zweryfikowana: analityk proponował `spring-boot-starter-json`, developer z pamięci `spring-boot-starter-jackson` (Jackson 3 w Boot 4). Jeśli żadna się nie rozwiąże, wystarczy `tools.jackson.core:jackson-databind`.
+
+Po dodaniu zależności napisz „kontynuuj", a developer wklei przygotowaną metodę (walidacja przez `sprawdzPozycje`, `JsonMapper` jako pole `final`), po czym przejdą tester i reviewer.
+
+## Założenia analityka do potwierdzenia
+
+- **Kształt:** goła tablica pozycji, zwarty JSON, np. `[{"sku":"A1","nazwa":"Kabel USB-C","cena":19.99,"ilosc":3}]`, bez sumy i kosztu dostawy.
+- **Typy:** `cena` jako liczba JSON z zachowaną skalą (`89.00`), nie string.
+- **Walidacja:** jak w `doZaplaty` — `null` jako lista, pozycja lub cena oraz ujemna ilość dają `IllegalArgumentException`; pusta lista daje `[]`.
+- **Pola `null`** (np. `sku`) są zapisywane jako `null`, nie pomijane.
+- **Błąd serializacji:** `IllegalStateException("nie udalo sie wyeksportowac koszyka do JSON", e)`.
+
+Testów dla `doJson` nie ma i role nie mogą ich dodać, więc bez Twoich testów w `src/test` kryteria będą sprawdzone tylko przez testera na kodzie.
