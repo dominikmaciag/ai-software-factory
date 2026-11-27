@@ -1,0 +1,31 @@
+WALIDACJA FIXTURE E086 (symulacja, dane fikcyjne)
+zdarzen: 138 · issues: 8 · subtaski: 4 · role: 15 · dzien 09:00-15:40
+epic AI-100: 2/8 -> 5/8, status In Progress
+MR !248: Merged @ e4f5a6b; pipeline #8421 failed (a1b2c3d); #8422 passed (e4f5a6b); QA-42 passed (e4f5a6b)
+regresja: oczekiwane 3, a1b2c3d -> 12, e4f5a6b -> 3
+
+bledy fixture: 0
+
+testy mutacyjne (kazda celowa usterka musi zostac wykryta):
+  ✓ wykryto  usun zgode na merge → EV-127 14:50 mr.merge: merge bez zgody czlowieka
+  ✓ wykryto  usun UAT → EV-125 14:45 approval: merge przed UAT
+  ✓ wykryto  usun zgode na publikacje MR → EV-067 11:51 mr.open: MR otwarty bez zgody na publikacje
+  ✓ wykryto  zgode na merge wydaje agent → EV-125 14:45 approval: zgode merge wydal nie-czlowiek firstmate
+  ✓ wykryto  AI-124 Done przed merge → EV-128 14:50 issue.status: AI-124 Done przed merge MR
+  ✓ wykryto  approve dotyczy starego SHA → EV-104 13:05 mr.review: review a1b2c3d nie dotyczy aktualnego SHA e4f5a6b
+  ✓ wykryto  pipeline #8422 na starym SHA → EV-091 12:43 pipeline.start: pipeline 8422 dla a1b2c3d, a MR ma e4f5a6b
+  ✓ wykryto  pipeline #8422 konczy sie failed → EV-096 12:52 pipeline.finish: pipeline 8422 failed sprzeczny z etapami
+  ✓ wykryto  brak nowego review po nowej rewizji → EV-125 14:45 approval: merge bez review aktualnego SHA (stan Open, approved null, sha e4f5a6b)
+  ✓ wykryto  blokada AI-123 nie zostaje zdjeta → EV-125 14:45 approval: merge mimo blokady AI-124
+  ✓ wykryto  QA-42 nie konczy sie przed merge → EV-125 14:45 approval: merge bez zaliczonego test runu dla e4f5a6b
+  ✓ wykryto  jeden przypadek QA failed, run passed → EV-119 13:50 test.finish: test run QA-42 passed sprzeczny z przypadkami
+  ✓ wykryto  niedozwolone przejscie Refinement -> In Progress → EV-023 10:05 issue.status: niedozwolone przejscie AI-124: Refinement -> In Progress
+  ✓ wykryto  jedna sesja, dwa zadania naraz → EV-X01 10:25 agent.status: agent backend-a pracuje juz nad AI-129, a dostaje AI-127
+  ✓ wykryto  duplikat event_id → duplikat event_id EV-005
+  ✓ wykryto  czas cofa sie → EV-041: czas 09:01 cofa sie
+  ✓ wykryto  epic 6/8 (AI-125 Done bez sciezki) → EV-X02 15:40 issue.status: niedozwolone przejscie AI-125: In Progress -> Done
+  ✓ wykryto  blad testu mowi 10 zamiast 12 → blad pipeline #8421 nie mowi "expected 3 ... got 12"
+  ✓ wykryto  komentarz review inny niz w MR → komentarz review niezgodny z merge-requests.json
+  ✓ wykryto  merge bez zielonego pipeline (usun #8422) → EV-125 14:45 approval: merge bez zielonego pipeline dla e4f5a6b
+
+WYNIK: OK (0 bledow, 20/20 mutacji wykrytych)

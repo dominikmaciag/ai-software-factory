@@ -1,0 +1,220 @@
+{
+ "mock": true,
+ "dane": {
+  "tenantA": {
+   "razem": 12,
+   "FAILED": 3,
+   "SUCCEEDED": 5,
+   "RUNNING": 4
+  },
+  "tenantB": {
+   "razem": 2,
+   "FAILED": 2
+  },
+  "wykonania": [
+   {
+    "id": "EX-1041",
+    "tenant": "A",
+    "agent": "invoice-triage",
+    "status": "FAILED",
+    "start": "2026-11-26 08:10",
+    "blad": "Tool timeout after 30 s"
+   },
+   {
+    "id": "EX-1042",
+    "tenant": "A",
+    "agent": "ticket-summarizer",
+    "status": "SUCCEEDED",
+    "start": "2026-11-26 09:11",
+    "blad": ""
+   },
+   {
+    "id": "EX-1043",
+    "tenant": "A",
+    "agent": "log-analyst",
+    "status": "RUNNING",
+    "start": "2026-11-26 10:12",
+    "blad": ""
+   },
+   {
+    "id": "EX-1044",
+    "tenant": "A",
+    "agent": "release-notes",
+    "status": "SUCCEEDED",
+    "start": "2026-11-26 11:13",
+    "blad": ""
+   },
+   {
+    "id": "EX-1045",
+    "tenant": "A",
+    "agent": "invoice-triage",
+    "status": "FAILED",
+    "start": "2026-11-26 12:14",
+    "blad": "=HYPERLINK(\"http://x\")"
+   },
+   {
+    "id": "EX-1046",
+    "tenant": "A",
+    "agent": "kb-indexer",
+    "status": "RUNNING",
+    "start": "2026-11-26 13:15",
+    "blad": ""
+   },
+   {
+    "id": "EX-1047",
+    "tenant": "A",
+    "agent": "ticket-summarizer",
+    "status": "SUCCEEDED",
+    "start": "2026-11-26 14:10",
+    "blad": ""
+   },
+   {
+    "id": "EX-1048",
+    "tenant": "A",
+    "agent": "log-analyst",
+    "status": "SUCCEEDED",
+    "start": "2026-11-26 15:11",
+    "blad": ""
+   },
+   {
+    "id": "EX-1049",
+    "tenant": "A",
+    "agent": "kb-indexer",
+    "status": "RUNNING",
+    "start": "2026-11-26 16:12",
+    "blad": ""
+   },
+   {
+    "id": "EX-1050",
+    "tenant": "A",
+    "agent": "release-notes",
+    "status": "FAILED",
+    "start": "2026-11-26 17:13",
+    "blad": "Upstream 502 from kb-search"
+   },
+   {
+    "id": "EX-1051",
+    "tenant": "A",
+    "agent": "invoice-triage",
+    "status": "SUCCEEDED",
+    "start": "2026-11-26 18:14",
+    "blad": ""
+   },
+   {
+    "id": "EX-1052",
+    "tenant": "A",
+    "agent": "log-analyst",
+    "status": "RUNNING",
+    "start": "2026-11-26 19:15",
+    "blad": ""
+   }
+  ],
+  "tenantB_wykonania": [
+   {
+    "id": "EX-2007",
+    "tenant": "B",
+    "agent": "contract-review",
+    "status": "FAILED"
+   },
+   {
+    "id": "EX-2011",
+    "tenant": "B",
+    "agent": "contract-review",
+    "status": "FAILED"
+   }
+  ]
+ },
+ "regresja": {
+  "test": "AgentExecutionExportIT > export_respectsStatusFilter",
+  "oczekiwane": 3,
+  "przed": {
+   "sha": "a1b2c3d",
+   "wynik": 12
+  },
+  "po": {
+   "sha": "e4f5a6b",
+   "wynik": 3
+  }
+ },
+ "runy": [
+  {
+   "id": "QA-42",
+   "sha": "e4f5a6b",
+   "wynik": "passed",
+   "przypadki": [
+    {
+     "id": "TC-01",
+     "ac": "AC1",
+     "tytul": "Lista z filtrem FAILED",
+     "given": "tenant A ma 12 wykonań (3 FAILED)",
+     "when": "filtr status = FAILED",
+     "then": "lista pokazuje 3 rekordy",
+     "typ": "E2E"
+    },
+    {
+     "id": "TC-02",
+     "ac": "AC2",
+     "tytul": "Eksport z filtrem FAILED",
+     "given": "ten sam filtr",
+     "when": "Export CSV",
+     "then": "3 wiersze danych + nagłówek",
+     "typ": "E2E"
+    },
+    {
+     "id": "TC-03",
+     "ac": "AC2",
+     "tytul": "Limit eksportu",
+     "given": "10 001 pasujących rekordów",
+     "when": "Export CSV",
+     "then": "jawny błąd 422, brak pliku",
+     "typ": "IT"
+    },
+    {
+     "id": "TC-04",
+     "ac": "AC3",
+     "tytul": "Brak roli AGENT_ADMIN",
+     "given": "użytkownik bez roli",
+     "when": "GET /export",
+     "then": "403",
+     "typ": "IT"
+    },
+    {
+     "id": "TC-05",
+     "ac": "AC3",
+     "tytul": "Izolacja tenantów",
+     "given": "tenant B ma 2 FAILED",
+     "when": "eksport jako tenant A",
+     "then": "brak rekordów B",
+     "typ": "IT"
+    },
+    {
+     "id": "TC-06",
+     "ac": "AC1",
+     "tytul": "Zero wyników",
+     "given": "filtr bez dopasowań",
+     "when": "lista i eksport",
+     "then": "pusta lista; sam nagłówek CSV",
+     "typ": "E2E"
+    },
+    {
+     "id": "TC-07",
+     "ac": "AC4",
+     "tytul": "Neutralizacja formuł",
+     "given": "pole zaczyna się od =",
+     "when": "Export CSV",
+     "then": "wartość poprzedzona apostrofem",
+     "typ": "IT"
+    },
+    {
+     "id": "TC-08",
+     "ac": "AC4",
+     "tytul": "Nagłówki i kodowanie",
+     "given": "polskie znaki w nazwie agenta",
+     "when": "Export CSV",
+     "then": "UTF-8, text/csv, nagłówek kolumn",
+     "typ": "IT"
+    }
+   ]
+  }
+ ]
+}

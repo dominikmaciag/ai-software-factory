@@ -1,0 +1,49 @@
+{
+ "mock": true,
+ "projekt": "AI",
+ "key": "AI-100",
+ "tytul": "Agent AI: Observability & Execution Management",
+ "cel": "Administratorzy bezpiecznie monitorują wykonania agentów, analizują niepowodzenia i eksportują historię z zachowaniem izolacji tenantów.",
+ "firma": "Northstar Labs (nazwa ilustracyjna)",
+ "zespol": "AI Platform",
+ "sprint": "AI Platform — Sprint 12",
+ "produkt": "Agent AI Hub",
+ "repo": "agent-ai-hub",
+ "jira_url": "https://jira.dominikmaciag.com/browse/",
+ "stack": [
+  "Java 21",
+  "Spring Boot 3",
+  "Angular",
+  "PostgreSQL",
+  "Liquibase"
+ ],
+ "run_id": "RUN-S12-D1",
+ "dzien": {
+  "od": "09:00",
+  "do": "15:40"
+ },
+ "sprint_nr": 12,
+ "telemetria": {
+  "przyklad": true,
+  "pozycje": [
+   [
+    "czas pracy sesji",
+    "6 h 40 min"
+   ],
+   [
+    "sesje agentów",
+    "13"
+   ],
+   [
+    "tokeny",
+    "1,8 mln"
+   ],
+   [
+    "koszt",
+    "14,20 USD"
+   ]
+  ]
+ },
+ "sprint_dzien": 6,
+ "sprint_dni": 10
+}

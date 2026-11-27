@@ -1,0 +1,52 @@
+{
+ "mock": true,
+ "decyzje": [
+  {
+   "id": "DEC-1",
+   "kto": "po",
+   "czas": "09:25",
+   "pytanie": "Eksport: bieżąca strona czy wszystkie pasujące rekordy? Jaki limit?",
+   "decyzja": "Wszystkie pasujące rekordy, limit 10 000; powyżej limitu jawny błąd zamiast obciętego pliku.",
+   "skutek": "AC2 zaktualizowane; Agent Execution History rev. 2"
+  },
+  {
+   "id": "ADR-012",
+   "kto": "techlead",
+   "czas": "09:55",
+   "tytul": "Shared query criteria for list and export",
+   "decyzja": "Lista i eksport budują zapytanie z tych samych kryteriów (tenantId + status); eksport nie przyjmuje paginacji."
+  }
+ ],
+ "zgody": [
+  {
+   "id": "mr_publication",
+   "etykieta": "Approve MR publication",
+   "kto": "captain",
+   "czas": "11:50",
+   "zakres": "publikacja gałęzi story jako MR !248"
+  },
+  {
+   "id": "uat",
+   "etykieta": "Accept UAT",
+   "kto": "po",
+   "czas": "14:30",
+   "zakres": "odbiór biznesowy AC1–AC5 na środowisku testowym"
+  },
+  {
+   "id": "merge",
+   "etykieta": "Approve merge",
+   "kto": "captain",
+   "czas": "14:45",
+   "zakres": "merge !248 do chronionej gałęzi main; bez wdrożenia produkcyjnego"
+  }
+ ],
+ "kolejnosc": [
+  "mr_publication",
+  "review aktualnego SHA",
+  "pipeline aktualnego SHA",
+  "QA-42",
+  "uat",
+  "merge",
+  "AI-124 Done"
+ ]
+}

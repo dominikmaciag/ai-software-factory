@@ -1,0 +1,111 @@
+{
+ "mock": true,
+ "uwaga": "Przykładowa flota (koncepcja własna). Firstmate dokumentuje role captain / first mate / crewmate; role specjalistów są nasze.",
+ "agenci": [
+  {
+   "id": "po",
+   "typ": "human",
+   "nazwa": "Product Owner",
+   "skrot": "PO",
+   "kolor": "ink"
+  },
+  {
+   "id": "captain",
+   "typ": "human",
+   "nazwa": "Captain",
+   "skrot": "CPT",
+   "kolor": "ink"
+  },
+  {
+   "id": "firstmate",
+   "typ": "agent",
+   "nazwa": "Firstmate",
+   "skrot": "FM",
+   "kolor": "violet"
+  },
+  {
+   "id": "ba",
+   "typ": "agent",
+   "nazwa": "Analityk",
+   "skrot": "BA",
+   "kolor": "ink2"
+  },
+  {
+   "id": "techlead",
+   "typ": "agent",
+   "nazwa": "Tech Lead",
+   "skrot": "TL",
+   "kolor": "ink2"
+  },
+  {
+   "id": "backend-a",
+   "typ": "agent",
+   "nazwa": "Backend A",
+   "skrot": "BE-A",
+   "kolor": "cyan"
+  },
+  {
+   "id": "backend-b",
+   "typ": "agent",
+   "nazwa": "Backend B",
+   "skrot": "BE-B",
+   "kolor": "cyan"
+  },
+  {
+   "id": "frontend-a",
+   "typ": "agent",
+   "nazwa": "Frontend A",
+   "skrot": "FE-A",
+   "kolor": "sky"
+  },
+  {
+   "id": "frontend-b",
+   "typ": "agent",
+   "nazwa": "Frontend B",
+   "skrot": "FE-B",
+   "kolor": "sky"
+  },
+  {
+   "id": "db",
+   "typ": "agent",
+   "nazwa": "Database Engineer",
+   "skrot": "DB",
+   "kolor": "ink2"
+  },
+  {
+   "id": "reviewer",
+   "typ": "agent",
+   "nazwa": "Reviewer",
+   "skrot": "REV",
+   "kolor": "amber"
+  },
+  {
+   "id": "security",
+   "typ": "agent",
+   "nazwa": "Security",
+   "skrot": "SEC",
+   "kolor": "magenta"
+  },
+  {
+   "id": "qa-a",
+   "typ": "agent",
+   "nazwa": "QA A",
+   "skrot": "QA-A",
+   "kolor": "mint"
+  },
+  {
+   "id": "qa-b",
+   "typ": "agent",
+   "nazwa": "QA B",
+   "skrot": "QA-B",
+   "kolor": "mint"
+  },
+  {
+   "id": "devops",
+   "typ": "agent",
+   "nazwa": "DevOps / CI",
+   "skrot": "CI",
+   "kolor": "faint"
+  }
+ ]
+}

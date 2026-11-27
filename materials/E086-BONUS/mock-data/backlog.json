@@ -1,0 +1,144 @@
+{
+ "mock": true,
+ "kolumny": [
+  "Backlog",
+  "Refinement",
+  "Ready for Dev",
+  "In Progress",
+  "Code Review",
+  "QA",
+  "Ready for Acceptance",
+  "Done"
+ ],
+ "issues": [
+  {
+   "key": "AI-101",
+   "typ": "Story",
+   "tytul": "Uruchamianie sesji agentów",
+   "stan_poczatkowy": "Done",
+   "sp": 5,
+   "priorytet": "Medium",
+   "zespol": "Backend",
+   "assignee_poczatkowy": "Backend B",
+   "zaleznosc": null,
+   "sprint": 12
+  },
+  {
+   "key": "AI-102",
+   "typ": "Task",
+   "tytul": "Migracja tabeli agent_execution",
+   "stan_poczatkowy": "Done",
+   "sp": 3,
+   "priorytet": "Medium",
+   "zespol": "Database",
+   "assignee_poczatkowy": "Database Engineer",
+   "zaleznosc": null,
+   "sprint": 12
+  },
+  {
+   "key": "AI-123",
+   "typ": "Story",
+   "tytul": "Izolacja tenantów w historii wykonań",
+   "stan_poczatkowy": "Code Review",
+   "sp": 5,
+   "priorytet": "High",
+   "zespol": "Security / Backend B",
+   "assignee_poczatkowy": "Reviewer",
+   "zaleznosc": "AI-102",
+   "sprint": 12
+  },
+  {
+   "key": "AI-124",
+   "typ": "Story",
+   "tytul": "Filtrowanie i eksport historii wykonań agentów",
+   "stan_poczatkowy": "Refinement",
+   "sp": 5,
+   "priorytet": "High",
+   "zespol": "Analityk → squad",
+   "assignee_poczatkowy": null,
+   "zaleznosc": "AI-123",
+   "blocker_poczatkowy": "AI-123",
+   "glowny": true,
+   "sprint": 12
+  },
+  {
+   "key": "AI-125",
+   "typ": "Story",
+   "tytul": "Dashboard aktywnych agentów",
+   "stan_poczatkowy": "In Progress",
+   "sp": 5,
+   "priorytet": "Medium",
+   "zespol": "Frontend B",
+   "assignee_poczatkowy": "Frontend B",
+   "zaleznosc": "AI-101",
+   "sprint": 12
+  },
+  {
+   "key": "AI-126",
+   "typ": "Bug",
+   "tytul": "Duplikaty zdarzeń po ponownym połączeniu",
+   "stan_poczatkowy": "QA",
+   "sp": 3,
+   "priorytet": "High",
+   "zespol": "QA B / Backend B",
+   "assignee_poczatkowy": "QA B",
+   "zaleznosc": null,
+   "sprint": 12
+  },
+  {
+   "key": "AI-127",
+   "typ": "Task",
+   "tytul": "Optymalizacja zapytań historii",
+   "stan_poczatkowy": "Ready for Dev",
+   "sp": 3,
+   "priorytet": "Low",
+   "zespol": "Database",
+   "assignee_poczatkowy": null,
+   "zaleznosc": "AI-102",
+   "sprint": 12
+  },
+  {
+   "key": "AI-128",
+   "typ": "Story",
+   "tytul": "Powiadomienia o nieudanych wykonaniach",
+   "stan_poczatkowy": "Backlog",
+   "sp": 5,
+   "priorytet": "Low",
+   "zespol": "Nieprzypisane",
+   "assignee_poczatkowy": null,
+   "zaleznosc": "AI-126",
+   "sprint": 12
+  }
+ ],
+ "subtaski": [
+  {
+   "key": "AI-129",
+   "parent": "AI-124",
+   "tytul": "Kontrakt i backend API",
+   "rola": "Backend A",
+   "agent": "backend-a"
+  },
+  {
+   "key": "AI-130",
+   "parent": "AI-124",
+   "tytul": "UI i pobranie CSV",
+   "rola": "Frontend A",
+   "agent": "frontend-a"
+  },
+  {
+   "key": "AI-131",
+   "parent": "AI-124",
+   "tytul": "Testy AC i regresja",
+   "rola": "QA A",
+   "agent": "qa-a"
+  },
+  {
+   "key": "AI-132",
+   "parent": "AI-124",
+   "tytul": "Weryfikacja uprawnień i izolacji",
+   "rola": "Security",
+   "agent": "security"
+  }
+ ],
+ "uwaga": "Licznik epica dotyczy wyłącznie ośmiu issues; subtaski nie dublują story points ani licznika."
+}

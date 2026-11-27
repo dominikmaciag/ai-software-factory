@@ -1,0 +1,95 @@
+{
+ "mock": true,
+ "mr": {
+  "iid": 248,
+  "tytul": "AI-124 Filter and export agent execution history",
+  "issue": "AI-124",
+  "source": "feature/AI-124-agent-execution-export",
+  "target": "main",
+  "chroniona": true,
+  "worktrees": [
+   "../wt-ai-129",
+   "../wt-ai-130"
+  ],
+  "pliki": [
+   "AgentExecutionController.java",
+   "AgentExecutionService.java",
+   "AgentExecutionRepository.java",
+   "ExecutionCsvExporter.java",
+   "agent-execution-list.component.ts",
+   "agent-execution-api.service.ts",
+   "AgentExecutionExportIT.java",
+   "agent-executions.spec.ts"
+  ],
+  "rewizje": [
+   {
+    "sha": "a1b2c3d",
+    "czas": "11:45",
+    "autor": "firstmate",
+    "opis": "Integrate backend (AI-129) and frontend (AI-130)",
+    "pipeline": 8421,
+    "review": "changes_requested"
+   },
+   {
+    "sha": "e4f5a6b",
+    "czas": "12:40",
+    "autor": "backend-a",
+    "opis": "Share list criteria with export; add regression case",
+    "pipeline": 8422,
+    "review": "approved"
+   }
+  ],
+  "dyskusje": [
+   {
+    "sha": "a1b2c3d",
+    "plik": "AgentExecutionService.java",
+    "linia": 58,
+    "autor": "reviewer",
+    "tekst": "Export ignores status. Reuse list criteria and add regression coverage.",
+    "odpowiedz": {
+     "autor": "backend-a",
+     "tekst": "Fixed shared criteria; regression expects 3 FAILED rows. See e4f5a6b."
+    }
+   }
+  ],
+  "diff": {
+   "uwaga": "Fragment poglądowy (mock), nie pełny kompilowalny kod.",
+   "plik": "src/main/java/com/northstar/hub/execution/AgentExecutionService.java",
+   "przed": {
+    "sha": "a1b2c3d",
+    "od": 56,
+    "linia_bledu": 58,
+    "linie": [
+     "  public List<AgentExecution> export(UUID tenantId, ExecutionStatus status) {",
+     "    // status is not used yet",
+     "    return repository.findByTenantId(tenantId);",
+     "  }"
+    ]
+   },
+   "po": {
+    "sha": "e4f5a6b",
+    "od": 56,
+    "linie": [
+     "  public List<AgentExecution> export(UUID tenantId, ExecutionStatus status) {",
+     "    var criteria = ExecutionCriteria.of(tenantId, status);",
+     "    long total = repository.count(criteria);",
+     "    if (total > EXPORT_LIMIT) throw new ExportLimitExceeded(total);",
+     "    return repository.findAll(criteria);",
+     "  }"
+    ]
+   }
+  },
+  "frontend": {
+   "uwaga": "Fragment poglądowy (mock).",
+   "plik": "agent-execution-list.component.ts",
+   "od": 41,
+   "linie": [
+    "  exportCsv(): void {",
+    "    const status = this.filter.status;",
+    "    this.api.export(status)",
+    "      .subscribe((csv) => save(csv, 'agent-executions.csv'));",
+    "  }"
+   ]
+  }
+ }
+}

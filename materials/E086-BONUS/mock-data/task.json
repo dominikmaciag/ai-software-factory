@@ -1,0 +1,94 @@
+{
+ "mock": true,
+ "key": "AI-124",
+ "epic": "AI-100",
+ "typ": "Story",
+ "priorytet": "High",
+ "sp": 5,
+ "sprint": "AI Platform — Sprint 12",
+ "reporter": "Product Owner",
+ "user_story": "Jako administrator tenantu chcę filtrować historię wykonań agentów po statusie i eksportować dokładnie ten sam zbiór do CSV, aby analizować błędy poza aplikacją.",
+ "ac": {
+  "przed": [
+   {
+    "id": "AC1",
+    "tekst": "Filtr RUNNING / SUCCEEDED / FAILED działa dla listy; bez wyboru statusu widać wszystkie dozwolone rekordy."
+   },
+   {
+    "id": "AC2",
+    "tekst": "Eksport do CSV respektuje filtr i zakres tenantu.",
+    "niejasne": "bieżąca strona czy wszystkie rekordy? jaki limit?"
+   },
+   {
+    "id": "AC3",
+    "tekst": "Dostęp tylko dla roli AGENT_ADMIN; tenant z uwierzytelnionego kontekstu."
+   },
+   {
+    "id": "AC4",
+    "tekst": "Poprawne nagłówki i kodowanie CSV; testy jednostkowe, integracyjne i E2E."
+   },
+   {
+    "id": "AC5",
+    "tekst": "Akceptacja w środowisku testowym na danych syntetycznych."
+   }
+  ],
+  "po": [
+   {
+    "id": "AC1",
+    "tekst": "Filtr RUNNING / SUCCEEDED / FAILED działa dla listy; bez wyboru statusu widać wszystkie dozwolone rekordy."
+   },
+   {
+    "id": "AC2",
+    "tekst": "Eksport respektuje identyczny filtr i zakres tenantu; eksportuje wszystkie pasujące rekordy (nie tylko bieżącą stronę), w limicie 10 000; przekroczenie limitu daje jawny błąd, nie obcięty plik.",
+    "zmienione": true
+   },
+   {
+    "id": "AC3",
+    "tekst": "Dostęp tylko dla roli AGENT_ADMIN; tenant z uwierzytelnionego kontekstu, nie z parametru żądania; próby cross-tenant nie ujawniają danych."
+   },
+   {
+    "id": "AC4",
+    "tekst": "Poprawne nagłówki i kodowanie CSV, neutralizacja formuł w polach tekstowych; testy jednostkowe, integracyjne i E2E."
+   },
+   {
+    "id": "AC5",
+    "tekst": "Akceptacja w środowisku testowym na danych syntetycznych; bez automatycznego deployu produkcyjnego."
+   }
+  ]
+ },
+ "linki": [
+  {
+   "typ": "is blocked by",
+   "cel": "AI-123",
+   "uwaga": "blokuje odbiór i merge, nie development"
+  },
+  {
+   "typ": "Confluence",
+   "cel": "Agent Execution History (rev. 2)"
+  },
+  {
+   "typ": "ADR",
+   "cel": "ADR-012"
+  },
+  {
+   "typ": "OpenAPI",
+   "cel": "agent-executions v1"
+  },
+  {
+   "typ": "MR",
+   "cel": "!248"
+  },
+  {
+   "typ": "Test run",
+   "cel": "QA-42"
+  }
+ ],
+ "definition_of_done": [
+  "review aktualnego SHA",
+  "zielony pipeline aktualnego SHA",
+  "QA-42 zaliczony",
+  "UAT przyjęty przez PO",
+  "merge !248 po zgodzie Captaina",
+  "AI-123 Done"
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "mock": true,
+ "wersja": "v1",
+ "id": "OPENAPI-AEH",
+ "endpointy": [
+  {
+   "metoda": "GET",
+   "sciezka": "/api/v1/agent-executions",
+   "parametry": [
+    "status",
+    "page",
+    "size"
+   ],
+   "przyklad": "GET /api/v1/agent-executions?status=FAILED&page=0&size=20",
+   "odpowiedz": "application/json (strona wyników)"
+  },
+  {
+   "metoda": "GET",
+   "sciezka": "/api/v1/agent-executions/export",
+   "parametry": [
+    "status"
+   ],
+   "przyklad": "GET /api/v1/agent-executions/export?status=FAILED",
+   "odpowiedz": "text/csv",
+   "uwaga": "bez paginacji; limit 10 000; 422 po przekroczeniu limitu"
+  }
+ ],
+ "bezpieczenstwo": {
+  "rola": "AGENT_ADMIN",
+  "tenant": "z uwierzytelnionego kontekstu, nie z parametru żądania"
+ },
+ "adr": {
+  "id": "ADR-012",
+  "tytul": "Shared query criteria for list and export"
+ },
+ "confluence": {
+  "tytul": "Agent Execution History",
+  "rewizja": 2,
+  "autor": "Analityk"
+ }
+}

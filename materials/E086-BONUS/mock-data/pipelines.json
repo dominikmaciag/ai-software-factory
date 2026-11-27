@@ -1,0 +1,46 @@
+{
+ "mock": true,
+ "etapy": [
+  "build",
+  "test",
+  "security",
+  "package"
+ ],
+ "pipelines": [
+  {
+   "id": 8421,
+   "sha": "a1b2c3d",
+   "wynik": "failed",
+   "etapy": {
+    "build": "passed",
+    "test": "failed",
+    "security": "skipped",
+    "package": "skipped"
+   },
+   "log": [
+    "$ ./mvnw -B verify",
+    "[INFO] Tests run: 46, Failures: 1, Errors: 0, Skipped: 0",
+    "[ERROR] AgentExecutionExportIT > export_respectsStatusFilter: expected 3 data rows, got 12",
+    "[ERROR] BUILD FAILURE"
+   ]
+  },
+  {
+   "id": 8422,
+   "sha": "e4f5a6b",
+   "wynik": "passed",
+   "etapy": {
+    "build": "passed",
+    "test": "passed",
+    "security": "passed",
+    "package": "passed"
+   },
+   "log": [
+    "$ ./mvnw -B verify",
+    "[INFO] AgentExecutionExportIT > export_respectsStatusFilter: 3 data rows",
+    "[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS"
+   ],
+   "artefakt": "agent-ai-hub-e4f5a6b.jar (środowisko testowe, bez wdrożenia produkcyjnego)"
+  }
+ ]
+}
