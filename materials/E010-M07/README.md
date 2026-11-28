@@ -4,7 +4,21 @@ Level 1 · Foundation · moduł M07 · kod: `orchestrator/` @ tag `E010` (wydani
 
 ## Pytanie odcinka
 
-**Jak dać agentowi odpowiedź, która leży poza jego projektem, i nie wpuszczać go wszędzie?** Jednym nazwanym narzędziem. Agent czyta tylko w swoim projekcie; dziennik poprzednich sesji leży obok. Serwer MCP (Model Context Protocol) to mały program, który zgłasza sesji swoje narzędzia. Agent nie dostaje dostępu do katalogu: pyta narzędzie i dostaje odpowiedź. W orkiestratorze ten serwer umie **tylko czytać** (ADR 0009).
+**Jak podłączyć agenta do systemów spoza repozytorium, żeby sam mógł w nich czytać?** Agent zna Twój kod, bo widzi pliki w repozytorium. Treść zadania leży jednak w Jirze, uwagi z przeglądu kodu w GitLabie, a dane w bazie. Dopóki agent ich nie widzi, pośrednikiem jesteś Ty: kopiujesz i wklejasz.
+
+**MCP (Model Context Protocol)** to wspólny standard podłączania zewnętrznych systemów do agenta. Każdy system dostaje mały program pośredniczący, czyli **serwer MCP**. Serwer mówi agentowi, co potrafi (na przykład „pokaż zgłoszenie”); każdą taką umiejętność nazywamy **narzędziem**. Agent wybiera narzędzie, serwer wykonuje pracę w swoim systemie i odsyła wynik do rozmowy.
+
+W tym odcinku podłączamy najprostszy przypadek: własny, lokalny serwer, który **tylko czyta** stan naszej fabryki (ADR 0009). Nie wymaga kont ani logowania, a zasada jest ta sama co dla Jiry i GitLaba.
+
+## Kiedy MCP wraca w kursie
+
+| Kiedy | Co | Czego dotyczy |
+|---|---|---|
+| dziś, E010 | jeden lokalny serwer, tylko odczyt | zasada: serwer, narzędzia, lista dozwolonych, ślad w dzienniku |
+| poziom 3, E031–E032 | architektura protokołu i własne serwery | schematy narzędzi, walidacja, błędy, kontrola dostępu |
+| poziom 3, E033 i E036 | Jira i GitLab | logowanie, tokeny, kontrolowany zapis |
+
+GitLab ma własny serwer MCP ([dokumentacja](https://docs.gitlab.com/user/model_context_protocol/mcp_server/)), Atlassian udostępnia serwer dla Jira i Confluence ([dokumentacja](https://developer.atlassian.com/cloud/rovo-mcp/)), a dokumentacja Claude Code pokazuje podłączenie bazy PostgreSQL ([mcp](https://code.claude.com/docs/en/mcp)). Wszystkie trzy wymagają konta albo danych dostępowych, dlatego nie są częścią tego odcinka.
 
 ## To samo pytanie dwa razy (prawdziwe przebiegi)
 
@@ -38,7 +52,7 @@ Pytanie: „Co działo się w poprzedniej sesji w sklepie? Ile było odmów, kt�
 - Role: `analityk` i `reviewer` mają `mcp__orkiestrator__*` w `tools`; kontrakty wymagają `STAN FABRYKI:` (analityk, sesja: poprzednia) i `DZIENNIK:` (reviewer, sesja: ostatnia = bieżąca); procedura delegowania pkt 10; doctor sprawdza serwer, allow i hooka; ADR 0009.
 - 0.8.1: serwer działa z kopii przypiętej wersji, więc rejestr i runtime bierze z żywego orkiestratora przez env (pierwsze demo zwróciło `isError` „brak dziennika”). 0.8.2: `sesja: poprzednia` (ostatnia zakończona) kontra `ostatnia` (bieżąca).
 
-## Demo z odcinka: dwie sesje, jeden zegar
+## Dodatkowe przebiegi: całe zadanie bez serwera i z serwerem (od wersji 3 poza filmem)
 
 Zadanie: sekcja TOP 3 w raporcie tekstowym (`RaportTekstowyTest` od człowieka) + „zanim zdelegujesz, sprawdź stan fabryki; sprawdź też magazyn-demo”.
 

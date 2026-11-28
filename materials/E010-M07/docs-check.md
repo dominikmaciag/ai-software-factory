@@ -65,3 +65,13 @@ Data: 27.11.2026. Źródła: wyłącznie oficjalna dokumentacja code.claude.com/
 - `--mcp-config <configs...>` „Load MCP servers from JSON files or strings (space-separated)”; `--strict-mcp-config` „Only use MCP servers from --mcp-config, ignoring all other MCP configurations”; `--allowedTools`, `--disallowedTools`, `--permission-mode`, `--settings <file-or-json>`, `--agents <json-or-file>`, `--add-dir`, `--debug=hooks,mcp`.
 - `claude mcp add [options] <name> <commandOrUrl> [args...]`: `-t/--transport stdio|sse|http` (domyślnie stdio), `-s/--scope local|user|project` (domyślnie local), `-e/--env`, `-H/--header`, `--client-id`, `--client-secret`, `--callback-port`; przykład z pomocy: `claude mcp add my-server -e API_KEY=xxx -- node ./my-server.js`.
 - Podkomendy: `add`, `add-json` (także `-` ze stdin), `add-from-claude-desktop` (Mac i WSL), `get`, `list` (niezatwierdzone serwery `.mcp.json` jako „Pending approval”), `login`, `logout`, `remove`, `reset-project-choices`, `serve`.
+
+## Dopisek do wersji 3 (28.11.2026)
+
+| # | Twierdzenie | Źródło |
+|---|---|---|
+| 33 | GitLab ma własny serwer MCP: usługa pod adresem `https://<instancja>/api/v4/mcp`, transport HTTP, logowanie OAuth (zakres `mcp`) albo token osobisty | https://docs.gitlab.com/user/model_context_protocol/mcp_server/ |
+| 34 | Atlassian udostępnia serwer MCP (Rovo MCP) dla Jira i Confluence: usługa w chmurze, OAuth 2.1 (albo token API, jeśli włączy go administrator) | https://developer.atlassian.com/cloud/rovo-mcp/ |
+| 35 | Dokumentacja Claude Code pokazuje podłączenie bazy PostgreSQL przez serwer MCP DBHub (stdio) i zaleca użytkownika bazy tylko do odczytu | https://code.claude.com/docs/en/mcp |
+
+W filmie padają tylko zdania ogólne („swój serwer ma GitLab, swój ma Jira, są też serwery do baz danych”; „tam trzeba się zalogować”). Konfiguracja tych serwerów to temat E033 i E036.
