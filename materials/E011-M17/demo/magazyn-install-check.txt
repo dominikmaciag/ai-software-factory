@@ -1,0 +1,4 @@
+install: projekt magazyn-demo (java-spring) · C:\D\KURS\workspace\projects\magazyn-demo
+install: wersja 0.1.0 -> 0.9.2 · katalog pluginow asf-0-9-2 · zrodlo C:\D\KURS\workspace\runtime\orchestrator\0.9.2
+install: pluginy: asf-core@asf-0-9-2, asf-profil-java@asf-0-9-2
+install: [check] bez zmian

@@ -3,8 +3,8 @@ projects:
   sklep-demo:
     path: ../projects/sklep-demo
     profile: java-spring
-    orchestrator_version: '0.8.2'
+    orchestrator_version: '0.9.2'
   magazyn-demo:
     path: ../projects/magazyn-demo
     profile: java-spring
-    orchestrator_version: '0.1.0'
+    orchestrator_version: '0.9.2'

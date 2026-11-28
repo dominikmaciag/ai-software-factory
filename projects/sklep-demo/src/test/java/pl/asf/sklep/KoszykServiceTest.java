@@ -1,6 +1,7 @@
 package pl.asf.sklep;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -27,5 +28,25 @@ class KoszykServiceTest {
 	@Test
 	void nieznanyKodRabatowyNieZmieniaSumy() {
 		assertThat(koszyk.zastosujRabat(new BigDecimal("200"), "XXX")).isEqualByComparingTo("200.00");
+	}
+
+	/** Wymagania (E011): liczba sztuk w koszyku. Testy pisze czlowiek; zespol implementuje. */
+	@Test
+	void liczbaSztukSumujeIlosciWszystkichPozycji() {
+		List<Pozycja> pozycje = List.of(
+				new Pozycja("A1", "Kabel USB-C", new BigDecimal("19.99"), 5),
+				new Pozycja("B2", "Mysz", new BigDecimal("89.00"), 1),
+				new Pozycja("A1", "Kabel USB-C", new BigDecimal("19.99"), 2));
+		assertThat(koszyk.liczbaSztuk(pozycje)).isEqualTo(8);
+	}
+
+	@Test
+	void liczbaSztukPustegoKoszykaToZero() {
+		assertThat(koszyk.liczbaSztuk(List.of())).isZero();
+	}
+
+	@Test
+	void liczbaSztukOdrzucaBrakListy() {
+		assertThatThrownBy(() -> koszyk.liczbaSztuk(null)).isInstanceOf(IllegalArgumentException.class);
 	}
 }

@@ -12,8 +12,8 @@ const loguj = (co) => { if (runtime) { try { appendFileSync(path.join(runtime, '
 const odpowiedz = (decision, reason) => { console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason } })); process.exit(0); };
 
 if (wejscie.tool_name !== 'Agent') process.exit(0);
-const rola = String(wejscie.tool_input?.subagent_type ?? '');
-const orch = process.env.ASF_ORCHESTRATOR;
+const rola = String(wejscie.tool_input?.subagent_type ?? '').split(':').pop(); // 0.9.0: rola z pluginu ma nazwe <plugin>:<rola>
+const orch = process.env.CLAUDE_PLUGIN_ROOT ?? process.env.ASF_ORCHESTRATOR; // 0.9.0: z pluginu asf-core (kontrakty leza w pluginie); wczesniej katalog przypietej wersji
 const plik = orch ? path.join(orch, 'kontrakty', `${rola}.json`) : null;
 if (!plik || !existsSync(plik)) { loguj({ rola, kontrakt: 'brak' }); process.exit(0); } // rola bez kontraktu (np. wbudowana): bez kontroli
 

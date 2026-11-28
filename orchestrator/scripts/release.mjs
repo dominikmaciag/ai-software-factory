@@ -34,7 +34,9 @@ const plikCl = path.join(root, 'CHANGELOG.md');
 const cl = readFileSync(plikCl, 'utf8');
 const sekcja = `## [${nowa}] - ${data}\n- ${opis || `wydanie ${poziom}`}\n\n`;
 writeFileSync(plikCl, cl.includes('# Changelog') ? cl.replace(/# Changelog\s*\n/, (h) => h + '\n' + sekcja) : `# Changelog\n\n${sekcja}${cl}`);
-git('add', 'VERSION', 'CHANGELOG.md');
+// E011 (ADR 0010): pluginy niosa numer wersji, wiec pakujemy je po podbiciu VERSION i dokladamy do commita wydania
+{ const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'pack.mjs')], { cwd: root, encoding: 'utf8' }); if (r.status !== 0) blad(`pack: ${(r.stderr || r.stdout).trim()}`); console.log(r.stdout.trim()); }
+git('add', '-A', 'VERSION', 'CHANGELOG.md', 'plugins', '.claude-plugin');
 git('commit', '-q', '-m', `release: ${tag}${opis ? ' - ' + opis : ''}`);
 git('tag', '-a', tag, '-m', `orkiestrator ${nowa}${opis ? ': ' + opis : ''}`);
 const sha = git('rev-parse', '--short', 'HEAD');

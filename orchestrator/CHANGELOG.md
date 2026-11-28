@@ -12,6 +12,18 @@
 
 
 
+
+
+
+## [0.9.2] - 2026-11-28
+- E011: launcher dodaje --add-dir na katalog plugins/ przypietej wersji (role czytaja pliki skilli: skrypt testy-java, checklista review-java)
+
+## [0.9.1] - 2026-11-28
+- E011: opisy z dwukropkiem w cudzyslowie (reviewer, tester, review-java: Claude Code gubil pola karty), install.mjs czyta nazwe projektu, doctor uruchamia claude plugin validate --strict
+
+## [0.9.0] - 2026-11-27
+- E011: dystrybucja przez pluginy - asf-core, asf-profil-java, asf-profil-angular, katalog pluginow z wersja w nazwie, install.mjs, launcher bez --agents i --add-dir, ADR 0010
+
 ## [0.8.2] - 2026-11-27
 - E010: dziennik_audytu rozroznia sesje poprzednia (zakonczona) i ostatnia (biezaca)
 

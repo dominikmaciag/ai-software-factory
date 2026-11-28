@@ -52,6 +52,24 @@ public class KoszykService {
 		return sumaPoRabacie.add(kosztDostawy(sumaPoRabacie)).setScale(2, RoundingMode.HALF_UP);
 	}
 
+	public int liczbaSztuk(List<Pozycja> pozycje) {
+		// bez sprawdzPozycje: cena nie wplywa na liczbe sztuk, wiec nie jest tu walidowana
+		if (pozycje == null) {
+			throw new IllegalArgumentException("lista pozycji nie moze byc null");
+		}
+		int liczba = 0;
+		for (Pozycja p : pozycje) {
+			if (p == null) {
+				throw new IllegalArgumentException("pozycja nie moze byc null");
+			}
+			if (p.ilosc() < 0) {
+				throw new IllegalArgumentException("ilosc nie moze byc ujemna");
+			}
+			liczba += p.ilosc();
+		}
+		return liczba;
+	}
+
 	private void sprawdzPozycje(List<Pozycja> pozycje) {
 		if (pozycje == null) {
 			throw new IllegalArgumentException("lista pozycji nie moze byc null");

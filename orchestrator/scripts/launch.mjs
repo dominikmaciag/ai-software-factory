@@ -73,6 +73,22 @@ if (!existsSync(plikPolityki)) blad(`wersja ${wersja} nie ma policies/project-ba
 const polityka = JSON.parse(readFileSync(plikPolityki, 'utf8').split('${ORCHESTRATOR}').join(wersjaDir.replace(/\\/g, '/')));
 const efektywne = { permissions: { allow: polityka.permissions?.allow ?? [], deny: polityka.permissions?.deny ?? [] }, hooks: polityka.hooks ?? {} };
 
+// E011 (ADR 0010): od 0.9.0 role, skille i hooki przychodza z pluginow zainstalowanych w projekcie (scripts/install.mjs).
+// Launcher zostawia sobie to, czego plugin nie niesie: polityke uprawnien (--settings) i serwer MCP (--mcp-config + --strict-mcp-config,
+// bo tryb scisly wylacza takze serwery z pluginow). Wersje < 0.9.0 dzialaja po staremu (--add-dir, --agents, hooki w polityce).
+const plikKatalogu = path.join(wersjaDir, '.claude-plugin', 'marketplace.json');
+const pluginowa = existsSync(plikKatalogu);
+let wymaganePluginy = [];
+if (pluginowa) {
+  const PROFILE = { 'java-spring': 'asf-profil-java', angular: 'asf-profil-angular' };
+  const katalogNazwa = JSON.parse(readFileSync(plikKatalogu, 'utf8')).name;
+  wymaganePluginy = ['asf-core', PROFILE[wpis.profile]].filter(Boolean).map((n) => `${n}@${katalogNazwa}`);
+  efektywne.hooks = {}; // hooki z pluginu asf-core (hooks/hooks.json), nie z polityki
+  let wlaczone = {}; try { wlaczone = JSON.parse(readFileSync(path.join(projektDir, '.claude', 'settings.json'), 'utf8')).enabledPlugins ?? {}; } catch {}
+  const brak = wymaganePluginy.filter((pl) => wlaczone[pl] !== true);
+  if (brak.length) { const m = `projekt "${id}" nie ma zainstalowanych pluginow wersji ${wersja}: ${brak.join(', ')}. Uruchom: node scripts/install.mjs ${id} --wersja ${wersja}`; if (check) console.error('launch: UWAGA: ' + m); else blad(m); }
+}
+
 const runtime = path.resolve(root, '..', 'runtime', id);
 mkdirSync(runtime, { recursive: true });
 const plikEfektywny = path.join(runtime, 'settings.effective.json');
@@ -97,11 +113,11 @@ export function czytajAgentow(dir) {
   }
   return agenci;
 }
-const agenci = czytajAgentow(path.join(wersjaDir, '.claude', 'agents'));
+const agenci = pluginowa ? {} : czytajAgentow(path.join(wersjaDir, '.claude', 'agents')); // 0.9.0: role z pluginu profilu
 const plikAgentow = path.join(runtime, 'agents.json');
 writeFileSync(plikAgentow, JSON.stringify(agenci, null, 2));
 
-const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime };
+const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime, ASF_REJESTR: path.join(root, 'registry', 'projects.yaml') };
 delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
 // E009 (ADR 0008): --zespol = tor badawczy: Agent Teams (docs: eksperymentalne, CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1), wspolna lista zadan
 // (docs tools-reference: narzedzia TaskCreate/TaskUpdate/TaskList/TaskGet sa domyslnie tylko na starszych modelach; na innych
@@ -133,7 +149,7 @@ console.error(`launch: projekt ${id} (${wpis.profile}) · ${projektDir}`);
 console.error(`launch: MCP: ${serweryMcp.length ? serweryMcp.map((s) => `${s} (${mcp.mcpServers[s].type ?? 'stdio'}: ${[mcp.mcpServers[s].command, ...(mcp.mcpServers[s].args ?? [])].join(' ').replace(/\\/g, '/').slice(0, 120)})`).join(', ') : 'brak serwerow'} · --mcp-config ${plikMcp} --strict-mcp-config`);
 console.error(`launch: orkiestrator ${wersja} · ${zrodlo}`);
 console.error(`launch: polityka: allow ${efektywne.permissions.allow.length} · deny ${efektywne.permissions.deny.length} · hooki: ${Object.keys(efektywne.hooks).join(', ') || 'brak'} · plik: ${plikEfektywny}`);
-console.error(`launch: subagenci: ${Object.keys(agenci).join(', ') || 'brak'}${Object.keys(agenci).length ? ' · plik: ' + plikAgentow : ''}`);
+console.error(pluginowa ? `launch: pluginy: ${wymaganePluginy.join(', ')} · role, skille i hooki z pluginow (zakres project)` : `launch: subagenci: ${Object.keys(agenci).join(', ') || 'brak'}${Object.keys(agenci).length ? ' · plik: ' + plikAgentow : ''}`);
 if (zespol) console.error(`launch: ZESPOL (tor badawczy, ADR 0008): Agent Teams + lista zadan wlaczone · teammates: ${env.CLAUDE_CODE_SUBAGENT_MODEL} · hooki zespolowe: ${['TaskCreated', 'TaskCompleted', 'TeammateIdle'].filter((z) => efektywne.hooks[z]).join(', ') || 'brak'} · zasady: policies/zespol.md`);
 if (check) process.exit(0);
 
@@ -147,10 +163,14 @@ const trybP = claudeArgs.some((a) => a === '-p' || a === '--print');
 const agentsArg = trybP ? plikAgentow : JSON.stringify(agenci);
 // E007 (ADR 0006): skille orkiestratora z przypietej wersji laduja sie w sesji projektu przez --add-dir (docs: skills), bez kopiowania
 const skillsDir = path.join(wersjaDir, '.claude', 'skills');
-const skille = existsSync(skillsDir) ? readdirSync(skillsDir).filter((d) => existsSync(path.join(skillsDir, d, 'SKILL.md'))) : [];
-console.error(`launch: skille: ${skille.join(', ') || 'brak'}${skille.length ? ' · --add-dir ' + wersjaDir : ''}`);
+const skille = pluginowa ? [] : existsSync(skillsDir) ? readdirSync(skillsDir).filter((d) => existsSync(path.join(skillsDir, d, 'SKILL.md'))) : [];
+if (!pluginowa) console.error(`launch: skille: ${skille.join(', ') || 'brak'}${skille.length ? ' · --add-dir ' + wersjaDir : ''}`);
 // --add-dir jest wieloargumentowy (zjada kolejne tokeny az do nastepnej opcji), wiec idzie PIERWSZY, przed --settings; prompt z claudeArgs zostaje promptem
-const argumenty = [...(skille.length ? ['--add-dir', cytuj(wersjaDir)] : []), '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(agentsArg)] : []), '--mcp-config', cytuj(plikMcp), '--strict-mcp-config', ...claudeArgs.map(cytuj)];
+// 0.9.2: pliki pluginow (skrypt skilla testy-java, checklista review-java) leza poza katalogiem projektu, a blokada odczytu poza katalogiem roboczym
+// odcina od nich role (sprawdzone w przebiegu sklepu na 0.9.1). --add-dir na katalog plugins/ przypietej wersji daje odczyt, jak wczesniej --add-dir na cala wersje.
+const katalogPluginow = path.join(wersjaDir, 'plugins');
+if (pluginowa) console.error(`launch: odczyt plikow pluginow: --add-dir ${katalogPluginow}`);
+const argumenty = [...(pluginowa ? ['--add-dir', cytuj(katalogPluginow)] : skille.length ? ['--add-dir', cytuj(wersjaDir)] : []), '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(agentsArg)] : []), '--mcp-config', cytuj(plikMcp), '--strict-mcp-config', ...claudeArgs.map(cytuj)];
 console.error(`launch: claude: ${natywny ? gdzie + ' (bez powloki)' : 'przez powloke'} · agenci: ${trybP ? 'z pliku (-p)' : 'inline JSON (sesja interaktywna)'}`);
 const r = natywny
   ? spawnSync(gdzie, argumenty, { cwd: projektDir, env, stdio: 'inherit' })

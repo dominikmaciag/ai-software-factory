@@ -12,6 +12,7 @@
       "Grep",
       "Bash(node *testy.mjs*)",
       "Skill(testy-java)",
+      "Skill(asf-profil-java:testy-java)",
       "mcp__orkiestrator__*"
     ],
     "deny": [

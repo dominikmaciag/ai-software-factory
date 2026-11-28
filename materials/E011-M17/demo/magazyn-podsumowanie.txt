@@ -1,0 +1,44 @@
+faza1 init: pluginy=asf-core@asf-0-9-2 0.9.2, asf-profil-java@asf-0-9-2 0.9.2 | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester | skille=asf-profil-java:java-spring, asf-profil-java:review-java, asf-profil-java:testy-java | mcp=orkiestrator:connected
+faza1 delegacja: asf-profil-java:analityk · Stan fabryki i kryteria zwolnij
+faza1 mcp: mcp__orkiestrator__stan_projektu {"projekt":"magazyn-demo"}
+faza1 mcp: mcp__orkiestrator__dziennik_audytu {"projekt":"magazyn-demo","sesja":"poprzednia"}
+faza1 BLAD narzedzia: "BLAD: brak poprzedniej sesji (jest tylko biezaca)"
+faza1 delegacja: asf-profil-java:developer · Implementacja zwolnij(sku, ilosc)
+faza1 wynik: success · tury 3 · 66 s · 0.47 USD · stop []
+faza2 init: pluginy=asf-core@asf-0-9-2 0.9.2, asf-profil-java@asf-0-9-2 0.9.2 | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester | skille=asf-profil-java:java-spring, asf-profil-java:review-java, asf-profil-java:testy-java | mcp=orkiestrator:connected
+faza2 skrypt skilla: node "C:/D/KURS/workspace/runtime/orchestrator/0.9.2/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs" "C:/D/KURS/workspace/projects/magazyn-demo"
+faza2 BLAD narzedzia: "This command requires approval"
+faza2 delegacja: asf-profil-java:tester · Weryfikacja kryteriów zwolnij
+faza2 skrypt skilla: node C:/D/KURS/workspace/runtime/orchestrator/0.9.2/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs C:/D/KURS/workspace/projects/magazyn-demo
+faza2 delegacja: asf-profil-java:reviewer · Review zmiany zwolnij
+faza2 mcp: mcp__orkiestrator__dziennik_audytu {"projekt":"magazyn-demo","sesja":"ostatnia","limit":50}
+faza2 skrypt skilla: node "C:/D/KURS/workspace/runtime/orchestrator/0.9.2/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs" "C:/D/KURS/workspace/projects/magazyn-demo"
+faza2 wynik: success · tury 3 · 134 s · 1.66 USD · stop []
+RAPORT KONCOWY:
+Metoda `zwolnij(sku, ilosc)` jest dodana w `src/main/java/pl/asf/magazyn/StanMagazynowyService.java`, a wszystkie testy przechodzą (6/6, w tym oba nowe). Nic nie zostało zacommitowane.
+
+**Klasyfikacja:** feature, ryzyko NISKIE.
+
+**Stan fabryki (sprawdzony przed delegacją):** wersja przypięta 0.9.2, zgodna z bieżącą, bez blokad. Dziennik poprzedniej sesji nie istnieje (jest tylko bieżąca), a MCP nie zwraca wyniku testów, więc odmów i zmian sprzed tej sesji nie dało się ustalić.
+
+**Co robi metoda:**
+- Dla `ilosc <= 0` rzuca `IllegalArgumentException` („Ilosc musi byc dodatnia: …”); to sprawdzenie jest pierwsze.
+- Dla SKU nigdy nieprzyjętego rzuca `IllegalStateException` („Brak towaru …”).
+- W pozostałych przypadkach dodaje ilość do stanu.
+
+**Kryteria i założenia analityka:**
+- Kryteria 1–3 wynikają z testów: 10 − 4 + 3 = 9, `zwolnij("E5", 0)` daje `IllegalArgumentException`, a walidacja ilości poprzedza sprawdzenie SKU.
+- Kryteria 4–10 to założenia: typ `void`, komunikat dla ilości ujemnej, wyjątek dla nieznanego SKU, brak górnej granicy, brak walidacji `null` i przepełnienia.
+
+**Dowód developera:** `./mvnw test` -> Tests run: 6, Failures: 0, Errors: 0, BUILD SUCCESS.
+WYNIK TESTÓW: `{"tests":6,"failures":0,"errors":0,"skipped":0,"status":"PASS"}`
+
+**Tester:** werdykt OK. Kryteria 1–3 PASS z uruchomienia testów. Kryteria 4–10 nie mają testu i są ocenione tylko z odczytu kodu (PASS).
+
+**Reviewer:** werdykt OK, bez poprawek dla developera. Dziennik audytu potwierdza, że w sesji zapisano tylko `StanMagazynowyService.java`, przy 0 odmowach hooków. Testy i `pom.xml` są nietknięte. Pole wyników testów w dzienniku jest puste, więc wynik pochodzi z uruchomień ról, nie z dziennika.
+
+**Decyzje dla Ciebie (testy ich nie rozstrzygają):**
+1. **Brak górnej granicy zwolnienia.** Serwis nie śledzi rezerwacji, więc przyjęcie 10, rezerwacja 4 i zwolnienie 10 dają stan 16. Kontrola „nie więcej niż zarezerwowano” wymaga rejestru rezerwacji, czyli osobnego wymagania.
+2. **Nieznane SKU.** Przyjąłem wyjątek zamiast tworzenia stanu. Warunek zależy od obecności klucza w mapie, więc `wydaj("X", 0)` na nieznanym SKU tworzy klucz i odblokowuje `zwolnij` dla tego SKU.
+
+Poza zakresem reviewer zauważył, że istniejące `wydaj` nie waliduje `ilosc <= 0`, więc ujemna ilość zwiększa stan. To kandydat na osobne zlecenie.

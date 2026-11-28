@@ -35,4 +35,18 @@ class StanMagazynowyServiceTest {
 		magazyn.przyjmij("C3", 1);
 		assertThatThrownBy(() -> magazyn.wydaj("C3", 2)).isInstanceOf(IllegalStateException.class);
 	}
+
+	/** Wymagania (E011): zwolnienie rezerwacji. Testy pisze czlowiek; zespol implementuje. */
+	@Test
+	void zwolnienieRezerwacjiPrzywracaStan() {
+		magazyn.przyjmij("E5", 10);
+		magazyn.rezerwuj("E5", 4);
+		magazyn.zwolnij("E5", 3);
+		assertThat(magazyn.stan("E5")).isEqualTo(9);
+	}
+
+	@Test
+	void zwolnienieNiedodatniejIlosciJestOdrzucane() {
+		assertThatThrownBy(() -> magazyn.zwolnij("E5", 0)).isInstanceOf(IllegalArgumentException.class);
+	}
 }

@@ -12,7 +12,7 @@ const wejscie = JSON.parse(readFileSync(0, 'utf8') || '{}');
 const runtime = process.env.ASF_RUNTIME;
 if (runtime) { try { appendFileSync(path.join(runtime, 'hooki.log'), JSON.stringify({ hook: 'bramka-czlowieka', ...wejscie }) + '\n'); } catch {} }
 
-const typ = wejscie.tool_input?.subagent_type ?? '';
+const typ = String(wejscie.tool_input?.subagent_type ?? '').split(':').pop(); // 0.9.0: <plugin>:developer
 const odpowiedz = (decision, reason) => {
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason } }));
   process.exit(0);

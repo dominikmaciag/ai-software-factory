@@ -1,0 +1,21 @@
+{
+  "_opis": "Kontrakt roli (E006, nasza konwencja): co rola dostaje (wejscie = wymagane sekcje briefu), co oddaje (wyjscie = wymagane linie raportu), model i narzedzia zgodne z .claude/agents/<rola>.md. Egzekwowane hookami kontrakt-wejscia.mjs (PreToolUse Agent) i kontrakt-wyjscia.mjs (SubagentStop); doctor sprawdza spojnosc z frontmatterem.",
+  "rola": "analityk",
+  "model": "haiku",
+  "narzedzia": [
+    "Read",
+    "Glob",
+    "Grep",
+    "mcp__orkiestrator__*"
+  ],
+  "wejscie": [
+    "ZADANIE",
+    "PLIKI"
+  ],
+  "wyjscie": [
+    "KRYTERIA:",
+    "ZAŁOŻENIA:",
+    "PLIKI:",
+    "STAN FABRYKI:"
+  ]
+}

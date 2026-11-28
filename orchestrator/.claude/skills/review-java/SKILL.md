@@ -1,6 +1,6 @@
 ---
 name: review-java
-description: Checklista niezależnego review zmiany w kodzie Java/Spring Boot: zakres, zgodność z kryteriami, przypadki graniczne, testy, brak edycji. Użyj przy każdym review po developerze, zanim wydasz werdykt.
+description: "Checklista niezależnego review zmiany w kodzie Java/Spring Boot: zakres, zgodność z kryteriami, przypadki graniczne, testy, brak edycji. Użyj przy każdym review po developerze, zanim wydasz werdykt."
 ---
 
 Review robisz od zera, nie ufając raportowi developera. Pełna checklista z pytaniami pomocniczymi: `checklista.md` w tym katalogu.

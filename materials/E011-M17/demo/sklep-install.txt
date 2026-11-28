@@ -1,0 +1,15 @@
+install: wyciagnieto v0.9.1 do C:\D\KURS\workspace\runtime\orchestrator\0.9.1
+install: projekt sklep-demo (java-spring) · C:\D\KURS\workspace\projects\sklep-demo
+install: wersja 0.8.2 -> 0.9.1 · katalog pluginow asf-0-9-1 · zrodlo C:\D\KURS\workspace\runtime\orchestrator\0.9.1
+install: pluginy: asf-core@asf-0-9-1, asf-profil-java@asf-0-9-1
+install: walidacja: katalog + 2 pluginy -> Validation passed (--strict)
+install: katalog: Adding marketplace…✔ Successfully added marketplace: asf-0-9-1 (declared in user settings)
+install: Installing plugin "asf-core@asf-0-9-1"...✔ Successfully installed plugin: asf-core@asf-0-9-1 (scope: project)
+install: Installing plugin "asf-profil-java@asf-0-9-1"...✔ Successfully installed plugin: asf-profil-java@asf-0-9-1 (scope: project)
+install: rejestr: sklep-demo przypiety do 0.9.1 (bylo 0.8.2)
+install: MIGRACJA 0.8.2 -> 0.9.1: role i skille maja teraz przedrostek pluginu:
+install:   rola   developer     -> asf-profil-java:developer (tak samo analityk, tester, reviewer)
+install:   skill  /testy-java   -> /asf-profil-java:testy-java (tak samo java-spring, review-java)
+install:   serwer MCP: bez zmian (mcp__orkiestrator__*), zostaje w launcherze, bo --strict-mcp-config wylacza serwery z pluginow
+install:   stare nazwy w plikach projektu: 0 miejsc
+install: GOTOWE: sklep-demo na 0.9.1 · enabledPlugins: asf-core@asf-0-9-1, asf-profil-java@asf-0-9-1 · uruchom: node scripts/launch.mjs sklep-demo

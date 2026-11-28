@@ -1,0 +1,7 @@
+{
+  "rola": "tester",
+  "model": "inherit",
+  "narzedzia": ["Read", "Glob", "Grep", "Bash"],
+  "wejscie": ["KRYTERIA", "PLIKI"],
+  "wyjscie": ["KRYTERIA:", "DOWÓD:", "WERDYKT:"]
+}

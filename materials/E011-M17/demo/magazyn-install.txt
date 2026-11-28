@@ -1,0 +1,14 @@
+install: projekt magazyn-demo (java-spring) · C:\D\KURS\workspace\projects\magazyn-demo
+install: wersja 0.1.0 -> 0.9.2 · katalog pluginow asf-0-9-2 · zrodlo C:\D\KURS\workspace\runtime\orchestrator\0.9.2
+install: pluginy: asf-core@asf-0-9-2, asf-profil-java@asf-0-9-2
+install: walidacja: katalog + 2 pluginy -> Validation passed (--strict)
+install: katalog asf-0-9-2 juz znany
+install: Installing plugin "asf-core@asf-0-9-2"...✔ Successfully installed plugin: asf-core@asf-0-9-2 (scope: project)
+install: Installing plugin "asf-profil-java@asf-0-9-2"...✔ Successfully installed plugin: asf-profil-java@asf-0-9-2 (scope: project)
+install: rejestr: magazyn-demo przypiety do 0.9.2 (bylo 0.1.0)
+install: MIGRACJA 0.1.0 -> 0.9.2: role i skille maja teraz przedrostek pluginu:
+install:   rola   developer     -> asf-profil-java:developer (tak samo analityk, tester, reviewer)
+install:   skill  /testy-java   -> /asf-profil-java:testy-java (tak samo java-spring, review-java)
+install:   serwer MCP: bez zmian (mcp__orkiestrator__*), zostaje w launcherze, bo --strict-mcp-config wylacza serwery z pluginow
+install:   stare nazwy w plikach projektu: 0 miejsc
+install: GOTOWE: magazyn-demo na 0.9.2 · enabledPlugins: asf-core@asf-0-9-2, asf-profil-java@asf-0-9-2 · uruchom: node scripts/launch.mjs magazyn-demo

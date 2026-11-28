@@ -9,8 +9,8 @@ const wejscie = JSON.parse(readFileSync(0, 'utf8') || '{}');
 const runtime = process.env.ASF_RUNTIME;
 const loguj = (co) => { if (runtime) { try { appendFileSync(path.join(runtime, 'hooki.log'), JSON.stringify({ hook: 'kontrakt-wyjscia', ...co }) + '\n'); } catch {} } };
 
-const rola = String(wejscie.agent_type ?? '');
-const orch = process.env.ASF_ORCHESTRATOR;
+const rola = String(wejscie.agent_type ?? '').split(':').pop(); // 0.9.0: rola z pluginu ma nazwe <plugin>:<rola>
+const orch = process.env.CLAUDE_PLUGIN_ROOT ?? process.env.ASF_ORCHESTRATOR; // 0.9.0: z pluginu asf-core (kontrakty leza w pluginie); wczesniej katalog przypietej wersji
 const plik = orch ? path.join(orch, 'kontrakty', `${rola}.json`) : null;
 if (!plik || !existsSync(plik)) { loguj({ rola, kontrakt: 'brak' }); process.exit(0); }
 

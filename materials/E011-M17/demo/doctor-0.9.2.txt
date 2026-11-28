@@ -1,0 +1,43 @@
+PASS VERSION  0.9.2
+PASS CLAUDE.md  38 linii
+PASS .claude/settings.json  poprawny JSON
+PASS hook SessionStart  scripts/doctor.mjs
+PASS hook PreToolUse  .claude/hooks/chron-wersje.mjs
+PASS rule dowody.md  zawsze ladowana
+PASS rule skrypty.md  paths: scripts/**, .claude/hooks/**
+PASS .mcp.json  1 serwerow
+PASS .gitignore  settings.local.json ignorowany
+PASS katalog .claude/hooks
+PASS katalog .claude/rules
+PASS katalog scripts
+PASS katalog registry
+PASS katalog docs/decisions
+PASS katalog policies
+PASS registry sklep-demo  ../projects/sklep-demo · java-spring · v0.9.2
+PASS registry magazyn-demo  ../projects/magazyn-demo · java-spring · v0.9.2
+PASS policies/project-base.json  12 allow · 4 deny · 16 hook
+PASS agent analityk  tools: Read, Glob, Grep, mcp__orkiestrator__* · model: haiku
+PASS agent developer  tools: Read, Glob, Grep, Edit, Write, Bash
+PASS agent reviewer  tools: Read, Glob, Grep, Bash, mcp__orkiestrator__*
+PASS agent tester  tools: Read, Glob, Grep, Bash
+PASS kontrakt analityk  model haiku · 4 narz. · wejscie ZADANIE/PLIKI · wyjscie 4 linii
+PASS kontrakt developer  model inherit · 6 narz. · wejscie CEL/PLIKI/KRYTERIA/SPRAWDZENIE · wyjscie 4 linii
+PASS kontrakt reviewer  model inherit · 5 narz. · wejscie CEL/PLIKI · wyjscie 4 linii
+PASS kontrakt tester  model inherit · 4 narz. · wejscie KRYTERIA/PLIKI · wyjscie 3 linii
+PASS skill angular  opis 189 zn. · 9 linii · tylko czlowiek
+PASS skill java-spring  opis 204 zn. · 11 linii
+PASS skill review-java  opis 200 zn. · 9 linii
+PASS skill testy-java  opis 186 zn. · 12 linii · skrypty: scripts/testy.mjs
+PASS czarna skrzynka  audyt.mjs na 5 zdarzeniach obserwujacych
+PASS tor badawczy  hooki TaskCreated/TaskCompleted/TeammateIdle · zespol.md · zespol.mjs
+PASS mcp orkiestrator  stdio · mcp/orkiestrator/server.mjs · allow mcp__orkiestrator__* · hook wlasny-projekt
+PASS pluginy  plugins/ aktualne (wersja 0.9.2, katalog asf-0-9-2)
+PASS katalog pluginow  asf-0-9-2 · asf-core, asf-profil-java, asf-profil-angular · wersja 0.9.2
+PASS polityka a pluginy  allow Skill(asf-profil-java:testy-java)
+PASS walidacja asf-core  claude plugin validate --strict
+PASS walidacja asf-profil-angular  claude plugin validate --strict
+PASS walidacja asf-profil-java  claude plugin validate --strict
+PASS claude --version  2.1.332 >= 2.1.300
+PASS tag wersji  v0.9.2
+
+PASS 41 · WARN 0 · FAIL 0

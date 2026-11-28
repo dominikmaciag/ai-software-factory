@@ -1,0 +1,8 @@
+Dziennik: a55c7543-3399-4a3c-8d72-853c938bf3a9 · 43 zdarzen · 2026-11-28T07:20:01.290Z -> 2026-11-28T07:22:57.163Z
+narzedzia: 29 ok · 0 bledow · odmowy hookow: 0 · zapisane pliki: 1
+subagenci: start 4 · stop 4 · agenci w dzienniku: asf-profil-java:analityk, glowny, asf-profil-java:developer, asf-profil-java:tester, asf-profil-java:reviewer · SessionEnd: 2
+MCP: 3 wywolan (orkiestrator) · bledy narzedzi MCP: 0 · rozlaczenia wlasny-projekt: 0
+  MCP   07:20:03  asf-profil-java:analityk  mcp__orkiestrator__stan_projektu  {"projekt":"sklep-demo"}
+  MCP   07:20:03  asf-profil-java:analityk  mcp__orkiestrator__dziennik_audytu  {"projekt":"sklep-demo","sesja":"poprzednia"}
+  MCP   07:22:13  asf-profil-java:reviewer  mcp__orkiestrator__dziennik_audytu  {"projekt":"sklep-demo","sesja":"ostatnia","limit":60}
+  ZAPIS 07:20:48  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\sklep-demo\src\main\java\pl\asf\sklep\KoszykService.java

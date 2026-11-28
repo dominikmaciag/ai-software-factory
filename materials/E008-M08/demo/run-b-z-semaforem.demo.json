@@ -542,13 +542,13 @@
    "t": 106.613,
    "kind": "result",
    "ok": false,
-   "detail": "C:\\Users\\mail\\.m2\\repository\\org\\springframework\\boot\\spring-boot-dependencies\\4.2.0 is outside C:\\D\\KURS\\workspace\\projects\\sklep-demo, C:…"
+   "detail": "C:\\Users\\<user>\\.m2\\repository\\org\\springframework\\boot\\spring-boot-dependencies\\4.2.0 is outside C:\\D\\KURS\\workspace\\projects\\sklep-demo, C:…"
   },
   {
    "t": 106.613,
    "kind": "result",
    "ok": false,
-   "detail": "C:\\Users\\mail\\.m2\\repository\\org\\springframework\\boot\\spring-boot-dependencies\\4.2.0 is outside C:\\D\\KURS\\workspace\\projects\\sklep-demo, C:…"
+   "detail": "C:\\Users\\<user>\\.m2\\repository\\org\\springframework\\boot\\spring-boot-dependencies\\4.2.0 is outside C:\\D\\KURS\\workspace\\projects\\sklep-demo, C:…"
   },
   {
    "t": 107.94,

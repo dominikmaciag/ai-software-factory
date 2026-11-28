@@ -31,6 +31,16 @@ public class StanMagazynowyService {
 		wydaj(sku, ilosc);
 	}
 
+	public void zwolnij(String sku, int ilosc) {
+		if (ilosc <= 0) {
+			throw new IllegalArgumentException("Ilosc musi byc dodatnia: " + ilosc);
+		}
+		if (!stany.containsKey(sku)) {
+			throw new IllegalStateException("Brak towaru " + sku + ": nie mozna zwolnic " + ilosc);
+		}
+		stany.merge(sku, ilosc, Integer::sum);
+	}
+
 	public int stan(String sku) {
 		return stany.getOrDefault(sku, 0);
 	}

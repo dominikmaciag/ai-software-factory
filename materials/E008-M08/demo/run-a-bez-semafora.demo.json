@@ -137,7 +137,7 @@
    "t": 16.236,
    "kind": "result",
    "ok": false,
-   "detail": "C:\\Users\\mail\\.m2\\repository\\org\\springframework\\boot is outside C:\\D\\KURS\\workspace\\projects\\sklep-demo, C:\\D\\KURS\\workspace\\runtime\\orche…"
+   "detail": "C:\\Users\\<user>\\.m2\\repository\\org\\springframework\\boot is outside C:\\D\\KURS\\workspace\\projects\\sklep-demo, C:\\D\\KURS\\workspace\\runtime\\orche…"
   },
   {
    "t": 16.479,
@@ -156,7 +156,7 @@
    "t": 16.488,
    "kind": "result",
    "ok": false,
-   "detail": "C:\\Users\\mail\\.m2\\repository\\org\\springframework\\boot is outside C:\\D\\KURS\\workspace\\projects\\sklep-demo, C:\\D\\KURS\\workspace\\runtime\\orche…"
+   "detail": "C:\\Users\\<user>\\.m2\\repository\\org\\springframework\\boot is outside C:\\D\\KURS\\workspace\\projects\\sklep-demo, C:\\D\\KURS\\workspace\\runtime\\orche…"
   },
   {
    "t": 17.906,
@@ -376,7 +376,7 @@
    "t": 105.473,
    "kind": "result",
    "ok": false,
-   "detail": "C:\\Users\\mail\\.m2\\repository\\org\\springframework\\boot\\spring-boot-dependencies\\4.2.0\\spring-boot-dependencies-4.2.0.pom is outside C:\\D\\KUR…"
+   "detail": "C:\\Users\\<user>\\.m2\\repository\\org\\springframework\\boot\\spring-boot-dependencies\\4.2.0\\spring-boot-dependencies-4.2.0.pom is outside C:\\D\\KUR…"
   },
   {
    "t": 106.829,
@@ -395,7 +395,7 @@
    "t": 106.838,
    "kind": "result",
    "ok": false,
-   "detail": "C:\\Users\\mail\\.m2\\repository\\org\\springframework\\boot\\spring-boot-dependencies\\4.2.0\\spring-boot-dependencies-4.2.0.pom is outside C:\\D\\KUR…"
+   "detail": "C:\\Users\\<user>\\.m2\\repository\\org\\springframework\\boot\\spring-boot-dependencies\\4.2.0\\spring-boot-dependencies-4.2.0.pom is outside C:\\D\\KUR…"
   },
   {
    "t": 110.30699999999999,
@@ -1531,7 +1531,7 @@
    "t": 434.408,
    "kind": "tool",
    "name": "Bash",
-   "detail": "jshell --class-path \"C:\\D\\KURS\\workspace\\projects\\sklep-demo\\target\\classes;C:\\Users\\mail\\.m2\\repository\\tool…"
+   "detail": "jshell --class-path \"C:\\D\\KURS\\workspace\\projects\\sklep-demo\\target\\classes;C:\\Users\\<user>\\.m2\\repository\\tool…"
   },
   {
    "t": 434.422,

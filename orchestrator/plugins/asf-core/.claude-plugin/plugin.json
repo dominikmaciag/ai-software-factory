@@ -1,0 +1,11 @@
+{
+  "name": "asf-core",
+  "version": "0.9.2",
+  "description": "Rdzen orkiestratora: hooki (kontrakty rol, bramka czlowieka, semafory, dziennik audytu) i procedura delegowania.",
+  "author": {
+    "name": "AI Software Factory"
+  },
+  "engines": {
+    "claude-code": ">=2.1.300"
+  }
+}

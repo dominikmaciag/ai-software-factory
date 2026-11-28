@@ -1,0 +1,21 @@
+{
+  "rola": "reviewer",
+  "model": "inherit",
+  "narzedzia": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Bash",
+    "mcp__orkiestrator__*"
+  ],
+  "wejscie": [
+    "CEL",
+    "PLIKI"
+  ],
+  "wyjscie": [
+    "WERDYKT:",
+    "UWAGI:",
+    "DOWÓD:",
+    "DZIENNIK:"
+  ]
+}

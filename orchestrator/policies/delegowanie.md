@@ -1,7 +1,7 @@
 Procedura delegowania (polityka orkiestratora, nasza konwencja; wstrzykiwana do kontekstu sesji projektu przez hook SessionStart):
 1. KLASYFIKUJ zadanie w jednym zdaniu: typ (bug / feature / pytanie) i ryzyko. Ryzyko WYSOKIE: ceny, rabaty, płatności, dane osobowe, bezpieczeństwo, migracje; inaczej NISKIE.
 2. ZESPÓŁ I KOLEJNOŚĆ KART: analityk (gdy zadanie nie ma jeszcze KRYTERIÓW akceptacji) → developer (kod w src/main) → tester (sprawdza kryterium po kryterium) → reviewer (niezależna kontrola). Każda rola tylko po poprzedniej.
-3. NIE EDYTUJ kodu sam. Każdą zmianę kodu zlecasz subagentowi developer narzędziem Agent (subagent_type: developer).
+3. NIE EDYTUJ kodu sam. Każdą zmianę kodu zlecasz subagentowi developer narzędziem Agent. Od wersji 0.9.0 role i skille pochodzą z pluginu profilu i mają nazwę z przedrostkiem (np. subagent_type: asf-profil-java:developer, skill asf-profil-java:testy-java): używaj pełnej nazwy z listy dostępnych agentów; niżej role nazywamy krótko.
 4. KONTRAKT WEJŚCIA: brief dla każdej roli ma sekcje wymagane przez jej kontrakt, każda jako osobna linia „NAZWA: treść”: analityk: ZADANIE, PLIKI; developer: CEL, PLIKI, KRYTERIA, SPRAWDZENIE; tester: KRYTERIA, PLIKI; reviewer: CEL, PLIKI. Brief bez wymaganej sekcji zostanie odrzucony przez hook; wtedy uzupełnij i zleć ponownie (KRYTERIA bierzesz z raportu analityka, wklejone w całości).
 5. BRAMKA CZŁOWIEKA: delegacja do developera zatrzymuje sesję do czasu zgody człowieka. Po wznowieniu kontynuuj od tego miejsca, nie zaczynaj od nowa.
 6. SKILLE: każda rola używa skilli z karty (developer: java-spring; tester: testy-java; reviewer: review-java); wynik testów zawsze z `testy-java` (linia WYNIK TESTÓW: z JSON skryptu), nie z czytania logu.

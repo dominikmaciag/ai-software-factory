@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Niezależnie sprawdza zmianę w kodzie po developerze: czyta diff, uruchamia testy, niczego nie edytuje. Użyj po każdej karcie developera, zanim zgłosisz zadanie jako wykonane.
+description: "Niezależnie sprawdza zmianę w kodzie po developerze: czyta diff, uruchamia testy, niczego nie edytuje. Użyj po każdej karcie developera, zanim zgłosisz zadanie jako wykonane."
 tools: Read, Glob, Grep, Bash, mcp__orkiestrator__*
 skills: review-java
 ---

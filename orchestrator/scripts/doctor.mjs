@@ -228,6 +228,26 @@ try {
   }
 } catch (e) { fail('.mcp.json', `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
 
+// 9h. dystrybucja (E011, ADR 0010): plugins/ aktualne wzgledem zrodel, katalog i manifesty w wersji z VERSION, polityka zna nazwe skilla z pluginu
+{
+  const r = spawnSync(process.execPath, [p('scripts', 'pack.mjs'), '--check'], { encoding: 'utf8' });
+  r.status === 0 ? ok('pluginy', r.stdout.trim().replace(/^pack:\s*/, '')) : fail('pluginy', (r.stderr || r.stdout).trim().split('\n')[0] + ' (node scripts/pack.mjs)');
+  try {
+    const kat = JSON.parse(czytaj('.claude-plugin/marketplace.json'));
+    const zle = (kat.plugins ?? []).filter((pl) => { try { return JSON.parse(czytaj(path.join('plugins', pl.name, '.claude-plugin', 'plugin.json'))).version !== wersja || pl.version !== wersja; } catch { return true; } });
+    zle.length ? fail('katalog pluginow', `wersja inna niz VERSION (${wersja}): ${zle.map((x) => x.name).join(', ')}`) : ok('katalog pluginow', `${kat.name} · ${(kat.plugins ?? []).map((x) => x.name).join(', ')} · wersja ${wersja}`);
+    const pol9 = JSON.parse(czytaj('policies/project-base.json'));
+    (pol9.permissions?.allow ?? []).includes('Skill(asf-profil-java:testy-java)') ? ok('polityka a pluginy', 'allow Skill(asf-profil-java:testy-java)') : fail('polityka a pluginy', 'brak allow Skill(asf-profil-java:testy-java): w -p skill z pluginu dostanie odmowe');
+  } catch (e) { fail('katalog pluginow', `brak albo niepoprawny .claude-plugin/marketplace.json: ${e.message.split('\n')[0]}`); }  // 0.9.1: scisla walidacja Claude Code (claude plugin validate --strict): lapie m.in. naglowek YAML, ktorego nasz prosty parser nie widzi
+  // (dwukropek w nieujetym w cudzyslow opisie -> Claude Code po cichu gubi wszystkie pola karty roli albo skilla)
+  for (const d of readdirSync(p('plugins'))) {
+    const r = spawnSync(`claude plugin validate "${p('plugins', d)}" --strict`, { encoding: 'utf8', shell: true });
+    const wyjscie = `${r.stdout ?? ''}${r.stderr ?? ''}`;
+    if (r.error || r.status === null) warn(`walidacja ${d}`, 'nie udalo sie uruchomic claude plugin validate');
+    else r.status === 0 ? ok(`walidacja ${d}`, 'claude plugin validate --strict') : fail(`walidacja ${d}`, (wyjscie.split('\n').find((l) => /frontmatter|error|✘/i.test(l)) ?? 'blad walidacji').trim());
+  }
+}
+
 // 10. wersja Claude Code (E004): zainstalowana >= claude_min_version z orchestrator.json; tag biezacej wersji
 if (existsSync(p('orchestrator.json'))) {
   try {

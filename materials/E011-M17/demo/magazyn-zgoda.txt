@@ -1,0 +1,20 @@
+Brief czekajacy na zgode (2026-11-28T08:41:01.161Z) · subagent: developer · Implementacja zwolnij(sku, ilosc)
+---
+CEL: Dodaj do StanMagazynowyService metodę `public void zwolnij(String sku, int ilosc)`, która zwalnia rezerwację, czyli przywraca towar do stanu (operacja odwrotna do istniejącej `rezerwuj`). Dwa nowe testy w StanMagazynowyServiceTest (zwolnienieRezerwacjiPrzywracaStan, zwolnienieNiedodatniejIlosciJestOdrzucane) obecnie się nie kompilują, bo metody brak; po zmianie cały zestaw testów ma przechodzić. Zmiana minimalna, w stylu istniejących metod przyjmij/wydaj/rezerwuj (te same wzorce walidacji i komunikatów). Użyj skilla asf-profil-java:java-spring przed napisaniem kodu.
+PLIKI: src/main/java/pl/asf/magazyn/StanMagazynowyService.java (jedyny plik do edycji). src/test/java/pl/asf/magazyn/StanMagazynowyServiceTest.java tylko do odczytu - testy to wymagania od człowieka, nie wolno ich zmieniać. Nie ruszaj pom.xml ani żadnych innych plików.
+KRYTERIA: (raport analityka, w całości)
+1. przyjmij("E5", 10); rezerwuj("E5", 4); zwolnij("E5", 3); stan("E5") -> 9 [wynika z testu zwolnienieRezerwacjiPrzywracaStan]
+2. Nowy serwis (SKU "E5" nieznane, brak stanu); zwolnij("E5", 0) -> IllegalArgumentException [wynika z testu zwolnienieNiedodatniejIlosciJestOdrzucane]
+3. Kolejność walidacji: sprawdzenie ilosc <= 0 jest pierwsze, przed sprawdzeniem SKU. Dlatego wejście z pkt 2 musi dać IllegalArgumentException, a nie IllegalStateException z powodu nieznanego SKU [wynika z testu, pkt 2]
+4. zwolnij(sku, ilosc) z ilosc < 0 (np. -1) -> IllegalArgumentException, komunikat "Ilosc musi byc dodatnia: " + ilosc, stan bez zmian [typ wynika z testu dla 0; ujemna i komunikat: konwencja przyjmij/rezerwuj, ZAŁOŻENIE]
+5. Sygnatura: public void zwolnij(String sku, int ilosc) w StanMagazynowyService; brak wartości zwracanej [ZAŁOŻENIE: test nie używa wyniku, spójne z przyjmij/wydaj/rezerwuj]
+6. zwolnij(sku, ilosc) z ilosc > 0 dla SKU bez żadnego stanu (nigdy nie przyjęte) -> IllegalStateException z komunikatem o braku towaru (np. "Brak towaru ..."), stan bez zmian [ZAŁOŻENIE: test nie pokrywa; wzorzec z wydaj, bo nic nie było zarezerwowane]
+7. przyjmij(sku, 10); rezerwuj(sku, 4); zwolnij(sku, 10); stan(sku) -> 16 [ZAŁOŻENIE: serwis nie śledzi rezerwacji, więc nie wykrywa zwolnienia ponad zarezerwowane; nie dodawaj rejestru rezerwacji]
+8. Każdy błąd walidacji nie zmienia stanu: po wyjątku z pkt 2, 4 lub 6 stan(sku) ma wartość sprzed wywołania [walidacja przed modyfikacją mapy]
+9. zwolnij(null, 3) -> brak dodatkowej walidacji null, zachowanie jak w reszcie serwisu [ZAŁOŻENIE]
+10. Przepełnienie int nieobsługiwane, jak w przyjmij [ZAŁOŻENIE, poza zakresem]
+Uwaga do pkt 6: "SKU bez stanu" rozumiej tak, jak istniejący kod rozpoznaje brak towaru w wydaj/rezerwuj (sprawdź w kodzie, czy to brak klucza w mapie); SKU, które było przyjęte i w całości zarezerwowane (stan 0, klucz istnieje), musi dać się zwolnić. Jeśli istniejący kod nie pozwala odróżnić tych przypadków, nie zgaduj: zgłoś to w raporcie i zaimplementuj wariant, w którym kryteria 1-5 i 7 są spełnione.
+SPRAWDZENIE: uruchom testy skillem asf-profil-java:testy-java (Maven Wrapper: .\mvnw.cmd test lub ./mvnw test) i podaj linię WYNIK TESTÓW: z JSON skryptu oraz DOWÓD: <polecenie> -> <wynik>. Oczekiwane: wszystkie testy zielone, w tym oba nowe; w `git status` zmieniony tylko StanMagazynowyService.java.
+---
+zgoda: zapisano C:\D\KURS\workspace\runtime\magazyn-demo\zgody\bac89c31-c037-4305-ac73-cfcf65b22d96.json
+wznow: node scripts/launch.mjs magazyn-demo -- -p --resume bac89c31-c037-4305-ac73-cfcf65b22d96 ...

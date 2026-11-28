@@ -3,8 +3,10 @@
 const projekt = process.env.ASF_PROJECT ?? '(nieznany)';
 const profil = process.env.ASF_PROFILE ?? '(brak profilu)';
 const wersja = process.env.ASF_ORCHESTRATOR_VERSION ?? '?';
-const katalog = (process.env.ASF_ORCHESTRATOR ?? '(brak)').replace(/\\/g, '/');
-console.log(`[orkiestrator v${wersja}] projekt: ${projekt} (${profil}) · polityka z: ${katalog}/policies/project-base.json`);
+const katalog = (process.env.CLAUDE_PLUGIN_ROOT ?? process.env.ASF_ORCHESTRATOR ?? '(brak)') // 0.9.0: procedury leza w pluginie asf-core
+.replace(/\\/g, '/');
+const zrodloPolityki = (process.env.ASF_ORCHESTRATOR ?? katalog).replace(/\\/g, '/');
+console.log(`[orkiestrator v${wersja}] projekt: ${projekt} (${profil}) · polityka z: ${zrodloPolityki}/policies/project-base.json${process.env.CLAUDE_PLUGIN_ROOT ? ' · role, skille i hooki z pluginow' : ''}`);
 // E005: procedura delegowania przypietej wersji trafia do kontekstu razem ze stemplem (CLAUDE.md orkiestratora sesja projektu nie czyta)
 try {
   const { readFileSync, existsSync } = await import('node:fs');

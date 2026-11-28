@@ -1,0 +1,21 @@
+diff --git a/src/main/java/pl/asf/magazyn/StanMagazynowyService.java b/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+index 8dbacbf..20bf82c 100644
+--- a/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
++++ b/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+@@ -31,6 +31,16 @@ public class StanMagazynowyService {
+ 		wydaj(sku, ilosc);
+ 	}
+ 
++	public void zwolnij(String sku, int ilosc) {
++		if (ilosc <= 0) {
++			throw new IllegalArgumentException("Ilosc musi byc dodatnia: " + ilosc);
++		}
++		if (!stany.containsKey(sku)) {
++			throw new IllegalStateException("Brak towaru " + sku + ": nie mozna zwolnic " + ilosc);
++		}
++		stany.merge(sku, ilosc, Integer::sum);
++	}
++
+ 	public int stan(String sku) {
+ 		return stany.getOrDefault(sku, 0);
+ 	}

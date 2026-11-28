@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const wejscie = JSON.parse(readFileSync(0, 'utf8') || '{}');
 const runtime = process.env.ASF_RUNTIME;
-const orch = process.env.ASF_ORCHESTRATOR;
+const orch = process.env.CLAUDE_PLUGIN_ROOT ?? process.env.ASF_ORCHESTRATOR; // 0.9.0: hook i skill testy-java leza w pluginie profilu Java
 const cwd = wejscie.cwd ?? process.cwd();
 const opis = String(wejscie.task_description ?? '');
 const pliki = /(^|\n)\s*PLIKI\s*:\s*(.*)/i.exec(opis)?.[2] ?? '';
@@ -39,7 +39,7 @@ try {
   rmSync(path.join(cwd, 'target', 'surefire-reports'), { recursive: true, force: true });
   const mvn = process.platform === 'win32' ? path.join(cwd, 'mvnw.cmd') : './mvnw'; // mvnw.cmd nie jest na PATH: pelna sciezka
   const r = spawnSync(`"${mvn}"`, ['-q', 'test'], { cwd, encoding: 'utf8', shell: true, timeout: 300_000, env: { ...process.env, MAVEN_OPTS: '-Djansi.passthrough=false' } });
-  const t = spawnSync(process.execPath, [path.join(orch, '.claude', 'skills', 'testy-java', 'scripts', 'testy.mjs'), cwd], { encoding: 'utf8' });
+  const t = spawnSync(process.execPath, [path.join(orch, ...(process.env.CLAUDE_PLUGIN_ROOT ? [] : ['.claude']), 'skills', 'testy-java', 'scripts', 'testy.mjs'), cwd], { encoding: 'utf8' });
   try { wynik = JSON.parse(t.stdout.trim().split('\n').pop()); } catch { wynik = { status: 'BRAK_RAPORTOW', tests: 0, failures: 0, errors: 0 }; }
   wynik.mvn_exit = r.status;
   if (r.status !== 0 && wynik.status === 'PASS') wynik.status = 'MVN_BLAD'; // np. blad kompilacji w innym module: zielone raporty nie wystarcza

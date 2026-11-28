@@ -1,0 +1,1 @@
+67bd20c Instalacja pluginow orkiestratora 0.9.2 (enabledPlugins: asf-core, asf-profil-java)

@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Sprawdza wykonaną zmianę kryterium po kryterium: uruchamia testy i weryfikuje każde kryterium akceptacji na kodzie. Użyj po developerze, przed reviewerem. Tylko czyta i uruchamia, niczego nie edytuje.
+description: "Sprawdza wykonaną zmianę kryterium po kryterium: uruchamia testy i weryfikuje każde kryterium akceptacji na kodzie. Użyj po developerze, przed reviewerem. Tylko czyta i uruchamia, niczego nie edytuje."
 tools: Read, Glob, Grep, Bash
 skills: testy-java
 ---

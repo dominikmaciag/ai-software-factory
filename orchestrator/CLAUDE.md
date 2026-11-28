@@ -8,7 +8,7 @@ Niezależny produkt (osobne repozytorium, SemVer w `VERSION`), który prowadzi z
 - Status PASS bez dowodu (wynik polecenia, exit code, SHA) nie istnieje.
 - Brak dostępu lub brak dowodu oznacza blokadę, nie domniemany sukces.
 
-## Struktura (stan po E010)
+## Struktura (stan po E011)
 
 - `.claude/` — natywne elementy Claude Code: `settings.json`, `rules/`, `hooks/`, `agents/` (E005: `developer`, `reviewer`; E006: `analityk`, `tester`; launcher przekazuje je do sesji projektu przez `--agents`), `skills/` (E007: `java-spring`, `testy-java` ze skryptem `scripts/testy.mjs`, `review-java` z `checklista.md`, `angular`; launcher ładuje je w sesji projektu przez `--add-dir`; karty ról mają pole `skills:` = preload).
 - `scripts/doctor.mjs` — walidacja konfiguracji repozytorium (`node scripts/doctor.mjs`), exit 1 przy blokerach.
@@ -24,6 +24,8 @@ Niezależny produkt (osobne repozytorium, SemVer w `VERSION`), który prowadzi z
 - `scripts/release.mjs <major|minor|patch>` — wydanie: SemVer w `VERSION`, wpis w `CHANGELOG.md`, tag `vX.Y.Z`; tylko z `ASF_RELEASE=1`.
 - `orchestrator.json` — metadane (m.in. minimalna wersja Claude Code sprawdzana przez doctora).
 - `mcp/orkiestrator/server.mjs` — własny serwer MCP orkiestratora (E010, ADR 0009): TYLKO odczyt (stan projektu, dziennik audytu, zasób rejestru, prompt stan-fabryki), stdio, bez zależności; wpis w `.mcp.json` (`${ORCHESTRATOR}`, `${ASF_RUNTIME}`, `${ASF_PROJECT}` podstawia launcher), do sesji projektu przez `--mcp-config` + `--strict-mcp-config`; polityka `allow: mcp__orkiestrator__*`, hook `wlasny-projekt` ogranicza argument `projekt` do projektu sesji; role analityk i reviewer mają `mcp__orkiestrator__*` w `tools` i linie `STAN FABRYKI:` / `DZIENNIK:` w kontrakcie.
+- `plugins/` + `.claude-plugin/marketplace.json` — pluginy Claude Code składane ze źródeł przez `scripts/pack.mjs` (E011, ADR 0010): `asf-core` (hooki, kontrakty, procedury), `asf-profil-java` (role i skille Java), `asf-profil-angular`. NIE edytuj `plugins/` ręcznie: zmieniasz źródła w `.claude/`, `kontrakty/`, `policies/` i uruchamiasz `node scripts/pack.mjs` (doctor sprawdza `pack --check`). Katalog pluginów ma wersję w nazwie (`asf-0-9-0`).
+- `scripts/install.mjs <projekt> [--wersja]` — instaluje wersję w projekcie: katalog z przypiętej kopii wydania, `claude plugin install … --scope project`, przypięcie w rejestrze, notatka migracji. Od 0.9.0 launcher nie przekazuje `--agents` ani `--add-dir`; zostawia sobie politykę uprawnień (`--settings`) i serwer MCP (`--mcp-config` + `--strict-mcp-config`, bo tryb ścisły wyłącza serwery z pluginów).
 - `docs/decisions/` — rejestr decyzji architektonicznych (ADR).
 
 Katalogi spoza `.claude/` są naszą konwencją, nie mechanizmem Claude Code. Nowy katalog powstaje dopiero wtedy, gdy odcinek go używa.

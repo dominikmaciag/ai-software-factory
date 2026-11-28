@@ -1,0 +1,5 @@
+install: [check] wyciagnalbym v0.9.0 do C:\D\KURS\workspace\runtime\orchestrator\0.9.0
+install: projekt sklep-demo (java-spring) · C:\D\KURS\workspace\projects\sklep-demo
+install: wersja 0.8.2 -> 0.9.0 · katalog pluginow asf-0-9-0 · zrodlo C:\D\KURS\workspace\runtime\orchestrator\0.9.0
+install: pluginy: asf-core@asf-0-9-0, asf-profil-java@asf-0-9-0
+install: [check] bez zmian

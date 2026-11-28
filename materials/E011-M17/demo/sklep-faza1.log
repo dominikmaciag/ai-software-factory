@@ -1,0 +1,8 @@
+launch: projekt sklep-demo (java-spring) · C:\D\KURS\workspace\projects\sklep-demo
+launch: MCP: orkiestrator (stdio: C:/Program Files/nodejs/node.exe C:/D/KURS/workspace/runtime/orchestrator/0.9.1/mcp/orkiestrator/server.mjs) · --mcp-config C:\D\KURS\workspace\runtime\sklep-demo\mcp.json --strict-mcp-config
+launch: orkiestrator 0.9.1 · tag v0.9.1 -> runtime/orchestrator/0.9.1
+launch: polityka: allow 12 · deny 4 · hooki: brak · plik: C:\D\KURS\workspace\runtime\sklep-demo\settings.effective.json
+launch: pluginy: asf-core@asf-0-9-1, asf-profil-java@asf-0-9-1 · role, skille i hooki z pluginow (zakres project)
+launch: claude: C:\Users\<user>\.local\bin\claude.exe (bez powloki) · agenci: z pliku (-p)
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+EXIT 0

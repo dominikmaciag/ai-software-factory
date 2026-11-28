@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw*)",
+      "Bash(mvnw*)",
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  },
+  "enabledPlugins": {
+    "asf-core@asf-0-9-2": true,
+    "asf-profil-java@asf-0-9-2": true
+  }
+}

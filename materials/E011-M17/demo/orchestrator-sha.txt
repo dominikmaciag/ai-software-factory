@@ -1,0 +1,1 @@
+251f37b Rejestr: sklep-demo i magazyn-demo przypiete do 0.9.2 (E011)

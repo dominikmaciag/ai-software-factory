@@ -1,0 +1,1 @@
+5595a62 Wymagania E011: liczbaSztuk w koszyku (testy od czlowieka) + instalacja pluginow orkiestratora 0.9.1 (enabledPlugins)
