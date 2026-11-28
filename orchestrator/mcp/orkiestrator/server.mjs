@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { routuj } from '../../.claude/hooks/routing.mjs'; // E012: wspolny routing (ADR 0011)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'); // kopia przypietej wersji (kod)
 // 0.8.1: serwer dziala z KOPII przypietej wersji (runtime/orchestrator/<wersja>/), wiec rejestr i katalog runtime bierze z zywego orkiestratora,
@@ -103,6 +104,12 @@ const TOOLS = [
     annotations: ADNOTACJE,
   },
 ];
+TOOLS.push({
+  name: 'znajdz_projekt', title: 'Do ktorego projektu nalezy zadanie',
+  description: 'Routing (ADR 0011): zamienia identyfikator (numer zgloszenia KLUCZ-123, sciezke GitLab grupa/repo albo adres MR, sciezke pliku, nazwe projektu) na dokladnie jeden projekt z rejestru albo zwraca odmowe z powodem i kandydatami. Uzyj, zanim zalozysz, ze zadanie dotyczy projektu tej sesji; nie zgaduj.',
+  inputSchema: { type: 'object', properties: { identyfikator: { type: 'string', description: 'np. MAG-7, asf/sklep-demo!12, sciezka pliku', maxLength: 300 } }, required: ['identyfikator'], additionalProperties: false },
+  annotations: ADNOTACJE,
+});
 const RESOURCES = [{ uri: 'orkiestrator://rejestr', name: 'rejestr projektow', title: 'Rejestr projektow orkiestratora', description: 'registry/projects.yaml: identyfikator, sciezka, profil, przypieta wersja', mimeType: 'text/plain' }];
 const RESOURCE_TEMPLATES = [{ uriTemplate: 'orkiestrator://audyt/{projekt}/ostatni', name: 'ostatni dziennik audytu', description: 'podsumowanie ostatniego dziennika audytu projektu', mimeType: 'application/json' }];
 const PROMPTS = [{ name: 'stan-fabryki', title: 'Stan fabryki przed delegacja', description: 'Podsumuj stan fabryki dla projektu (wersja, odmowy, zmiany, testy) zanim cokolwiek zdelegujesz', arguments: [{ name: 'projekt', description: 'identyfikator projektu z rejestru', required: true }] }];
@@ -113,6 +120,12 @@ const wynikNarzedzia = (dane, blad) => (blad
 
 function wywolaj(nazwa, args) {
   const a = args ?? {};
+  if (nazwa === 'znajdz_projekt') {
+    const ident = String(a.identyfikator ?? '');
+    if (!ident.trim() || ident.length > 300) return wynikNarzedzia(null, 'identyfikator pusty albo dluzszy niz 300 znakow');
+    const r = routuj(ident, czytajRejestr(), { root: ZYWY_ROOT });
+    return r.ok ? wynikNarzedzia({ identyfikator: ident, projekt: r.projekt, regula: r.regula, dopasowanie: r.dopasowanie, projekt_tej_sesji: process.env.ASF_PROJECT ?? null, to_projekt_tej_sesji: r.projekt === process.env.ASF_PROJECT }) : wynikNarzedzia(null, `ODMOWA routingu: ${r.powod}${r.kandydaci.length ? ' · kandydaci: ' + r.kandydaci.join(', ') : ''}`);
+  }
   const projekt = String(a.projekt ?? '');
   if (!RE_PROJEKT.test(projekt) || projekt.includes('..')) return wynikNarzedzia(null, `niepoprawny identyfikator projektu: "${skroc(projekt, 40)}" (dozwolone: ^[a-z0-9-]{1,40}$)`);
   if (nazwa === 'stan_projektu') { const s = stanProjektu(projekt); return wynikNarzedzia(s, s.blad); }

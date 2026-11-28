@@ -128,6 +128,20 @@ if (existsSync(p('policies', 'project-base.json'))) {
   } catch (e) { fail('policies/project-base.json', `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
 }
 
+// 8b. rejestr a routing (E012, ADR 0011): unikalne klucze Jira, sciezki GitLab i katalogi; straznik zadania w polityce; route.mjs
+{
+  const { czytajRejestr: czytajRej, sprawdzRejestr } = await import('../.claude/hooks/routing.mjs');
+  const ir = process.argv.indexOf('--rejestr');
+  const plikRej = ir >= 0 ? path.resolve(process.argv[ir + 1] ?? '') : p('registry', 'projects.yaml');
+  const rej = czytajRej(plikRej);
+  const bledyRej = sprawdzRejestr(rej, { root: p() });
+  if (bledyRej.length) for (const b of bledyRej) fail('rejestr routing', b);
+  else ok('rejestr routing', `${Object.keys(rej).length} projekty · klucze Jira: ${Object.values(rej).map((w) => w.jira).filter(Boolean).join(', ') || 'brak'} · bez duplikatow${ir >= 0 ? ' · plik: ' + plikRej : ''}`);
+  const bezId = Object.entries(rej).filter(([, w]) => !w.jira && !w.gitlab).map(([id]) => id);
+  if (bezId.length) warn('rejestr routing', `projekty bez identyfikatorow (routing tylko po nazwie i sciezce): ${bezId.join(', ')}`);
+  try { const pol8 = JSON.parse(czytaj('policies/project-base.json')); (pol8.hooks?.UserPromptSubmit ?? []).some((g) => (g.hooks ?? []).some((h) => /straznik-zadania\.mjs/.test(h.command ?? ''))) && existsSync(p('scripts', 'route.mjs')) ? ok('straznik zadania', 'hook UserPromptSubmit w polityce · scripts/route.mjs') : fail('straznik zadania', 'brak hooka straznik-zadania (UserPromptSubmit) w polityce albo brak scripts/route.mjs'); } catch (e) { fail('straznik zadania', e.message.split('\n')[0]); }
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 if (existsSync(agentsDir)) {

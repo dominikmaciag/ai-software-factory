@@ -1,0 +1,15 @@
+$ node scripts/route.mjs SKLEP-12
+route: SKLEP-12 -> sklep-demo (klucz Jira: SKLEP) · ../projects/sklep-demo · profil java-spring · wersja 0.10.0
+exit 0
+$ node scripts/route.mjs asf/magazyn-demo!3
+route: asf/magazyn-demo!3 -> magazyn-demo (sciezka GitLab: asf/magazyn-demo) · ../projects/magazyn-demo · profil java-spring · wersja 0.10.0
+exit 0
+$ node scripts/route.mjs ../projects/magazyn-demo/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+route: ../projects/magazyn-demo/src/main/java/pl/asf/magazyn/StanMagazynowyService.java -> magazyn-demo (sciezka pliku: c:/d/kurs/workspace/projects/magazyn-demo/src/main/java/pl/asf/magazyn/stanmagazynowyservice.java) · ../projects/magazyn-demo · profil java-spring · wersja 0.10.0
+exit 0
+$ node scripts/route.mjs https://gitlab.example.com/asf/sklep-demo/-/merge_requests/5
+route: https://gitlab.example.com/asf/sklep-demo/-/merge_requests/5 -> sklep-demo (sciezka GitLab: asf/sklep-demo) · ../projects/sklep-demo · profil java-spring · wersja 0.10.0
+exit 0
+$ node scripts/route.mjs XYZ-1
+route: ODMOWA: brak projektu dla "XYZ-1" (klucz Jira: XYZ)
+exit 2

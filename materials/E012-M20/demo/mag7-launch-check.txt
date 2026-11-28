@@ -1,0 +1,6 @@
+launch: routing: MAG-7 -> magazyn-demo (klucz Jira: MAG)
+launch: projekt magazyn-demo (java-spring) · C:\D\KURS\workspace\projects\magazyn-demo
+launch: MCP: orkiestrator (stdio: C:/Program Files/nodejs/node.exe C:/D/KURS/workspace/runtime/orchestrator/0.10.0/mcp/orkiestrator/server.mjs) · --mcp-config C:\D\KURS\workspace\runtime\magazyn-demo\mcp.json --strict-mcp-config
+launch: orkiestrator 0.10.0 · tag v0.10.0 -> runtime/orchestrator/0.10.0
+launch: polityka: allow 12 · deny 4 · hooki: brak · plik: C:\D\KURS\workspace\runtime\magazyn-demo\settings.effective.json
+launch: pluginy: asf-core@asf-0-10-0, asf-profil-java@asf-0-10-0 · role, skille i hooki z pluginow (zakres project)

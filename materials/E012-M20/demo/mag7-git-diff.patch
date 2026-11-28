@@ -1,0 +1,14 @@
+diff --git a/src/main/java/pl/asf/magazyn/StanMagazynowyService.java b/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+index 20bf82c..1086c23 100644
+--- a/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
++++ b/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+@@ -17,6 +17,9 @@ public class StanMagazynowyService {
+ 	}
+ 
+ 	public void wydaj(String sku, int ilosc) {
++		if (ilosc <= 0) {
++			throw new IllegalArgumentException("Ilosc musi byc dodatnia: " + ilosc);
++		}
+ 		int dostepne = stany.getOrDefault(sku, 0);
+ 		if (ilosc > dostepne) {
+ 			throw new IllegalStateException("Brak towaru " + sku + ": dostepne " + dostepne + ", zadano " + ilosc);

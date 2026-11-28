@@ -1,10 +1,15 @@
 # Rejestr projektow orkiestratora (wlasny format, E003). Sciezki wzgledem katalogu orkiestratora.
+# E012: jira = klucz projektu w Jira (numery zgloszen KLUCZ-123), gitlab = sciezka projektu (grupa/repo). Musza byc unikalne (doctor).
 projects:
   sklep-demo:
     path: ../projects/sklep-demo
+    jira: SKLEP
+    gitlab: asf/sklep-demo
     profile: java-spring
-    orchestrator_version: '0.9.2'
+    orchestrator_version: '0.10.0'
   magazyn-demo:
     path: ../projects/magazyn-demo
+    jira: MAG
+    gitlab: asf/magazyn-demo
     profile: java-spring
-    orchestrator_version: '0.9.2'
+    orchestrator_version: '0.10.0'

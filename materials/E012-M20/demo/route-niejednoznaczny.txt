@@ -1,0 +1,9 @@
+$ node scripts/route.mjs SKLEP-12 --rejestr rejestr-niejednoznaczny.yaml
+route: ODMOWA: niejednoznaczne: "SKLEP-12" pasuje do 2 projektow (klucz Jira: SKLEP) · kandydaci: sklep-demo, sklep-mobile
+exit 2
+$ node scripts/doctor.mjs --rejestr rejestr-niejednoznaczny.yaml
+FAIL rejestr routing  jira "SKLEP" maja 2 projekty: sklep-demo, sklep-mobile (routing bylby niejednoznaczny)
+PASS 42 · WARN 0 · FAIL 1
+$ node scripts/launch.mjs --zadanie XYZ-1 --check
+launch: ODMOWA routingu: brak projektu dla "XYZ-1" (klucz Jira: XYZ). Sesja nie startuje.
+exit 2

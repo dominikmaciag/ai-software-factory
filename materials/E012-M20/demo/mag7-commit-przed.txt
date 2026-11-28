@@ -1,0 +1,1 @@
+b3568a4 Wymagania MAG-7 (E012): wydaj odrzuca niedodatnia ilosc (testy od czlowieka)

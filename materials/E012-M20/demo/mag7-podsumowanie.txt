@@ -1,0 +1,54 @@
+faza1 init: pluginy=asf-core@asf-0-10-0 0.10.0, asf-profil-java@asf-0-10-0 0.10.0 | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester | skille=asf-profil-java:java-spring, asf-profil-java:review-java, asf-profil-java:testy-java | mcp=orkiestrator:connected
+faza1 delegacja: asf-profil-java:analityk · Analityk: stan fabryki i kryteria MAG-7
+faza1 mcp: mcp__orkiestrator__stan_projektu {"projekt":"magazyn-demo"}
+faza1 mcp: mcp__orkiestrator__dziennik_audytu {"projekt":"magazyn-demo","sesja":"poprzednia"}
+faza1 delegacja: asf-profil-java:developer · Developer: walidacja ilości w wydaj
+faza1 wynik: success · tury 3 · 49 s · 0.43 USD · stop []
+faza2 init: pluginy=asf-core@asf-0-10-0 0.10.0, asf-profil-java@asf-0-10-0 0.10.0 | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester | skille=asf-profil-java:java-spring, asf-profil-java:review-java, asf-profil-java:testy-java | mcp=orkiestrator:connected
+faza2 skrypt skilla: node "C:/D/KURS/workspace/runtime/orchestrator/0.10.0/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs" "C:/D/KURS/workspace/projects/magazyn-demo"
+faza2 delegacja: asf-profil-java:tester · Tester: kryteria MAG-7
+faza2 skrypt skilla: node C:/D/KURS/workspace/runtime/orchestrator/0.10.0/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs C:/D/KURS/workspace/projects/magazyn-demo
+faza2 BLAD narzedzia: "This command requires approval"
+faza2 delegacja: asf-profil-java:reviewer · Reviewer: niezależna kontrola MAG-7
+faza2 mcp: mcp__orkiestrator__dziennik_audytu {"projekt":"magazyn-demo","sesja":"ostatnia","limit":50}
+faza2 skrypt skilla: node C:/D/KURS/workspace/runtime/orchestrator/0.10.0/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs C:/D/KURS/workspace/projects/magazyn-demo
+faza2 wynik: success · tury 3 · 120 s · 1.51 USD · stop []
+RAPORT KONCOWY:
+MAG-7 zrobione: `wydaj` odrzuca zero i ilość ujemną wyjątkiem `IllegalArgumentException`, zanim dotknie stanu. Testy 8/8 PASS, w tym oba nowe. Zmiana nie jest zacommitowana.
+
+**Klasyfikacja:** feature (walidacja wejścia), ryzyko NISKIE.
+
+**Stan fabryki (analityk, przed delegacją):** wersja przypięta 0.10.0, w poprzedniej sesji 0 odmów hooków i testy 6/6 PASS (sprzed dodania testów MAG-7), bez blokad.
+
+**Kryteria (analityk):**
+1. `wydaj("F6", 0)` przy stanie 5 rzuca `IllegalArgumentException` z komunikatem "Ilosc musi byc dodatnia: 0".
+2. `wydaj("F6", -3)` przy stanie 5 rzuca `IllegalArgumentException`, a stan zostaje 5.
+3. Po odrzuceniu stan się nie zmienia, także dla zera.
+4. `wydaj("X", 0)` dla nieznanego SKU rzuca `IllegalArgumentException`, nie `IllegalStateException`.
+5. `wydaj("X", -1)` dla nieznanego SKU rzuca `IllegalArgumentException`.
+6. Po odrzuceniu nieznane SKU nie trafia do mapy.
+7. `wydaj("F6", 1)` przy stanie 5 daje stan 4.
+8. `wydaj("F6", 6)` przy stanie 5 nadal rzuca `IllegalStateException`.
+9. `wydaj("F6", 5)` przy stanie 5 daje stan 0.
+10. `rezerwuj` i `zwolnij` zachowują się jak dotąd.
+11. Ten sam typ wyjątku i format komunikatu co w pozostałych metodach klasy.
+
+**Założenia (analityk):**
+- Walidacja ilości jest pierwszą instrukcją metody, przed sprawdzeniem stanu.
+- Typ wyjątku i komunikat są takie same jak w `przyjmij`, `rezerwuj` i `zwolnij`; testy sprawdzają tylko typ.
+- Zero i wartości ujemne są traktowane tak samo.
+- Null SKU, przepełnienie i współbieżność są poza zakresem.
+
+**Dowód developera:** `./mvnw test` -> Tests run: 8, Failures: 0, Errors: 0, BUILD SUCCESS.
+WYNIK TESTÓW: `{"tests":8,"failures":0,"errors":0,"skipped":0,"status":"PASS"}`
+
+**Tester:** wszystkie 11 kryteriów PASS, werdykt OK. Kryteria 4, 5, 6, 9 i 11 nie mają testów i zostały ocenione tylko na kodzie. Kryteria 1, 3, 7, 8 i 10 mają pokrycie częściowe (m.in. testy nie sprawdzają komunikatów).
+
+**Reviewer:** werdykt OK, bez uwag blokujących. Diff to 3 dodane linie wyłącznie w `wydaj`, testy bez zmian. Dziennik audytu bieżącej sesji potwierdza: zapisany 1 plik, 0 odmów.
+
+Uwagi niebłokujące reviewera:
+- Brakuje testów dla granicy `ilosc == stan` i odrzucenia przy nieznanym SKU; dopisanie należy do Ciebie.
+- Walidacja w `rezerwuj` dubluje teraz tę z `wydaj`; nieszkodliwa, poza zakresem MAG-7.
+- Dziennik ma puste `wyniki_testow` mimo uruchomień testów oraz wpis `SessionEnd` w środku sesji.
+
+**Zmienione pliki:** `src/main/java/pl/asf/magazyn/StanMagazynowyService.java

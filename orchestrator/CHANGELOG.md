@@ -15,6 +15,10 @@
 
 
 
+
+## [0.10.0] - 2026-11-28
+- E012: rejestr z identyfikatorami Jira i GitLab, routing z odmowa (route.mjs, launch --zadanie), hook straznik-zadania (UserPromptSubmit), narzedzie MCP znajdz_projekt, ADR 0011
+
 ## [0.9.2] - 2026-11-28
 - E011: launcher dodaje --add-dir na katalog plugins/ przypietej wersji (role czytaja pliki skilli: skrypt testy-java, checklista review-java)
 

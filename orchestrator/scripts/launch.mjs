@@ -23,11 +23,15 @@ const wlasne = sep >= 0 ? args.slice(0, sep) : args;
 const claudeArgs = sep >= 0 ? args.slice(sep + 1) : [];
 const check = wlasne.includes('--check');
 const zespol = wlasne.includes('--zespol'); // E009: tor badawczy (Agent Teams), tylko sesja interaktywna
-const id = wlasne.find((a) => !a.startsWith('--'));
+// E012 (ADR 0011): --zadanie <identyfikator> (np. MAG-7): projekt wybiera routing z rejestru, nie czlowiek i nie model
+const iz = wlasne.indexOf('--zadanie');
+const zadanie = iz >= 0 ? wlasne[iz + 1] : null;
+let id = wlasne.find((a, i) => !a.startsWith('--') && (iz < 0 || i !== iz + 1));
 
 const blad = (msg) => { console.error(`launch: ${msg}`); process.exit(2); };
 const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
-if (!id) blad('podaj identyfikator projektu: node scripts/launch.mjs <projekt> [--check] [-- <argumenty claude>]');
+if (iz >= 0 && (!zadanie || zadanie.startsWith('--'))) blad('--zadanie wymaga identyfikatora, np. --zadanie MAG-7');
+if (!id && !zadanie) blad('podaj projekt albo zadanie: node scripts/launch.mjs <projekt> | --zadanie <identyfikator> [--check] [-- <argumenty claude>]');
 
 // --- rejestr: minimalny parser YAML dla struktury projects.<id>.<klucz>: <wartosc> ---
 export function czytajRejestr(plik) {
@@ -44,6 +48,14 @@ export function czytajRejestr(plik) {
 }
 
 const rejestr = czytajRejestr(path.join(root, 'registry', 'projects.yaml'));
+if (zadanie) {
+  const { routuj } = await import('../.claude/hooks/routing.mjs');
+  const r = routuj(zadanie, rejestr, { root });
+  if (!r.ok) blad(`ODMOWA routingu: ${r.powod}${r.kandydaci.length ? ' · kandydaci: ' + r.kandydaci.join(', ') : ''}. Sesja nie startuje.`);
+  if (id && id !== r.projekt) blad(`zadanie ${zadanie} nalezy do projektu ${r.projekt}, a podano ${id}`);
+  id = r.projekt;
+  console.error(`launch: routing: ${zadanie} -> ${id} (${r.regula}: ${r.dopasowanie})`);
+}
 const wpis = rejestr[id];
 if (!wpis) blad(`projekt "${id}" nie istnieje w registry/projects.yaml (dostepne: ${Object.keys(rejestr).join(', ') || 'brak'})`);
 const projektDir = path.resolve(root, wpis.path ?? '');
@@ -117,7 +129,7 @@ const agenci = pluginowa ? {} : czytajAgentow(path.join(wersjaDir, '.claude', 'a
 const plikAgentow = path.join(runtime, 'agents.json');
 writeFileSync(plikAgentow, JSON.stringify(agenci, null, 2));
 
-const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime, ASF_REJESTR: path.join(root, 'registry', 'projects.yaml') };
+const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime, ASF_REJESTR: path.join(root, 'registry', 'projects.yaml'), ...(zadanie ? { ASF_ZADANIE: zadanie } : {}) };
 delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
 // E009 (ADR 0008): --zespol = tor badawczy: Agent Teams (docs: eksperymentalne, CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1), wspolna lista zadan
 // (docs tools-reference: narzedzia TaskCreate/TaskUpdate/TaskList/TaskGet sa domyslnie tylko na starszych modelach; na innych

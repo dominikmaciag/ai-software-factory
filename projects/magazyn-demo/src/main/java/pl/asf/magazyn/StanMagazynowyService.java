@@ -17,6 +17,9 @@ public class StanMagazynowyService {
 	}
 
 	public void wydaj(String sku, int ilosc) {
+		if (ilosc <= 0) {
+			throw new IllegalArgumentException("Ilosc musi byc dodatnia: " + ilosc);
+		}
 		int dostepne = stany.getOrDefault(sku, 0);
 		if (ilosc > dostepne) {
 			throw new IllegalStateException("Brak towaru " + sku + ": dostepne " + dostepne + ", zadano " + ilosc);

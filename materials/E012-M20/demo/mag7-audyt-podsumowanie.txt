@@ -1,0 +1,8 @@
+Dziennik: f6607cf9-1b2f-4872-b2b2-62ac5922df58 · 43 zdarzen · 2026-11-28T11:08:57.139Z -> 2026-11-28T11:11:47.564Z
+narzedzia: 28 ok · 0 bledow · odmowy hookow: 0 · zapisane pliki: 1
+subagenci: start 4 · stop 4 · agenci w dzienniku: glowny, asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:tester, asf-profil-java:reviewer · SessionEnd: 2
+MCP: 3 wywolan (orkiestrator) · bledy narzedzi MCP: 0 · rozlaczenia wlasny-projekt: 0
+  MCP   11:09:11  asf-profil-java:analityk  mcp__orkiestrator__stan_projektu  {"projekt":"magazyn-demo"}
+  MCP   11:09:11  asf-profil-java:analityk  mcp__orkiestrator__dziennik_audytu  {"projekt":"magazyn-demo","sesja":"poprzednia"}
+  MCP   11:11:04  asf-profil-java:reviewer  mcp__orkiestrator__dziennik_audytu  {"projekt":"magazyn-demo","sesja":"ostatnia","limit":50}
+  ZAPIS 11:09:52  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\magazyn-demo\src\main\java\pl\asf\magazyn\StanMagazynowyService.java

@@ -49,4 +49,18 @@ class StanMagazynowyServiceTest {
 	void zwolnienieNiedodatniejIlosciJestOdrzucane() {
 		assertThatThrownBy(() -> magazyn.zwolnij("E5", 0)).isInstanceOf(IllegalArgumentException.class);
 	}
+
+	/** Wymagania (E012, zgloszenie MAG-7): wydanie niedodatniej ilosci jest odrzucane. Testy pisze czlowiek; zespol implementuje. */
+	@Test
+	void wydanieZerowejIlosciJestOdrzucane() {
+		magazyn.przyjmij("F6", 5);
+		assertThatThrownBy(() -> magazyn.wydaj("F6", 0)).isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void wydanieUjemnejIlosciNieZwiekszaStanu() {
+		magazyn.przyjmij("F6", 5);
+		assertThatThrownBy(() -> magazyn.wydaj("F6", -3)).isInstanceOf(IllegalArgumentException.class);
+		assertThat(magazyn.stan("F6")).isEqualTo(5);
+	}
 }

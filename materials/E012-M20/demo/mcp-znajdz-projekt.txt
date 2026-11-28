@@ -1,0 +1,2 @@
+znajdz_projekt -> {"identyfikator":"MAG-7","projekt":"magazyn-demo","regula":"klucz Jira","dopasowanie":"MAG","projekt_tej_sesji":"magazyn-demo","to_projekt_tej_sesji":true}
+znajdz_projekt -> {"identyfikator":"SKLEP-12","projekt":"sklep-demo","regula":"klucz Jira","dopasowanie":"SKLEP","projekt_tej_sesji":"magazyn-demo","to_projekt_tej_sesji":false}

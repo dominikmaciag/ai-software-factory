@@ -1,0 +1,11 @@
+install: projekt magazyn-demo (java-spring) · C:\D\KURS\workspace\projects\magazyn-demo
+install: wersja 0.9.2 -> 0.10.0 · katalog pluginow asf-0-10-0 · zrodlo C:\D\KURS\workspace\runtime\orchestrator\0.10.0
+install: pluginy: asf-core@asf-0-10-0, asf-profil-java@asf-0-10-0 · do usuniecia: asf-core@asf-0-9-2, asf-profil-java@asf-0-9-2
+install: walidacja: katalog + 2 pluginy -> Validation passed (--strict)
+install: katalog asf-0-10-0 juz znany
+install: usun asf-core@asf-0-9-2: ✔ Successfully uninstalled plugin: asf-core (scope: project)
+install: usun asf-profil-java@asf-0-9-2: ✔ Successfully uninstalled plugin: asf-profil-java (scope: project)
+install: Installing plugin "asf-core@asf-0-10-0"...✔ Successfully installed plugin: asf-core@asf-0-10-0 (scope: project)
+install: Installing plugin "asf-profil-java@asf-0-10-0"...✔ Successfully installed plugin: asf-profil-java@asf-0-10-0 (scope: project)
+install: rejestr: magazyn-demo przypiety do 0.10.0 (bylo 0.9.2)
+install: GOTOWE: magazyn-demo na 0.10.0 · enabledPlugins: asf-core@asf-0-10-0, asf-profil-java@asf-0-10-0 · uruchom: node scripts/launch.mjs magazyn-demo
