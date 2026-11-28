@@ -1,0 +1,55 @@
+faza1 init: pluginy=asf-core@asf-0-11-1 0.11.1, asf-profil-java@asf-0-11-1 0.11.1 | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester | skille=asf-profil-java:java-spring, asf-profil-java:review-java, asf-profil-java:testy-java | mcp=orkiestrator:connected
+faza1 delegacja: asf-profil-java:analityk · Analityk: stan fabryki i kryteria ZAM-1
+faza1 mcp: mcp__orkiestrator__stan_projektu {"projekt":"zamowienia-demo"}
+faza1 mcp: mcp__orkiestrator__dziennik_audytu {"projekt":"zamowienia-demo","sesja":"poprzednia"}
+faza1 BLAD narzedzia: "BLAD: brak poprzedniej sesji (jest tylko biezaca)"
+faza1 delegacja: asf-profil-java:developer · Developer: wartoscPoRabacie ZAM-1
+faza1 wynik: success · tury 2 · 51 s · 0.44 USD · stop []
+faza2 init: pluginy=asf-core@asf-0-11-1 0.11.1, asf-profil-java@asf-0-11-1 0.11.1 | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester | skille=asf-profil-java:java-spring, asf-profil-java:review-java, asf-profil-java:testy-java | mcp=orkiestrator:connected
+faza2 skrypt skilla: node /c/D/KURS/workspace/runtime/orchestrator/0.11.1/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs /c/D/KURS/workspace/projects/zamowienia-demo
+faza2 delegacja: asf-profil-java:tester · Tester: kryteria ZAM-1
+faza2 skrypt skilla: node C:/D/KURS/workspace/runtime/orchestrator/0.11.1/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs C:/D/KURS/workspace/projects/zamowienia-demo
+faza2 BLAD narzedzia: "This Bash command contains multiple operations. The following parts require approval: git -C C:/D/KURS/workspace/projects/zamowienia-demo status --short, git -C C:/D/KURS/workspace/projects/zamowienia-demo diff --stat"
+faza2 delegacja: asf-profil-java:reviewer · Reviewer: review ZAM-1
+faza2 mcp: mcp__orkiestrator__dziennik_audytu {"projekt":"zamowienia-demo","sesja":"ostatnia","limit":50}
+faza2 skrypt skilla: node /c/D/KURS/workspace/runtime/orchestrator/0.11.1/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs /c/D/KURS/workspace/projects/zamowienia-demo
+faza2 wynik: success · tury 3 · 153 s · 1.68 USD · stop []
+RAPORT KONCOWY:
+## ZAM-1: raport końcowy
+
+ZAM-1 jest zaimplementowane: `wartoscPoRabacie()` działa, wszystkie testy są zielone (5/5), reviewer wydał werdykt OK. Zmiana nie jest zacommitowana.
+
+**Klasyfikacja:** feature, ryzyko WYSOKIE (rabaty).
+
+**Stan fabryki (przed delegacją):**
+- Wersja przypięta 0.11.1 jest równa bieżącej, tag istnieje.
+- Poprzedniej sesji nie ma (`dziennik_audytu` zwrócił „brak poprzedniej sesji”), więc nie było odmów ani zmian do odziedziczenia.
+- Wyniku testów narzędzia MCP nie zwracają.
+
+**Kryteria z testów (tester: wszystkie PASS):**
+1. 1 x 999.99 daje 999.99, bez rabatu.
+2. 4 x 250.00 daje 950.00, próg włącznie.
+3. `wartosc()` nadal zwraca 1000.00.
+4. Asercje porównują przez `isEqualByComparingTo`, więc skala nie wpływa na wynik.
+5. Ilość 0 nadal kończy się `IllegalArgumentException`.
+6. Metoda jest publiczna, bezargumentowa i zwraca `BigDecimal`.
+
+**Założenia analityka (zaimplementowane, bez testu; tester i reviewer ocenili je tylko czytaniem kodu):**
+- Próg i rabat liczone są od sumy całego zamówienia, nie od pojedynczej pozycji.
+- Wynik po rabacie jest zaokrąglany HALF_UP do 2 miejsc (1000.01 daje 950.01).
+- Próg jest porównywany z wartością niezaokrągloną (999.995 nie dostaje rabatu).
+- Puste zamówienie daje 0.
+
+**Dowód developera:** `./mvnw test` -> Tests run: 5, Failures: 0, Errors: 0, exit 0.
+`WYNIK TESTÓW: {"tests":5,"failures":0,"errors":0,"skipped":0,"status":"PASS"}` (ten sam wynik u testera i reviewera).
+
+**Werdykt reviewera:** OK.
+- Zmieniony jest tylko jeden plik, testy i `pom.xml` są nietknięte (git i dziennik audytu: 0 odmów, zapisy wyłącznie do `ZamowienieService.java`).
+- Reviewer odnotował w dzienniku bieżącej sesji: `wyniki_testow` puste mimo dwóch uruchomień testów oraz `SessionEnd` w środku sesji (zatrzymanie na bramce).
+
+**Zmienione pliki:** `src/main/java/pl/asf/zamowienia/ZamowienieService.java` (stałe `PROG_RABATU`, `STAWKA_RABATU` i metoda `wartoscPoRabacie()`).
+
+**Do Twojej decyzji:**
+- **Skala wyniku poniżej progu:** z rabatem wynik ma zawsze 2 miejsca, bez rabatu metoda zwraca surowe `wartosc()`. Przy cenach z 3 miejscami 999.999 wraca jako 999.999. Zaokrąglenie w tej gałęzi dałoby dla 999.995 wynik 1000.00, czyli więcej niż `wartosc()`, dlatego developer go nie dodał.
+- **Próg przy 999.995:** dziś bez rabatu, choć po zaokrągleniu do groszy to 1000.00. To wymaga potwierdzenia biznesowego.
+- **Brakujące testy:** kwota z rabatem wymagająca zaokrąglenia (np. 1000.10), suma kilku pozycji powyżej progu, puste zamówienie.

@@ -142,6 +142,27 @@ if (existsSync(p('policies', 'project-base.json'))) {
   try { const pol8 = JSON.parse(czytaj('policies/project-base.json')); (pol8.hooks?.UserPromptSubmit ?? []).some((g) => (g.hooks ?? []).some((h) => /straznik-zadania\.mjs/.test(h.command ?? ''))) && existsSync(p('scripts', 'route.mjs')) ? ok('straznik zadania', 'hook UserPromptSubmit w polityce · scripts/route.mjs') : fail('straznik zadania', 'brak hooka straznik-zadania (UserPromptSubmit) w polityce albo brak scripts/route.mjs'); } catch (e) { fail('straznik zadania', e.message.split('\n')[0]); }
 }
 
+// 8c. podlaczenie projektow (E013, ADR 0012): szablon profilu istnieje, projekt ma CLAUDE.md, w projekcie nie ma kopii rol, skilli ani hookow
+// (kopia = ta sama nazwa pliku co w .claude/ orkiestratora; wlasne hooki projektu sa w porzadku)
+{
+  const { czytajRejestr: czytajRej3 } = await import('../.claude/hooks/routing.mjs');
+  const rej3 = czytajRej3(p('registry', 'projects.yaml'));
+  if (!existsSync(p('scripts', 'bootstrap.mjs'))) fail('bootstrap', 'brak scripts/bootstrap.mjs');
+  for (const profil of [...new Set(Object.values(rej3).map((w) => w.profile).filter(Boolean))]) {
+    if (existsSync(p('templates', profil, 'CLAUDE.md'))) ok(`szablon ${profil}`, `templates/${profil}/CLAUDE.md`);
+    else fail(`szablon ${profil}`, `profil uzywany w rejestrze nie ma szablonu templates/${profil}/CLAUDE.md`);
+  }
+  for (const [id, w] of Object.entries(rej3)) {
+    if (!w.path || !existsSync(p(w.path))) continue; // brak katalogu zglasza test 8
+    const braki = [];
+    if (!existsSync(p(w.path, 'CLAUDE.md'))) braki.push('brak CLAUDE.md (bootstrap dodaje go z szablonu)');
+    const kopie = ['agents', 'skills', 'hooks'].flatMap((d) => { if (!existsSync(p('.claude', d)) || !existsSync(p(w.path, '.claude', d))) return []; const nasze = new Set(readdirSync(p('.claude', d))); return readdirSync(p(w.path, '.claude', d)).filter((f) => nasze.has(f)).map((f) => `.claude/${d}/${f}`); });
+    if (kopie.length) braki.push(`kopie plikow orkiestratora w projekcie: ${kopie.join(', ')} (role, skille i hooki maja przychodzic z paczki)`);
+    if (braki.length) warn(`podlaczenie ${id}`, braki.join(' · '));
+    else ok(`podlaczenie ${id}`, 'CLAUDE.md jest · 0 kopii rol, skilli i hookow');
+  }
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 if (existsSync(agentsDir)) {

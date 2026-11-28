@@ -1,0 +1,36 @@
+diff --git a/src/main/java/pl/asf/zamowienia/ZamowienieService.java b/src/main/java/pl/asf/zamowienia/ZamowienieService.java
+index d67395e..c6de404 100644
+--- a/src/main/java/pl/asf/zamowienia/ZamowienieService.java
++++ b/src/main/java/pl/asf/zamowienia/ZamowienieService.java
+@@ -1,6 +1,7 @@
+ package pl.asf.zamowienia;
+ 
+ import java.math.BigDecimal;
++import java.math.RoundingMode;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+@@ -12,6 +13,9 @@ public class ZamowienieService {
+ 	private record Pozycja(String sku, int ilosc, BigDecimal cena) {
+ 	}
+ 
++	private static final BigDecimal PROG_RABATU = new BigDecimal("1000");
++	private static final BigDecimal STAWKA_RABATU = new BigDecimal("0.05");
++
+ 	private final List<Pozycja> pozycje = new ArrayList<>();
+ 
+ 	public void dodajPozycje(String sku, int ilosc, BigDecimal cena) {
+@@ -33,4 +37,13 @@ public class ZamowienieService {
+ 				.map(p -> p.cena().multiply(BigDecimal.valueOf(p.ilosc())))
+ 				.reduce(BigDecimal.ZERO, BigDecimal::add);
+ 	}
++
++	public BigDecimal wartoscPoRabacie() {
++		BigDecimal wartosc = wartosc();
++		if (wartosc.compareTo(PROG_RABATU) < 0) {
++			return wartosc;
++		}
++		BigDecimal rabat = wartosc.multiply(STAWKA_RABATU);
++		return wartosc.subtract(rabat).setScale(2, RoundingMode.HALF_UP);
++	}
+ }

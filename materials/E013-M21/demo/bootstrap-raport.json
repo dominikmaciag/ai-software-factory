@@ -1,0 +1,42 @@
+{
+ "projekt": "zamowienia-demo",
+ "katalog": "../projects/zamowienia-demo",
+ "profil": "java-spring",
+ "jira": "ZAM",
+ "gitlab": "asf/zamowienia-demo",
+ "wersja": "0.11.1",
+ "czas": "2026-11-28T13:56:37.547Z",
+ "wynik": "PASS",
+ "kroki": [
+  {
+   "nr": 1,
+   "krok": "walidacja",
+   "status": "PASS",
+   "opis": "repozytorium Git, nazwa, klucz ZAM i sciezka asf/zamowienia-demo unikalne, profil java-spring ma szablon i paczke · projekt juz zarejestrowany (ponowne uruchomienie)"
+  },
+  {
+   "nr": 2,
+   "krok": "szablon",
+   "status": "PASS",
+   "opis": "CLAUDE.md juz istnieje: nie nadpisuje"
+  },
+  {
+   "nr": 3,
+   "krok": "rejestracja",
+   "status": "PASS",
+   "opis": "wpis juz jest w rejestrze"
+  },
+  {
+   "nr": 4,
+   "krok": "instalacja",
+   "status": "PASS",
+   "opis": "enabledPlugins: asf-core@asf-0-11-1, asf-profil-java@asf-0-11-1"
+  },
+  {
+   "nr": 5,
+   "krok": "proba startowa",
+   "status": "PASS",
+   "opis": "ok rejestr bez duplikatow · ok routing ZAM-1 -> zamowienia-demo · ok launch --check przechodzi · ok testy projektu: 3 testow, 0 bledow, PASS (4 s) · ok w projekcie 0 kopii rol, skilli i hookow"
+  }
+ ]
+}

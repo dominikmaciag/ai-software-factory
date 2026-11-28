@@ -1,0 +1,10 @@
+$ node scripts/bootstrap.mjs ../projects/zamowienia-demo --profil java-spring --jira ZAM --gitlab asf/zamowienia-demo --check
+bootstrap: projekt zamowienia-demo · C:\D\KURS\workspace\projects\zamowienia-demo
+bootstrap: profil java-spring · jira ZAM · gitlab asf/zamowienia-demo · wersja orkiestratora 0.11.0
+bootstrap: PASS 1. walidacja: repozytorium Git, nazwa, klucz ZAM i sciezka asf/zamowienia-demo unikalne, profil java-spring ma szablon i paczke
+bootstrap: [check] 2. szablon: dodalbym CLAUDE.md z templates/java-spring/
+bootstrap: [check] 3. rejestracja: dopisalbym zamowienia-demo do registry/projects.yaml
+bootstrap: [check] 4. instalacja: asf-core i asf-profil-java w wersji 0.11.0 (zakres project)
+bootstrap: [check] 5. proba startowa: rejestr, routing, launch --check, testy projektu, brak kopii rol
+bootstrap: [check] bez zmian
+exit 0

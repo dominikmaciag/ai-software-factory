@@ -8,7 +8,7 @@ Niezależny produkt (osobne repozytorium, SemVer w `VERSION`), który prowadzi z
 - Status PASS bez dowodu (wynik polecenia, exit code, SHA) nie istnieje.
 - Brak dostępu lub brak dowodu oznacza blokadę, nie domniemany sukces.
 
-## Struktura (stan po E012)
+## Struktura (stan po E013)
 
 - `.claude/` — natywne elementy Claude Code: `settings.json`, `rules/`, `hooks/`, `agents/` (E005: `developer`, `reviewer`; E006: `analityk`, `tester`; launcher przekazuje je do sesji projektu przez `--agents`), `skills/` (E007: `java-spring`, `testy-java` ze skryptem `scripts/testy.mjs`, `review-java` z `checklista.md`, `angular`; launcher ładuje je w sesji projektu przez `--add-dir`; karty ról mają pole `skills:` = preload).
 - `scripts/doctor.mjs` — walidacja konfiguracji repozytorium (`node scripts/doctor.mjs`), exit 1 przy blokerach.
@@ -27,6 +27,7 @@ Niezależny produkt (osobne repozytorium, SemVer w `VERSION`), który prowadzi z
 - `plugins/` + `.claude-plugin/marketplace.json` — pluginy Claude Code składane ze źródeł przez `scripts/pack.mjs` (E011, ADR 0010): `asf-core` (hooki, kontrakty, procedury), `asf-profil-java` (role i skille Java), `asf-profil-angular`. NIE edytuj `plugins/` ręcznie: zmieniasz źródła w `.claude/`, `kontrakty/`, `policies/` i uruchamiasz `node scripts/pack.mjs` (doctor sprawdza `pack --check`). Katalog pluginów ma wersję w nazwie (`asf-0-9-0`).
 - `scripts/install.mjs <projekt> [--wersja]` — instaluje wersję w projekcie: katalog z przypiętej kopii wydania, `claude plugin install … --scope project`, przypięcie w rejestrze, notatka migracji. Od 0.9.0 launcher nie przekazuje `--agents` ani `--add-dir`; zostawia sobie politykę uprawnień (`--settings`) i serwer MCP (`--mcp-config` + `--strict-mcp-config`, bo tryb ścisły wyłącza serwery z pluginów).
 - Routing (E012, ADR 0011): `registry/projects.yaml` ma pola `jira` (klucz) i `gitlab` (ścieżka); `.claude/hooks/routing.mjs` to wspólny moduł (rejestr, routing, kontrola duplikatów) dla `scripts/route.mjs <identyfikator>`, `launch.mjs --zadanie <identyfikator>`, narzędzia MCP `znajdz_projekt` i hooka `straznik-zadania` (`UserPromptSubmit`: blokuje prompt z numerem zgłoszenia innego projektu). Routing zwraca jeden projekt albo odmawia; identyfikatory to na razie napisy, bez połączenia z Jira i GitLabem.
+- Bootstrap (E013, ADR 0012): `scripts/bootstrap.mjs <katalog> --profil … --jira … --gitlab …` podłącza nowe repozytorium jednym poleceniem w pięciu krokach (walidacja bez zmian na dysku, szablon, rejestracja, instalacja, próba startowa; raport `../runtime/<projekt>/bootstrap.json`). `templates/<profil>/CLAUDE.md` — szablony pliku opisu projektu per profil. Bootstrap nie kopiuje ról, skilli ani hooków; doctor ostrzega, gdy leżą w projekcie.
 - `docs/decisions/` — rejestr decyzji architektonicznych (ADR).
 
 Katalogi spoza `.claude/` są naszą konwencją, nie mechanizmem Claude Code. Nowy katalog powstaje dopiero wtedy, gdy odcinek go używa.

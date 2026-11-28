@@ -1,0 +1,17 @@
+$ node scripts/bootstrap.mjs ../projects/zamowienia-demo --profil java-spring --jira MAG --gitlab asf/zamowienia-demo
+bootstrap: projekt zamowienia-demo · C:\D\KURS\workspace\projects\zamowienia-demo
+bootstrap: profil java-spring · jira MAG · gitlab asf/zamowienia-demo · wersja orkiestratora 0.11.0
+bootstrap: ODMOWA: jira "MAG" maja 2 projekty: magazyn-demo, zamowienia-demo (routing bylby niejednoznaczny)
+bootstrap: 1 powod odmowy. Niczego nie zmieniono.
+exit 2
+$ git status --short   (orkiestrator)
+zmian: 0
+$ git -C ../projects/zamowienia-demo status --short
+zmian: 0
+$ node scripts/bootstrap.mjs ../projects/sklep-demo/src --profil java-spring --jira KAT --gitlab asf/katalog
+bootstrap: projekt src · C:\D\KURS\workspace\projects\sklep-demo\src
+bootstrap: profil java-spring · jira KAT · gitlab asf/katalog · wersja orkiestratora 0.11.0
+bootstrap: ODMOWA: katalog lezy wewnatrz innego repozytorium Git (C:/D/KURS/workspace/projects/sklep-demo): projekt musi miec wlasne repozytorium
+bootstrap: ODMOWA: katalog projektu src lezy w katalogu projektu sklep-demo
+bootstrap: 2 powody odmowy. Niczego nie zmieniono.
+exit 2

@@ -1,0 +1,11 @@
+$ node scripts/bootstrap.mjs ../projects/zamowienia-demo --profil java-spring --jira ZAM --gitlab asf/zamowienia-demo   (drugie uruchomienie, wersja 0.11.1)
+bootstrap: projekt zamowienia-demo · C:\D\KURS\workspace\projects\zamowienia-demo
+bootstrap: profil java-spring · jira ZAM · gitlab asf/zamowienia-demo · wersja orkiestratora 0.11.1
+bootstrap: PASS 1. walidacja: repozytorium Git, nazwa, klucz ZAM i sciezka asf/zamowienia-demo unikalne, profil java-spring ma szablon i paczke · projekt juz zarejestrowany (ponowne uruchomienie)
+bootstrap: PASS 2. szablon: CLAUDE.md juz istnieje: nie nadpisuje
+bootstrap: PASS 3. rejestracja: wpis juz jest w rejestrze
+bootstrap: PASS 4. instalacja: enabledPlugins: asf-core@asf-0-11-1, asf-profil-java@asf-0-11-1
+bootstrap: PASS 5. proba startowa: ok rejestr bez duplikatow · ok routing ZAM-1 -> zamowienia-demo · ok launch --check przechodzi · ok testy projektu: 3 testow, 0 bledow, PASS (4 s) · ok w projekcie 0 kopii rol, skilli i hookow
+bootstrap: raport: ../runtime/zamowienia-demo/bootstrap.json
+bootstrap: GOTOWE: zamowienia-demo podlaczony · pierwsze zadanie: node scripts/launch.mjs --zadanie ZAM-1
+exit 0

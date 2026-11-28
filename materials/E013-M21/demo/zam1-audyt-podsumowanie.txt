@@ -1,0 +1,10 @@
+Dziennik: f9ff61d9-b6a9-48d5-b30c-876afe359536 · 48 zdarzen · 2026-11-28T13:57:15.799Z -> 2026-11-28T14:00:43.554Z
+narzedzia: 30 ok · 1 bledow · odmowy hookow: 0 · zapisane pliki: 3
+subagenci: start 4 · stop 4 · agenci w dzienniku: glowny, asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:tester, asf-profil-java:reviewer · SessionEnd: 2
+MCP: 3 wywolan (orkiestrator) · bledy narzedzi MCP: 1 · rozlaczenia wlasny-projekt: 0
+  MCP   13:57:28  asf-profil-java:analityk  mcp__orkiestrator__stan_projektu  {"projekt":"zamowienia-demo"}
+  MCP   13:57:29  asf-profil-java:analityk  mcp__orkiestrator__dziennik_audytu  {"projekt":"zamowienia-demo","sesja":"poprzednia"}  BLAD: BLAD: brak poprzedniej sesji (jest tylko biezaca)
+  MCP   13:59:50  asf-profil-java:reviewer  mcp__orkiestrator__dziennik_audytu  {"projekt":"zamowienia-demo","sesja":"ostatnia","limit":50}
+  ZAPIS 13:58:22  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\zamowienia-demo\src\main\java\pl\asf\zamowienia\ZamowienieService.java
+  ZAPIS 13:58:23  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\zamowienia-demo\src\main\java\pl\asf\zamowienia\ZamowienieService.java
+  ZAPIS 13:58:24  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\zamowienia-demo\src\main\java\pl\asf\zamowienia\ZamowienieService.java

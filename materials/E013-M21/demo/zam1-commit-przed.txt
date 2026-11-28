@@ -1,0 +1,1 @@
+d2bf40b Wymagania ZAM-1 (E013): rabat 5% od 1000 (testy od czlowieka, teraz czerwone)

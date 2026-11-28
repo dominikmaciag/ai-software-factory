@@ -16,6 +16,14 @@
 
 
 
+
+
+## [0.11.1] - 2026-11-28
+- bootstrap: proba testow wola Maven Wrapper pelna sciezka (Windows)
+
+## [0.11.0] - 2026-11-28
+- bootstrap projektu: jedno polecenie, szablon, rejestracja, proba startowa (E013, ADR 0012)
+
 ## [0.10.0] - 2026-11-28
 - E012: rejestr z identyfikatorami Jira i GitLab, routing z odmowa (route.mjs, launch --zadanie), hook straznik-zadania (UserPromptSubmit), narzedzie MCP znajdz_projekt, ADR 0011
 

@@ -13,3 +13,9 @@ projects:
     gitlab: asf/magazyn-demo
     profile: java-spring
     orchestrator_version: '0.10.0'
+  zamowienia-demo:
+    path: ../projects/zamowienia-demo
+    jira: ZAM
+    gitlab: asf/zamowienia-demo
+    profile: java-spring
+    orchestrator_version: '0.11.1'
