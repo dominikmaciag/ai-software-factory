@@ -1,0 +1,16 @@
+Dziennik: 2be442ec-c0ee-41b9-8844-dfa3dedf4b53 · 51 zdarzen · 2026-12-03T08:33:00.116Z -> 2026-12-03T08:35:54.745Z
+narzedzia: 33 ok · 0 bledow · odmowy hookow: 0 · zapisane pliki: 1
+subagenci: start 4 · stop 4 · agenci w dzienniku: glowny, asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:tester, asf-profil-java:reviewer · SessionEnd: 2
+MCP: 5 wywolan (orkiestrator) · bledy narzedzi MCP: 0 · rozlaczenia wlasny-projekt: 0
+instrukcje: 1 zaladowan · z projektu: 1 · uzytkownika: 0 · OBCE: 0 (szczegoly: node scripts/kontekst.mjs platnosci-demo 2be442ec-c0ee-41b9-8844-dfa3dedf4b53)
+  MCP   08:33:06  glowny  mcp__orkiestrator__stan_projektu  {"projekt":"platnosci-demo"}
+  MCP   08:33:06  glowny  mcp__orkiestrator__dziennik_audytu  {"projekt":"platnosci-demo","sesja":"poprzednia"}
+  MCP   08:33:17  asf-profil-java:analityk  mcp__orkiestrator__stan_projektu  {"projekt":"platnosci-demo"}
+  MCP   08:33:17  asf-profil-java:analityk  mcp__orkiestrator__dziennik_audytu  {"projekt":"platnosci-demo","sesja":"poprzednia"}
+  MCP   08:35:15  asf-profil-java:reviewer  mcp__orkiestrator__dziennik_audytu  {"projekt":"platnosci-demo","sesja":"ostatnia","limit":100}
+  ZAPIS 08:34:03  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\platnosci-demo\src\main\java\pl\asf\platnosci\PlatnoscService.java
+kontekst: DZIENNIK 2be442ec-c0ee-41b9-8844-dfa3dedf4b53 · platnosci-demo · zaladowane instrukcje: 1
+  08:33:57  projekt    start sesji  glowny                       CLAUDE.md
+NA ZADANIE (dokumenty z mapy, przeczytane w tej sesji):
+  (CLAUDE.md nie ma sekcji Dokumentacja)
+kontekst: izolacja ok (wszystkie instrukcje z projektu albo z zakresu uzytkownika)

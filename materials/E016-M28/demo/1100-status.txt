@@ -1,0 +1,9 @@
+$ asf status platnosci-demo
+asf status · orkiestrator 0.15.0 · doctor: PASS 61 · WARN 0 · FAIL 0
+
+platnosci-demo: ../projects/platnosci-demo · profil java-spring · wersja 0.14.0 · jira PLAT · gitlab asf/platnosci-demo
+  warstwy: fabryka 7+4 · profil 5 · projekt 0+0
+  kontekst: CLAUDE.md 24 linii · izolacja ok
+  ostatnia sesja: d16a2268-cd7f-4b27-ba21-c7b2e2beba2a · 54 zdarzen · odmowy 0 · zapisy 2 · role: asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:tester, asf-profil-java:reviewer
+  bootstrap: PASS (2026-12-03 08:27)
+exit 0

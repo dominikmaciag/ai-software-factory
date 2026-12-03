@@ -1,0 +1,42 @@
+{
+ "projekt": "platnosci-demo",
+ "katalog": "../projects/platnosci-demo",
+ "profil": "java-spring",
+ "jira": "PLAT",
+ "gitlab": "asf/platnosci-demo",
+ "wersja": "0.14.0",
+ "czas": "2026-12-03T08:27:28.436Z",
+ "wynik": "PASS",
+ "kroki": [
+  {
+   "nr": 1,
+   "krok": "walidacja",
+   "status": "PASS",
+   "opis": "repozytorium Git, nazwa, klucz PLAT i sciezka asf/platnosci-demo unikalne, profil java-spring ma szablon i paczke"
+  },
+  {
+   "nr": 2,
+   "krok": "szablon",
+   "status": "PASS",
+   "opis": "dodano CLAUDE.md z templates/java-spring/ (24 linii)"
+  },
+  {
+   "nr": 3,
+   "krok": "rejestracja",
+   "status": "PASS",
+   "opis": "dopisano platnosci-demo do registry/projects.yaml (4 projekty)"
+  },
+  {
+   "nr": 4,
+   "krok": "instalacja",
+   "status": "PASS",
+   "opis": "enabledPlugins: asf-core@asf-0-14-0, asf-profil-java@asf-0-14-0"
+  },
+  {
+   "nr": 5,
+   "krok": "proba startowa",
+   "status": "PASS",
+   "opis": "ok rejestr bez duplikatow · ok routing PLAT-1 -> platnosci-demo · ok launch --check przechodzi · ok testy projektu: 2 testow, 0 bledow, PASS (4 s) · ok nad projektem nie ma plikow instrukcji · ok w projekcie 0 kopii rol, skilli i hookow"
+  }
+ ]
+}

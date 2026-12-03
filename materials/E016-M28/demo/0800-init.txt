@@ -1,0 +1,11 @@
+$ asf init ../projects/platnosci-demo --profil java-spring --jira PLAT --gitlab asf/platnosci-demo
+bootstrap: projekt platnosci-demo · C:\D\KURS\workspace\projects\platnosci-demo
+bootstrap: profil java-spring · jira PLAT · gitlab asf/platnosci-demo · wersja orkiestratora 0.14.0
+bootstrap: PASS 1. walidacja: repozytorium Git, nazwa, klucz PLAT i sciezka asf/platnosci-demo unikalne, profil java-spring ma szablon i paczke
+bootstrap: PASS 2. szablon: dodano CLAUDE.md z templates/java-spring/ (24 linii)
+bootstrap: PASS 3. rejestracja: dopisano platnosci-demo do registry/projects.yaml (4 projekty)
+bootstrap: PASS 4. instalacja: enabledPlugins: asf-core@asf-0-14-0, asf-profil-java@asf-0-14-0
+bootstrap: PASS 5. proba startowa: ok rejestr bez duplikatow · ok routing PLAT-1 -> platnosci-demo · ok launch --check przechodzi · ok testy projektu: 2 testow, 0 bledow, PASS (4 s) · ok nad projektem nie ma plikow instrukcji · ok w projekcie 0 kopii rol, skilli i hookow
+bootstrap: raport: ../runtime/platnosci-demo/bootstrap.json
+bootstrap: GOTOWE: platnosci-demo podlaczony · pierwsze zadanie: node scripts/launch.mjs --zadanie PLAT-1
+exit 0

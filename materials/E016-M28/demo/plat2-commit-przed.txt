@@ -1,0 +1,1 @@
+e9d3805 Wymagania PLAT-2 (E016): platnosc musi wskazywac zamowienie (test od czlowieka, teraz czerwony)

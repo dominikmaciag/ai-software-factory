@@ -1,0 +1,17 @@
+Dziennik: d16a2268-cd7f-4b27-ba21-c7b2e2beba2a · 54 zdarzen · 2026-12-03T08:28:17.983Z -> 2026-12-03T08:31:21.285Z
+narzedzia: 33 ok · 2 bledow · odmowy hookow: 0 · zapisane pliki: 2
+subagenci: start 4 · stop 4 · agenci w dzienniku: glowny, asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:tester, asf-profil-java:reviewer · SessionEnd: 2
+MCP: 5 wywolan (orkiestrator) · bledy narzedzi MCP: 2 · rozlaczenia wlasny-projekt: 0
+instrukcje: 1 zaladowan · z projektu: 1 · uzytkownika: 0 · OBCE: 0 (szczegoly: node scripts/kontekst.mjs platnosci-demo d16a2268-cd7f-4b27-ba21-c7b2e2beba2a)
+  MCP   08:28:24  glowny  mcp__orkiestrator__stan_projektu  {"projekt":"platnosci-demo"}
+  MCP   08:28:24  glowny  mcp__orkiestrator__dziennik_audytu  {"projekt":"platnosci-demo","sesja":"poprzednia"}  BLAD: BLAD: brak poprzedniej sesji (jest tylko biezaca)
+  MCP   08:28:38  asf-profil-java:analityk  mcp__orkiestrator__stan_projektu  {"projekt":"platnosci-demo"}
+  MCP   08:28:38  asf-profil-java:analityk  mcp__orkiestrator__dziennik_audytu  {"projekt":"platnosci-demo","sesja":"poprzednia"}  BLAD: BLAD: brak poprzedniej sesji (jest tylko biezaca)
+  MCP   08:30:40  asf-profil-java:reviewer  mcp__orkiestrator__dziennik_audytu  {"projekt":"platnosci-demo","sesja":"ostatnia","limit":50}
+  ZAPIS 08:29:23  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\platnosci-demo\src\main\java\pl\asf\platnosci\PlatnoscService.java
+  ZAPIS 08:29:24  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\platnosci-demo\src\main\java\pl\asf\platnosci\PlatnoscService.java
+kontekst: DZIENNIK d16a2268-cd7f-4b27-ba21-c7b2e2beba2a · platnosci-demo · zaladowane instrukcje: 1
+  08:29:16  projekt    start sesji  glowny                       CLAUDE.md
+NA ZADANIE (dokumenty z mapy, przeczytane w tej sesji):
+  (CLAUDE.md nie ma sekcji Dokumentacja)
+kontekst: izolacja ok (wszystkie instrukcje z projektu albo z zakresu uzytkownika)

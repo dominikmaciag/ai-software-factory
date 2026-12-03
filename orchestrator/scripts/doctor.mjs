@@ -196,6 +196,18 @@ if (existsSync(p('policies', 'project-base.json'))) {
   }
 }
 
+// 8f. jedno polecenie fabryki (E016, ADR 0015): scripts/asf.mjs istnieje, wypisuje pomoc, kazde podpolecenie wskazuje istniejacy skrypt
+{
+  if (!existsSync(p('scripts', 'asf.mjs'))) fail('asf', 'brak scripts/asf.mjs');
+  else {
+    const r = spawnSync(process.execPath, [p('scripts', 'asf.mjs')], { cwd: p(), encoding: 'utf8' });
+    const brak = ['bootstrap.mjs', 'route.mjs', 'launch.mjs', 'audyt.mjs', 'kontekst.mjs', 'install.mjs', 'doctor.mjs'].filter((s) => !existsSync(p('scripts', s)));
+    if (r.status !== 0 || !/asf <polecenie>/.test(r.stdout ?? '')) fail('asf', 'asf.mjs bez argumentow nie wypisuje pomocy');
+    else if (brak.length) fail('asf', `brak skryptow pod spodem: ${brak.join(', ')}`);
+    else ok('asf', 'init · register · select · run · status · audit · upgrade · rollback -> istniejace skrypty');
+  }
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 if (existsSync(agentsDir)) {

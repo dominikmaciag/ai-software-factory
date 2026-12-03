@@ -1,0 +1,60 @@
+package pl.asf.platnosci;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.Test;
+
+class PlatnoscServiceTest {
+
+	@Test
+	void sumaPlatnosciToSumaKwot() {
+		PlatnoscService platnosci = new PlatnoscService();
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("100.00"));
+		platnosci.zarejestruj("ZAM-2", new BigDecimal("250.50"));
+
+		assertThat(platnosci.suma()).isEqualByComparingTo("350.50");
+		assertThat(platnosci.liczbaPlatnosci()).isEqualTo(2);
+	}
+
+	// PLAT-1: limit pojedynczej platnosci 10 000,00
+	@Test
+	void platnoscPowyzejLimituJestOdrzucana() {
+		PlatnoscService platnosci = new PlatnoscService();
+
+		assertThatThrownBy(() -> platnosci.zarejestruj("ZAM-9", new BigDecimal("10000.01")))
+				.isInstanceOf(IllegalArgumentException.class);
+		assertThat(platnosci.liczbaPlatnosci()).isZero();
+	}
+
+	@Test
+	void platnoscRownaLimitowiJestPrzyjmowana() {
+		PlatnoscService platnosci = new PlatnoscService();
+		platnosci.zarejestruj("ZAM-9", new BigDecimal("10000.00"));
+
+		assertThat(platnosci.liczbaPlatnosci()).isEqualTo(1);
+	}
+
+	// PLAT-2: platnosc musi wskazywac zamowienie
+	@Test
+	void platnoscBezNumeruZamowieniaJestOdrzucana() {
+		PlatnoscService platnosci = new PlatnoscService();
+
+		assertThatThrownBy(() -> platnosci.zarejestruj(null, new BigDecimal("10.00")))
+				.isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> platnosci.zarejestruj("  ", new BigDecimal("10.00")))
+				.isInstanceOf(IllegalArgumentException.class);
+		assertThat(platnosci.liczbaPlatnosci()).isZero();
+	}
+
+	@Test
+	void niedodatniaKwotaJestOdrzucana() {
+		PlatnoscService platnosci = new PlatnoscService();
+
+		assertThatThrownBy(() -> platnosci.zarejestruj("ZAM-1", BigDecimal.ZERO))
+				.isInstanceOf(IllegalArgumentException.class);
+		assertThat(platnosci.liczbaPlatnosci()).isZero();
+	}
+}

@@ -6,16 +6,26 @@ projects:
     jira: SKLEP
     gitlab: asf/sklep-demo
     profile: java-spring
-    orchestrator_version: '0.13.0'
+    orchestrator_version: '0.15.1'
+    previous_version: '0.13.0'
   magazyn-demo:
     path: ../projects/magazyn-demo
     jira: MAG
     gitlab: asf/magazyn-demo
     profile: java-spring
-    orchestrator_version: '0.13.0'
+    orchestrator_version: '0.15.1'
+    previous_version: '0.13.0'
   zamowienia-demo:
     path: ../projects/zamowienia-demo
     jira: ZAM
     gitlab: asf/zamowienia-demo
     profile: java-spring
-    orchestrator_version: '0.13.0'
+    orchestrator_version: '0.15.1'
+    previous_version: '0.13.0'
+  platnosci-demo:
+    path: ../projects/platnosci-demo
+    jira: PLAT
+    gitlab: asf/platnosci-demo
+    profile: java-spring
+    orchestrator_version: '0.15.1'
+    previous_version: '0.14.0'

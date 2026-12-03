@@ -1,0 +1,14 @@
+diff --git a/src/main/java/pl/asf/platnosci/PlatnoscService.java b/src/main/java/pl/asf/platnosci/PlatnoscService.java
+index d3f69d5..d8f2a70 100644
+--- a/src/main/java/pl/asf/platnosci/PlatnoscService.java
++++ b/src/main/java/pl/asf/platnosci/PlatnoscService.java
+@@ -17,6 +17,9 @@ public class PlatnoscService {
+ 	private final List<Platnosc> platnosci = new ArrayList<>();
+ 
+ 	public void zarejestruj(String numerZamowienia, BigDecimal kwota) {
++		if (numerZamowienia == null || numerZamowienia.isBlank()) {
++			throw new IllegalArgumentException("Numer zamowienia jest wymagany");
++		}
+ 		if (kwota == null || kwota.signum() <= 0) {
+ 			throw new IllegalArgumentException("Kwota musi byc dodatnia: " + kwota);
+ 		}

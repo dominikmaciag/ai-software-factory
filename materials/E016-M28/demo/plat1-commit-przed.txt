@@ -1,0 +1,1 @@
+33c5c42 Wymagania PLAT-1 (E016): limit pojedynczej platnosci 10 000 (testy od czlowieka, teraz czerwone)

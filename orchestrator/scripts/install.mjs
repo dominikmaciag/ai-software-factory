@@ -84,8 +84,11 @@ if (brak.length) blad(`po instalacji brakuje wpisow enabledPlugins: ${brak.join(
 // 5. rejestr: przypnij projekt do zainstalowanej wersji
 if (poprzednia !== wersja) {
   const linie = readFileSync(plikRejestru, 'utf8').split('\n'); let wProjekcie = false;
-  for (let i = 0; i < linie.length; i++) { if (/^  [\w-]+:\s*$/.test(linie[i])) wProjekcie = linie[i].trim() === `${id}:`; else if (wProjekcie && /^\s+orchestrator_version:/.test(linie[i])) linie[i] = linie[i].replace(/orchestrator_version:.*/, `orchestrator_version: '${wersja}'`); }
-  writeFileSync(plikRejestru, linie.join('\n')); info(`rejestr: ${id} przypiety do ${wersja} (bylo ${poprzednia})`);
+  let maPrev = false;
+  for (let i = 0; i < linie.length; i++) { if (/^  [\w-]+:\s*$/.test(linie[i])) wProjekcie = linie[i].trim() === `${id}:`; else if (wProjekcie && /^\s+previous_version:/.test(linie[i])) { linie[i] = linie[i].replace(/previous_version:.*/, `previous_version: '${poprzednia}'`); maPrev = true; } }
+  wProjekcie = false;
+  for (let i = 0; i < linie.length; i++) { if (/^  [\w-]+:\s*$/.test(linie[i])) wProjekcie = linie[i].trim() === `${id}:`; else if (wProjekcie && /^\s+orchestrator_version:/.test(linie[i])) { linie[i] = linie[i].replace(/orchestrator_version:.*/, `orchestrator_version: '${wersja}'`); if (!maPrev && /^\d+\.\d+\.\d+$/.test(poprzednia)) { linie.splice(i + 1, 0, `    previous_version: '${poprzednia}'`); maPrev = true; } wProjekcie = false; } } // E016 (ADR 0015): previous_version dla rollback
+  writeFileSync(plikRejestru, linie.join('\n')); info(`rejestr: ${id} przypiety do ${wersja} (bylo ${poprzednia}; previous_version zapamietane dla asf rollback)`);
 }
 // 6. migracja: przy przejsciu z wersji bez pluginow nazwy rol i skilli dostaja przedrostek pluginu
 const [maj, min] = poprzednia.split('.').map(Number);

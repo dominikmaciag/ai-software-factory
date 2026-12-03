@@ -1,0 +1,1 @@
+dc2e912 Szkielet projektu platnosci-demo (Spring Boot, serwis platnosc

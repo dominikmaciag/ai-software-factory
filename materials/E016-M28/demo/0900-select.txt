@@ -1,0 +1,3 @@
+$ asf select PLAT-1
+route: PLAT-1 -> platnosci-demo (klucz Jira: PLAT) · ../projects/platnosci-demo · profil java-spring · wersja 0.14.0
+exit 0

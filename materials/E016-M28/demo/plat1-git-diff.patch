@@ -1,0 +1,23 @@
+diff --git a/src/main/java/pl/asf/platnosci/PlatnoscService.java b/src/main/java/pl/asf/platnosci/PlatnoscService.java
+index 69ea947..d3f69d5 100644
+--- a/src/main/java/pl/asf/platnosci/PlatnoscService.java
++++ b/src/main/java/pl/asf/platnosci/PlatnoscService.java
+@@ -12,12 +12,18 @@ public class PlatnoscService {
+ 	private record Platnosc(String numerZamowienia, BigDecimal kwota) {
+ 	}
+ 
++	private static final BigDecimal LIMIT_POJEDYNCZEJ_PLATNOSCI = new BigDecimal("10000.00");
++
+ 	private final List<Platnosc> platnosci = new ArrayList<>();
+ 
+ 	public void zarejestruj(String numerZamowienia, BigDecimal kwota) {
+ 		if (kwota == null || kwota.signum() <= 0) {
+ 			throw new IllegalArgumentException("Kwota musi byc dodatnia: " + kwota);
+ 		}
++		if (kwota.compareTo(LIMIT_POJEDYNCZEJ_PLATNOSCI) > 0) {
++			throw new IllegalArgumentException(
++					"Kwota przekracza limit pojedynczej platnosci " + LIMIT_POJEDYNCZEJ_PLATNOSCI + ": " + kwota);
++		}
+ 		platnosci.add(new Platnosc(numerZamowienia, kwota));
+ 	}
+ 

@@ -1,0 +1,119 @@
+// asf.mjs - jedno polecenie fabryki (E016, ADR 0015): warstwa nad istniejacymi skryptami, nie zamiast nich.
+// Uzycie: node scripts/asf.mjs <polecenie> [argumenty]
+//   init <katalog> --profil P --jira K --gitlab G [--nazwa N]   podlaczenie nowego repozytorium (bootstrap: 5 krokow z proba startowa)
+//   register <katalog> --profil P --jira K --gitlab G            rejestracja i instalacja bez testow projektu (bootstrap --bez-testow)
+//   select <identyfikator>                                       ktory projekt (routing)
+//   run <identyfikator|projekt> [--zezwol R]... [-- <claude>]    sesja w projekcie (launcher; numer zgloszenia -> --zadanie)
+//   status [projekt]                                             stan fabryki albo projektu; bez projektu: bramka poziomu 1
+//   audit <projekt> [sesja|ostatnia]                             dziennik sesji + zaladowane instrukcje
+//   upgrade <projekt> [--wersja X.Y.Z]                           przejscie na wydanie (domyslnie biezace); poprzednia wersja zapamietana
+//   rollback <projekt>                                           powrot do poprzedniej wersji z rejestru
+// Kod wyjscia: kod skryptu pod spodem; status: 0 gdy bramka PASS, 1 gdy FAIL; 2 blad argumentow.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { czytajRejestr, RE_JIRA, routuj } from '../.claude/hooks/routing.mjs';
+import { czytajWarstwy } from '../.claude/hooks/warstwy.mjs';
+import { instrukcjeNadProjektem } from '../.claude/hooks/izolacja.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const [cmd, ...rest] = process.argv.slice(2);
+const skrypt = (nazwa, args, opt = {}) => spawnSync(process.execPath, [path.join(root, 'scripts', nazwa), ...args], { cwd: root, stdio: opt.cichy ? 'pipe' : 'inherit', encoding: 'utf8', ...opt });
+const wyjdz = (r) => process.exit(r.status ?? 1);
+const blad = (m) => { console.error(`asf: ${m}`); process.exit(2); };
+const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z scripts/)
+  init <katalog> --profil P --jira K --gitlab G   podlacz nowe repozytorium (bootstrap, 5 krokow)
+  register <katalog> --profil P --jira K --gitlab G   rejestracja i instalacja bez testow projektu
+  select <identyfikator>                          ktory projekt (routing)
+  run <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher)
+  status [projekt]                                stan fabryki (z bramka poziomu 1) albo projektu
+  audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
+  upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
+  rollback <projekt>                              powrot do poprzedniej wersji`;
+const rejestr = () => czytajRejestr(path.join(root, 'registry', 'projects.yaml'));
+const wersjaBiezaca = () => readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
+
+switch (cmd) {
+  case 'init': wyjdz(skrypt('bootstrap.mjs', rest));
+  case 'register': wyjdz(skrypt('bootstrap.mjs', [...rest, '--bez-testow']));
+  case 'select': wyjdz(skrypt('route.mjs', rest));
+  case 'run': {
+    const [cel, ...dalej] = rest;
+    if (!cel) blad('run <identyfikator|projekt> [--zezwol R]... [-- <argumenty claude>]');
+    const rej = rejestr();
+    wyjdz(skrypt('launch.mjs', rej[cel] ? [cel, ...dalej] : ['--zadanie', cel, ...dalej]));
+  }
+  case 'audit': {
+    const [projekt, sesja] = rest;
+    if (!projekt) blad('audit <projekt> [sesja|ostatnia]');
+    const r1 = skrypt('audyt.mjs', sesja && sesja !== 'ostatnia' ? [projekt, sesja] : [projekt]);
+    const r2 = skrypt('kontekst.mjs', [projekt, sesja ?? 'ostatnia']);
+    process.exit(r1.status || r2.status || 0);
+  }
+  case 'upgrade': {
+    const [projekt] = rest; if (!projekt) blad('upgrade <projekt> [--wersja X.Y.Z]');
+    const w = rejestr()[projekt]; if (!w) blad(`projekt "${projekt}" nie istnieje w rejestrze`);
+    const iw = rest.indexOf('--wersja'); const cel = iw >= 0 ? rest[iw + 1] : wersjaBiezaca();
+    if (w.orchestrator_version === cel) { console.log(`asf: ${projekt} juz jest na ${cel}: nic do zrobienia`); process.exit(0); }
+    console.log(`asf: upgrade ${projekt}: ${w.orchestrator_version} -> ${cel} (poprzednia wersja zostanie zapamietana w rejestrze)`);
+    wyjdz(skrypt('install.mjs', [projekt, '--wersja', cel]));
+  }
+  case 'rollback': {
+    const [projekt] = rest; if (!projekt) blad('rollback <projekt>');
+    const w = rejestr()[projekt]; if (!w) blad(`projekt "${projekt}" nie istnieje w rejestrze`);
+    if (!w.previous_version) { console.error(`asf: ODMOWA: ${projekt} nie ma zapamietanej poprzedniej wersji (rejestr: previous_version); nie ma do czego wracac`); process.exit(2); }
+    console.log(`asf: rollback ${projekt}: ${w.orchestrator_version} -> ${w.previous_version}`);
+    wyjdz(skrypt('install.mjs', [projekt, '--wersja', w.previous_version]));
+  }
+  case 'status': status(rest[0]); break;
+  default: console.log(POMOC); process.exit(cmd ? 2 : 0);
+}
+
+// ---------- status ----------
+function status(projekt) {
+  const rej = rejestr(); const wer = wersjaBiezaca();
+  const doc = skrypt('doctor.mjs', [], { cichy: true }); const docLinie = (doc.stdout ?? '').split(/\r?\n/).filter(Boolean);
+  console.log(`asf status · orkiestrator ${wer} · doctor: ${docLinie.at(-1) ?? '?'}`);
+  for (const l of docLinie.filter((x) => /^(FAIL|WARN)/.test(x))) console.log(`  ${l}`);
+  let zle = 0;
+  const pokaz = (id, w) => {
+    const dir = path.resolve(root, w.path);
+    console.log(`\n${id}: ${w.path} · profil ${w.profile} · wersja ${w.orchestrator_version}${w.previous_version ? ` (poprzednia ${w.previous_version})` : ''} · jira ${w.jira ?? '-'} · gitlab ${w.gitlab ?? '-'}`);
+    const wersjaDir = w.orchestrator_version && w.orchestrator_version !== 'latest' ? path.resolve(root, '..', 'runtime', 'orchestrator', w.orchestrator_version) : root;
+    const ww = czytajWarstwy({ wersjaDir: existsSync(wersjaDir) ? wersjaDir : root, profil: w.profile, projektDir: dir });
+    console.log(`  warstwy: fabryka ${ww.warstwy.fabryka.allow.length}+${ww.warstwy.fabryka.deny.length} · profil ${ww.warstwy.profil.allow.length} · projekt ${ww.warstwy.projekt.allow.length}+${ww.warstwy.projekt.deny.length}${ww.ostrzezenia.length ? ` · OSTRZEZENIA: ${ww.ostrzezenia.length}` : ''}`);
+    const nad = instrukcjeNadProjektem(dir);
+    console.log(`  kontekst: CLAUDE.md ${existsSync(path.join(dir, 'CLAUDE.md')) ? readFileSync(path.join(dir, 'CLAUDE.md'), 'utf8').split('\n').length + ' linii' : 'BRAK'} · izolacja ${nad.length ? 'NARUSZONA: ' + nad.join(', ') : 'ok'}`);
+    const adir = path.resolve(root, '..', 'runtime', id, 'audyt');
+    const ost = existsSync(adir) ? readdirSync(adir).filter((f) => /^[0-9a-f-]{36}\.jsonl$/.test(f)).map((f) => ({ f, m: statSync(path.join(adir, f)).mtimeMs })).sort((a, b) => b.m - a.m)[0] : null;
+    if (ost) { const w2 = readFileSync(path.join(adir, ost.f), 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l)); const role = [...new Set(w2.filter((x) => x.zdarzenie === 'SubagentStop').map((x) => x.agent_type))]; console.log(`  ostatnia sesja: ${ost.f.replace('.jsonl', '')} · ${w2.length} zdarzen · odmowy ${w2.filter((x) => x.decyzja === 'deny').length} · zapisy ${w2.filter((x) => x.zmiana).length} · role: ${role.join(', ') || 'brak'}`); }
+    else console.log('  ostatnia sesja: brak dziennika');
+    const bp = path.resolve(root, '..', 'runtime', id, 'bootstrap.json');
+    if (existsSync(bp)) { const b = JSON.parse(readFileSync(bp, 'utf8')); console.log(`  bootstrap: ${b.wynik} (${b.czas.slice(0, 16).replace('T', ' ')})`); }
+    if (ww.ostrzezenia.length || nad.length) zle++;
+  };
+  if (projekt) { if (!rej[projekt]) blad(`projekt "${projekt}" nie istnieje w rejestrze`); pokaz(projekt, rej[projekt]); process.exit(zle ? 1 : 0); }
+  for (const [id, w] of Object.entries(rej)) pokaz(id, w);
+  // bramka poziomu 1 (plan kursu): kazdy warunek z dowodem
+  console.log('\nBRAMKA POZIOMU 1 (plan kursu):');
+  const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
+  const wpisy = Object.entries(rej);
+  const repo = wpisy.map(([id, w]) => { const d = path.resolve(root, w.path); const top = git(d, 'rev-parse', '--show-toplevel'); return { id, ok: top.status === 0 && path.resolve(top.stdout.trim()).toLowerCase() === d.toLowerCase() }; });
+  const warunek = (ok, nazwa, dowod) => { console.log(`  ${ok ? 'PASS' : 'FAIL'} ${nazwa} · ${dowod}`); if (!ok) zle++; };
+  warunek(wpisy.length >= 2 && repo.every((r) => r.ok), 'dwa niezalezne repozytoria projektow', `${wpisy.length} projektow, osobne repozytoria: ${repo.filter((r) => r.ok).map((r) => r.id).join(', ')}`);
+  const lc = wpisy.map(([id]) => ({ id, ok: skrypt('launch.mjs', [id, '--check'], { cichy: true }).status === 0 }));
+  warunek(lc.every((x) => x.ok), 'launcher wybiera projekt i konfiguracje', `launch --check: ${lc.map((x) => `${x.id} ${x.ok ? 'ok' : 'BLAD'}`).join(', ')} · routing po numerze: ${wpisy.filter(([, w]) => w.jira).length} projektow z kluczem`);
+  const role = ['analityk', 'developer', 'tester', 'reviewer']; const agDir = path.join(root, 'plugins', 'asf-profil-java', 'agents');
+  const maRole = existsSync(agDir) && role.every((r) => existsSync(path.join(agDir, `${r}.md`)));
+  let sesja = null;
+  for (const [id] of wpisy) { const adir = path.resolve(root, '..', 'runtime', id, 'audyt'); if (!existsSync(adir)) continue; for (const f of readdirSync(adir).filter((f) => /^[0-9a-f-]{36}\.jsonl$/.test(f))) { const w2 = readFileSync(path.join(adir, f), 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return {}; } }); const stop = new Set(w2.filter((x) => x.zdarzenie === 'SubagentStop').map((x) => String(x.agent_type).replace(/^.*:/, ''))); if (role.every((r) => stop.has(r))) sesja = { id, f: f.replace('.jsonl', ''), m: statSync(path.join(adir, f)).mtimeMs, sesja }; } }
+  warunek(maRole && Boolean(sesja), 'analityk, developer, reviewer i tester wykonuja lokalne zadanie', `${maRole ? '4 role w paczce asf-profil-java' : 'BRAK rol w paczce'} · ${sesja ? `sesja z czterema rolami: ${sesja.id} ${sesja.f}` : 'brak sesji z czterema rolami w dziennikach'}`);
+  const wf = czytajWarstwy({ wersjaDir: root, profil: 'java-spring', projektDir: null });
+  warunek(wf.warstwy.fabryka.deny.length > 0 && wf.warstwy.fabryka.allow.length > 0, 'podstawowe uprawnienia', `fabryka: ${wf.warstwy.fabryka.deny.length} deny (${wf.warstwy.fabryka.deny.join(', ')}), ${wf.warstwy.fabryka.allow.length} allow · odmowa z gory wygrywa (E015)`);
+  const kontrakt = path.join(root, 'kontrakty', 'reviewer.json'); const proc = path.join(root, 'policies', 'delegowanie.md');
+  const selfReview = existsSync(kontrakt) && existsSync(proc) && /reviewer/.test(readFileSync(proc, 'utf8'));
+  warunek(selfReview, 'self-review od pierwszej demonstracji', `kontrakt reviewera: ${existsSync(kontrakt) ? 'kontrakty/reviewer.json' : 'BRAK'} · procedura delegowania konczy sie reviewerem · hook kontrakt-wyjscia egzekwuje raport`);
+  console.log(zle ? `asf status: BRAMKA NIE PRZESZLA (${zle} warunkow/ostrzezen)` : 'asf status: BRAMKA POZIOMU 1 PASS');
+  process.exit(zle ? 1 : 0);
+}

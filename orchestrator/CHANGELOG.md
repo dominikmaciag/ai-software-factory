@@ -20,6 +20,18 @@
 
 
 
+
+
+
+## [0.15.1] - 2026-12-03
+- profil java-spring: mvnw przywrocone po demonstracji rollback (E016)
+
+## [0.15.0] - 2026-12-03
+- zaostrzenie profilu java-spring (testy tylko przez skrypt skilla); demonstracja asf upgrade/rollback (E016)
+
+## [0.14.0] - 2026-12-03
+- jedno polecenie fabryki asf i bramka poziomu 1 (E016, ADR 0015)
+
 ## [0.13.0] - 2026-12-03
 - dziedziczenie ustawien: fabryka -> profil -> projekt -> zadanie, nizej tylko dopisujesz (E015, ADR 0014)
 

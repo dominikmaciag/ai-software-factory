@@ -1,0 +1,59 @@
+faza1 init: pluginy=asf-core 0.14.0, asf-profil-java 0.14.0, cc-plugin-agents-md undefined, cc-plugin-telemetry undefined, cc-plugin-privacy undefined, cc-plugin-plugin-authoring undefined | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester, claude, Explore, general-purpose, Plan, statusline-setup, web-fetch
+faza1 delegacja: asf-profil-java:analityk · Kryteria akceptacji PLAT-2
+faza1 delegacja: asf-profil-java:developer · Implementacja PLAT-2
+faza1 wynik: success · tury 6 · 55 s · 0.46 USD
+faza2 init: pluginy=asf-core 0.14.0, asf-profil-java 0.14.0, cc-plugin-agents-md undefined, cc-plugin-telemetry undefined, cc-plugin-privacy undefined, cc-plugin-plugin-authoring undefined | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester, claude, Explore, general-purpose, Plan, statusline-setup, web-fetch
+faza2 delegacja: asf-profil-java:tester · Test kryteriów PLAT-2
+faza2 delegacja: asf-profil-java:reviewer · Review zmiany PLAT-2
+faza2 wynik: success · tury 3 · 118 s · 1.40 USD
+RAPORT KONCOWY:
+## PLAT-2: zrobione, testy 5/5 zielone
+
+**Klasyfikacja:** feature, ryzyko WYSOKIE (płatności).
+
+**Stan fabryki przed delegacją:** wersja 0.14.0 przypięta i bieżąca, tag istnieje; poprzednia sesja bez odmów, zapisów i uruchomień testów.
+
+**Zmiana:** `src/main/java/pl/asf/platnosci/PlatnoscService.java`, trzy linie na początku `zarejestruj`:
+
+```java
+if (numerZamowienia == null || numerZamowienia.isBlank()) {
+    throw new IllegalArgumentException("Numer zamowienia jest wymagany");
+}
+```
+
+Testy i `pom.xml` nietknięte. Nic nie zostało zacommitowane.
+
+**Dowód developera:** `./mvnw test` -> Tests run: 5, Failures: 0, Errors: 0, exit 0.
+WYNIK TESTÓW: `{"tests":5,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.platnosci.PlatnoscServiceTest:5/0/0"]}`
+
+**Kryteria analityka i ocena testera (werdykt OK, 16/16):**
+
+| Nr | Kryterium | Ocena |
+|---|---|---|
+| 1 | numer `null` -> `IllegalArgumentException`, liczba płatności 0 | PASS (test) |
+| 2 | numer `""` -> odrzucony | PASS (tylko z kodu) |
+| 3 | numer `"  "` -> odrzucony | PASS (test) |
+| 4 | numer `"\t\n"` -> odrzucony | PASS (tylko z kodu) |
+| 5 | `"ZAM-1"`, 10.00 -> przyjęte, liczba +1, suma +10.00 | PASS (z kodu, pośrednio test sumy) |
+| 6–8 | brak numeru i jednocześnie zła kwota lub limit -> komunikat o numerze | PASS (tylko z kodu) |
+| 9 | 10000.01 -> odrzucone limitem | PASS (test) |
+| 10 | 10000.00 -> przyjęte | PASS (test) |
+| 11 | kwota zero -> odrzucona | PASS (test) |
+| 12 | kwota `null` -> `IllegalArgumentException`, nie `NullPointerException` | PASS (tylko z kodu) |
+| 13 | `" ZAM-1 "` -> przyjęte bez przycinania | PASS (tylko z kodu) |
+| 14 | po odrzuceniu `suma()` bez zmian | PASS (tylko z kodu) |
+| 15 | `sumaPlatnosciToSumaKwot` zielony | PASS (test) |
+| 16 | 5 testów zielonych | PASS |
+
+**Założenia analityka (testy ich nie rozstrzygają):**
+- Numer jest sprawdzany przed kwotą i limitem.
+- „Pusty” to `null`, `""` albo same białe znaki.
+- Numer nie jest przycinany ani sprawdzany formatowo.
+- Nie sprawdzamy, czy zamówienie istnieje, ani duplikatów numerów.
+- Treść komunikatu `Numer zamowienia jest wymagany` jest propozycją w stylu istniejących; test jej nie sprawdza, więc czeka na Twoje zatwierdzenie.
+
+**Werdykt reviewera:** OK, bez uwag blokujących. Dziennik audytu bieżącej sesji: zapisany jeden plik (`PlatnoscService.java`), zero odmów hooków. Dwie uwagi informacyjne:
+- Numer złożony z samych twardych spacji (U+00A0) zostałby przyjęty, bo `isBlank()` ich nie uznaje za białe znaki.
+- Przypadki oceniane tylko z kodu nie mają własnych testów; dopisanie ich należy do Ciebie.
+
+**Bramka człowieka:** edycja developera została zapisana o 08:34:03, a Twoją wiadomość ze zgodą zobaczyłem dopiero po raporcie testera. Jeśli zgoda miała poprzedzić zapis, warto sprawdzić działanie bramki.

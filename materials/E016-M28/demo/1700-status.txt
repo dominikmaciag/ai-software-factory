@@ -1,0 +1,33 @@
+$ asf status
+asf status · orkiestrator 0.15.0 · doctor: PASS 61 · WARN 0 · FAIL 0
+
+sklep-demo: ../projects/sklep-demo · profil java-spring · wersja 0.13.0 · jira SKLEP · gitlab asf/sklep-demo
+  warstwy: fabryka 7+4 · profil 5 · projekt 7+0
+  kontekst: CLAUDE.md 10 linii · izolacja ok
+  ostatnia sesja: 16c658a8-f16c-4d6c-95a0-4eaec4353ab5 · 2 zdarzen · odmowy 0 · zapisy 0 · role: brak
+
+magazyn-demo: ../projects/magazyn-demo · profil java-spring · wersja 0.13.0 · jira MAG · gitlab asf/magazyn-demo
+  warstwy: fabryka 7+4 · profil 5 · projekt 5+0
+  kontekst: CLAUDE.md 10 linii · izolacja ok
+  ostatnia sesja: 057ab5b9-93e5-4d33-a3f9-8f7442a130ae · 3 zdarzen · odmowy 0 · zapisy 0 · role: brak
+
+zamowienia-demo: ../projects/zamowienia-demo · profil java-spring · wersja 0.13.0 · jira ZAM · gitlab asf/zamowienia-demo
+  warstwy: fabryka 7+4 · profil 5 · projekt 0+0
+  kontekst: CLAUDE.md 26 linii · izolacja ok
+  ostatnia sesja: 23223ece-ccaf-4640-91c1-fd7313ee63ed · 4 zdarzen · odmowy 0 · zapisy 0 · role: brak
+  bootstrap: PASS (2026-11-28 13:56)
+
+platnosci-demo: ../projects/platnosci-demo · profil java-spring · wersja 0.14.0 (poprzednia 0.15.0) · jira PLAT · gitlab asf/platnosci-demo
+  warstwy: fabryka 7+4 · profil 5 · projekt 0+0
+  kontekst: CLAUDE.md 24 linii · izolacja ok
+  ostatnia sesja: 2be442ec-c0ee-41b9-8844-dfa3dedf4b53 · 51 zdarzen · odmowy 0 · zapisy 1 · role: asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:tester, asf-profil-java:reviewer
+  bootstrap: PASS (2026-12-03 08:27)
+
+BRAMKA POZIOMU 1 (plan kursu):
+  PASS dwa niezalezne repozytoria projektow · 4 projektow, osobne repozytoria: sklep-demo, magazyn-demo, zamowienia-demo, platnosci-demo
+  PASS launcher wybiera projekt i konfiguracje · launch --check: sklep-demo ok, magazyn-demo ok, zamowienia-demo ok, platnosci-demo ok · routing po numerze: 4 projektow z kluczem
+  PASS analityk, developer, reviewer i tester wykonuja lokalne zadanie · 4 role w paczce asf-profil-java · sesja z czterema rolami: platnosci-demo d16a2268-cd7f-4b27-ba21-c7b2e2beba2a
+  PASS podstawowe uprawnienia · fabryka: 4 deny (Read(./.env), Read(./.env.*), Bash(git push*), Edit(./src/test/**)), 7 allow · odmowa z gory wygrywa (E015)
+  PASS self-review od pierwszej demonstracji · kontrakt reviewera: kontrakty/reviewer.json · procedura delegowania konczy sie reviewerem · hook kontrakt-wyjscia egzekwuje raport
+asf status: BRAMKA POZIOMU 1 PASS
+exit 0

@@ -1,0 +1,7 @@
+  platnosci-demo:
+    path: ../projects/platnosci-demo
+    jira: PLAT
+    gitlab: asf/platnosci-demo
+    profile: java-spring
+    orchestrator_version: '0.15.0'
+    previous_version: '0.14.0'

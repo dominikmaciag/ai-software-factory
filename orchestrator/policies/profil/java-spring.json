@@ -1,5 +1,5 @@
 {
-  "_opis": "Warstwa PROFILU java-spring (E015, ADR 0014): zezwolenia dla narzedzi tej technologii. Launcher doklada je do warstwy fabryki (project-base.json). Profil moze tylko dopisywac allow; nie ma tu deny ani hookow (zakazy i straznicy sa wspolne dla fabryki).",
+  "_opis": "Warstwa PROFILU java-spring (E015, ADR 0014): zezwolenia dla narzedzi tej technologii. Launcher doklada je do warstwy fabryki (project-base.json). Profil moze tylko dopisywac allow; nie ma tu deny ani hookow (zakazy i straznicy sa wspolne dla fabryki). 0.15.1 (E016): zezwolenie na mvnw przywrocone po demonstracji rollback (0.15.0 bylo celowo zaostrzone).",
   "permissions": {
     "allow": [
       "Bash(./mvnw*)",

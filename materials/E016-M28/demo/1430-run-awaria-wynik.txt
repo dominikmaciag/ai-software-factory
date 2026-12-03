@@ -1,0 +1,4 @@
+ERR "cd \"C:/D/KURS/workspace/projects/platnosci-demo\" && ./mvn => This Bash command contains multiple operations. The following part requires approval: ./mvnw -q test
+ERR "./mvnw -q test" => This command requires approval
+WYNIK: Nie udało mi się uruchomić testów: `./mvnw -q test` wymaga zatwierdzenia i oba próby zostały zablokowane przez uprawnienia, więc nie mam komunikatu wyniku. Komunikat narzędzia brzmiał: „This command requires approval”.  Jeśli zatwierdzisz uruchomienie `./mvnw 
+koszt 0.004258570000000001

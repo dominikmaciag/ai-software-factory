@@ -1,0 +1,15 @@
+$ asf upgrade platnosci-demo
+asf: upgrade platnosci-demo: 0.14.0 -> 0.15.0 (poprzednia wersja zostanie zapamietana w rejestrze)
+install: wyciagnieto v0.15.0 do C:\D\KURS\workspace\runtime\orchestrator\0.15.0
+install: projekt platnosci-demo (java-spring) · C:\D\KURS\workspace\projects\platnosci-demo
+install: wersja 0.14.0 -> 0.15.0 · katalog pluginow asf-0-15-0 · zrodlo C:\D\KURS\workspace\runtime\orchestrator\0.15.0
+install: pluginy: asf-core@asf-0-15-0, asf-profil-java@asf-0-15-0 · do usuniecia: asf-core@asf-0-14-0, asf-profil-java@asf-0-14-0
+install: walidacja: katalog + 2 pluginy -> Validation passed (--strict)
+install: katalog: Adding marketplace…✔ Successfully added marketplace: asf-0-15-0 (declared in user settings)
+install: usun asf-core@asf-0-14-0: ✔ Successfully uninstalled plugin: asf-core (scope: project)
+install: usun asf-profil-java@asf-0-14-0: ✔ Successfully uninstalled plugin: asf-profil-java (scope: project)
+install: Installing plugin "asf-core@asf-0-15-0"...✔ Successfully installed plugin: asf-core@asf-0-15-0 (scope: project)
+install: Installing plugin "asf-profil-java@asf-0-15-0"...✔ Successfully installed plugin: asf-profil-java@asf-0-15-0 (scope: project)
+install: rejestr: platnosci-demo przypiety do 0.15.0 (bylo 0.14.0; previous_version zapamietane dla asf rollback)
+install: GOTOWE: platnosci-demo na 0.15.0 · enabledPlugins: asf-core@asf-0-15-0, asf-profil-java@asf-0-15-0 · uruchom: node scripts/launch.mjs platnosci-demo
+exit 0
