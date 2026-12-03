@@ -1,0 +1,54 @@
+faza1 init: pluginy=asf-core@asf-0-12-0 0.12.0, asf-profil-java@asf-0-12-0 0.12.0 | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester | skille=asf-profil-java:java-spring, asf-profil-java:review-java, asf-profil-java:testy-java | mcp=orkiestrator:connected
+faza1 delegacja: asf-profil-java:analityk · Analityk: kryteria ZAM-2
+faza1 mcp: mcp__orkiestrator__stan_projektu {"projekt":"zamowienia-demo"}
+faza1 mcp: mcp__orkiestrator__dziennik_audytu {"projekt":"zamowienia-demo","sesja":"poprzednia"}
+faza1 delegacja: asf-profil-java:developer · Developer: implementacja ZAM-2
+faza1 wynik: success · tury 3 · 77 s · 0.49 USD · stop []
+faza2 init: pluginy=asf-core@asf-0-12-0 0.12.0, asf-profil-java@asf-0-12-0 0.12.0 | role=asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester | skille=asf-profil-java:java-spring, asf-profil-java:review-java, asf-profil-java:testy-java | mcp=orkiestrator:connected
+faza2 BLAD narzedzia: "Exit code 1\n[INFO] Scanning for projects...\r\n[INFO] Loaded 24680 auto-discovered prefixes for remote repository central (prefixes-central.txt)\r\n[INFO] \r\n[INFO] -----------------------< pl.asf:zamowienia-demo >---
+faza2 skrypt skilla: node "C:/D/KURS/workspace/runtime/orchestrator/0.12.0/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs" "C:/D/KURS/workspace/projects/zamowienia-demo
+faza2 delegacja: asf-profil-java:tester · Tester: weryfikacja ZAM-2
+faza2 skrypt skilla: node C:/D/KURS/workspace/runtime/orchestrator/0.12.0/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs C:/D/KURS/workspace/projects/zamowienia-demo
+faza2 delegacja: asf-profil-java:reviewer · Reviewer: review ZAM-2
+faza2 mcp: mcp__orkiestrator__dziennik_audytu {"projekt":"zamowienia-demo","sesja":"ostatnia","limit":50}
+faza2 skrypt skilla: node "C:/D/KURS/workspace/runtime/orchestrator/0.12.0/plugins/asf-profil-java/skills/testy-java/scripts/testy.mjs" "C:/D/KURS/workspace/projects/zamowienia-demo
+faza2 wynik: success · tury 3 · 133 s · 1.71 USD · stop []
+RAPORT KONCOWY:
+## ZAM-2: zrobione, testy 8/8, werdykt reviewera OK
+
+**Klasyfikacja:** feature (doprecyzowanie reguły biznesowej), ryzyko WYSOKIE (rabaty).
+
+**Stan fabryki przed delegacją:** wersja przypięta 0.12.0 (zgodna z orkiestratorem, wyciągnięta), profil java-spring. Poprzednia sesja: 0 odmów, 0 zapisów, 0 uruchomień testów, więc nic nie blokowało delegacji.
+
+**Zmiana:** jedna linia w `src/main/java/pl/asf/zamowienia/ZamowienieService.java`. W `wartoscPoRabacie()` wartość zamówienia jest zaokrąglana do groszy (`setScale(2, RoundingMode.HALF_UP)`) przed porównaniem z progiem. Testy i `pom.xml` są nietknięte, zmiana nie jest zacommitowana.
+
+**Kryteria (analityk):**
+1. Rabat 5% przysługuje, gdy wartość zaokrąglona do groszy (HALF_UP) jest >= 1000,00; próg jest włączny.
+2. Wartości graniczne: 999,994 -> 999,99; 999,995 -> 950,00; 1000,00 -> 950,00; 1000,10 -> 950,10; 100,004 -> 100,00.
+3. Wynik ma zawsze skalę 2, także bez rabatu i dla pustego zamówienia (0,00).
+4. `wartosc()` nadal zwraca dokładną sumę bez zaokrąglenia; walidacja wejścia bez zmian.
+5. Kwota rabatu nie jest zaokrąglana osobno, tylko wynik końcowy.
+6. Obowiązują reguły z `.claude/rules/kwoty.md` (BigDecimal, stałe z napisu, `compareTo`).
+
+**Założenia analityka:**
+- Kwota rabatu nie jest zaokrąglana przed odjęciem. Wynika to z testu 1000,10 -> 950,10, bo `docs/rabaty.md` jest tu niejednoznaczne.
+- Nie ma zaokrąglania per pozycja.
+- Cena 0 jest dozwolona.
+- Walidacja SKU jest poza zakresem.
+
+**Dowód developera:** `./mvnw test` -> Tests run: 8, Failures: 0, Errors: 0, exit 0.
+`WYNIK TESTÓW: {"tests":8,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.zamowienia.ZamowienieServiceTest:8/0/0"]}`
+
+**Tester:** WERDYKT OK, wszystkie kryteria PASS. Część z nich nie ma własnego testu i jest oceniona tylko z lektury kodu:
+- 999,994 -> 999,99,
+- puste zamówienie -> 0,00,
+- `wartosc()` dla 999,995,
+- brak osobnego zaokrąglania rabatu,
+- walidacja ceny i ilości ujemnej.
+
+**Reviewer:** WERDYKT OK, bez uwag blokujących. Dziennik audytu bieżącej sesji pokazuje 1 zapisany plik (`ZamowienieService.java`, developer) i 0 odmów.
+
+**Do wyjaśnienia po Twojej stronie:**
+- **Dwa czerwone testy, nie trzy.** Przed zmianą `wynikZRabatemJestZaokraglanyDoGroszy` był już zielony (potwierdzone uruchomieniem), więc nie odróżnia starego kodu od nowego.
+- **Zaokrąglanie kwoty rabatu.** Jeśli biznes chce jednak zaokrąglać sam rabat (1000,10 -> 950,09), test i `docs/rabaty.md` wymagają korekty.
+- **Brakujące testy.** Przyp

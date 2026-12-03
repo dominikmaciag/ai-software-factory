@@ -6,7 +6,7 @@ Repozytoria aplikacji, na których pracuje orkiestrator w kursie **AI Software F
 |---|---|---|---|
 | `sklep-demo` | Java 21, Spring Boot 4.2, Maven Wrapper | E001 | koszyk z celowym błędem w `sumaKoszyka` (1 test nie przechodzi), hook strażnika testów w `.claude/` |
 | `magazyn-demo` | Java 21, Spring Boot 4.2, Maven Wrapper | E003 | stany magazynowe, 3 testy przechodzące; drugi projekt w rejestrze orkiestratora |
-| `zamowienia-demo` | Java 21, Spring Boot 4.2, Maven Wrapper | E013 | serwis zamówień podłączony do fabryki jednym poleceniem (bootstrap); w tagu `E013` po pierwszym zadaniu `ZAM-1` (5 testów) |
+| `zamowienia-demo` | Java 21, Spring Boot 4.2, Maven Wrapper | E013 | serwis zamówień podłączony do fabryki jednym poleceniem (bootstrap); tag `E013`: po zadaniu `ZAM-1` (5 testów); tag `E014`: opis z mapą dokumentacji, reguła `kwoty.md`, `docs/rabaty.md`, po zadaniu `ZAM-2` (8 testów) |
 
 ## Jak zacząć
 

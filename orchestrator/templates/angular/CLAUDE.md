@@ -14,6 +14,10 @@ Projekt Angular podłączony do AI Software Factory (profil `angular`). Osobne r
 - Zależności (`package.json`) zmienia tylko człowiek.
 - Odpowiadaj po polsku, zwięźle.
 
+## Dokumentacja
+
+Dokumenty czytaj tylko wtedy, gdy zadanie ich dotyczy. Dopisuj je tutaj po jednym w linii: ścieżka pliku w odwróconych apostrofach, dwukropek i zdanie, kiedy go czytać.
+
 ## Skąd są role i skille
 
 Zespół agentów przychodzi z pluginów orkiestratora (`asf-core`, `asf-profil-angular`) wpisanych w `.claude/settings.json`. W tym repozytorium nie ma kopii ról, skilli ani hooków: nie dodawaj ich tutaj.

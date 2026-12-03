@@ -1,0 +1,8 @@
+$ node scripts/kontekst.mjs zamowienia-demo 23223ece-ccaf-4640-91c1-fd7313ee63ed
+kontekst: DZIENNIK 23223ece-ccaf-4640-91c1-fd7313ee63ed · zamowienia-demo · zaladowane instrukcje: 2
+  18:30:52  projekt    start sesji  glowny                       CLAUDE.md
+  18:30:54  projekt    przy pliku   glowny                       .claude/rules/kwoty.md  <- src/main/java/pl/asf/zamowienia/ZamowienieService.java
+NA ZADANIE (dokumenty z mapy, przeczytane w tej sesji):
+  pominiety    docs/rabaty.md
+kontekst: izolacja ok (wszystkie instrukcje z projektu albo z zakresu uzytkownika)
+exit 0

@@ -163,6 +163,20 @@ if (existsSync(p('policies', 'project-base.json'))) {
   }
 }
 
+// 8d. izolacja kontekstu (E014, ADR 0013): nad projektem nie ma plikow instrukcji (docs: CLAUDE.md laduje sie takze z katalogow nadrzednych);
+// hook zaladowane-instrukcje jest w polityce
+{
+  const { czytajRejestr: czytajRej4 } = await import('../.claude/hooks/routing.mjs');
+  const { instrukcjeNadProjektem } = await import('../.claude/hooks/izolacja.mjs');
+  for (const [id, w] of Object.entries(czytajRej4(p('registry', 'projects.yaml')))) {
+    if (!w.path || !existsSync(p(w.path))) continue;
+    const nad = instrukcjeNadProjektem(p(w.path));
+    if (nad.length) fail(`izolacja ${id}`, `plik instrukcji nad projektem trafi do kazdej sesji: ${nad.join(', ')}`);
+    else ok(`izolacja ${id}`, 'nad projektem nie ma plikow instrukcji');
+  }
+  try { const pol9 = JSON.parse(czytaj('policies/project-base.json')); (pol9.hooks?.InstructionsLoaded ?? []).some((g) => (g.hooks ?? []).some((h) => /zaladowane-instrukcje\.mjs/.test(h.command ?? ''))) ? ok('dziennik instrukcji', 'hook zaladowane-instrukcje na InstructionsLoaded') : fail('dziennik instrukcji', 'polityka nie ma hooka zaladowane-instrukcje na InstructionsLoaded'); } catch (e) { fail('dziennik instrukcji', e.message); }
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 if (existsSync(agentsDir)) {

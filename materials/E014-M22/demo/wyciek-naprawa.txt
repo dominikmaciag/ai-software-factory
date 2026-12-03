@@ -1,0 +1,8 @@
+# po usunieciu pliku ../projects/CLAUDE.md
+$ node scripts/kontekst.mjs zamowienia-demo
+kontekst: izolacja ok (nad projektem nie ma plikow instrukcji)
+$ node scripts/doctor.mjs | grep izolacja
+PASS izolacja sklep-demo  nad projektem nie ma plikow instrukcji
+PASS izolacja magazyn-demo  nad projektem nie ma plikow instrukcji
+PASS izolacja zamowienia-demo  nad projektem nie ma plikow instrukcji
+PASS 52 · WARN 0 · FAIL 0

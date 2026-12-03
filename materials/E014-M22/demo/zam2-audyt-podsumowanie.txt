@@ -1,0 +1,9 @@
+Dziennik: f6055cbe-cd49-4168-ae02-83d6eae23c8e · 57 zdarzen · 2026-11-29T18:22:21.575Z -> 2026-11-29T18:25:56.400Z
+narzedzia: 39 ok · 1 bledow · odmowy hookow: 0 · zapisane pliki: 1
+subagenci: start 4 · stop 4 · agenci w dzienniku: glowny, asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:tester, asf-profil-java:reviewer · SessionEnd: 2
+MCP: 3 wywolan (orkiestrator) · bledy narzedzi MCP: 0 · rozlaczenia wlasny-projekt: 0
+instrukcje: 2 zaladowan · z projektu: 2 · uzytkownika: 0 · OBCE: 0 (szczegoly: node scripts/kontekst.mjs zamowienia-demo f6055cbe-cd49-4168-ae02-83d6eae23c8e)
+  MCP   18:22:38  asf-profil-java:analityk  mcp__orkiestrator__stan_projektu  {"projekt":"zamowienia-demo"}
+  MCP   18:22:38  asf-profil-java:analityk  mcp__orkiestrator__dziennik_audytu  {"projekt":"zamowienia-demo","sesja":"poprzednia"}
+  MCP   18:25:18  asf-profil-java:reviewer  mcp__orkiestrator__dziennik_audytu  {"projekt":"zamowienia-demo","sesja":"ostatnia","limit":50}
+  ZAPIS 18:24:03  asf-profil-java:developer  Edit  C:\D\KURS\workspace\projects\zamowienia-demo\src\main\java\pl\asf\zamowienia\ZamowienieService.java

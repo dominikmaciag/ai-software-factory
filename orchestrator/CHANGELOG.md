@@ -18,6 +18,10 @@
 
 
 
+
+## [0.12.0] - 2026-11-29
+- kontekst projektu: trzy poziomy ladowania, dziennik instrukcji, kontrola izolacji (E014, ADR 0013)
+
 ## [0.11.1] - 2026-11-28
 - bootstrap: proba testow wola Maven Wrapper pelna sciezka (Windows)
 

@@ -39,7 +39,7 @@ public class ZamowienieService {
 	}
 
 	public BigDecimal wartoscPoRabacie() {
-		BigDecimal wartosc = wartosc();
+		BigDecimal wartosc = wartosc().setScale(2, RoundingMode.HALF_UP);
 		if (wartosc.compareTo(PROG_RABATU) < 0) {
 			return wartosc;
 		}

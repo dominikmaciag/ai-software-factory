@@ -1,0 +1,1 @@
+89d42c4 Kontekst projektu (E014): paczki 0.12.0, docs/rabaty.md (decyzje po ZAM-1), regula kwoty.md, mapa dokumentacji; wymagania ZAM-2 (3 testy, teraz czerwone)

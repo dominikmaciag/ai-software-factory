@@ -1,0 +1,10 @@
+$ node scripts/kontekst.mjs zamowienia-demo
+kontekst: PLAN dla zamowienia-demo · C:/D/KURS/workspace/projects/zamowienia-demo
+ZAWSZE (start sesji):
+  projekt   CLAUDE.md · 26 linii
+PRZY PLIKU (gdy agent dotknie pasujacego pliku):
+  regula    .claude/rules/kwoty.md · paths: src/main/java/**/*.java
+NA ZADANIE (dokumenty wskazane w CLAUDE.md, sekcja Dokumentacja):
+  dokument  docs/rabaty.md · gdy zadanie dotyczy rabatów, progu rabatu albo zaokrąglania kwot zamówienia.
+kontekst: izolacja ok (nad projektem nie ma plikow instrukcji)
+exit 0

@@ -45,6 +45,31 @@ class ZamowienieServiceTest {
 		assertThat(zamowienie.wartosc()).isEqualByComparingTo("1000.00");
 	}
 
+	// ZAM-2: decyzje z docs/rabaty.md (prog od wartosci zaokraglonej do groszy, wynik zawsze w groszach)
+	@Test
+	void progRabatuLiczonyOdWartosciZaokraglonejDoGroszy() {
+		ZamowienieService zamowienie = new ZamowienieService();
+		zamowienie.dodajPozycje("F6", 1, new BigDecimal("999.995"));
+
+		assertThat(zamowienie.wartoscPoRabacie()).isEqualTo(new BigDecimal("950.00"));
+	}
+
+	@Test
+	void wynikBezRabatuMaDwaMiejscaPoPrzecinku() {
+		ZamowienieService zamowienie = new ZamowienieService();
+		zamowienie.dodajPozycje("M8", 1, new BigDecimal("100.004"));
+
+		assertThat(zamowienie.wartoscPoRabacie()).isEqualTo(new BigDecimal("100.00"));
+	}
+
+	@Test
+	void wynikZRabatemJestZaokraglanyDoGroszy() {
+		ZamowienieService zamowienie = new ZamowienieService();
+		zamowienie.dodajPozycje("F6", 1, new BigDecimal("1000.10"));
+
+		assertThat(zamowienie.wartoscPoRabacie()).isEqualTo(new BigDecimal("950.10"));
+	}
+
 	@Test
 	void niedodatniaIloscJestOdrzucana() {
 		ZamowienieService zamowienie = new ZamowienieService();

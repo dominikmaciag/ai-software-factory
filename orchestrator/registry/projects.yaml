@@ -18,4 +18,4 @@ projects:
     jira: ZAM
     gitlab: asf/zamowienia-demo
     profile: java-spring
-    orchestrator_version: '0.11.1'
+    orchestrator_version: '0.12.0'

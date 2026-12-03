@@ -10,13 +10,14 @@
 //   2. szablon: CLAUDE.md z templates/<profil>/ (istniejacego pliku nie nadpisuje)
 //   3. rejestracja: wpis w registry/projects.yaml
 //   4. instalacja: pluginy rdzenia i profilu w przypietej wersji (scripts/install.mjs)
-//   5. proba startowa: rejestr, routing, launch --check, testy projektu, brak kopii rol; raport ../runtime/<nazwa>/bootstrap.json
+//   5. proba startowa: rejestr, routing, launch --check, testy projektu, izolacja kontekstu (E014), brak kopii rol; raport ../runtime/<nazwa>/bootstrap.json
 // Bootstrap NIE kopiuje rol, skilli ani hookow: przychodza z pluginow (ADR 0010). Kod wyjscia: 0 ok, 2 odmowa albo nieudany krok.
 import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { czytajRejestr, sprawdzRejestr, routuj } from '../.claude/hooks/routing.mjs';
+import { instrukcjeNadProjektem } from '../.claude/hooks/izolacja.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -161,6 +162,8 @@ const zakoncz = () => {
       p(t.status === 0 && w?.status === 'PASS', `testy projektu: ${w ? `${w.tests} testow, ${w.failures} bledow, ${w.status}` : 'brak raportu'} (${Math.round((Date.now() - t0) / 1000)} s)`);
     }
   } else czesci.push(`testy: profil ${profil} nie ma jeszcze proby testow (sprawdz recznie)`);
+  const nad = instrukcjeNadProjektem(projektDir);
+  p(!nad.length, nad.length ? `plik instrukcji nad projektem: ${nad.join(', ')}` : 'nad projektem nie ma plikow instrukcji');
   const kopiePo = kopieWProjekcie(projektDir);
   p(!kopiePo.length, kopiePo.length ? `kopie plikow orkiestratora w projekcie: ${kopiePo.join(', ')}` : 'w projekcie 0 kopii rol, skilli i hookow');
   krok(5, 'proba startowa', zle ? 'FAIL' : 'PASS', czesci.join(' · '));

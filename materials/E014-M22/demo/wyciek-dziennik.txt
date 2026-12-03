@@ -1,0 +1,8 @@
+$ node scripts/kontekst.mjs zamowienia-demo fd9d1d36-47a8-4df0-b332-3f741e33f9c0
+kontekst: DZIENNIK fd9d1d36-47a8-4df0-b332-3f741e33f9c0 · zamowienia-demo · zaladowane instrukcje: 2
+  12:02:05  OBCY       start sesji  glowny                       C:/D/KURS/workspace/projects/CLAUDE.md
+  12:02:05  projekt    start sesji  glowny                       CLAUDE.md
+NA ZADANIE (dokumenty z mapy, przeczytane w tej sesji):
+  pominiety    docs/rabaty.md
+kontekst: IZOLACJA NARUSZONA: 1 plik instrukcji spoza projektu wszedl do sesji
+exit 2

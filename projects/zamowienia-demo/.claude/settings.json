@@ -1,6 +1,6 @@
 {
   "enabledPlugins": {
-    "asf-core@asf-0-11-1": true,
-    "asf-profil-java@asf-0-11-1": true
+    "asf-core@asf-0-12-0": true,
+    "asf-profil-java@asf-0-12-0": true
   }
 }

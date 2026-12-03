@@ -1,0 +1,13 @@
+diff --git a/src/main/java/pl/asf/zamowienia/ZamowienieService.java b/src/main/java/pl/asf/zamowienia/ZamowienieService.java
+index c6de404..4e1183e 100644
+--- a/src/main/java/pl/asf/zamowienia/ZamowienieService.java
++++ b/src/main/java/pl/asf/zamowienia/ZamowienieService.java
+@@ -39,7 +39,7 @@ public class ZamowienieService {
+ 	}
+ 
+ 	public BigDecimal wartoscPoRabacie() {
+-		BigDecimal wartosc = wartosc();
++		BigDecimal wartosc = wartosc().setScale(2, RoundingMode.HALF_UP);
+ 		if (wartosc.compareTo(PROG_RABATU) < 0) {
+ 			return wartosc;
+ 		}
