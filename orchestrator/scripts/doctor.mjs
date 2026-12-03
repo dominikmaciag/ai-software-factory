@@ -208,6 +208,15 @@ if (existsSync(p('policies', 'project-base.json'))) {
   }
 }
 
+// 8g. wykonawca procesu (E017, ADR 0016): sdk/package.json z SDK w dokladnej wersji, zainstalowane, wykonawca --check
+{
+  if (!existsSync(p('sdk', 'package.json'))) fail('sdk', 'brak sdk/package.json');
+  else {
+    const r = spawnSync(process.execPath, [p('sdk', 'wykonawca.mjs'), '--check'], { cwd: p(), encoding: 'utf8' });
+    r.status === 0 ? ok('sdk', (r.stdout ?? '').trim().replace(/^wykonawca: /, '')) : fail('sdk', (r.stdout + r.stderr).trim().slice(0, 200) || 'wykonawca --check nie przeszedl (npm install w sdk/)');
+  }
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 if (existsSync(agentsDir)) {

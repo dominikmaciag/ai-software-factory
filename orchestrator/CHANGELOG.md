@@ -23,6 +23,10 @@
 
 
 
+
+## [0.16.0] - 2026-12-03
+- wydanie minor
+
 ## [0.15.1] - 2026-12-03
 - profil java-spring: mvnw przywrocone po demonstracji rollback (E016)
 

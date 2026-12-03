@@ -17,9 +17,7 @@ public class PlatnoscService {
 	private final List<Platnosc> platnosci = new ArrayList<>();
 
 	public void zarejestruj(String numerZamowienia, BigDecimal kwota) {
-		if (numerZamowienia == null || numerZamowienia.isBlank()) {
-			throw new IllegalArgumentException("Numer zamowienia jest wymagany");
-		}
+		sprawdzNumerZamowienia(numerZamowienia);
 		if (kwota == null || kwota.signum() <= 0) {
 			throw new IllegalArgumentException("Kwota musi byc dodatnia: " + kwota);
 		}
@@ -36,5 +34,19 @@ public class PlatnoscService {
 
 	public BigDecimal suma() {
 		return platnosci.stream().map(Platnosc::kwota).reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	public BigDecimal sumaDlaZamowienia(String numerZamowienia) {
+		sprawdzNumerZamowienia(numerZamowienia);
+		return platnosci.stream()
+				.filter(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia))
+				.map(Platnosc::kwota)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	private static void sprawdzNumerZamowienia(String numerZamowienia) {
+		if (numerZamowienia == null || numerZamowienia.isBlank()) {
+			throw new IllegalArgumentException("Numer zamowienia jest wymagany");
+		}
 	}
 }

@@ -1,0 +1,8 @@
+commit cac1149aa8d8e81d52ff88bd888e158bfcd6ba0a
+Author: <host>\mail <mail@dominikmaciag.com>
+Date:   Thu Dec 3 11:03:54 2026 +0100
+
+    PLAT-3: suma platnosci dla jednego zamowienia (wykonawca SDK, sesja 1dab0b8f); pluginy asf 0.16.0
+    
+    Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+

@@ -1,0 +1,67 @@
+# E017 · Claude Agent SDK
+
+Level 2 · Professional · moduł M16 · kod: `orchestrator/` @ tag `E017` (wydanie `v0.16.0`), `projects/platnosci-demo` @ tag `E017` · **otwarcie poziomu 2**
+
+## Warsztat w pięciu krokach
+
+Odcinek to warsztat: w pięciu krokach powstaje **wykonawca procesu** (`orchestrator/sdk/wykonawca.mjs`), czyli program, który uruchamia sesję agenta z kodu, odbiera raport jako dane i pilnuje workflow. Każdy krok ma prawdziwy przebieg na zadaniu `PLAT-3` (suma płatności dla jednego zamówienia) w projekcie `platnosci-demo`.
+
+| Krok | Co dodaje wykonawca | Mechanizm SDK | Dowód |
+|---|---|---|---|
+| 1 | sesja z kodu w projekcie z rejestru, z polityką fabryki, paczkami projektu i serwerem MCP | `query({ prompt, options: { cwd, settings, settingSources: ['project'], mcpServers, strictMcpConfig } })` | `demo/run1-bramka.txt` (wiadomość init: paczki, role, MCP) |
+| 2 | raport zadania jako JSON według schematu | `outputFormat: { type: 'json_schema', schema }` → `result.structured_output` | `demo/run3-wznowienie.txt`, `demo/plat3-stan-koniec.json` |
+| 3 | strażnik w procesie: `git push` zablokowany, wpis w dzienniku audytu | `hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [fn] }] }` → `permissionDecision: 'deny'` | `demo/run6-straznik-push.txt`, `demo/run6-audyt-wpis.jsonl` |
+| 4 | wznowienie po bramce człowieka: stan zadania w pliku, `--wznow` | `result.deferred_tool_use` → `options.resume = session_id` | `demo/run1-bramka.txt`, `demo/run1-stan-bramka.json`, `demo/run2-zgoda.txt`, `demo/run3-wznowienie.txt` |
+| 5 | wymuszanie workflow: raport bez dowodów wraca do sesji, po dwóch próbach `ODRZUCONY` | `sprawdzRaport()` + ponowne `query()` z `resume` | `demo/run5-odrzucony-raport.txt` |
+
+## Przebieg PLAT-3 (ta sama sesja, dwa uruchomienia wykonawcy)
+
+| Uruchomienie | Co się stało | Liczby |
+|---|---|---|
+| `asf run --sdk PLAT-3 "…"` | routing `PLAT-3 -> platnosci-demo`; analityk oddał 14 kryteriów; delegacja do developera odłożona przez hook `bramka-czlowieka` (`defer`); wykonawca zapisał stan `etap: bramka` i zakończył kodem 3 | 3 tury, 81 s, 0,72 USD |
+| `node scripts/zgoda.mjs platnosci-demo <sesja>` | zgoda człowieka po przeczytaniu briefu (`demo/plat3-brief-czeka.json`) | |
+| `asf run --sdk PLAT-3 --wznow` | `resume` tej samej sesji; developer, tester (14/14), reviewer (WERDYKT: OK); raport według schematu: `status OK`, 1 zmieniony plik, testy 6/0/0, 7 dowodów | 4 tury, 305 s, 2,48 USD |
+| człowiek | `mvnw test`: 6 testów, 0 błędów; `git diff --stat`: tylko `PlatnoscService.java`; commit `cac1149` | `demo/run4-weryfikacja-czlowieka.txt`, `demo/plat3-git-diff.patch` |
+
+Dziennik audytu sesji: `demo/plat3-audyt.jsonl` (hooki z paczki i wpisy wykonawcy w jednym pliku).
+
+## Próby negatywne
+
+- **Raport bez dowodów** (`demo/run5-odrzucony-raport.txt`): sesja poproszona o raport `status OK` z pustą listą dowodów. Odrzucenie 1: „brak dowodów; status OK, a testy BRAK; status OK bez zmienionych plików”. Odrzucenie 2: „brak dowodów”. Wynik: `ODRZUCONY`, kod wyjścia 4, trzy krótkie tury (model Haiku, 0,02 USD łącznie).
+- **`git push --dry-run` z sesji** (`demo/run6-straznik-push.txt`): hook w procesie odpowiedział `deny` („push wykonuje czlowiek”), Git nie wykonał niczego, odmowa jest w `permission_denials` wyniku sesji, raport wrócił ze statusem `BLOKADA` (uczciwy status, kod 0). Wpis w dzienniku: `demo/run6-audyt-wpis.jsonl`.
+
+## Co zostało z launchera, co zniknęło (ADR 0016)
+
+| Zostało (polityka fabryki) | Zniknęło (obsługa terminala) | Nowe |
+|---|---|---|
+| `settings.effective.json` z warstw (E015) | budowanie polecenia `claude -p` | raport = `structured_output` według schematu |
+| paczki ról z `.claude/settings.json` projektu | parsowanie strumienia tekstu | strażnik jako funkcja w procesie |
+| rejestr projektów i routing (E012) | ręczne `claude -p --resume <session_id>` | stan zadania w `runtime/<projekt>/wykonawca/<zadanie>.json` |
+| serwer MCP orkiestratora w trybie ścisłym | sprawdzanie raportu oczami | kontrola dowodów, `ODRZUCONY` po dwóch próbach |
+| hooki z paczki, bramka i zgoda człowieka | | `asf run --sdk`, doctor `sdk`, kody wyjścia 0 / 3 / 4 / 2 |
+
+`asf run` bez `--sdk` nadal uruchamia launcher: sesja interaktywna i `-p` zostają.
+
+## Jedyna zależność npm
+
+`orchestrator/sdk/package.json` przypina `@anthropic-ai/claude-agent-sdk` w dokładnej wersji (`0.3.335`); `sdk/node_modules` jest poza Git (po sklonowaniu: `cd orchestrator/sdk && npm ci`). Reguła „skrypty bez zależności npm” dotyczy `scripts/` i `.claude/hooks/`; wyjątek dla `sdk/` opisuje ADR 0016, a doctor sprawdza, że zainstalowana wersja równa się zadeklarowanej (`node sdk/wykonawca.mjs --check`).
+
+## Co sprawdziliśmy przebiegiem, czego dokumentacja nie mówiła wprost
+
+- `settingSources: ['project']` ładuje także **pluginy** z `enabledPlugins` w `.claude/settings.json` projektu: wiadomość `init` wymienia `asf-core@0.16.0` i `asf-profil-java@0.16.0` oraz cztery role z profilu.
+- Opcja `settings` SDK przyjmuje ścieżkę pliku, tak jak `--settings` w CLI: polityka fabryki z warstw działa bez zmian.
+- Hook `bramka-czlowieka` z paczki z decyzją `defer` zatrzymuje sesję także w SDK: wynik ma `deferred_tool_use` (nazwa narzędzia i pełne wejście delegacji), a `resume` z tym samym `session_id` wraca do rozmowy.
+- `canUseTool` zwracające `deny` dla wszystkiego, na co polityka nie zezwala, odpowiada zachowaniu `-p` w CLI; zezwolenia z `settings.effective.json` są sprawdzane wcześniej i nie trafiają do `canUseTool`.
+
+## Jak to uruchomić
+
+```powershell
+cd orchestrator/sdk; npm ci; cd ..
+node scripts/doctor.mjs
+node scripts/asf.mjs run --sdk PLAT-3 "Zrealizuj PLAT-3 … Postępuj według procedury delegowania."
+# gdy wykonawca zakończy się kodem 3:
+node scripts/zgoda.mjs platnosci-demo <session_id>
+node scripts/asf.mjs run --sdk PLAT-3 --wznow
+```
+
+Plik `demo/run4-weryfikacja-czlowieka.txt` pokazuje, co sprawdza człowiek po raporcie: stan repozytorium, diff i własne uruchomienie testów.

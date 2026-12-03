@@ -1,0 +1,52 @@
+$ git status --short
+ M .claude/settings.json
+ M src/main/java/pl/asf/platnosci/PlatnoscService.java
+$ git diff --stat
+warning: LF will be replaced by CRLF in .claude/settings.json.
+The file will have its original line endings in your working directory
+warning: LF will be replaced by CRLF in src/main/java/pl/asf/platnosci/PlatnoscService.java.
+The file will have its original line endings in your working directory
+ .claude/settings.json                               |  4 ++--
+ src/main/java/pl/asf/platnosci/PlatnoscService.java | 18 +++++++++++++++---
+ 2 files changed, 17 insertions(+), 5 deletions(-)
+$ git diff src/main
+warning: LF will be replaced by CRLF in src/main/java/pl/asf/platnosci/PlatnoscService.java.
+The file will have its original line endings in your working directory
+diff --git a/src/main/java/pl/asf/platnosci/PlatnoscService.java b/src/main/java/pl/asf/platnosci/PlatnoscService.java
+index d8f2a70..ea3d72d 100644
+--- a/src/main/java/pl/asf/platnosci/PlatnoscService.java
++++ b/src/main/java/pl/asf/platnosci/PlatnoscService.java
+@@ -17,9 +17,7 @@ public class PlatnoscService {
+ 	private final List<Platnosc> platnosci = new ArrayList<>();
+ 
+ 	public void zarejestruj(String numerZamowienia, BigDecimal kwota) {
+-		if (numerZamowienia == null || numerZamowienia.isBlank()) {
+-			throw new IllegalArgumentException("Numer zamowienia jest wymagany");
+-		}
++		sprawdzNumerZamowienia(numerZamowienia);
+ 		if (kwota == null || kwota.signum() <= 0) {
+ 			throw new IllegalArgumentException("Kwota musi byc dodatnia: " + kwota);
+ 		}
+@@ -37,4 +35,18 @@ public class PlatnoscService {
+ 	public BigDecimal suma() {
+ 		return platnosci.stream().map(Platnosc::kwota).reduce(BigDecimal.ZERO, BigDecimal::add);
+ 	}
++
++	public BigDecimal sumaDlaZamowienia(String numerZamowienia) {
++		sprawdzNumerZamowienia(numerZamowienia);
++		return platnosci.stream()
++				.filter(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia))
++				.map(Platnosc::kwota)
++				.reduce(BigDecimal.ZERO, BigDecimal::add);
++	}
++
++	private static void sprawdzNumerZamowienia(String numerZamowienia) {
++		if (numerZamowienia == null || numerZamowienia.isBlank()) {
++			throw new IllegalArgumentException("Numer zamowienia jest wymagany");
++		}
++	}
+ }
+$ .\mvnw.cmd test (fragment)
+exit=0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

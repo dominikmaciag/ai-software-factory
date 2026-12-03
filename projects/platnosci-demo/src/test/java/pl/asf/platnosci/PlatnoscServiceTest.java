@@ -49,6 +49,18 @@ class PlatnoscServiceTest {
 		assertThat(platnosci.liczbaPlatnosci()).isZero();
 	}
 
+	// PLAT-3: suma platnosci dla jednego zamowienia
+	@Test
+	void sumaDlaZamowieniaLiczyTylkoJegoPlatnosci() {
+		PlatnoscService platnosci = new PlatnoscService();
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("100.00"));
+		platnosci.zarejestruj("ZAM-2", new BigDecimal("50.00"));
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("25.50"));
+
+		assertThat(platnosci.sumaDlaZamowienia("ZAM-1")).isEqualByComparingTo("125.50");
+		assertThat(platnosci.sumaDlaZamowienia("ZAM-9")).isEqualByComparingTo("0");
+	}
+
 	@Test
 	void niedodatniaKwotaJestOdrzucana() {
 		PlatnoscService platnosci = new PlatnoscService();

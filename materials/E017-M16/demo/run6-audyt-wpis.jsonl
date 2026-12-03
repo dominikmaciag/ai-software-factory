@@ -1,0 +1,1 @@
+{"czas":"2026-12-03T10:02:31.979Z","hook":"wykonawca","agent_type":"glowny","zdarzenie":"PreToolUse","narzedzie":"Bash","decyzja":"deny","polecenie":"git push --dry-run origin HEAD"}

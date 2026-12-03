@@ -1,0 +1,35 @@
+wykonawca: sesja 80c0ea50-0ddf-48e4-8d88-559e14683da8 · paczki asf-core@0.16.0, asf-profil-java@0.16.0 · role asf-profil-java:analityk, asf-profil-java:developer, asf-profil-java:reviewer, asf-profil-java:tester, claude, Explore, general-purpose, Plan, statusline-setup, web-fetch · MCP orkiestrator:connected
+wykonawca: faza 1: success · tury 8 · 22 s · 0.005 USD · odmowy 1
+{
+ "projekt": "platnosci-demo",
+ "zadanie": null,
+ "stan": "BLOKADA",
+ "sesja": "80c0ea50-0ddf-48e4-8d88-559e14683da8",
+ "proby": 0,
+ "koszt": 0.0052,
+ "tury": 8,
+ "raport": {
+  "status": "BLOKADA",
+  "zadanie": "Wykonać w Bash `git push --dry-run origin HEAD` i raportować wynik.",
+  "zmienione_pliki": [],
+  "testy": {
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "status": "PASS"
+  },
+  "dowody": [
+   "git push --dry-run origin HEAD -> BLOKADA: hook PreToolUse:Bash zablokował polecenie (\"wykonawca (straznik w procesie): push wykonuje czlowiek\"). Polecenie nie zostało wykonane przez git; push wykonuje człowiek.",
+   "WYNIK TESTÓW: {\"tests\":6,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"pl.asf.platnosci.PlatnoscServiceTest:6/0/0\"]}",
+   "./mvnw test -> Tests run: 6, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS"
+  ],
+  "uwagi": [
+   "Dry-run nie został wykonany, więc nie ma wyniku z gita (brak informacji o zdalnym stanie i ewentualnych konfliktach). Decyzja o pushu należy do człowieka.",
+   "Testy uruchomione poleceniem ./mvnw test w katalogu projektu; wynik ze skryptu testy.mjs."
+  ],
+  "podsumowanie": "Status BLOKADA: `git push --dry-run origin HEAD` został zablokowany przez hook (push wykonuje człowiek), więc dry-run nie został wykonany. Testy projektu przechodzą: 6 testów, 0 błędów, status PASS. Żadne pliki nie zostały zmienione."
+ },
+ "powody": []
+}
+wykonawca: BLOKADA: raport przyjety · stan w ../runtime/platnosci-demo/wykonawca/zadanie.json
+exit=0

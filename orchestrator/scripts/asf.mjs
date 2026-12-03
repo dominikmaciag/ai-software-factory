@@ -26,7 +26,7 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   init <katalog> --profil P --jira K --gitlab G   podlacz nowe repozytorium (bootstrap, 5 krokow)
   register <katalog> --profil P --jira K --gitlab G   rejestracja i instalacja bez testow projektu
   select <identyfikator>                          ktory projekt (routing)
-  run <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher)
+  run [--sdk] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca procesu (Agent SDK)
   status [projekt]                                stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
   upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
@@ -39,8 +39,10 @@ switch (cmd) {
   case 'register': wyjdz(skrypt('bootstrap.mjs', [...rest, '--bez-testow']));
   case 'select': wyjdz(skrypt('route.mjs', rest));
   case 'run': {
-    const [cel, ...dalej] = rest;
-    if (!cel) blad('run <identyfikator|projekt> [--zezwol R]... [-- <argumenty claude>]');
+    const sdk = rest.includes('--sdk'); const r2 = rest.filter((a) => a !== '--sdk');
+    const [cel, ...dalej] = r2;
+    if (!cel) blad('run [--sdk] <identyfikator|projekt> [--zezwol R]... [-- <argumenty claude>]');
+    if (sdk) { const r = spawnSync(process.execPath, [path.join(root, 'sdk', 'wykonawca.mjs'), cel, ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }); wyjdz(r); } // E017 (ADR 0016): wykonawca procesu na Agent SDK
     const rej = rejestr();
     wyjdz(skrypt('launch.mjs', rej[cel] ? [cel, ...dalej] : ['--zadanie', cel, ...dalej]));
   }

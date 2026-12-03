@@ -1,0 +1,24 @@
+Brief czekajacy na zgode (2026-12-03T09:56:00.509Z) · subagent: developer · Implementacja PLAT-3 sumaDlaZamowienia
+---
+CEL: PLAT-3 — dodać w `PlatnoscService` publiczną metodę `BigDecimal sumaDlaZamowienia(String numerZamowienia)`, która zwraca sumę kwot płatności tylko dla podanego numeru zamówienia, tak aby test `sumaDlaZamowieniaLiczyTylkoJegoPlatnosci` w `PlatnoscServiceTest` przechodził, bez regresji pozostałych testów. Użyj skilla asf-profil-java:java-spring przed pisaniem kodu. Nie edytuj testów ani pom.xml.
+PLIKI: src/main/java/pl/asf/platnosci/PlatnoscService.java (zmiana); src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java (tylko odczyt, wymaganie)
+KRYTERIA:
+1. `zarejestruj("ZAM-1",100.00)`, `zarejestruj("ZAM-2",50.00)`, `zarejestruj("ZAM-1",25.50)`, potem `sumaDlaZamowienia("ZAM-1")` -> zwraca wartość równą 125.50 (compareTo), płatność ZAM-2 nie wchodzi do sumy.
+2. Ten sam zestaw, `sumaDlaZamowienia("ZAM-2")` -> 50.00.
+3. Ten sam zestaw, `sumaDlaZamowienia("ZAM-9")` (brak płatności) -> BigDecimal równy 0 (compareTo), bez wyjątku.
+4. Nowy serwis bez płatności, `sumaDlaZamowienia("ZAM-1")` -> 0; `liczbaPlatnosci()` nadal 0.
+5. `sumaDlaZamowienia(null)` -> `IllegalArgumentException` z komunikatem "Numer zamowienia jest wymagany" (ta sama treść co w `zarejestruj`).
+6. `sumaDlaZamowienia("")` i `sumaDlaZamowienia("  ")` -> `IllegalArgumentException` jak w pkt 5.
+7. Zapisane "ZAM-1", wywołanie `sumaDlaZamowienia("zam-1")` lub `sumaDlaZamowienia("ZAM-1 ")` -> 0 (dopasowanie dokładne, wielkość liter i spacje mają znaczenie).
+8. `zarejestruj("ZAM-1",0.10)`, `zarejestruj("ZAM-1",0.20)`, `sumaDlaZamowienia("ZAM-1")` -> compareTo równe 0.30; w implementacji brak `double` i brak zaokrąglania kwot przy zapisie.
+9. `zarejestruj("ZAM-1",10000.00)` dwukrotnie, `sumaDlaZamowienia("ZAM-1")` -> 20000.00 (limit dotyczy pojedynczej płatności, nie sumy zamówienia).
+10. Wywołanie `sumaDlaZamowienia` nie zmienia stanu: `liczbaPlatnosci()` i `suma()` przed i po wywołaniu są takie same.
+11. Dla zestawu z pkt 1: suma `sumaDlaZamowienia` po wszystkich numerach zamówień (ZAM-1 + ZAM-2) równa się `suma()` (350.50).
+12. Regresja: `sumaPlatnosciToSumaKwot` nadal przechodzi (suma() = 350.50, liczbaPlatnosci() = 2); `zarejestruj` bez zmian zachowania.
+13. `./mvnw test` -> kompilacja OK, `sumaDlaZamowieniaLiczyTylkoJegoPlatnosci` zielony, 0 failures w `PlatnoscServiceTest`; plik testowy nie jest modyfikowany (`git diff` dla `src/test` pusty).
+14. Zmiana tylko w `src/main/java/pl/asf/platnosci/PlatnoscService.java` (nowa publiczna metoda `BigDecimal sumaDlaZamowienia(String numerZamowienia)`).
+ZAŁOŻENIA analityka: null/blank numer -> IllegalArgumentException spójnie z `zarejestruj`; brak płatności -> 0, nie wyjątek; dopasowanie dokładne `equals` bez trim; brak zaokrąglania, BigDecimal; metoda tylko do odczytu; wyodrębnij wspólną walidację numeru zamówienia, jeśli `zarejestruj` już ją ma, zamiast duplikować.
+SPRAWDZENIE: uruchom testy skillem asf-profil-java:testy-java (Windows: `.\mvnw.cmd test`) i podaj w raporcie linię `WYNIK TESTÓW:` z JSON skryptu oraz `DOWÓD: <polecenie> -> <wynik>`; dodatkowo `git status --short` i `git diff --stat` potwierdzające, że zmieniony jest tylko PlatnoscService.java. Jeśli coś blokuje (np. potrzeba zmiany pom.xml), zgłoś w BLOKADY i zrób resztę.
+---
+zgoda: zapisano C:\D\KURS\workspace\runtime\platnosci-demo\zgody\1dab0b8f-6fda-467d-8c51-d5bc79282a23.json
+wznow: node scripts/launch.mjs platnosci-demo -- -p --resume 1dab0b8f-6fda-467d-8c51-d5bc79282a23 ...
