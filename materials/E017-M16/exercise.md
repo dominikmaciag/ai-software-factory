@@ -1,22 +1,19 @@
-# Ćwiczenie E017 — pole `sha` w raporcie
+# Ćwiczenie E017 — pierwszy program, który uruchamia Claude Code
 
-Wykonawca przyjmuje raport, gdy ma dowody, zielone testy i zmienione pliki. Nie sprawdza jeszcze, czy raport opisuje **ten** stan repozytorium, który leży na dysku.
+## 1. Powtórz pięć kroków u siebie (10 minut)
 
-## 1. Rozszerz schemat
+W pustym katalogu: `npm init -y`, `npm pkg set type=module`, `npm install @anthropic-ai/claude-agent-sdk`. Sprawdź wersję: `npm ls @anthropic-ai/claude-agent-sdk`. Skopiuj `demo/nowicjusz/krok4-agent.mjs` jako `agent.mjs`, dopisz obok dowolny plik tekstowy i uruchom `node agent.mjs`. Zapisz trzy rzeczy z ostatniej linii: `subtype`, `session_id`, koszt.
 
-W `orchestrator/sdk/wykonawca.mjs` dopisz do `SCHEMAT_RAPORTU` pole `sha` (napis, wzorzec `^[0-9a-f]{7,40}$`) i dodaj je do `required`. Uzupełnij końcówkę promptu tak, aby sesja wiedziała, skąd wziąć wartość (`git rev-parse HEAD` po ewentualnym commicie, albo HEAD sprzed zmian, jeśli nic nie commitowała: zdecyduj i zapisz w ADR, którą wersję wybierasz).
+Klucz: dokumentacja każe ustawić `ANTHROPIC_API_KEY` w środowisku procesu. Jeśli na Twojej maszynie Claude Code jest zalogowany, sprawdź, czy program działa także bez klucza, i zapisz, co się stało.
 
-## 2. Sprawdź `sha` w wykonawcy
+## 2. Zmień jedną rzecz i zobacz różnicę
 
-W `sprawdzRaport()` porównaj `r.sha` z wynikiem `git rev-parse HEAD` w katalogu projektu (`spawnSync('git', ['rev-parse', 'HEAD'], { cwd: projektDir })`). Niezgodność to kolejny powód odrzucenia: „sha nie zgadza się z HEAD”.
+Usuń `"Read"` z `allowedTools` i uruchom ponownie. Co wypisał program, jak skończyła się sesja (`subtype`), co jest w `permission_denials` wiadomości `result`? Dopisz wypisanie tego pola.
 
-## 3. Przebieg z dowodem
+## 3. Wynik jako dane (dla chętnych)
 
-Uruchom `asf run --sdk <projekt> "<krótkie zadanie>"` i pokaż:
+Dodaj do `query()` opcję `outputFormat: { type: 'json_schema', schema }` ze schematem `{ podsumowanie: string, slowa: integer }` i wypisz `message.structured_output` zamiast tekstu. To ta sama droga, którą wykonawca z fabryki dostaje raport zadania.
 
-- raport przyjęty z `sha` równym HEAD (fragment `runtime/<projekt>/wykonawca/<zadanie>.json`),
-- raport odrzucony, gdy `sha` jest wymyślony (możesz poprosić sesję o raport z `sha: "deadbeef"`), z powodem w wyjściu wykonawcy.
+## 4. Fabryka (dla tych, którzy mają orkiestrator z kursu)
 
-## 4. Pytanie na koniec (do notatki, nie do kodu)
-
-Co jeszcze w raporcie da się sprawdzić maszynowo bez wiary w słowa sesji: liczba testów z pliku `target/surefire-reports`, lista plików z `git status`, czas z dziennika audytu? Wybierz jedno i oszacuj, ile linii kodu kosztuje.
+Dopisz do `SCHEMAT_RAPORTU` w `orchestrator/sdk/wykonawca.mjs` pole `sha` i każ `sprawdzRaport()` porównać je z `git rev-parse HEAD` w projekcie. Pokaż raport przyjęty i raport odrzucony z powodu niezgodnego `sha`.

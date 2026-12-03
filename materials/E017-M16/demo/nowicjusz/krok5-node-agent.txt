@@ -1,0 +1,5 @@
+$ node agent.mjs
+Narzędzie: Read
+Notatki dotyczą warsztatu o fabryce oprogramowania, w której orkiestrator kieruje zespołem agentów, każdy raport musi zawierać dowody, a push wykonuje człowiek.
+Koniec: success · sesja ccadb4ff-f947-47b1-b7de-bb766974d77d · 0.4836 USD
+exit=0

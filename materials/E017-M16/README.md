@@ -2,9 +2,31 @@
 
 Level 2 · Professional · moduł M16 · kod: `orchestrator/` @ tag `E017` (wydanie `v0.16.0`), `projects/platnosci-demo` @ tag `E017` · **otwarcie poziomu 2**
 
-## Warsztat w pięciu krokach
+## Czym jest Claude Agent SDK (jednym akapitem)
 
-Odcinek to warsztat: w pięciu krokach powstaje **wykonawca procesu** (`orchestrator/sdk/wykonawca.mjs`), czyli program, który uruchamia sesję agenta z kodu, odbiera raport jako dane i pilnuje workflow. Każdy krok ma prawdziwy przebieg na zadaniu `PLAT-3` (suma płatności dla jednego zamówienia) w projekcie `platnosci-demo`.
+To nie jest aplikacja Claude Desktop ani nowy model. To biblioteka (`@anthropic-ai/claude-agent-sdk`, npm), którą dodajesz do własnego programu. Pod spodem pracuje dokładnie ten sam Claude Code, który uruchamiasz w terminalu poleceniem `claude`: ta sama pętla agenta, narzędzia, paczki ról, hooki i polityka. Różnica: do tej pory przy klawiaturze siedziałeś Ty, teraz siedzi Twój program, a wynik wraca jako dane (`result`, `structured_output`), nie jako ekran terminala.
+
+## Krok po kroku jak dla nowicjusza (prawdziwy przebieg, 3.12.2026, SDK 0.3.335)
+
+Oficjalny quickstart: https://code.claude.com/docs/en/agent-sdk/quickstart. Dowody w `demo/nowicjusz/`.
+
+| Krok | Polecenie | Co widać | Dowód |
+|---|---|---|---|
+| 1 | `npm init -y` i `npm pkg set type=module` | `package.json` z `"type": "module"` | `krok1-npm-init.txt`, `krok1b-type-module.txt` |
+| 2 | `npm install @anthropic-ai/claude-agent-sdk` | `added 112 packages in 10s`, wersja `0.3.335` | `krok2-npm-install.txt` |
+| 3 | `$env:ANTHROPIC_API_KEY = "…"` (PowerShell) | klucz w środowisku procesu; SDK nie czyta `.env`; na maszynie z zalogowanym Claude Code zadziała też bez klucza | dokumentacja (quickstart) |
+| 4 | plik `agent.mjs` (19 linii) | `query({ prompt, options })` i pętla `for await` po wiadomościach | `krok4-agent.mjs` |
+| 5 | `node agent.mjs` | `Narzędzie: Read`, jedno zdanie odpowiedzi, `Koniec: success · sesja … · 0.4836 USD` | `krok5-node-agent.txt` |
+
+Uwaga z dokumentacji: produkty dla osób trzecich zbudowane na SDK nie mogą korzystać z logowania claude.ai; fabryka z kursu działa lokalnie dla autora.
+
+## Ten sam plik w fabryce
+
+`sdk/wykonawca.mjs` zaczyna się jak `agent.mjs`; dochodzą cztery linie w opcjach: `cwd` (katalog projektu z rejestru), `settings` (`settings.effective.json` z warstw, E015), `settingSources: ['project']` (ustawienia projektu razem z paczkami ról) i `mcpServers` + `strictMcpConfig` (serwer MCP orkiestratora). Wynik czytany z `message.structured_output` (schemat raportu).
+
+## Co robi wykonawca procesu
+
+W filmie (v2) wykonawca jest pokazany przez jedną historię PLAT-3; pod spodem ma pięć mechanizmów: **wykonawca procesu** (`orchestrator/sdk/wykonawca.mjs`), czyli program, który uruchamia sesję agenta z kodu, odbiera raport jako dane i pilnuje workflow. Każdy krok ma prawdziwy przebieg na zadaniu `PLAT-3` (suma płatności dla jednego zamówienia) w projekcie `platnosci-demo`.
 
 | Krok | Co dodaje wykonawca | Mechanizm SDK | Dowód |
 |---|---|---|---|
