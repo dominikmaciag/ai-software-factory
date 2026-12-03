@@ -1,0 +1,3 @@
+$ node scripts/launch.mjs sklep-demo --zezwol "Bash(java -version*)" --check
+launch: polityka: allow 13 · deny 4 · hooki: brak · plik: C:\D\KURS\workspace\runtime\sklep-demo\settings.effective.json
+launch: warstwy: fabryka 7+4 · profil java-spring 5 · projekt 7+0 (czyta Claude Code) · zadanie 1: Bash(java -version*)

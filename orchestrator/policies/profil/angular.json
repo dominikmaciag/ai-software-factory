@@ -1,0 +1,10 @@
+{
+  "_opis": "Warstwa PROFILU angular (E015, ADR 0014): zezwolenia dla narzedzi tej technologii. Tylko allow; zakazy i straznicy sa w warstwie fabryki.",
+  "permissions": {
+    "allow": [
+      "Bash(npm test*)",
+      "Bash(npm run build*)",
+      "Bash(npx ng *)"
+    ]
+  }
+}

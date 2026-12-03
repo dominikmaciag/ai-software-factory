@@ -1,0 +1,34 @@
+$ node scripts/polityka.mjs sklep-demo
+polityka: sklep-demo · profil java-spring · orkiestrator 0.13.0
+1. FABRYKA (../runtime/orchestrator/0.13.0/policies/project-base.json): zakazy i straznicy wspolne dla wszystkich projektow
+    NIE WOLNO  Read(./.env)
+    NIE WOLNO  Read(./.env.*)
+    NIE WOLNO  Bash(git push*)
+    NIE WOLNO  Edit(./src/test/**)
+    wolno      Bash(git status*)
+    wolno      Bash(git log*)
+    wolno      Bash(git diff*)
+    wolno      Read
+    wolno      Glob
+    wolno      Grep
+    wolno      mcp__orkiestrator__*
+    hooki: UserPromptSubmit, SessionStart, InstructionsLoaded, PreToolUse, SubagentStop, PostToolUse, PostToolUseFailure, SubagentStart, SessionEnd, TaskCreated, TaskCompleted, TeammateIdle
+2. PROFIL java-spring: narzedzia technologii
+    wolno      Bash(./mvnw*)
+    wolno      Bash(mvnw*)
+    wolno      Bash(node *testy.mjs*)
+    wolno      Skill(testy-java)
+    wolno      Skill(asf-profil-java:testy-java)
+3. PROJEKT (.claude/settings.json): to, co projekt dopisuje sam; Claude Code czyta ten plik z katalogu
+    wolno      Bash(./mvnw*)
+    wolno      Bash(.\mvnw.cmd*)
+    wolno      Bash(mvnw*)
+    wolno      PowerShell(.\mvnw.cmd*)
+    wolno      Read
+    wolno      Glob
+    wolno      Grep
+4. ZADANIE (launch --zezwol): zezwolenia na jedna sesje
+    (brak)
+PLIK EFEKTYWNY (--settings): allow 12 · deny 4 · kazda regula z podpisem warstwy w runtime/<projekt>/settings.warstwy.json
+polityka: warstwy spojne (projekt niczego z gory nie probuje zdjac)
+exit 0

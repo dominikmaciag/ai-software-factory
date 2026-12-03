@@ -1,6 +1,7 @@
 // launch.mjs - uruchamia Claude Code w projekcie z rejestru, z polityka PRZYPIETEJ wersji orkiestratora (E003 + E004).
 // Uzycie:
-//   node scripts/launch.mjs <projekt> [--check] [-- <argumenty claude...>]
+//   node scripts/launch.mjs <projekt> [--check] [--zezwol "<regula>"]... [-- <argumenty claude...>]
+//   --zezwol  E015 (ADR 0014): zezwolenie dopisane na te jedna sesje (warstwa zadania; tylko allow), ze sladem w dzienniku audytu
 //   --check   wypisz rozwiazana wersje i efektywna polityke, zakoncz bez uruchamiania Claude
 // Dlaczego launcher: konfiguracja z sasiedniego repozytorium NIE jest dziedziczona (ADR 0002). Launcher przekazuje
 // polityke orkiestratora przez --settings; ustawienia projektu (.claude/settings.json) Claude Code czyta sam z katalogu
@@ -11,10 +12,10 @@
 // (docs: sub-agents, headless); w projekcie nie kopiujemy niczego.
 // Skille (E007): procedury z .claude/skills/ przypietej wersji laduja sie przez --add-dir <katalog wersji> (docs: skills).
 // Kod wyjscia: 0 ok, 2 blad rejestru/argumentow/wersji.
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -24,9 +25,10 @@ const claudeArgs = sep >= 0 ? args.slice(sep + 1) : [];
 const check = wlasne.includes('--check');
 const zespol = wlasne.includes('--zespol'); // E009: tor badawczy (Agent Teams), tylko sesja interaktywna
 // E012 (ADR 0011): --zadanie <identyfikator> (np. MAG-7): projekt wybiera routing z rejestru, nie czlowiek i nie model
+const zezwol = wlasne.flatMap((a, i) => (a === '--zezwol' && wlasne[i + 1] ? [wlasne[i + 1]] : [])); // E015 (ADR 0014): warstwa zadania, tylko allow, jedna sesja
 const iz = wlasne.indexOf('--zadanie');
 const zadanie = iz >= 0 ? wlasne[iz + 1] : null;
-let id = wlasne.find((a, i) => !a.startsWith('--') && (iz < 0 || i !== iz + 1));
+let id = wlasne.find((a, i) => !a.startsWith('--') && (iz < 0 || i !== iz + 1) && wlasne[i - 1] !== '--zezwol');
 
 const blad = (msg) => { console.error(`launch: ${msg}`); process.exit(2); };
 const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
@@ -83,7 +85,19 @@ if (przypieta !== 'latest') {
 const plikPolityki = path.join(wersjaDir, 'policies', 'project-base.json');
 if (!existsSync(plikPolityki)) blad(`wersja ${wersja} nie ma policies/project-base.json`);
 const polityka = JSON.parse(readFileSync(plikPolityki, 'utf8').split('${ORCHESTRATOR}').join(wersjaDir.replace(/\\/g, '/')));
-const efektywne = { permissions: { allow: polityka.permissions?.allow ?? [], deny: polityka.permissions?.deny ?? [] }, hooks: polityka.hooks ?? {} };
+// E015 (ADR 0014): cztery warstwy: fabryka (ten plik) -> profil (policies/profil/<profil>.json w przypietej wersji; od 0.13.0) -> projekt
+// (.claude/settings.json, czyta sam Claude Code) -> zadanie (--zezwol). Listy sie sumuja, zadna warstwa nie moze zdjac zakazu wyzszej.
+const modulWarstw = existsSync(path.join(wersjaDir, '.claude', 'hooks', 'warstwy.mjs')) ? await import(pathToFileURL(path.join(wersjaDir, '.claude', 'hooks', 'warstwy.mjs')).href) : null;
+let efektywne, warstwy = null;
+if (modulWarstw) {
+  warstwy = modulWarstw.czytajWarstwy({ wersjaDir, profil: wpis.profile, projektDir, zadanie: zezwol });
+  if (!warstwy.maProfil && wpis.profile) console.error(`launch: UWAGA: brak warstwy profilu policies/profil/${wpis.profile}.json w wersji ${wersja}`);
+  for (const o of warstwy.ostrzezenia) console.error(`launch: OSTRZEZENIE: ${o}`);
+  efektywne = warstwy.efektywne;
+} else {
+  if (zezwol.length) blad(`--zezwol wymaga orkiestratora >= 0.13.0 (projekt przypiety do ${wersja})`);
+  efektywne = { permissions: { allow: polityka.permissions?.allow ?? [], deny: polityka.permissions?.deny ?? [] }, hooks: polityka.hooks ?? {} };
+}
 
 // E011 (ADR 0010): od 0.9.0 role, skille i hooki przychodza z pluginow zainstalowanych w projekcie (scripts/install.mjs).
 // Launcher zostawia sobie to, czego plugin nie niesie: polityke uprawnien (--settings) i serwer MCP (--mcp-config + --strict-mcp-config,
@@ -105,6 +119,8 @@ const runtime = path.resolve(root, '..', 'runtime', id);
 mkdirSync(runtime, { recursive: true });
 const plikEfektywny = path.join(runtime, 'settings.effective.json');
 writeFileSync(plikEfektywny, JSON.stringify(efektywne, null, 2));
+if (warstwy) writeFileSync(path.join(runtime, 'settings.warstwy.json'), JSON.stringify({ projekt: id, wersja, profil: wpis.profile, zadanie: zezwol, pochodzenie: warstwy.pochodzenie, ostrzezenia: warstwy.ostrzezenia }, null, 1));
+if (zezwol.length) { try { mkdirSync(path.join(runtime, 'audyt'), { recursive: true }); appendFileSync(path.join(runtime, 'audyt', 'zezwolenia-zadan.jsonl'), JSON.stringify({ czas: new Date().toISOString(), projekt: id, wersja, zezwol, kto: process.env.USERNAME ?? process.env.USER ?? '?' }) + '\n'); } catch {} }
 
 // --- subagenci orkiestratora (E005): .claude/agents/*.md przypietej wersji -> JSON dla --agents ---
 export function czytajAgentow(dir) {
@@ -161,6 +177,7 @@ console.error(`launch: projekt ${id} (${wpis.profile}) · ${projektDir}`);
 console.error(`launch: MCP: ${serweryMcp.length ? serweryMcp.map((s) => `${s} (${mcp.mcpServers[s].type ?? 'stdio'}: ${[mcp.mcpServers[s].command, ...(mcp.mcpServers[s].args ?? [])].join(' ').replace(/\\/g, '/').slice(0, 120)})`).join(', ') : 'brak serwerow'} · --mcp-config ${plikMcp} --strict-mcp-config`);
 console.error(`launch: orkiestrator ${wersja} · ${zrodlo}`);
 console.error(`launch: polityka: allow ${efektywne.permissions.allow.length} · deny ${efektywne.permissions.deny.length} · hooki: ${Object.keys(efektywne.hooks).join(', ') || 'brak'} · plik: ${plikEfektywny}`);
+if (warstwy) console.error(`launch: warstwy: fabryka ${warstwy.warstwy.fabryka.allow.length}+${warstwy.warstwy.fabryka.deny.length} · profil ${wpis.profile} ${warstwy.warstwy.profil.allow.length} · projekt ${warstwy.warstwy.projekt.allow.length}+${warstwy.warstwy.projekt.deny.length} (czyta Claude Code) · zadanie ${zezwol.length}${zezwol.length ? ': ' + zezwol.join(', ') : ''}`);
 console.error(pluginowa ? `launch: pluginy: ${wymaganePluginy.join(', ')} · role, skille i hooki z pluginow (zakres project)` : `launch: subagenci: ${Object.keys(agenci).join(', ') || 'brak'}${Object.keys(agenci).length ? ' · plik: ' + plikAgentow : ''}`);
 if (zespol) console.error(`launch: ZESPOL (tor badawczy, ADR 0008): Agent Teams + lista zadan wlaczone · teammates: ${env.CLAUDE_CODE_SUBAGENT_MODEL} · hooki zespolowe: ${['TaskCreated', 'TaskCompleted', 'TeammateIdle'].filter((z) => efektywne.hooks[z]).join(', ') || 'brak'} · zasady: policies/zespol.md`);
 if (check) process.exit(0);

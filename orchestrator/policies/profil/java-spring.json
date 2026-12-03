@@ -1,0 +1,12 @@
+{
+  "_opis": "Warstwa PROFILU java-spring (E015, ADR 0014): zezwolenia dla narzedzi tej technologii. Launcher doklada je do warstwy fabryki (project-base.json). Profil moze tylko dopisywac allow; nie ma tu deny ani hookow (zakazy i straznicy sa wspolne dla fabryki).",
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw*)",
+      "Bash(mvnw*)",
+      "Bash(node *testy.mjs*)",
+      "Skill(testy-java)",
+      "Skill(asf-profil-java:testy-java)"
+    ]
+  }
+}

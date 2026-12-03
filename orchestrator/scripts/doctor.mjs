@@ -177,6 +177,25 @@ if (existsSync(p('policies', 'project-base.json'))) {
   try { const pol9 = JSON.parse(czytaj('policies/project-base.json')); (pol9.hooks?.InstructionsLoaded ?? []).some((g) => (g.hooks ?? []).some((h) => /zaladowane-instrukcje\.mjs/.test(h.command ?? ''))) ? ok('dziennik instrukcji', 'hook zaladowane-instrukcje na InstructionsLoaded') : fail('dziennik instrukcji', 'polityka nie ma hooka zaladowane-instrukcje na InstructionsLoaded'); } catch (e) { fail('dziennik instrukcji', e.message); }
 }
 
+// 8e. dziedziczenie ustawien (E015, ADR 0014): profil z rejestru ma plik warstwy (tylko allow), fabryka ma deny, modul warstw sklada sie bez ostrzezen
+{
+  const { czytajRejestr: czytajRej5 } = await import('../.claude/hooks/routing.mjs');
+  const { czytajWarstwy } = await import('../.claude/hooks/warstwy.mjs');
+  const rej5 = czytajRej5(p('registry', 'projects.yaml'));
+  for (const profil of [...new Set(Object.values(rej5).map((w) => w.profile).filter(Boolean))]) {
+    const plik = p('policies', 'profil', `${profil}.json`);
+    if (!existsSync(plik)) { fail(`warstwa profil ${profil}`, `brak policies/profil/${profil}.json`); continue; }
+    try { const j = JSON.parse(czytaj(`policies/profil/${profil}.json`)); const zle = [...(j.permissions?.deny ?? []), ...Object.keys(j.hooks ?? {})]; zle.length ? fail(`warstwa profil ${profil}`, `profil ma deny albo hooki (naleza do fabryki): ${zle.join(', ')}`) : ok(`warstwa profil ${profil}`, `${(j.permissions?.allow ?? []).length} allow, bez deny i hookow`); } catch (e) { fail(`warstwa profil ${profil}`, e.message); }
+  }
+  for (const [id, w] of Object.entries(rej5)) {
+    if (!w.path || !existsSync(p(w.path))) continue;
+    const ww = czytajWarstwy({ wersjaDir: p(), profil: w.profile, projektDir: p(w.path) });
+    if (!ww.warstwy.fabryka.deny.length) fail(`warstwy ${id}`, 'fabryka nie ma zadnego deny');
+    else if (ww.ostrzezenia.length) warn(`warstwy ${id}`, ww.ostrzezenia.join(' · '));
+    else ok(`warstwy ${id}`, `efektywne: allow ${ww.efektywne.permissions.allow.length} · deny ${ww.efektywne.permissions.deny.length} · projekt dopisuje ${ww.warstwy.projekt.allow.length}`);
+  }
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 if (existsSync(agentsDir)) {
@@ -286,7 +305,7 @@ try {
     const zle = (kat.plugins ?? []).filter((pl) => { try { return JSON.parse(czytaj(path.join('plugins', pl.name, '.claude-plugin', 'plugin.json'))).version !== wersja || pl.version !== wersja; } catch { return true; } });
     zle.length ? fail('katalog pluginow', `wersja inna niz VERSION (${wersja}): ${zle.map((x) => x.name).join(', ')}`) : ok('katalog pluginow', `${kat.name} · ${(kat.plugins ?? []).map((x) => x.name).join(', ')} · wersja ${wersja}`);
     const pol9 = JSON.parse(czytaj('policies/project-base.json'));
-    (pol9.permissions?.allow ?? []).includes('Skill(asf-profil-java:testy-java)') ? ok('polityka a pluginy', 'allow Skill(asf-profil-java:testy-java)') : fail('polityka a pluginy', 'brak allow Skill(asf-profil-java:testy-java): w -p skill z pluginu dostanie odmowe');
+    [...(pol9.permissions?.allow ?? []), ...(JSON.parse(czytaj('policies/profil/java-spring.json')).permissions?.allow ?? [])].includes('Skill(asf-profil-java:testy-java)') ? ok('polityka a pluginy', 'allow Skill(asf-profil-java:testy-java) (warstwa profilu java-spring, E015)') : fail('polityka a pluginy', 'brak allow Skill(asf-profil-java:testy-java): w -p skill z pluginu dostanie odmowe');
   } catch (e) { fail('katalog pluginow', `brak albo niepoprawny .claude-plugin/marketplace.json: ${e.message.split('\n')[0]}`); }  // 0.9.1: scisla walidacja Claude Code (claude plugin validate --strict): lapie m.in. naglowek YAML, ktorego nasz prosty parser nie widzi
   // (dwukropek w nieujetym w cudzyslow opisie -> Claude Code po cichu gubi wszystkie pola karty roli albo skilla)
   for (const d of readdirSync(p('plugins'))) {

@@ -19,6 +19,10 @@
 
 
 
+
+## [0.13.0] - 2026-12-03
+- dziedziczenie ustawien: fabryka -> profil -> projekt -> zadanie, nizej tylko dopisujesz (E015, ADR 0014)
+
 ## [0.12.0] - 2026-11-29
 - kontekst projektu: trzy poziomy ladowania, dziennik instrukcji, kontrola izolacji (E014, ADR 0013)
 

@@ -1,0 +1,4 @@
+ERR "cd \"C:/D/KURS/workspace/projects/magazyn-demo\" && ./mvnw -q test; e => This Bash command contains multiple operations. The following parts require approval: ./mvnw -q test, echo "EXIT=$?"
+OK  "./mvnw -q test" => (Bash completed with no output)
+OK  "node \"C:/D/KURS/workspace/runtime/orchestrator/0.13.0/plugins/asf-pr => {"tests":8,"failures":0,"errors":0,"skipped":0,"status":"PASS","klasy":["pl.asf.magazyn.StanMagazynowyServiceTest:8/0/0"
+WYNIK: Testy przeszły.  - `./mvnw -q test`: bez komunikatów o błędach. Kod wyjścia nie został sprawdzony, bo pierwsze polecenie z `echo "EXIT=$?"` wymagało zatwierdzenia, a wersja bez niego nie zwraca kodu. 

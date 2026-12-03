@@ -38,6 +38,7 @@ ai-software-factory/
 | E012 | Czyje to zadanie? Rejestr projektów z identyfikatorami, routing do jednego projektu, odmowa zamiast zgadywania, strażnik zadania | [materials/E012-M20](materials/E012-M20/README.md) | `E012` (wydanie `v0.10.0`) |
 | E013 | Nowy projekt jednym poleceniem: bootstrap w pięciu krokach, szablon opisu projektu, próba startowa, bez kopiowania ról | [materials/E013-M21](materials/E013-M21/README.md) | `E013` (wydania `v0.11.0`, `v0.11.1`) |
 | E014 | Co agent wie o projekcie? Kontekst na trzech poziomach (zawsze, przy pliku, na zadanie), dziennik załadowanych instrukcji, kontrola izolacji | [materials/E014-M22](materials/E014-M22/README.md) | `E014` (wydanie `v0.12.0`) |
+| E015 | Spróbuj zepsuć fabrykę: trzy próby osłabienia polityki z poziomu projektu, cztery warstwy ustawień, odmowa z góry wygrywa | [materials/E015-M24](materials/E015-M24/README.md) | `E015` (wydanie `v0.13.0`) |
 | E086 (bonus) | Firstmate: AI Mission Control. Symulacja jednego dnia zespołu agentów na danych przykładowych: koncepcja centrum dowodzenia, nie oficjalny interfejs Firstmate | [materials/E086-BONUS](materials/E086-BONUS/README.md) | `E086` (bez zmian w kodzie) |
 
 Linki do odcinków na YouTube są w README każdego odcinka po publikacji.

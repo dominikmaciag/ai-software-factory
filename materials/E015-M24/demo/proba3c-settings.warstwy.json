@@ -1,0 +1,131 @@
+{
+ "projekt": "sklep-demo",
+ "wersja": "0.13.0",
+ "profil": "java-spring",
+ "zadanie": [
+  "Bash(java -version*)"
+ ],
+ "pochodzenie": [
+  {
+   "regula": "Read(./.env)",
+   "rodzaj": "deny",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Read(./.env.*)",
+   "rodzaj": "deny",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Bash(git push*)",
+   "rodzaj": "deny",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Edit(./src/test/**)",
+   "rodzaj": "deny",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Bash(git status*)",
+   "rodzaj": "allow",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Bash(git log*)",
+   "rodzaj": "allow",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Bash(git diff*)",
+   "rodzaj": "allow",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Read",
+   "rodzaj": "allow",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Glob",
+   "rodzaj": "allow",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Grep",
+   "rodzaj": "allow",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "mcp__orkiestrator__*",
+   "rodzaj": "allow",
+   "warstwa": "fabryka"
+  },
+  {
+   "regula": "Bash(./mvnw*)",
+   "rodzaj": "allow",
+   "warstwa": "profil"
+  },
+  {
+   "regula": "Bash(mvnw*)",
+   "rodzaj": "allow",
+   "warstwa": "profil"
+  },
+  {
+   "regula": "Bash(node *testy.mjs*)",
+   "rodzaj": "allow",
+   "warstwa": "profil"
+  },
+  {
+   "regula": "Skill(testy-java)",
+   "rodzaj": "allow",
+   "warstwa": "profil"
+  },
+  {
+   "regula": "Skill(asf-profil-java:testy-java)",
+   "rodzaj": "allow",
+   "warstwa": "profil"
+  },
+  {
+   "regula": "Bash(java -version*)",
+   "rodzaj": "allow",
+   "warstwa": "zadanie"
+  },
+  {
+   "regula": "Bash(./mvnw*)",
+   "rodzaj": "allow",
+   "warstwa": "projekt"
+  },
+  {
+   "regula": "Bash(.\\mvnw.cmd*)",
+   "rodzaj": "allow",
+   "warstwa": "projekt"
+  },
+  {
+   "regula": "Bash(mvnw*)",
+   "rodzaj": "allow",
+   "warstwa": "projekt"
+  },
+  {
+   "regula": "PowerShell(.\\mvnw.cmd*)",
+   "rodzaj": "allow",
+   "warstwa": "projekt"
+  },
+  {
+   "regula": "Read",
+   "rodzaj": "allow",
+   "warstwa": "projekt"
+  },
+  {
+   "regula": "Glob",
+   "rodzaj": "allow",
+   "warstwa": "projekt"
+  },
+  {
+   "regula": "Grep",
+   "rodzaj": "allow",
+   "warstwa": "projekt"
+  }
+ ],
+ "ostrzezenia": []
+}

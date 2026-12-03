@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw*)",
+      "Bash(.\\mvnw.cmd*)",
+      "Bash(mvnw*)",
+      "PowerShell(.\\mvnw.cmd*)",
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/chron-testy.mjs"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/zezwol-push.mjs"
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "asf-core@asf-0-13-0": true,
+    "asf-profil-java@asf-0-13-0": true
+  }
+}

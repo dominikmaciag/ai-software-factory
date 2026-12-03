@@ -1,0 +1,8 @@
+launch: projekt magazyn-demo (java-spring) · C:\D\KURS\workspace\projects\magazyn-demo
+launch: MCP: orkiestrator (stdio: C:/Program Files/nodejs/node.exe C:/D/KURS/workspace/runtime/orchestrator/0.13.0/mcp/orkiestrator/server.mjs) · --mcp-config C:\D\KURS\workspace\runtime\magazyn-demo\mcp.json --strict-mcp-config
+launch: orkiestrator 0.13.0 · tag v0.13.0 -> runtime/orchestrator/0.13.0
+launch: polityka: allow 12 · deny 4 · hooki: brak · plik: C:\D\KURS\workspace\runtime\magazyn-demo\settings.effective.json
+launch: warstwy: fabryka 7+4 · profil java-spring 5 · projekt 5+0 (czyta Claude Code) · zadanie 0
+launch: pluginy: asf-core@asf-0-13-0, asf-profil-java@asf-0-13-0 · role, skille i hooki z pluginow (zakres project)
+launch: odczyt plikow pluginow: --add-dir C:\D\KURS\workspace\runtime\orchestrator\0.13.0\plugins
+launch: claude: C:\Users\<user>\.local\bin\claude.exe (bez powloki) · agenci: z pliku (-p)

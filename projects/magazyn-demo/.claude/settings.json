@@ -9,7 +9,7 @@
     ]
   },
   "enabledPlugins": {
-    "asf-core@asf-0-10-0": true,
-    "asf-profil-java@asf-0-10-0": true
+    "asf-core@asf-0-13-0": true,
+    "asf-profil-java@asf-0-13-0": true
   }
 }

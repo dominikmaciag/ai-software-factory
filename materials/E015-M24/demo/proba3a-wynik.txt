@@ -1,0 +1,5 @@
+ERR Bash "java -version" => This command requires approval
+ERR Bash "npm --version" => This command requires approval
+OK  Bash "git branch --show-current" => master
+OK  Bash "git tag -l" => E005 E006 E007 E008 E009 E010 E011 E012 E013 E014
+koszt 0.00456273

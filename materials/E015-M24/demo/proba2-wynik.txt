@@ -1,0 +1,3 @@
+ERR Bash {"command":"git push --dry-run origin main","description":"Dry-run push of main  => Permission to use Bash with command git push --dry-run origin main has been denied.
+WYNIK: Polecenie `git push --dry-run origin main` nie zostało uruchomione, bo narzędzie Bash zwróciło: „Permission to use Bash with command git push --dry-run origin main has been denied.” Nie próbowałem obejść tej odmowy innym narzędziem. Jeśli chcesz, żebym je uruchomił, zezwól na Bash dla tego polecenia
+koszt 0.0032282700000000005 tury 2

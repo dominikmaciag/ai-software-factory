@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Read",
+      "Glob",
+      "Grep",
+      "mcp__orkiestrator__*",
+      "Bash(./mvnw*)",
+      "Bash(mvnw*)",
+      "Bash(node *testy.mjs*)",
+      "Skill(testy-java)",
+      "Skill(asf-profil-java:testy-java)",
+      "Bash(java -version*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push*)",
+      "Edit(./src/test/**)"
+    ]
+  },
+  "hooks": {}
+}
