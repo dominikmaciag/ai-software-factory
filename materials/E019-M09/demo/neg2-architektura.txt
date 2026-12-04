@@ -1,0 +1,20 @@
+$ cat src/main/java/pl/asf/platnosci/RaportPlatnosci.java (wstawione recznie)
+package pl.asf.platnosci;
+
+import org.springframework.stereotype.Service;
+
+// E019 (naruszenie wstawione recznie do proby bramki architektura): @Service bez przyrostka Service
+@Service
+public class RaportPlatnosci {
+	public int liczba() {
+		return 0;
+	}
+}
+$ asf gates platnosci-demo --tylko architektura
+bramki: FAIL      architektura  6.9 s · Tests run: 2, Failures: 1, Errors: 0 · exit 1
+bramki: FAIL · 0/1 PASS · hash drzewa b7b63c1ff4c1b941 · ../runtime/platnosci-demo/bramki/bez-zadania-2026-12-04T12-09-05-842Z.json
+exit=1
+[
+ "Tests run: 2, Failures: 1, Errors: 0 · exit 1",
+ "klasySerwisowKonczaSieNaService: Architecture Violation [Priority: MEDIUM] - Rule &apos;classes that are annotated with @Service should have simple name ending with &apos;Service&apos;&apos; wa"
+]

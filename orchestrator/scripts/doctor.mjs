@@ -223,6 +223,14 @@ if (existsSync(p('policies', 'project-base.json'))) {
   r.status === 0 ? ok('workflow', (r.stdout ?? '').trim().split(/\r?\n/).map((l) => l.replace(/^workflow: /, '')).join(' · ')) : fail('workflow', (r.stdout + r.stderr).trim().slice(0, 200) || 'workflow --check nie przeszedl');
 }
 
+// 8i. straznicy techniczni (E019, ADR 0018): guardians/bramki.json spojny, skrypty i checkstyle.xml obecne, hook bramki-przed-review w polityce
+{
+  const r = spawnSync(process.execPath, [p('guardians', 'bramki.mjs'), '--check'], { cwd: p(), encoding: 'utf8' });
+  r.status === 0 ? ok('bramki', (r.stdout ?? '').trim().split(/\r?\n/).map((l) => l.replace(/^bramki: /, '')).join(' · ')) : fail('bramki', (r.stdout + r.stderr).trim().slice(0, 200) || 'bramki --check nie przeszedl');
+  const pol = readFileSync(p('policies', 'project-base.json'), 'utf8');
+  /bramki-przed-review.mjs/.test(pol) && existsSync(p('.claude', 'hooks', 'bramki-przed-review.mjs')) ? ok('bramki-hook', 'bramki-przed-review w polityce fabryki (PreToolUse Agent)') : fail('bramki-hook', 'brak hooka bramki-przed-review w polityce albo w .claude/hooks');
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 if (existsSync(agentsDir)) {

@@ -1,0 +1,46 @@
+workflow: routing: PLAT-6 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-6: ostatni stan implementacja (bramka), wynik poprzedni BRAMKA
+workflow: analiza: zakonczony (proba 1, bb42341) -> pomijam
+workflow: implementacja: po zgodzie wznawiam sesje a92d67a0-5de6-4c88-880f-1dc79c10d3fd (proba 1, wznowienie 1)
+workflow: sesja a92d67a0-5de6-4c88-880f-1dc79c10d3fd · paczki asf-core@0.18.0, asf-profil-java@0.18.0 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 75 s · 1.180 USD · odmowy 0
+workflow: implementacja: PRZYJETY -> checkpoint 1
+workflow: bramki: uruchamiam bramki jakosci (guardians/bramki.mjs platnosci-demo --zadanie PLAT-6)
+workflow: bramki: PASS      kompilacja    2.7 s · exit 0
+workflow: bramki: PASS      testy         5.5 s · Tests run: 12, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      architektura  5.5 s · Tests run: 2, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      styl          4.0 s · exit 0
+workflow: bramki: PASS      sekrety       0.1 s · zmienione i nowe: 1 plikow · trafien 0
+workflow: bramki: FAIL      zakres        0.0 s · zmienione: 1 · dozwolone z analizy: 4
+workflow: bramki: ROZBIEZNOSC · raport implementacji: zmienione_pliki ["src/main/java/pl/asf/platnosci/PlatnoscService.java"] · bramka zakres: poza zakresem: src/main/java/pl/asf/platnosci/PlatnoscService.java
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-6",
+ "workflow": "zadanie",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "bramki",
+ "powod": "bramki: nie przeszly: zakres (zmienione: 1 · dozwolone z analizy: 4) · ROZBIEZNOSC raportu z bramka (naprawa i ponowne bramki: E026)",
+ "koszt_suma": 1.9732,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "e35bbaab-a5c5-434d-8c3d-1d961092ae7a"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "a92d67a0-5de6-4c88-880f-1dc79c10d3fd"
+  },
+  "bramki": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "FAIL: zakres (zmienione: 1 · dozwolone z analizy: 4)",
+   "sesja": null
+  }
+ }
+}
+workflow: ZATRZYMANE: bramki: nie przeszly: zakres (zmienione: 1 · dozwolone z analizy: 4) · ROZBIEZNOSC raportu z bramka (naprawa i ponowne bramki: E026) · koszt 1.9732 USD · checkpoint ../runtime/platnosci-demo/workflow/PLAT-6.json
+exit=4

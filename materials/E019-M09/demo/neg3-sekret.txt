@@ -1,0 +1,9 @@
+$ asf gates platnosci-demo --tylko sekrety
+bramki: FAIL      sekrety       0.1 s · zmienione i nowe: 1 plikow · trafien 2
+bramki: FAIL · 0/1 PASS · hash drzewa 5d8532d2f2f33211 · ../runtime/platnosci-demo/bramki/bez-zadania-2026-12-04T12-09-06-297Z.json
+exit=1
+[
+ "zmienione i nowe: 1 plikow · trafien 2",
+ "src/main/java/pl/asf/platnosci/KonfiguracjaBramki.java:5 klucz Anthropic sk-ant-a…789",
+ "src/main/java/pl/asf/platnosci/KonfiguracjaBramki.java:5 haslo w kodzie API_KEY …89\""
+]

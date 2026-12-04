@@ -29,6 +29,7 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   select <identyfikator>                          ktory projekt (routing)
   run [--sdk|--workflow] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca (Agent SDK); --workflow = silnik workflow z checkpointami
   resume <identyfikator|projekt> [--limit stan=sek]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE)
+  gates <projekt> [--zadanie X] [--tylko a,b]        bramki jakosci jako kod (kompilacja, testy, architektura, styl, sekrety, zakres)
   status [projekt]                                stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
   upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
@@ -48,6 +49,10 @@ switch (cmd) {
     if (sdk) { const r = spawnSync(process.execPath, [path.join(root, 'sdk', 'wykonawca.mjs'), cel, ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }); wyjdz(r); } // E017 (ADR 0016): wykonawca procesu na Agent SDK
     const rej = rejestr();
     wyjdz(skrypt('launch.mjs', rej[cel] ? [cel, ...dalej] : ['--zadanie', cel, ...dalej]));
+  }
+  case 'gates': { // E019 (ADR 0018): bramki jakosci jako kod
+    const [projekt, ...dalej] = rest; if (!projekt) blad('gates <projekt> [--zadanie X] [--tylko a,b]');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'guardians', 'bramki.mjs'), projekt, ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'resume': { // E018 (ADR 0017): wznowienie zadania z checkpointu (po bramce, po awarii, po ZATRZYMANE)
     const [cel, ...dalej] = rest; if (!cel) blad('resume <identyfikator|projekt> [--limit <stan>=<sek>]');

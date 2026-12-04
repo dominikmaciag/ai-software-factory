@@ -1,0 +1,13 @@
+{
+  "_opis": "Bramki jakosci per profil (E019, ADR 0018): deterministyczne programy z dowodem (polecenie, kod wyjscia, kluczowe linie). Runner: guardians/bramki.mjs. ${GUARDIANS} = ten katalog. Kolejnosc = kolejnosc sluz.",
+  "profile": {
+    "java-spring": [
+      { "id": "kompilacja", "typ": "polecenie", "opis": "kod sie kompiluje", "mvn": ["-q", "compile"] },
+      { "id": "testy", "typ": "testy", "opis": "wszystkie testy Maven zielone (Surefire XML, nie raport roli)" },
+      { "id": "architektura", "typ": "testy", "opis": "reguly ArchUnit (klasy *ArchTest / ArchitekturaTest) przechodza", "filtr": "*ArchitekturaTest,*ArchTest" },
+      { "id": "styl", "typ": "polecenie", "opis": "Checkstyle z guardians/checkstyle.xml bez naruszen", "mvn": ["-q", "checkstyle:check", "-Dcheckstyle.config.location=${GUARDIANS}/checkstyle.xml"] },
+      { "id": "sekrety", "typ": "skrypt", "opis": "brak kluczy, tokenow i hasel w zmienionych plikach", "skrypt": "sekrety.mjs" },
+      { "id": "zakres", "typ": "zakres", "opis": "zmienione pliki tylko z listy plikow z analizy (checkpoint)" }
+    ]
+  }
+}

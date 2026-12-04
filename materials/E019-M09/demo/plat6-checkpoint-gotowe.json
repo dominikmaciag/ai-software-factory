@@ -1,0 +1,314 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-6",
+ "workflow": "zadanie",
+ "tresc": "Zrealizuj zadanie PLAT-6: historia płatności zamówienia. Wymaganie opisuje test historiaPlatnosciZamowieniaWKolejnosciRejestracji w PlatnoscServiceTest: metoda List<BigDecimal> historia(String numerZamowienia) w PlatnoscService zwraca kwoty płatności tego zamówienia w kolejności rejestracji; nieznane zamówienie daje pustą listę.",
+ "wersja": "0.18.0",
+ "start": "2026-12-04T10:31:36.331Z",
+ "wynik": "GOTOWE",
+ "powod": null,
+ "stan_biezacy": "gotowe",
+ "koszt_suma": 4.6735,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T10:31:36.332Z",
+     "sesja": "e35bbaab-a5c5-434d-8c3d-1d961092ae7a",
+     "sha_przed": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-04T10:33:14.656Z",
+     "koszt": 0.7934195500000001,
+     "tury": 5,
+     "sha_po": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature: nowa metoda odczytu `List<BigDecimal> historia(String numerZamowienia)` w PlatnoscService; ryzyko WYSOKIE (płatności), ale zmiana czysto odczytowa, bez modyfikacji stanu.",
+    "kryteria": [
+     "1. Zarejestrowano (ZAM-1, 100.00), (ZAM-2, 50.00), (ZAM-1, 25.50); historia(\"ZAM-1\") -> dokładnie [\"100.00\", \"25.50\"] w tej kolejności (toPlainString).",
+     "2. Ten sam stan; historia(\"ZAM-2\") -> [\"50.00\"]; płatności ZAM-1 nie pojawiają się w wyniku.",
+     "3. Zarejestrowano (ZAM-1, 100.00); historia(\"ZAM-9\") -> pusta lista (size 0), bez wyjątku.",
+     "4. Brak płatności w serwisie; historia(\"ZAM-1\") -> pusta lista.",
+     "5. Zarejestrowano (ZAM-1, 10.00) i (ZAM-1, 10.00); historia(\"ZAM-1\") -> dwa elementy [\"10.00\", \"10.00\"] (duplikaty nie są usuwane).",
+     "6. Zarejestrowano (ZAM-1, 25.5); historia(\"ZAM-1\") -> element 25.5 ze skalą jak przy rejestracji (bez normalizacji do 25.50).",
+     "7. Wynik historia(\"ZAM-1\") zapisany w zmiennej; po rejestracji kolejnej płatności ZAM-1 zapisana lista nadal ma jeden element (kopia migawkowa).",
+     "8. Próba dodania elementu do wyniku historia(...) -> UnsupportedOperationException (lista niemodyfikowalna). [ZAŁOŻENIE 3]",
+     "9. historia(null) -> IllegalArgumentException \"Numer zamowienia jest wymagany\" (walidacja jak w sumaDlaZamowienia). [ZAŁOŻENIE 1]",
+     "10. historia(\"\") i historia(\"   \") -> IllegalArgumentException (blank odrzucany). [ZAŁOŻENIE 1]",
+     "11. Zarejestrowano (ZAM-1, 100.00); historia(\"zam-1\") i historia(\" ZAM-1\") -> pusta lista (dopasowanie dokładne equals). [ZAŁOŻENIE 2]",
+     "12. Zarejestrowano (ZAM-1, 100.00), (ZAM-1, 25.50); anuluj(\"ZAM-1\"); historia(\"ZAM-1\") -> pusta lista (anuluj usuwa płatności z listy). [ZAŁOŻENIE 4]",
+     "13. Wywołanie historia(...) nie zmienia liczbaPlatnosci(), suma() ani sumaDlaZamowienia() (metoda czysto odczytowa).",
+     "14. Dla każdego numeru z: historia(z).size() == liczbaPlatnosciDlaZamowienia(z) oraz suma kwot historii == sumaDlaZamowienia(z)."
+    ],
+    "zalozenia": [
+     "1. Null i blank jako numer zamówienia odrzucane IllegalArgumentException, spójnie z sumaDlaZamowienia/liczbaPlatnosciDlaZamowienia; test PLAT-6 tego nie wymaga (decyzja projektowa do potwierdzenia).",
+     "2. Dopasowanie numeru zamówienia dokładne (equals), bez normalizacji wielkości liter i spacji, jak w istniejącym kodzie.",
+     "3. Zwracana lista jest niemodyfikowalną kopią migawkową (np. stream().toList()); test tego nie sprawdza (do potwierdzenia).",
+     "4. Anulowane płatności nie występują w historii, bo anuluj() fizycznie usuwa je z listy; historia audytowa ze zwrotami wymagałaby osobnego wymagania (ZAŁOŻENIE BIZNESOWE do potwierdzenia).",
+     "5. Kolejność rejestracji zapewnia ArrayList (kolejność wstawiania); bez sortowania po kwocie/czasie."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java (do zmiany: dodać metodę historia; java.util.List już importowany)",
+     "src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java (tylko odczyt, test PLAT-6 to wymaganie)",
+     "src/main/java/pl/asf/platnosci/PlatnosciApplication.java (tylko kontekst, bez zmian)",
+     "pom.xml (bez zmian, zmienia człowiek)"
+    ],
+    "dowody": [
+     "stan_projektu(platnosci-demo) -> wersja_przypieta 0.18.0 = wersja_biezaca 0.18.0, tag_istnieje true, profil java-spring, liczba_dziennikow 35",
+     "dziennik_audytu(platnosci-demo, sesja: poprzednia) -> sesja 8f012551-..., zdarzen 2, narzedzia_ok 1, bledy 0, odmowy 0, zapisane_pliki 0, uruchomienia_testow 0",
+     "checkpoint_workflow(platnosci-demo, PLAT-6) -> stan_biezacy analiza, status w_toku, proby 1",
+     "Read PlatnoscService.java -> 65 linii; brak metody historia; istnieją liczbaPlatnosci, suma, sumaDlaZamowienia, liczbaPlatnosciDlaZamowienia, anuluj (removeIf), sprawdzNumerZamowienia; platnosci to ArrayList",
+     "Read PlatnoscServiceTest.java -> 120 linii; test historiaPlatnosciZamowieniaWKolejnosciRejestracji (l. 101-110) wywołuje platnosci.historia(...) (brak w kodzie -> klasa testowa nie kompiluje się); oczekuje [\"100.00\",\"25.50\"] dla ZAM-1 i pustej listy dla ZAM-9",
+     "Read PlatnosciApplication.java -> 12 linii, @SpringBootApplication bez logiki domenowej",
+     "git status --short -> brak zmian (drzewo czyste); git log -3 -> bb42341 paczki asf 0.18.0, 25a4edf E019 ... wymaganie PLAT-6 (test czerwony), a7956bf paczki asf 0.17.2",
+     "./mvnw test -> NIE URUCHOMIONO w stanie ANALIZA (analityk bez powłoki; zgodnie z zadaniem testy nie były zlecane); oczekiwany stan: błąd kompilacji testu z braku metody historia"
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T10:33:14.708Z",
+     "sesja": "a92d67a0-5de6-4c88-880f-1dc79c10d3fd",
+     "sha_przed": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-04T10:53:03.003Z",
+     "koszt": 1.1797849999999999,
+     "tury": 3,
+     "wznowienia": 1,
+     "sha_po": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "a92d67a0-5de6-4c88-880f-1dc79c10d3fd",
+    "czas": "2026-12-04T10:51:46.279Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    ],
+    "testy": {
+     "tests": 12,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow(platnosci-demo, PLAT-6) -> stan_biezacy implementacja, analiza zakonczona, 14 kryteriow i 5 zalozen pobrane do briefu developera",
+     "Agent asf-profil-java:developer (brief CEL/PLIKI/KRYTERIA/SPRAWDZENIE) -> dodano metode historia(String) w PlatnoscService (8 linii), BLOKADY: brak",
+     "skill testy-java (./mvnw test, JSON skryptu testy.mjs) -> {\"tests\":12,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"ArchitekturaTest:2/0/0\",\"PlatnoscServiceTest:10/0/0\"]}",
+     "git status --short -> \" M src/main/java/pl/asf/platnosci/PlatnoscService.java\" (jedyny zmieniony plik, testy i pom.xml nietkniete)",
+     "git diff --stat -> 1 file changed, 8 insertions(+)"
+    ],
+    "uwagi": [
+     "Założenia analityka do potwierdzenia przez człowieka: null/blank -> IllegalArgumentException (zał. 1); wynik niemodyfikowalny (zał. 3); anulowane płatności nie występują w historii, bo anuluj() fizycznie usuwa je z listy (zał. 4, biznesowe).",
+     "Tester i reviewer nie byli zlecani: to następne stany workflow. Brak commita zgodnie z poleceniem."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T10:53:46.387Z",
+     "sesja": null,
+     "sha_przed": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "wynik": "OK",
+     "koniec": "2026-12-04T10:54:05.195Z",
+     "koszt": 0,
+     "sha_po": "bb423410d6ba14005abec6b2bf0f34b27ae40a48"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "4c8a587baa9422be",
+    "plik": "../runtime/platnosci-demo/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 3028,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 5865,
+      "dowod": [
+       "Tests run: 12, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 5603,
+      "dowod": [
+       "Tests run: 2, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 3970,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 122,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ]
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 23,
+      "dowod": [
+       "zmienione: 1 · dozwolone z analizy: 4",
+       "w zakresie: src/main/java/pl/asf/platnosci/PlatnoscService.java"
+      ]
+     }
+    ]
+   },
+   "rozbieznosc": [
+    {
+     "twierdzenie": "raport implementacji: zmienione_pliki [\"src/main/java/pl/asf/platnosci/PlatnoscService.java\"]",
+     "dowod": "bramka zakres: poza zakresem: src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T10:53:03.056Z",
+     "sesja": null,
+     "sha_przed": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "wynik": "FAIL: zakres (zmienione: 1 · dozwolone z analizy: 4)",
+     "koniec": "2026-12-04T10:53:21.077Z",
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0",
+     "mvnw test -> Tests run: 12, Failures: 0, Errors: 0 · exit 0",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 2, Failures: 0, Errors: 0 · exit 0",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=C:/D/KURS/workspace/orchestrator/guardians/checkstyle.xml -> exit 0",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 · dozwolone z analizy: 4"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T10:54:05.198Z",
+     "sesja": "eb537f8e-3b13-4c89-8068-90a278512d3b",
+     "sha_przed": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-04T10:56:09.591Z",
+     "koszt": 1.24105625,
+     "tury": 5,
+     "sha_po": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 14,
+    "kryteria_fail": 0,
+    "testy": {
+     "tests": 12,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow(platnosci-demo, PLAT-6) -> stan_biezacy testy; analiza: 14 kryteriow, 5 zalozen; implementacja: zmienione_pliki [src/main/java/pl/asf/platnosci/PlatnoscService.java], testy 12/0/0 PASS; bramki: 6x PASS",
+     "Agent asf-profil-java:tester (brief KRYTERIA/PLIKI) -> KRYTERIUM 1-14: PASS (1 i 3 testem PlatnoscServiceTest:108-109, 2 i 4-14 z analizy kodu PlatnoscService.java l. 54-60, 64, 69-70); FAIL 0; BLOKADY brak; WERDYKT OK",
+     "skill testy-java (./mvnw test, JSON skryptu) -> {\"tests\":12,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"ArchitekturaTest:2/0/0\",\"PlatnoscServiceTest:10/0/0\"]}",
+     "git status --short -> \" M src/main/java/pl/asf/platnosci/PlatnoscService.java\" (jedyna zmiana, testy i pom.xml nietkniete)",
+     "git diff --stat -> 1 file changed, 8 insertions(+) (wylacznie metoda historia)"
+    ],
+    "uwagi": [
+     "Kryteria 2 i 4-14 nie maja pokrycia testem w src/test/ (test PLAT-6 pokrywa 1 i 3); tester ocenil je z kodu. Najcenniejsze do dopisania przez czlowieka: 7-8 (migawka/niemodyfikowalnosc Stream.toList()), 9-10 (walidacja null/blank), 12 (interakcja z anuluj).",
+     "Zalozenia analityka do potwierdzenia przez czlowieka: null/blank -> IllegalArgumentException (zal. 1), lista niemodyfikowalna (zal. 3), anulowane platnosci nie wystepuja w historii (zal. 4, biznesowe).",
+     "Kod nie byl zmieniany w tym stanie; brak commita. Nastepny stan: review."
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T10:56:09.644Z",
+     "sesja": "ac8db165-ae12-4a09-91d0-ed7e5c0037af",
+     "sha_przed": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-04T10:58:52.078Z",
+     "koszt": 1.4592625000000001,
+     "tury": 5,
+     "sha_po": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "dowody": [
+     "checkpoint_workflow(platnosci-demo, PLAT-6) -> stan_biezacy review; analiza zakonczona (14 kryteriow, 5 zalozen); implementacja: zmienione_pliki [src/main/java/pl/asf/platnosci/PlatnoscService.java], testy 12/0/0 PASS; bramki 6x PASS; testy: kryteria_pass 14, kryteria_fail 0",
+     "Agent asf-profil-java:reviewer (brief CEL/PLIKI/KRYTERIA/SPRAWDZENIE, checklista review-java) -> WERDYKT: OK; kryteria 1-14 zrealizowane (1,2,3,6 testem PlatnoscServiceTest l.108-109; 4-5,7-14 z lektury kodu PlatnoscService.java l.54-60, 64, 68-71); brak uwag blokujacych",
+     "git status --short -> \" M src/main/java/pl/asf/platnosci/PlatnoscService.java\" (jedyny zmieniony plik; src/test/ i pom.xml nietkniete, brak plikow niesledzonych)",
+     "git diff --stat -> 1 file changed, 8 insertions(+), 0 deletions(-); sygnatura public List<BigDecimal> historia(String numerZamowienia), filter(equals) -> map(Platnosc::kwota) -> toList(), walidacja sprawdzNumerZamowienia",
+     "skill testy-java (./mvnw test, JSON skryptu testy.mjs) -> {\"tests\":12,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"ArchitekturaTest:2/0/0\",\"PlatnoscServiceTest:10/0/0\"]}",
+     "dziennik_audytu(platnosci-demo, sesja: ostatnia) -> sesja ac8db165 (reviewer): 13 zdarzen, narzedzia_ok 8, bledy 0, odmowy 0, zapisane_pliki 0; sesja poprzednia eb537f8e (tester): 14 zdarzen, odmowy 0, zapisane_pliki 0, 1 uruchomienie testow; zapis developera we wczesniejszej sesji, zakres potwierdzony przez git status (wylacznie plik z PLIKI:)"
+    ],
+    "uwagi": [
+     "Informacyjnie: predykat platnosc.numerZamowienia().equals(numerZamowienia) powielony w 4 miejscach (l.42, 50, 57, 64) - kandydat do refaktoryzacji w osobnym zleceniu, nie w PLAT-6.",
+     "Kryteria 4-5 i 7-14 nie maja testow w src/test/ (test PLAT-6 pokrywa 1-3 i 6); ocenione z lektury kodu. Najcenniejsze do dopisania przez czlowieka: 7-8 (migawka/niemodyfikowalnosc), 9-10 (null/blank), 12 (interakcja z anuluj).",
+     "Zalozenia analityka do potwierdzenia przez czlowieka: null/blank -> IllegalArgumentException (zal. 1), lista niemodyfikowalna (zal. 3), anulowane platnosci nie wystepuja w historii, bo anuluj() fizycznie usuwa je z listy (zal. 4, biznesowe).",
+     "Jedno pomocnicze polecenie git reviewera (git diff --stat HEAD z --untracked-files=all) odrzucila polityka wykonawcy Bash; bez wplywu na wynik, zakres potwierdzony wczesniejszym git status/git diff.",
+     "Kod nie byl zmieniany w stanie REVIEW; brak commita."
+    ]
+   }
+  }
+ },
+ "zapis": "2026-12-04T10:58:52.127Z",
+ "zakonczono": "2026-12-04T10:58:52.127Z"
+}

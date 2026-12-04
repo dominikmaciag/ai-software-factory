@@ -51,6 +51,14 @@ public class PlatnoscService {
 				.count();
 	}
 
+	public List<BigDecimal> historia(String numerZamowienia) {
+		sprawdzNumerZamowienia(numerZamowienia);
+		return platnosci.stream()
+				.filter(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia))
+				.map(Platnosc::kwota)
+				.toList();
+	}
+
 	public BigDecimal anuluj(String numerZamowienia) {
 		BigDecimal kwotaZwrotu = sumaDlaZamowienia(numerZamowienia);
 		platnosci.removeIf(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia));

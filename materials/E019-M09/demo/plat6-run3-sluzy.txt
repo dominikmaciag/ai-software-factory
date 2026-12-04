@@ -1,0 +1,66 @@
+workflow: routing: PLAT-6 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-6: ostatni stan bramki (nieudany), wynik poprzedni ZATRZYMANE
+workflow: bramki: ODBLOKOWANY przez czlowieka (--odblokuj): licznik prob wyzerowany, historia 1 prob zachowana
+workflow: analiza: zakonczony (proba 1, bb42341) -> pomijam
+workflow: implementacja: zakonczony (proba 1, bb42341) -> pomijam
+workflow: bramki: uruchamiam bramki jakosci (guardians/bramki.mjs platnosci-demo --zadanie PLAT-6)
+workflow: bramki: PASS      kompilacja    3.0 s · exit 0
+workflow: bramki: PASS      testy         5.9 s · Tests run: 12, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      architektura  5.6 s · Tests run: 2, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      styl          4.0 s · exit 0
+workflow: bramki: PASS      sekrety       0.1 s · zmienione i nowe: 1 plikow · trafien 0
+workflow: bramki: PASS      zakres        0.0 s · zmienione: 1 · dozwolone z analizy: 4
+workflow: bramki: PRZYJETY -> checkpoint 1
+workflow: testy: proba 1/2 · limit 420 s · budzet 2 USD · rola tester
+workflow: sesja eb537f8e-3b13-4c89-8068-90a278512d3b · paczki asf-core@0.18.0, asf-profil-java@0.18.0 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:tester · Tester: weryfikacja PLAT-6
+workflow: testy: success · tury 5 · 123 s · 1.241 USD · odmowy 0
+workflow: testy: PRZYJETY -> checkpoint 1
+workflow: review: proba 1/2 · limit 420 s · budzet 2 USD · rola reviewer
+workflow: sesja ac8db165-ae12-4a09-91d0-ed7e5c0037af · paczki asf-core@0.18.0, asf-profil-java@0.18.0 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:reviewer · Review PLAT-6 historia()
+workflow: review: success · tury 5 · 161 s · 1.459 USD · odmowy 1
+workflow: review: PRZYJETY -> checkpoint 1
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-6",
+ "workflow": "zadanie",
+ "wynik": "GOTOWE",
+ "stan_biezacy": "gotowe",
+ "powod": null,
+ "koszt_suma": 4.6735,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "e35bbaab-a5c5-434d-8c3d-1d961092ae7a"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "a92d67a0-5de6-4c88-880f-1dc79c10d3fd"
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "eb537f8e-3b13-4c89-8068-90a278512d3b"
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "ac8db165-ae12-4a09-91d0-ed7e5c0037af"
+  }
+ }
+}
+workflow: GOTOWE · koszt 4.6735 USD · checkpoint ../runtime/platnosci-demo/workflow/PLAT-6.json
+exit=0

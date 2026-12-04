@@ -36,6 +36,7 @@ export function sprawdzDefinicje(def) {
   for (const s of def.stany) {
     if (!s.id) { p.push('stan bez id'); continue; }
     if (ids.has(s.id)) p.push(`stan ${s.id} powtorzony`); ids.add(s.id);
+    if (s.typ === 'bramki') { if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); continue; } // E019: stan bez sesji (runner bramek)
     if (!s.rola) p.push(`${s.id}: brak roli`);
     if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`);
     if (!(s.limit_s > 0)) p.push(`${s.id}: limit_s musi byc > 0`);
@@ -131,6 +132,25 @@ async function main() {
     const s = (cp.stany[stan.id] ??= { status: 'nowy', proby: [] });
     if (s.status === 'zakonczony') { info(`${stan.id}: zakonczony (proba ${s.proby.length}, ${s.proby.at(-1)?.sha_po?.slice(0, 7) ?? ''}) -> pomijam`); continue; }
     cp.stan_biezacy = stan.id; const limitS = limity[stan.id] ?? stan.limit_s;
+    if (stan.typ === 'bramki') { // E019 (ADR 0018): stan bez sesji: runner bramek jakosci; slowo (raport roli) przeciwko dowodowi (bramka)
+      const proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null }; s.proby.push(proba); s.status = 'w_toku'; zapisz(cp);
+      info(`${stan.id}: uruchamiam bramki jakosci (guardians/bramki.mjs ${ctx.projekt} --zadanie ${zadanieId})`);
+      const r = spawnSync(process.execPath, [path.join(root, 'guardians', 'bramki.mjs'), ctx.projekt, '--zadanie', zadanieId, '--json'], { cwd: root, encoding: 'utf8' });
+      let wynik = null; try { wynik = JSON.parse(r.stdout); } catch {}
+      proba.koniec = teraz(); proba.koszt = 0;
+      if (!wynik) { proba.wynik = `blad runnera: ${(r.stderr ?? '').trim().slice(-200)}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${proba.wynik}`; zapisz(cp); break; }
+      for (const b of wynik.bramki) info(`${stan.id}: ${b.status.padEnd(9)} ${b.id.padEnd(13)} ${(b.czas_ms / 1000).toFixed(1)} s · ${b.dowod[0] ?? ''}`);
+      // slowo przeciwko dowodowi: co twierdzil raport implementacji, co mowi bramka
+      const rap = cp.stany.implementacja?.raport ?? null; const bt = wynik.bramki.find((b) => b.id === 'testy'); const bz = wynik.bramki.find((b) => b.id === 'zakres');
+      const rozb = [];
+      if (rap && bt && rap.testy?.status === 'PASS' && bt.status === 'FAIL') rozb.push({ twierdzenie: 'raport implementacji: testy PASS', dowod: `bramka testy: ${bt.dowod[0]}` });
+      if (rap && bz && bz.status === 'FAIL') rozb.push({ twierdzenie: `raport implementacji: zmienione_pliki ${JSON.stringify(rap.zmienione_pliki ?? [])}`, dowod: `bramka zakres: ${bz.dowod.slice(1).join(', ')}` });
+      s.bramki = { status: wynik.status, hash_drzewa: wynik.hash_drzewa, plik: path.relative(root, path.join(ctx.runtime, 'bramki', 'ostatnie.json')).replace(/\\/g, '/'), bramki: wynik.bramki.map((b) => ({ id: b.id, status: b.status, czas_ms: b.czas_ms, dowod: b.dowod.slice(0, 4) })) };
+      if (rozb.length) { s.rozbieznosc = rozb; for (const x of rozb) info(`${stan.id}: ROZBIEZNOSC · ${x.twierdzenie} · ${x.dowod}`); }
+      if (wynik.status === 'PASS') { proba.wynik = 'OK'; proba.sha_po = proba.sha_przed; s.status = 'zakonczony'; s.raport = { status: 'OK', bramki: wynik.bramki.map((b) => `${b.id}: ${b.status}`), dowody: wynik.bramki.map((b) => `${b.polecenie} -> ${b.dowod[0] ?? b.status}`) }; zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); continue; }
+      const zle = wynik.bramki.filter((b) => b.status === 'FAIL').map((b) => `${b.id} (${b.dowod[0] ?? ''})`);
+      proba.wynik = `FAIL: ${zle.join('; ')}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: nie przeszly: ${zle.join('; ')}${rozb.length ? ' · ROZBIEZNOSC raportu z bramka' : ''} (naprawa i ponowne bramki: E026)`; zapisz(cp); break;
+    }
     for (;;) {
       let proba, resume = null, prompt;
       if (s.status === 'bramka' || s.status === 'w_toku') {

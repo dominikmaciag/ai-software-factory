@@ -97,6 +97,18 @@ class PlatnoscServiceTest {
 		assertThat(platnosci.liczbaPlatnosciDlaZamowienia("ZAM-9")).isZero();
 	}
 
+	// PLAT-6: historia platnosci zamowienia (kwoty w kolejnosci rejestracji)
+	@Test
+	void historiaPlatnosciZamowieniaWKolejnosciRejestracji() {
+		PlatnoscService platnosci = new PlatnoscService();
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("100.00"));
+		platnosci.zarejestruj("ZAM-2", new BigDecimal("50.00"));
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("25.50"));
+
+		assertThat(platnosci.historia("ZAM-1")).extracting(BigDecimal::toPlainString).containsExactly("100.00", "25.50");
+		assertThat(platnosci.historia("ZAM-9")).isEmpty();
+	}
+
 	@Test
 	void niedodatniaKwotaJestOdrzucana() {
 		PlatnoscService platnosci = new PlatnoscService();

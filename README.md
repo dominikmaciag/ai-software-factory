@@ -42,6 +42,7 @@ ai-software-factory/
 | E016 | Jeden dzień fabryki w ośmiu poleceniach: CLI `asf` (init, select, run, status, audit, upgrade, rollback), bramka poziomu 1 z dowodami | [materials/E016-M28](materials/E016-M28/README.md) | `E016` (wydania `v0.14.0`–`v0.15.1`; koniec poziomu 1) |
 | E017 | Otwarcie poziomu 2: wykonawca procesu na Claude Agent SDK w pięciu krokach (sesja z kodu, raport według schematu, strażnik w procesie, wznowienie po bramce, wymuszanie workflow) | [materials/E017-M16](materials/E017-M16/README.md) | `E017` (wydanie `v0.16.0`) |
 | E018 | Śledztwo po awarii: silnik workflow (maszyna stanów, checkpoint, retry, limit czasu, rollback przez Git, wznowienie tej samej sesji, idempotencja, `--odblokuj`) | [materials/E018-M10](materials/E018-M10/README.md) | `E018` (wydania `v0.17.0`–`v0.17.2`) |
+| E019 | Słowo przeciwko dowodowi: bramki jakości jako kod (kompilacja, testy z Surefire, ArchUnit, Checkstyle, sekrety, zakres), stan bramek w workflow z rozbieżnością raport–bramka, hook `bramki-przed-review` | [materials/E019-M09](materials/E019-M09/README.md) | `E019` (wydania `v0.18.0`–`v0.18.1`) |
 | E086 (bonus) | Firstmate: AI Mission Control. Symulacja jednego dnia zespołu agentów na danych przykładowych: koncepcja centrum dowodzenia, nie oficjalny interfejs Firstmate | [materials/E086-BONUS](materials/E086-BONUS/README.md) | `E086` (bez zmian w kodzie) |
 
 Linki do odcinków na YouTube są w README każdego odcinka po publikacji.

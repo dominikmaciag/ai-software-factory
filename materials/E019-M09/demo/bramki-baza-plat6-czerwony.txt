@@ -1,0 +1,8 @@
+bramki: PASS      kompilacja    3.0 s · exit 0
+bramki: FAIL      testy         5.0 s · Tests run: 0, Failures: 0, Errors: 0 · exit 1
+bramki: FAIL      architektura  4.3 s · Tests run: 0, Failures: 0, Errors: 0 · exit 1
+bramki: PASS      styl          3.5 s · exit 0
+bramki: PASS      sekrety       0.1 s · zmienione i nowe: 0 plikow · trafien 0
+bramki: POMINIETA zakres        0.0 s · zmienione: 0 plikow
+bramki: FAIL · 3/6 PASS · hash drzewa 8e1e6dc7e6814162 · ../runtime/platnosci-demo/bramki/bez-zadania-2026-12-04T10-04-20-163Z.json
+exit=1

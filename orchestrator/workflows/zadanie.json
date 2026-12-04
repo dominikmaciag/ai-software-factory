@@ -12,6 +12,9 @@
       "prompt": "Stan workflow: IMPLEMENTACJA. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}; pole stany.analiza.raport.kryteria) i przepisz je do briefu. Zleć developerowi (subagent asf-profil-java:developer) implementację według procedury delegowania (brief z CEL, PLIKI, KRYTERIA, SPRAWDZENIE). Nie zlecaj testera ani reviewera w tym stanie: to następne stany workflow. Nie commituj. Na koniec oddaj raport według schematu: zmienione pliki, wynik testów ze skryptu testy-java, dowody jako \"polecenie -> wynik\"."
     },
     {
+      "id": "bramki", "typ": "bramki", "maks_prob": 1, "rollback": false, "opis": "E019 (ADR 0018): stan bez sesji; runner guardians/bramki.mjs (kompilacja, testy, architektura, styl, sekrety, zakres); FAIL albo rozbieznosc z raportem implementacji zatrzymuje zadanie"
+    },
+    {
       "id": "testy", "rola": "tester", "maks_prob": 2, "limit_s": 420, "budzet_usd": 2.0, "rollback": false, "schemat": "testy",
       "prompt": "Stan workflow: TESTY. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy i zmienione pliki z implementacji narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}). Zleć testerowi (subagent asf-profil-java:tester) sprawdzenie kryterium po kryterium i uruchomienie testów skryptem testy-java. Nie zmieniaj kodu. Na koniec oddaj raport według schematu: liczba kryteriów PASS i FAIL, wynik testów, dowody jako \"polecenie -> wynik\"."
     },

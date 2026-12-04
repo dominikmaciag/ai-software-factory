@@ -8,7 +8,7 @@ Niezależny produkt (osobne repozytorium, SemVer w `VERSION`), który prowadzi z
 - Status PASS bez dowodu (wynik polecenia, exit code, SHA) nie istnieje.
 - Brak dostępu lub brak dowodu oznacza blokadę, nie domniemany sukces.
 
-## Struktura (stan po E018)
+## Struktura (stan po E019)
 
 - `.claude/` — natywne elementy Claude Code: `settings.json`, `rules/`, `hooks/`, `agents/` (E005: `developer`, `reviewer`; E006: `analityk`, `tester`; launcher przekazuje je do sesji projektu przez `--agents`), `skills/` (E007: `java-spring`, `testy-java` ze skryptem `scripts/testy.mjs`, `review-java` z `checklista.md`, `angular`; launcher ładuje je w sesji projektu przez `--add-dir`; karty ról mają pole `skills:` = preload).
 - `scripts/doctor.mjs` — walidacja konfiguracji repozytorium (`node scripts/doctor.mjs`), exit 1 przy blokerach.
@@ -33,6 +33,7 @@ Niezależny produkt (osobne repozytorium, SemVer w `VERSION`), który prowadzi z
 - Jedno polecenie fabryki (E016, ADR 0015): `scripts/asf.mjs <init|register|select|run|status|audit|upgrade|rollback>` jako warstwa nad istniejącymi skryptami; `status` bez projektu kończy się bramką poziomu 1 z dowodami; rejestr ma `previous_version` (zapisywane przez `install.mjs`) dla `rollback`.
 - `sdk/wykonawca.mjs` (E017, ADR 0016; poziom 2) — wykonawca procesu na Claude Agent SDK: sesja z kodu (`query()` z polityką launchera, paczkami projektu i MCP), raport według JSON Schema (`structured_output`), strażnik w procesie, wznowienie po bramce (`--wznow`), odrzucanie raportu bez dowodów. Jedyna zależność npm, w `sdk/` (wyjątek od reguły skryptów). `asf run --sdk`.
 - Silnik workflow (E018, ADR 0017): `workflows/<nazwa>.json` (stany: rola, prompt, schemat, `maks_prob`, `limit_s`, `budzet_usd`, `rollback`, `bramka`), `sdk/workflow.mjs` (jeden stan = jedna sesja z `sdk/sesja.mjs`, wspólnej z wykonawcą; checkpoint po każdym stanie w `runtime/<projekt>/workflow/<zadanie>.json`; retry, limit czasu przez `AbortController`, budżet, rollback przez Git, wznowienie przerwanej sesji przez `resume`, idempotencja stanów zakończonych). `asf run --workflow`, `asf resume [--odblokuj] [--limit stan=sek]`; dane między stanami przez narzędzie MCP `checkpoint_workflow` (strażnik zadania blokował prompt z `ZAM-1`); doctor 8h.
+- Strażnicy techniczni jako kod (E019, ADR 0018): `guardians/bramki.json` (bramki per profil), `guardians/bramki.mjs` (runner: kompilacja, testy z Surefire, ArchUnit, Checkstyle z `guardians/checkstyle.xml`, `guardians/sekrety.mjs`, zakres z checkpointu; wynik w `runtime/<projekt>/bramki/` z hashem drzewa), stan `bramki` w `workflows/zadanie.json` (bez sesji; rozbieżność raportu z bramką zatrzymuje zadanie), hook `bramki-przed-review` (PreToolUse Agent: review tylko po świeżym PASS). `asf gates`; doctor 8i. ArchUnit i Checkstyle w `pom.xml` dodaje człowiek.
 - `docs/decisions/` — rejestr decyzji architektonicznych (ADR).
 
 Katalogi spoza `.claude/` są naszą konwencją, nie mechanizmem Claude Code. Nowy katalog powstaje dopiero wtedy, gdy odcinek go używa.

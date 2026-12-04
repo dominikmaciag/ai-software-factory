@@ -1,26 +1,26 @@
 {
-  "name": "asf-0-17-2",
+  "name": "asf-0-18-1",
   "owner": {
     "name": "AI Software Factory"
   },
   "metadata": {
-    "description": "Orkiestrator AI Software Factory 0.17.2"
+    "description": "Orkiestrator AI Software Factory 0.18.1"
   },
   "plugins": [
     {
       "name": "asf-core",
       "source": "./plugins/asf-core",
-      "version": "0.17.2"
+      "version": "0.18.1"
     },
     {
       "name": "asf-profil-java",
       "source": "./plugins/asf-profil-java",
-      "version": "0.17.2"
+      "version": "0.18.1"
     },
     {
       "name": "asf-profil-angular",
       "source": "./plugins/asf-profil-angular",
-      "version": "0.17.2"
+      "version": "0.18.1"
     }
   ]
 }

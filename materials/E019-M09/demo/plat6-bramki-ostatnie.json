@@ -1,0 +1,103 @@
+{
+ "projekt": "platnosci-demo",
+ "profil": "java-spring",
+ "zadanie": "PLAT-6",
+ "czas": "2026-12-04T10:54:05.084Z",
+ "sha_head": "bb423410d6ba14005abec6b2bf0f34b27ae40a48",
+ "hash_drzewa": "4c8a587baa9422be",
+ "status": "PASS",
+ "bramki": [
+  {
+   "id": "kompilacja",
+   "opis": "kod sie kompiluje",
+   "typ": "polecenie",
+   "status": "PASS",
+   "polecenie": "mvnw -q compile",
+   "exit": 0,
+   "dowod": [
+    "exit 0"
+   ],
+   "czas_ms": 3028
+  },
+  {
+   "id": "testy",
+   "opis": "wszystkie testy Maven zielone (Surefire XML, nie raport roli)",
+   "typ": "testy",
+   "status": "PASS",
+   "polecenie": "mvnw test",
+   "exit": 0,
+   "dowod": [
+    "Tests run: 12, Failures: 0, Errors: 0 · exit 0"
+   ],
+   "surefire": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "status": "PASS",
+    "klasy": [
+     "ArchitekturaTest:2/0/0",
+     "PlatnoscServiceTest:10/0/0"
+    ]
+   },
+   "czas_ms": 5865
+  },
+  {
+   "id": "architektura",
+   "opis": "reguly ArchUnit (klasy *ArchTest / ArchitekturaTest) przechodza",
+   "typ": "testy",
+   "status": "PASS",
+   "polecenie": "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true",
+   "exit": 0,
+   "dowod": [
+    "Tests run: 2, Failures: 0, Errors: 0 · exit 0"
+   ],
+   "surefire": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "status": "PASS",
+    "klasy": [
+     "ArchitekturaTest:2/0/0"
+    ]
+   },
+   "czas_ms": 5603
+  },
+  {
+   "id": "styl",
+   "opis": "Checkstyle z guardians/checkstyle.xml bez naruszen",
+   "typ": "polecenie",
+   "status": "PASS",
+   "polecenie": "mvnw -q checkstyle:check -Dcheckstyle.config.location=C:/D/KURS/workspace/orchestrator/guardians/checkstyle.xml",
+   "exit": 0,
+   "dowod": [
+    "exit 0"
+   ],
+   "czas_ms": 3970
+  },
+  {
+   "id": "sekrety",
+   "opis": "brak kluczy, tokenow i hasel w zmienionych plikach",
+   "typ": "skrypt",
+   "status": "PASS",
+   "polecenie": "node guardians/sekrety.mjs <projekt>",
+   "exit": 0,
+   "dowod": [
+    "zmienione i nowe: 1 plikow · trafien 0"
+   ],
+   "czas_ms": 122
+  },
+  {
+   "id": "zakres",
+   "opis": "zmienione pliki tylko z listy plikow z analizy (checkpoint)",
+   "typ": "zakres",
+   "status": "PASS",
+   "polecenie": "git status --porcelain vs checkpoint stany.analiza.raport.pliki",
+   "exit": null,
+   "dowod": [
+    "zmienione: 1 · dozwolone z analizy: 4",
+    "w zakresie: src/main/java/pl/asf/platnosci/PlatnoscService.java"
+   ],
+   "czas_ms": 23
+  }
+ ]
+}
