@@ -1,0 +1,47 @@
+workflow: routing: PLAT-5 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-5: ostatni stan implementacja (bramka), wynik poprzedni BRAMKA
+workflow: analiza: zakonczony (proba 1, 849e3a7) -> pomijam
+workflow: implementacja: po zgodzie wznawiam sesje ed16e10b-104a-421a-b32a-7d3577d4a1af (proba 1, wznowienie 1)
+workflow: sesja ed16e10b-104a-421a-b32a-7d3577d4a1af · paczki asf-core@0.17.1, asf-profil-java@0.17.1 · MCP orkiestrator:connected
+workflow: LIMIT CZASU 60 s: przerywam sesje ed16e10b-104a-421a-b32a-7d3577d4a1af
+workflow: implementacja: rollback -> przywrocono rc/main/java/pl/asf/platnosci/PlatnoscService.java
+workflow: implementacja: proba 1 NIEUDANA (limit)
+workflow: implementacja: proba 2/3 · limit 60 s · budzet 4 USD · rola developer
+workflow: sesja bdc39bf4-ad09-47ad-906a-a215364e8cc0 · paczki asf-core@0.17.1, asf-profil-java@0.17.1 · MCP orkiestrator:connected
+workflow: implementacja: zgoda czlowieka z sesji ed16e10b przeniesiona na probe 2 (sesja bdc39bf4)
+workflow: delegacja: asf-profil-java:developer · Implementacja PLAT-5 w PlatnoscService
+workflow: LIMIT CZASU 60 s: przerywam sesje bdc39bf4-ad09-47ad-906a-a215364e8cc0
+workflow: implementacja: rollback -> przywrocono rc/main/java/pl/asf/platnosci/PlatnoscService.java
+workflow: implementacja: proba 2 NIEUDANA (limit)
+workflow: implementacja: proba 3/3 · limit 60 s · budzet 4 USD · rola developer
+workflow: sesja 47162044-8455-4502-9c44-df071698ebd1 · paczki asf-core@0.17.1, asf-profil-java@0.17.1 · MCP orkiestrator:connected
+workflow: implementacja: zgoda czlowieka z sesji ed16e10b przeniesiona na probe 3 (sesja 47162044)
+workflow: delegacja: asf-profil-java:developer · Implementacja PLAT-5 w PlatnoscService
+workflow: LIMIT CZASU 60 s: przerywam sesje 47162044-8455-4502-9c44-df071698ebd1
+workflow: implementacja: rollback -> przywrocono rc/main/java/pl/asf/platnosci/PlatnoscService.java
+workflow: implementacja: proba 3 NIEUDANA (limit)
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-5",
+ "workflow": "zadanie",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: wyczerpane proby (3); ostatnia: limit",
+ "koszt_suma": 1.0063,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "0828be82-56b9-475a-b260-b9a2b26a1e4f"
+  },
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 3,
+   "ostatnia": "limit",
+   "sesja": "47162044-8455-4502-9c44-df071698ebd1"
+  }
+ }
+}
+workflow: ZATRZYMANE: implementacja: wyczerpane proby (3); ostatnia: limit · koszt 1.0063 USD · checkpoint ../runtime/platnosci-demo/workflow/PLAT-5.json
+exit=4

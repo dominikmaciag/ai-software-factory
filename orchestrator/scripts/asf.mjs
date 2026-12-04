@@ -4,6 +4,7 @@
 //   register <katalog> --profil P --jira K --gitlab G            rejestracja i instalacja bez testow projektu (bootstrap --bez-testow)
 //   select <identyfikator>                                       ktory projekt (routing)
 //   run <identyfikator|projekt> [--zezwol R]... [-- <claude>]    sesja w projekcie (launcher; numer zgloszenia -> --zadanie)
+//   resume <identyfikator|projekt>                               wznowienie zadania workflow z checkpointu (E018)
 //   status [projekt]                                             stan fabryki albo projektu; bez projektu: bramka poziomu 1
 //   audit <projekt> [sesja|ostatnia]                             dziennik sesji + zaladowane instrukcje
 //   upgrade <projekt> [--wersja X.Y.Z]                           przejscie na wydanie (domyslnie biezace); poprzednia wersja zapamietana
@@ -26,7 +27,8 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   init <katalog> --profil P --jira K --gitlab G   podlacz nowe repozytorium (bootstrap, 5 krokow)
   register <katalog> --profil P --jira K --gitlab G   rejestracja i instalacja bez testow projektu
   select <identyfikator>                          ktory projekt (routing)
-  run [--sdk] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca procesu (Agent SDK)
+  run [--sdk|--workflow] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca (Agent SDK); --workflow = silnik workflow z checkpointami
+  resume <identyfikator|projekt> [--limit stan=sek]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE)
   status [projekt]                                stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
   upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
@@ -39,12 +41,17 @@ switch (cmd) {
   case 'register': wyjdz(skrypt('bootstrap.mjs', [...rest, '--bez-testow']));
   case 'select': wyjdz(skrypt('route.mjs', rest));
   case 'run': {
-    const sdk = rest.includes('--sdk'); const r2 = rest.filter((a) => a !== '--sdk');
+    const sdk = rest.includes('--sdk'), wf = rest.includes('--workflow'); const r2 = rest.filter((a) => a !== '--sdk' && a !== '--workflow');
     const [cel, ...dalej] = r2;
-    if (!cel) blad('run [--sdk] <identyfikator|projekt> [--zezwol R]... [-- <argumenty claude>]');
+    if (!cel) blad('run [--sdk|--workflow] <identyfikator|projekt> [--zezwol R]... [-- <argumenty claude>]');
+    if (wf) { const r = spawnSync(process.execPath, [path.join(root, 'sdk', 'workflow.mjs'), cel, ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }); wyjdz(r); } // E018 (ADR 0017): silnik workflow
     if (sdk) { const r = spawnSync(process.execPath, [path.join(root, 'sdk', 'wykonawca.mjs'), cel, ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }); wyjdz(r); } // E017 (ADR 0016): wykonawca procesu na Agent SDK
     const rej = rejestr();
     wyjdz(skrypt('launch.mjs', rej[cel] ? [cel, ...dalej] : ['--zadanie', cel, ...dalej]));
+  }
+  case 'resume': { // E018 (ADR 0017): wznowienie zadania z checkpointu (po bramce, po awarii, po ZATRZYMANE)
+    const [cel, ...dalej] = rest; if (!cel) blad('resume <identyfikator|projekt> [--limit <stan>=<sek>]');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'workflow.mjs'), cel, '--wznow', ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'audit': {
     const [projekt, sesja] = rest;
@@ -91,6 +98,9 @@ function status(projekt) {
     const ost = existsSync(adir) ? readdirSync(adir).filter((f) => /^[0-9a-f-]{36}\.jsonl$/.test(f)).map((f) => ({ f, m: statSync(path.join(adir, f)).mtimeMs })).sort((a, b) => b.m - a.m)[0] : null;
     if (ost) { const w2 = readFileSync(path.join(adir, ost.f), 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l)); const role = [...new Set(w2.filter((x) => x.zdarzenie === 'SubagentStop').map((x) => x.agent_type))]; console.log(`  ostatnia sesja: ${ost.f.replace('.jsonl', '')} · ${w2.length} zdarzen · odmowy ${w2.filter((x) => x.decyzja === 'deny').length} · zapisy ${w2.filter((x) => x.zmiana).length} · role: ${role.join(', ') || 'brak'}`); }
     else console.log('  ostatnia sesja: brak dziennika');
+    const wdir = path.resolve(root, '..', 'runtime', id, 'workflow');
+    const wcp = existsSync(wdir) ? readdirSync(wdir).filter((f) => f.endsWith('.json')).map((f) => ({ f, m: statSync(path.join(wdir, f)).mtimeMs })).sort((a, b) => b.m - a.m)[0] : null;
+    if (wcp) { try { const c = JSON.parse(readFileSync(path.join(wdir, wcp.f), 'utf8')); console.log(`  workflow: ${c.zadanie} · ${c.wynik ?? 'w toku'} · stan ${c.stan_biezacy ?? '-'} · ${Object.values(c.stany ?? {}).filter((s) => s.status === 'zakonczony').length}/${Object.keys(c.stany ?? {}).length} stanow zakonczonych · ${c.koszt_suma ?? 0} USD${c.powod ? ' · ' + c.powod : ''}`); } catch {} }
     const bp = path.resolve(root, '..', 'runtime', id, 'bootstrap.json');
     if (existsSync(bp)) { const b = JSON.parse(readFileSync(bp, 'utf8')); console.log(`  bootstrap: ${b.wynik} (${b.czas.slice(0, 16).replace('T', ' ')})`); }
     if (ww.ostrzezenia.length || nad.length) zle++;

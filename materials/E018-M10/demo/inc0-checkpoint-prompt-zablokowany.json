@@ -1,0 +1,118 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-4",
+ "workflow": "zadanie",
+ "tresc": "Zrealizuj zadanie PLAT-4: anulowanie płatności zamówienia. Wymaganie opisują testy anulowanieUsuwaPlatnosciZamowieniaIZwracaKwote i anulowanieNieznanegoZamowieniaNicNieZmienia w PlatnoscServiceTest: metoda BigDecimal anuluj(String numerZamowienia) w PlatnoscService usuwa płatności tego zamówienia i zwraca ich sumę; nieznane zamówienie zwraca 0; null/puste rzuca IllegalArgumentException.",
+ "wersja": "0.17.0",
+ "start": "2026-12-03T14:08:18.117Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "implementacja: wyczerpane proby (3); ostatnia: odrzucony: brak raportu wedlug schematu",
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 0.8326,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-03T14:08:18.118Z",
+     "sesja": "ba77443f-156f-4c1d-a7c0-4d985d6fa8a5",
+     "sha_przed": "99c10518ddd5be282de6c64c2b28870faaf457c5",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-03T14:09:55.495Z",
+     "koszt": 0.83258893,
+     "tury": 7,
+     "sha_po": "99c10518ddd5be282de6c64c2b28870faaf457c5",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "feature (nowa metoda serwisu usuwająca płatności zamówienia i zwracająca ich sumę); ryzyko WYSOKIE (płatności / zwroty pieniędzy). Test PLAT-4 obecnie się nie kompiluje, bo metoda anuluj nie istnieje.",
+    "kryteria": [
+     "1. zarejestruj(\"ZAM-1\",100.00), zarejestruj(\"ZAM-2\",50.00), zarejestruj(\"ZAM-1\",25.50), potem anuluj(\"ZAM-1\") -> zwraca 125.50 (isEqualByComparingTo); liczbaPlatnosci() = 1; sumaDlaZamowienia(\"ZAM-1\") = 0; suma() = 50.00. Usuwane są wszystkie płatności ZAM-1, płatność ZAM-2 zostaje.",
+     "2. Ta sama sekwencja co w 1, po anuluj(\"ZAM-1\") wywołanie anuluj(\"ZAM-2\") -> zwraca 50.00, lista pusta (liczbaPlatnosci() = 0).",
+     "3. Płatności: ZAM-1 (100.00); anuluj(\"ZAM-9\") -> zwraca 0 (isEqualByComparingTo(\"0\")), liczbaPlatnosci() = 1, ZAM-1 nadal ma 100.00.",
+     "4. Pusta lista płatności, anuluj(\"ZAM-1\") -> zwraca 0, nie rzuca wyjątku.",
+     "5. Po udanym anuluj(\"ZAM-1\") drugie anuluj(\"ZAM-1\") -> zwraca 0, stan bez zmian (idempotentność).",
+     "6. anuluj(null) -> rzuca IllegalArgumentException z komunikatem \"Numer zamowienia jest wymagany\"; lista płatności bez zmian.",
+     "7. anuluj(\"\") oraz anuluj(\"  \") (blank) -> rzuca IllegalArgumentException, lista bez zmian. Walidacja ta sama co w sprawdzNumerZamowienia.",
+     "8. anuluj(\"zam-1\") przy płatnościach pod \"ZAM-1\" -> zwraca 0 i nic nie usuwa (porównanie equals wrażliwe na wielkość liter, jak w sumaDlaZamowienia).",
+     "9. anuluj(\" ZAM-1 \") przy płatnościach pod \"ZAM-1\" -> zwraca 0 i nic nie usuwa (brak trimowania, jak w sumaDlaZamowienia).",
+     "10. Płatności ZAM-1 o kwotach 10.0 i 10.00 (różna skala) -> anuluj(\"ZAM-1\") zwraca sumę równą 20.00 porównaniem wartości (compareTo).",
+     "11. Kolejność pozostałych płatności po anulowaniu jest zachowana.",
+     "12. Walidacja numeru następuje przed jakąkolwiek zmianą listy; wyjątek nie usuwa żadnej płatności.",
+     "13. Metoda nie stosuje LIMIT_POJEDYNCZEJ_PLATNOSCI (limit dotyczy tylko zarejestruj); anulowanie płatności powyżej 10 000,00 działa, jeśli istnieje.",
+     "14. Metoda nie zmienia płatności innych zamówień: po anuluj(\"ZAM-1\") sumaDlaZamowienia dla każdego innego numeru jest taka sama jak przed wywołaniem."
+    ],
+    "zalozenia": [
+     "Biznesowe: anulowanie = usunięcie wpisów z listy w pamięci i zwrot sumy wywołującemu; brak wywołania zewnętrznego systemu płatności ani realnego zwrotu pieniędzy (gdyby miało być inaczej, potrzebna osobna decyzja).",
+     "Anulowanie dotyczy całego zamówienia; brak anulowania częściowego pojedynczej płatności.",
+     "Skala zwracanego BigDecimal nie jest częścią kontraktu (testy używają isEqualByComparingTo); przy braku płatności zwracane BigDecimal.ZERO.",
+     "Dopasowanie numeru zamówienia dokładne (bez zmiany wielkości liter i trimowania), jak w sumaDlaZamowienia.",
+     "Brak synchronizacji: PlatnoscService używa zwykłego ArrayList i nie jest bezpieczny wątkowo (ryzyko do zgłoszenia osobno, poza zakresem PLAT-4).",
+     "Testy anulowanieUsuwaPlatnosciZamowieniaIZwracaKwote i anulowanieNieznanegoZamowieniaNicNieZmienia są wiążące; developer ich nie zmienia (CLAUDE.md).",
+     "Przynależność PLAT-4 do platnosci-demo przyjęta na podstawie prefiksu i treści zadania; znajdz_projekt(PLAT-4) odrzucił hook wlasny-projekt (schemat narzędzia nie ma parametru projekt)."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java (do zmiany: dodanie metody BigDecimal anuluj(String numerZamowienia))",
+     "src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java (tylko odczyt, wymaganie)",
+     "src/main/java/pl/asf/platnosci/PlatnosciApplication.java (tylko odczyt, bez zmian)",
+     "CLAUDE.md (tylko odczyt, bez zmian)"
+    ],
+    "dowody": [
+     "Glob src/**/Platnosc*.java -> PlatnosciApplication.java, PlatnoscService.java (src/main), PlatnoscServiceTest.java (src/test)",
+     "git status --short -> brak wyjścia (drzewo robocze czyste)",
+     "znajdz_projekt(PLAT-4) -> odmowa hooka wlasny-projekt (narzędzie wolno wołać tylko dla platnosci-demo, brak parametru projekt w schemacie); pominięte zgodnie z komunikatem hooka",
+     "analityk: stan_projektu(platnosci-demo) -> wersja przypięta 0.17.0 = bieżąca 0.17.0, tag istnieje, wersja wyciągnięta",
+     "analityk: dziennik_audytu(platnosci-demo, sesja: poprzednia) -> sesja a66b5084, 12 zdarzeń, 0 odmów, 0 zapisanych plików, 0 uruchomień testów",
+     "analityk: Read PlatnoscService.java, PlatnoscServiceTest.java, PlatnosciApplication.java, CLAUDE.md -> metoda anuluj nie istnieje (test PLAT-4 czerwony, commit 99c1051); istniejąca walidacja sprawdzNumerZamowienia z komunikatem \"Numer zamowienia jest wymagany\"; sumaDlaZamowienia używa equals bez trimowania",
+     "Agent asf-profil-java:analityk (ac1c5be6477ee6fb9) -> raport z KLASYFIKACJA, DOWÓD, 14 KRYTERIÓW, ZAŁOŻENIA, PLIKI; brak implementacji i uruchomień testów w tym stanie"
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-03T14:09:55.543Z",
+     "sesja": "cce878fe-ab84-4682-9172-a74f37e615f7",
+     "sha_przed": "99c10518ddd5be282de6c64c2b28870faaf457c5",
+     "wynik": "odrzucony: brak raportu wedlug schematu",
+     "limit_s": 900,
+     "koniec": "2026-12-03T14:09:57.316Z",
+     "koszt": 0,
+     "tury": 0,
+     "rollback": []
+    },
+    {
+     "nr": 2,
+     "start": "2026-12-03T14:09:57.371Z",
+     "sesja": "acfe5526-670a-4eb8-93c8-7270b5273e40",
+     "sha_przed": "99c10518ddd5be282de6c64c2b28870faaf457c5",
+     "wynik": "odrzucony: brak raportu wedlug schematu",
+     "limit_s": 900,
+     "koniec": "2026-12-03T14:09:59.215Z",
+     "koszt": 0,
+     "tury": 0,
+     "rollback": []
+    },
+    {
+     "nr": 3,
+     "start": "2026-12-03T14:09:59.276Z",
+     "sesja": "946725e1-9247-46d0-b670-cacdc642167f",
+     "sha_przed": "99c10518ddd5be282de6c64c2b28870faaf457c5",
+     "wynik": "odrzucony: brak raportu wedlug schematu",
+     "limit_s": 900,
+     "koniec": "2026-12-03T14:10:01.246Z",
+     "koszt": 0,
+     "tury": 0,
+     "rollback": []
+    }
+   ]
+  }
+ },
+ "zapis": "2026-12-03T14:10:01.315Z"
+}

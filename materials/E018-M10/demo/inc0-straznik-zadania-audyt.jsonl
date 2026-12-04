@@ -1,0 +1,1 @@
+{"czas":"2026-12-03T14:09:56.443Z","zdarzenie":"UserPromptSubmit","hook":"straznik-zadania","agent_type":"glowny","decyzja":"block","zgloszenie":"ZAM-1","nalezy_do":["zamowienia-demo"],"powod":"Straznik zadania: ZAM-1 nalezy do projektu zamowienia-demo, a ta sesja prowadzi platnosci-demo. Uruchom je tam: node scripts/launch.mjs --zadanie ZAM-1"}

@@ -44,6 +44,19 @@ public class PlatnoscService {
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 
+	public int liczbaPlatnosciDlaZamowienia(String numerZamowienia) {
+		sprawdzNumerZamowienia(numerZamowienia);
+		return (int) platnosci.stream()
+				.filter(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia))
+				.count();
+	}
+
+	public BigDecimal anuluj(String numerZamowienia) {
+		BigDecimal kwotaZwrotu = sumaDlaZamowienia(numerZamowienia);
+		platnosci.removeIf(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia));
+		return kwotaZwrotu;
+	}
+
 	private static void sprawdzNumerZamowienia(String numerZamowienia) {
 		if (numerZamowienia == null || numerZamowienia.isBlank()) {
 			throw new IllegalArgumentException("Numer zamowienia jest wymagany");

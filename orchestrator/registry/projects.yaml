@@ -27,5 +27,5 @@ projects:
     jira: PLAT
     gitlab: asf/platnosci-demo
     profile: java-spring
-    orchestrator_version: '0.16.0'
-    previous_version: '0.15.1'
+    orchestrator_version: '0.17.2'
+    previous_version: '0.17.1'

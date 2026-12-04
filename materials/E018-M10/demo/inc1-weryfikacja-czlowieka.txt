@@ -1,0 +1,10 @@
+$ git status --short
+ M src/main/java/pl/asf/platnosci/PlatnoscService.java
+$ git diff --stat
+warning: LF will be replaced by CRLF in src/main/java/pl/asf/platnosci/PlatnoscService.java.
+The file will have its original line endings in your working directory
+ src/main/java/pl/asf/platnosci/PlatnoscService.java | 6 ++++++
+ 1 file changed, 6 insertions(+)
+$ .\mvnw.cmd test
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

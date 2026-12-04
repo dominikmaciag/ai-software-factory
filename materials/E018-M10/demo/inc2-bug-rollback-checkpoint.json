@@ -1,0 +1,123 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-5",
+ "workflow": "zadanie",
+ "tresc": "Zrealizuj zadanie PLAT-5: liczba płatności dla jednego zamówienia. Wymaganie opisuje test liczbaPlatnosciDlaZamowienia w PlatnoscServiceTest: metoda int liczbaPlatnosciDlaZamowienia(String numerZamowienia) w PlatnoscService zwraca liczbę płatności tego zamówienia, 0 dla nieznanego.",
+ "wersja": "0.17.1",
+ "start": "2026-12-03T14:25:51.306Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "implementacja: wyczerpane proby (3); ostatnia: limit",
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 1.0063,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-03T14:25:51.307Z",
+     "sesja": "0828be82-56b9-475a-b260-b9a2b26a1e4f",
+     "sha_przed": "849e3a72d31fa7a10c7e837a1c2897f8ae7cc026",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-03T14:28:06.222Z",
+     "koszt": 0.631076455,
+     "tury": 9,
+     "sha_po": "849e3a72d31fa7a10c7e837a1c2897f8ae7cc026",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature (nowa metoda odczytu `int liczbaPlatnosciDlaZamowienia(String)` w PlatnoscService), ryzyko WYSOKIE — domena płatności, wymaga spójności z `anuluj()` i `sumaDlaZamowienia`.",
+    "kryteria": [
+     "1. Serwis z płatnościami ZAM-1 (100.00), ZAM-2 (50.00), ZAM-1 (25.50); liczbaPlatnosciDlaZamowienia(\"ZAM-1\") -> 2.",
+     "2. Jak wyżej; liczbaPlatnosciDlaZamowienia(\"ZAM-9\") -> 0 (nieznany numer, bez wyjątku).",
+     "3. Pusty serwis; liczbaPlatnosciDlaZamowienia(\"ZAM-1\") -> 0.",
+     "4. Dwie płatności ZAM-1 o tej samej kwocie 100.00; wynik -> 2 (liczone są wpisy, nie kwoty).",
+     "5. zarejestruj(\"ZAM-9\", 10000.01) rzuca IllegalArgumentException; liczbaPlatnosciDlaZamowienia(\"ZAM-9\") -> 0.",
+     "6. zarejestruj(\"ZAM-9\", 10000.00); liczbaPlatnosciDlaZamowienia(\"ZAM-9\") -> 1 (kwota równa limitowi jest liczona).",
+     "7. Dwie płatności ZAM-1; liczbaPlatnosciDlaZamowienia(\"zam-1\") -> 0 (dopasowanie z uwzględnieniem wielkości liter, jak w sumaDlaZamowienia).",
+     "8. Jak wyżej; liczbaPlatnosciDlaZamowienia(\"ZAM-1 \") -> 0 (bez trimowania).",
+     "9. liczbaPlatnosciDlaZamowienia(null) -> IllegalArgumentException z komunikatem \"Numer zamowienia jest wymagany\".",
+     "10. liczbaPlatnosciDlaZamowienia(\"\") oraz (\"  \") -> IllegalArgumentException.",
+     "11. Płatności ZAM-1 (dwie) i ZAM-2 (jedna); anuluj(\"ZAM-1\"); potem liczbaPlatnosciDlaZamowienia(\"ZAM-1\") -> 0 i liczbaPlatnosciDlaZamowienia(\"ZAM-2\") -> 1.",
+     "12. Wywołanie liczbaPlatnosciDlaZamowienia(\"ZAM-1\") nie zmienia liczbaPlatnosci() ani suma() (metoda tylko czyta)."
+    ],
+    "zalozenia": [
+     "Płatność anulowana nie ma osobnego statusu: anuluj() fizycznie usuwa wpisy (removeIf), więc po anulowaniu liczba wynosi 0; historia anulowanych wymagałaby innego modelu i osobnego wymagania.",
+     "Dopasowanie numeru zamówienia jest dokładne (wielkość liter, bez trimowania), zgodnie z sumaDlaZamowienia i anuluj.",
+     "null, pusty i blank numer rzucają IllegalArgumentException zgodnie z istniejącym sprawdzNumerZamowienia; test od człowieka tego nie pokrywa — dodanie testu to decyzja człowieka.",
+     "Wynik to int (liczba wpisów), zgodnie z sygnaturą z wymagania.",
+     "pom.xml bez zmian — zadanie nie wymaga nowych zależności."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java (do zmiany: nowa publiczna metoda wzorowana na sumaDlaZamowienia)",
+     "src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java (wymaganie, tylko odczyt)",
+     "src/main/java/pl/asf/platnosci/PlatnosciApplication.java (kontekst, bez zmian)",
+     "CLAUDE.md (zasady projektu, bez zmian)"
+    ],
+    "dowody": [
+     "Grep liczbaPlatnosciDlaZamowienia -> src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java:90,96,97 (test oczekuje 2 dla ZAM-1 i 0 dla ZAM-9)",
+     "git status --short -> drzewo czyste; git log -3 -> 849e3a7 'Wymaganie PLAT-5 ... test od czlowieka, czerwony', d40a63c PLAT-4, 35c4977 paczki asf 0.17.1",
+     "stan_projektu platnosci-demo (analityk) -> profil java-spring, wersja_przypieta 0.17.1 = wersja_biezaca 0.17.1, tag_istnieje true",
+     "dziennik_audytu platnosci-demo sesja=poprzednia (analityk) -> sesja b224a39a, 23 zdarzenia, odmowy 0, zapisane_pliki 0, uruchomienia_testow 1, wyniki_testow []",
+     "Odczyt PlatnoscService.java 39-57 (analityk) -> sumaDlaZamowienia używa sprawdzNumerZamowienia i equals; anuluj usuwa wpisy removeIf; sprawdzNumerZamowienia rzuca IAE dla null/blank",
+     "Glob src/main/java/pl/asf/platnosci/**/*.java (analityk) -> PlatnosciApplication.java, PlatnoscService.java",
+     "./mvnw test -> BUILD FAILURE na testCompile: 2 błędy 'cannot find symbol: method liczbaPlatnosciDlaZamowienia(String)' w PlatnoscServiceTest.java:[96,37] i [97,37]; stan czerwony potwierdzony uruchomieniem",
+     "WYNIK TESTÓW: {\"tests\":8,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"pl.asf.platnosci.PlatnoscServiceTest:8/0/0\"]} -> NIEAKTUALNY: raport surefire z poprzedniego przebiegu (dzisiejszy build nie doszedł do fazy test); miarodajny jest BUILD FAILURE powyżej",
+     "Zgodnie ze stanem ANALIZA nie zlecono implementacji ani testów; żaden plik nie został zmieniony"
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-03T14:28:06.276Z",
+     "sesja": "ed16e10b-104a-421a-b32a-7d3577d4a1af",
+     "sha_przed": "849e3a72d31fa7a10c7e837a1c2897f8ae7cc026",
+     "wynik": "limit",
+     "limit_s": 900,
+     "koniec": "2026-12-03T14:29:48.949Z",
+     "koszt": 0.37522075,
+     "tury": 4,
+     "wznowienia": 1,
+     "rollback": [
+      "przywrocono rc/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    },
+    {
+     "nr": 2,
+     "start": "2026-12-03T14:29:49.017Z",
+     "sesja": "bdc39bf4-ad09-47ad-906a-a215364e8cc0",
+     "sha_przed": "849e3a72d31fa7a10c7e837a1c2897f8ae7cc026",
+     "wynik": "limit",
+     "limit_s": 60,
+     "koniec": "2026-12-03T14:30:56.102Z",
+     "rollback": [
+      "przywrocono rc/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    },
+    {
+     "nr": 3,
+     "start": "2026-12-03T14:30:56.194Z",
+     "sesja": "47162044-8455-4502-9c44-df071698ebd1",
+     "sha_przed": "849e3a72d31fa7a10c7e837a1c2897f8ae7cc026",
+     "wynik": "limit",
+     "limit_s": 60,
+     "koniec": "2026-12-03T14:32:03.279Z",
+     "rollback": [
+      "przywrocono rc/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "ed16e10b-104a-421a-b32a-7d3577d4a1af",
+    "czas": "2026-12-03T14:28:41.874Z"
+   }
+  }
+ },
+ "zapis": "2026-12-03T14:32:03.346Z"
+}

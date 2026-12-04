@@ -1,0 +1,2 @@
+﻿PID 4752 start 15:16:52
+ZABITY taskkill /T /F o 15:17:32 po 36 s · wpisy audytu 5 -> 15 · zapisy plikow 1 · status implementacja: w_toku

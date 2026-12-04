@@ -110,6 +110,12 @@ TOOLS.push({
   inputSchema: { type: 'object', properties: { identyfikator: { type: 'string', description: 'np. MAG-7, asf/sklep-demo!12, sciezka pliku', maxLength: 300 } }, required: ['identyfikator'], additionalProperties: false },
   annotations: ADNOTACJE,
 });
+TOOLS.push({
+  name: 'checkpoint_workflow', title: 'Checkpoint zadania workflow',
+  description: 'Stan zadania prowadzonego przez silnik workflow (E018, ADR 0017): tresc zadania, wynik, stan biezacy i PRZYJETE raporty poprzednich stanow (kryteria z analizy, zmienione pliki z implementacji, wynik testow). Uzyj na poczatku stanu, zamiast dostawac kryteria w prompcie (straznik zadania blokuje prompt z numerami wygladajacymi jak zgloszenia innego projektu, np. ZAM-1). Tylko odczyt.',
+  inputSchema: { type: 'object', properties: { projekt: { type: 'string', pattern: '^[a-z0-9-]{1,40}$', description: 'identyfikator projektu z rejestru' }, zadanie: { type: 'string', pattern: '^[A-Za-z0-9_-]{1,60}$', description: 'identyfikator zadania, np. PLAT-4 (nazwa pliku checkpointu)' } }, required: ['projekt', 'zadanie'], additionalProperties: false },
+  annotations: ADNOTACJE,
+});
 const RESOURCES = [{ uri: 'orkiestrator://rejestr', name: 'rejestr projektow', title: 'Rejestr projektow orkiestratora', description: 'registry/projects.yaml: identyfikator, sciezka, profil, przypieta wersja', mimeType: 'text/plain' }];
 const RESOURCE_TEMPLATES = [{ uriTemplate: 'orkiestrator://audyt/{projekt}/ostatni', name: 'ostatni dziennik audytu', description: 'podsumowanie ostatniego dziennika audytu projektu', mimeType: 'application/json' }];
 const PROMPTS = [{ name: 'stan-fabryki', title: 'Stan fabryki przed delegacja', description: 'Podsumuj stan fabryki dla projektu (wersja, odmowy, zmiany, testy) zanim cokolwiek zdelegujesz', arguments: [{ name: 'projekt', description: 'identyfikator projektu z rejestru', required: true }] }];
@@ -129,6 +135,17 @@ function wywolaj(nazwa, args) {
   const projekt = String(a.projekt ?? '');
   if (!RE_PROJEKT.test(projekt) || projekt.includes('..')) return wynikNarzedzia(null, `niepoprawny identyfikator projektu: "${skroc(projekt, 40)}" (dozwolone: ^[a-z0-9-]{1,40}$)`);
   if (nazwa === 'stan_projektu') { const s = stanProjektu(projekt); return wynikNarzedzia(s, s.blad); }
+  if (nazwa === 'checkpoint_workflow') {
+    const zadanie = String(a.zadanie ?? '');
+    if (!/^[A-Za-z0-9_-]{1,60}$/.test(zadanie)) return wynikNarzedzia(null, `niepoprawny identyfikator zadania: "${skroc(zadanie, 40)}"`);
+    const plik = path.join(RUNTIME_BASE, projekt, 'workflow', `${zadanie}.json`);
+    if (!existsSync(plik)) return wynikNarzedzia(null, `brak checkpointu ${projekt}/workflow/${zadanie}.json`);
+    try {
+      const c = JSON.parse(readFileSync(plik, 'utf8'));
+      const stany = Object.fromEntries(Object.entries(c.stany ?? {}).map(([k, v]) => [k, { status: v.status, proby: (v.proby ?? []).length, raport: v.status === 'zakonczony' ? v.raport ?? null : null }]));
+      return wynikNarzedzia({ projekt, zadanie: c.zadanie, workflow: c.workflow, tresc: c.tresc, wynik: c.wynik, stan_biezacy: c.stan_biezacy, koszt_suma: c.koszt_suma, stany });
+    } catch (e) { return wynikNarzedzia(null, `checkpoint nieczytelny: ${skroc(e?.message ?? e, 80)}`); }
+  }
   if (nazwa === 'dziennik_audytu') {
     if (!czytajRejestr()[projekt]) return wynikNarzedzia(null, `projekt "${projekt}" nie istnieje w rejestrze`);
     const sesja = a.sesja == null ? 'ostatnia' : String(a.sesja);

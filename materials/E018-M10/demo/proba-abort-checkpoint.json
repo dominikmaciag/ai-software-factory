@@ -1,0 +1,42 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "zadanie",
+ "workflow": "zadanie",
+ "tresc": "Próba limitu czasu: przeanalizuj, jak działa PlatnoscService, i oddaj raport.",
+ "wersja": "0.17.0",
+ "start": "2026-12-03T13:54:12.867Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "analiza: wyczerpane proby (2); ostatnia: limit",
+ "stan_biezacy": "analiza",
+ "koszt_suma": 0.0124,
+ "stany": {
+  "analiza": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-03T13:54:12.868Z",
+     "sesja": "550a22a8-c147-4d57-9e75-729c6d5437f6",
+     "sha_przed": "99c10518ddd5be282de6c64c2b28870faaf457c5",
+     "wynik": "limit",
+     "limit_s": 20,
+     "koniec": "2026-12-03T13:54:39.933Z",
+     "koszt": 0.009068155,
+     "tury": 5
+    },
+    {
+     "nr": 2,
+     "start": "2026-12-03T13:54:39.934Z",
+     "sesja": "a66b5084-e209-4067-88b6-e32ca57169b1",
+     "sha_przed": "99c10518ddd5be282de6c64c2b28870faaf457c5",
+     "wynik": "limit",
+     "limit_s": 20,
+     "koniec": "2026-12-03T13:55:07.012Z",
+     "koszt": 0.0033470300000000004,
+     "tury": 4
+    }
+   ]
+  }
+ },
+ "zapis": "2026-12-03T13:55:07.014Z"
+}

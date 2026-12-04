@@ -217,6 +217,12 @@ if (existsSync(p('policies', 'project-base.json'))) {
   }
 }
 
+// 8h. silnik workflow (E018, ADR 0017): definicje workflows/*.json spojne, sdk/workflow.mjs --check
+{
+  const r = spawnSync(process.execPath, [p('sdk', 'workflow.mjs'), '--check'], { cwd: p(), encoding: 'utf8' });
+  r.status === 0 ? ok('workflow', (r.stdout ?? '').trim().split(/\r?\n/).map((l) => l.replace(/^workflow: /, '')).join(' · ')) : fail('workflow', (r.stdout + r.stderr).trim().slice(0, 200) || 'workflow --check nie przeszedl');
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 if (existsSync(agentsDir)) {

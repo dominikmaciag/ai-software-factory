@@ -61,6 +61,42 @@ class PlatnoscServiceTest {
 		assertThat(platnosci.sumaDlaZamowienia("ZAM-9")).isEqualByComparingTo("0");
 	}
 
+	// PLAT-4: anulowanie platnosci zamowienia (zwrot)
+	@Test
+	void anulowanieUsuwaPlatnosciZamowieniaIZwracaKwote() {
+		PlatnoscService platnosci = new PlatnoscService();
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("100.00"));
+		platnosci.zarejestruj("ZAM-2", new BigDecimal("50.00"));
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("25.50"));
+
+		assertThat(platnosci.anuluj("ZAM-1")).isEqualByComparingTo("125.50");
+		assertThat(platnosci.liczbaPlatnosci()).isEqualTo(1);
+		assertThat(platnosci.sumaDlaZamowienia("ZAM-1")).isEqualByComparingTo("0");
+		assertThat(platnosci.suma()).isEqualByComparingTo("50.00");
+	}
+
+	@Test
+	void anulowanieNieznanegoZamowieniaNicNieZmienia() {
+		PlatnoscService platnosci = new PlatnoscService();
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("100.00"));
+
+		assertThat(platnosci.anuluj("ZAM-9")).isEqualByComparingTo("0");
+		assertThat(platnosci.liczbaPlatnosci()).isEqualTo(1);
+		assertThatThrownBy(() -> platnosci.anuluj(null)).isInstanceOf(IllegalArgumentException.class);
+	}
+
+	// PLAT-5: liczba platnosci dla jednego zamowienia
+	@Test
+	void liczbaPlatnosciDlaZamowienia() {
+		PlatnoscService platnosci = new PlatnoscService();
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("100.00"));
+		platnosci.zarejestruj("ZAM-2", new BigDecimal("50.00"));
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("25.50"));
+
+		assertThat(platnosci.liczbaPlatnosciDlaZamowienia("ZAM-1")).isEqualTo(2);
+		assertThat(platnosci.liczbaPlatnosciDlaZamowienia("ZAM-9")).isZero();
+	}
+
 	@Test
 	void niedodatniaKwotaJestOdrzucana() {
 		PlatnoscService platnosci = new PlatnoscService();

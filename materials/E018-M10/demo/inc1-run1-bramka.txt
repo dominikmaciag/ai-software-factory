@@ -1,0 +1,35 @@
+workflow: routing: PLAT-4 -> platnosci-demo (klucz Jira)
+workflow: analiza: proba 1/2 · limit 420 s · budzet 2 USD · rola analityk
+workflow: sesja 221b3e52-0239-4954-83a5-c970d4bb5f25 · paczki asf-core@0.17.1, asf-profil-java@0.17.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:analityk · Analiza PLAT-4 anulowanie płatności
+workflow: analiza: success · tury 5 · 91 s · 0.436 USD · odmowy 0
+workflow: analiza: PRZYJETY -> checkpoint 1
+workflow: implementacja: proba 1/3 · limit 900 s · budzet 4 USD · rola developer
+workflow: sesja 878c2a8f-343f-4ca6-b7a7-8647c5c71562 · paczki asf-core@0.17.1, asf-profil-java@0.17.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:developer · Implementacja PLAT-4 anuluj
+workflow: implementacja: success · tury 3 · 44 s · 0.685 USD · odmowy 0
+workflow: BRAMKA: node scripts/zgoda.mjs platnosci-demo 878c2a8f-343f-4ca6-b7a7-8647c5c71562 · potem: asf resume PLAT-4
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-4",
+ "workflow": "zadanie",
+ "wynik": "BRAMKA",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: delegacja do developer czeka na zgode czlowieka",
+ "koszt_suma": 1.1215,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "221b3e52-0239-4954-83a5-c970d4bb5f25"
+  },
+  "implementacja": {
+   "status": "bramka",
+   "proby": 1,
+   "ostatnia": "bramka",
+   "sesja": "878c2a8f-343f-4ca6-b7a7-8647c5c71562"
+  }
+ }
+}
+exit=3

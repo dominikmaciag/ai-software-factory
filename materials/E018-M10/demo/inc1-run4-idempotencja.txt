@@ -1,0 +1,10 @@
+workflow: routing: PLAT-4 -> platnosci-demo (klucz Jira)
+workflow: PLAT-4: zadanie zakonczone (2026-12-03T14:24:31.208Z); nic do zrobienia, zadnej sesji nie uruchamiam
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-4",
+ "wynik": "GOTOWE",
+ "nic_do_zrobienia": true,
+ "koszt_suma": 4.3167
+}
+exit=0

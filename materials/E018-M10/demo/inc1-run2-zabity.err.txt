@@ -1,0 +1,4 @@
+workflow: routing: PLAT-4 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-4: ostatni stan implementacja (bramka), wynik poprzedni BRAMKA
+workflow: analiza: zakonczony (proba 1, 35c4977) -> pomijam
+workflow: implementacja: po zgodzie wznawiam sesje 878c2a8f-343f-4ca6-b7a7-8647c5c71562 (proba 1, wznowienie 1)

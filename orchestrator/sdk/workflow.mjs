@@ -1,0 +1,185 @@
+// workflow.mjs - silnik workflow (E018, ADR 0017): maszyna stanow zadania z checkpointem po kazdym stanie, retry, limitem czasu,
+// budzetem, rollbackiem przez Git i wznowieniem przerwanego zadania. Definicja: workflows/<nazwa>.json. Kazdy stan = jedna sesja z kodu
+// (sdk/sesja.mjs) z wlasnym schematem raportu. Jedyna pamiec zadania to plik runtime/<projekt>/workflow/<zadanie>.json.
+// Uzycie:
+//   node sdk/workflow.mjs <identyfikator|projekt> "<zadanie>" [--workflow zadanie] [--model M] [--limit <stan>=<sek>]... [--od-nowa]
+//   node sdk/workflow.mjs <identyfikator|projekt> --wznow [--odblokuj] [--limit <stan>=<sek>]...   (po bramce, po awarii; po ZATRZYMANE z --odblokuj = czlowiek zeruje licznik prob stanu)
+//   node sdk/workflow.mjs --check
+// Kody wyjscia: 0 GOTOWE (albo nic do zrobienia), 3 BRAMKA (czeka na zgode czlowieka), 4 ZATRZYMANE, 2 blad.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, readdirSync, rmSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { przygotuj, sesja, git, podsumuj, root } from './sesja.mjs';
+
+process.env.ASF_LOG_PREFIX = 'workflow';
+const info = (m) => console.error(`workflow: ${m}`);
+const blad = (m) => { info(m); process.exit(2); };
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+const wartosci = new Set(['--workflow', '--model', '--limit']);
+const pozycyjne = args.filter((a, i) => !a.startsWith('--') && !wartosci.has(args[i - 1]));
+const wznow = args.includes('--wznow'), odNowa = args.includes('--od-nowa'), odblokuj = args.includes('--odblokuj');
+const limity = Object.fromEntries(args.flatMap((a, i) => (a === '--limit' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)]));
+
+// ---------- definicje i schematy ----------
+export function czytajWorkflow(nazwa) {
+  const plik = path.join(root, 'workflows', `${nazwa}.json`);
+  if (!existsSync(plik)) throw new Error(`brak definicji workflows/${nazwa}.json`);
+  const def = JSON.parse(readFileSync(plik, 'utf8'));
+  const p = sprawdzDefinicje(def); if (p.length) throw new Error(`workflows/${nazwa}.json: ${p.join('; ')}`);
+  return def;
+}
+export function sprawdzDefinicje(def) {
+  const p = []; const ids = new Set();
+  if (!Array.isArray(def.stany) || !def.stany.length) return ['brak listy stanow'];
+  if (!def.koniec) p.push('brak stanu koncowego (koniec)');
+  for (const s of def.stany) {
+    if (!s.id) { p.push('stan bez id'); continue; }
+    if (ids.has(s.id)) p.push(`stan ${s.id} powtorzony`); ids.add(s.id);
+    if (!s.rola) p.push(`${s.id}: brak roli`);
+    if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`);
+    if (!(s.limit_s > 0)) p.push(`${s.id}: limit_s musi byc > 0`);
+    if (!SCHEMATY[s.schemat]) p.push(`${s.id}: nieznany schemat ${s.schemat}`);
+    if (!s.prompt) p.push(`${s.id}: brak promptu`);
+  }
+  if (ids.has(def.koniec)) p.push('stan koncowy nie moze byc jednym ze stanow');
+  return p;
+}
+const STR = { type: 'string' }, LISTA = { type: 'array', items: { type: 'string' } }, STATUS = { type: 'string', enum: ['OK', 'BLOKADA', 'BLAD'] };
+const TESTY = { type: 'object', additionalProperties: false, required: ['tests', 'failures', 'errors', 'status'], properties: { tests: { type: 'integer' }, failures: { type: 'integer' }, errors: { type: 'integer' }, status: { type: 'string', enum: ['PASS', 'FAIL', 'BRAK'] } } };
+export const SCHEMATY = {
+  analiza: { type: 'object', additionalProperties: false, required: ['status', 'kryteria', 'dowody'], properties: { status: STATUS, klasyfikacja: STR, kryteria: LISTA, zalozenia: LISTA, pliki: LISTA, dowody: LISTA } },
+  implementacja: { type: 'object', additionalProperties: false, required: ['status', 'zmienione_pliki', 'testy', 'dowody'], properties: { status: STATUS, zmienione_pliki: LISTA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
+  testy: { type: 'object', additionalProperties: false, required: ['status', 'kryteria_pass', 'kryteria_fail', 'testy', 'dowody'], properties: { status: STATUS, kryteria_pass: { type: 'integer' }, kryteria_fail: { type: 'integer' }, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
+  review: { type: 'object', additionalProperties: false, required: ['status', 'werdykt', 'dowody'], properties: { status: STATUS, werdykt: { type: 'string', enum: ['OK', 'POPRAWKI'] }, uwagi: LISTA, dowody: LISTA } },
+};
+/** powody odrzucenia raportu stanu; `zatrzymaj` = nie ponawiac, czlowiek decyduje */
+export function sprawdzRaport(stan, r) {
+  const p = []; let zatrzymaj = false;
+  if (!r || typeof r !== 'object') return { powody: ['brak raportu wedlug schematu'], zatrzymaj };
+  if (!Array.isArray(r.dowody) || !r.dowody.length) p.push('brak dowodow');
+  else if (!r.dowody.some((d) => /->|=>|:/.test(String(d)))) p.push('dowody nie maja postaci "polecenie -> wynik"');
+  if (r.status !== 'OK') { p.push(`status ${r.status}`); if (r.status === 'BLOKADA') zatrzymaj = true; }
+  if (stan.schemat === 'analiza' && !(r.kryteria?.length >= 1)) p.push('brak kryteriow');
+  if (stan.schemat === 'implementacja') { if (r.testy?.status !== 'PASS') p.push(`testy ${r.testy?.status ?? 'brak'}`); if (!r.zmienione_pliki?.length) p.push('brak zmienionych plikow'); }
+  if (stan.schemat === 'testy') { if (r.testy?.status !== 'PASS') p.push(`testy ${r.testy?.status ?? 'brak'}`); if (r.kryteria_fail > 0) { p.push(`kryteria FAIL: ${r.kryteria_fail}`); zatrzymaj = true; } }
+  if (stan.schemat === 'review' && r.werdykt !== 'OK') { p.push(`werdykt ${r.werdykt}: ${(r.uwagi ?? []).slice(0, 3).join(' | ')}`); zatrzymaj = true; }
+  return { powody: p, zatrzymaj };
+}
+const szablon = (tekst, dane) => tekst.replace(/\{\{(\w+)\}\}/g, (_, k) => dane[k] ?? '(brak)');
+
+// ---------- rollback przez Git ----------
+export function rollback(dir, shaPrzed) {
+  const cofniete = [];
+  // bez trim() na wyjsciu: pierwsza linia " M plik" tracila spacje i sciezka gubila pierwszy znak ("rc/main/..."; blad znaleziony proba PLAT-5, 3.12.2026)
+  const st = spawnSync('git', ['status', '--porcelain'], { cwd: dir, encoding: 'utf8' });
+  for (const linia of String(st.stdout ?? '').split(/\r?\n/).filter((l) => l.trim())) {
+    const m = /^(..)\s(.*)$/.exec(linia); if (!m) continue;
+    const kod = m[1], plik = m[2].replace(/^"|"$/g, '');
+    if (kod === '??') { rmSync(path.join(dir, plik), { recursive: true, force: true }); cofniete.push(`usunieto ${plik}`); }
+    else { git(dir, 'checkout', '--', plik); cofniete.push(`przywrocono ${plik}`); }
+  }
+  const head = git(dir, 'rev-parse', 'HEAD').out;
+  if (shaPrzed && head !== shaPrzed) { git(dir, 'reset', '--hard', shaPrzed); cofniete.push(`reset ${head.slice(0, 7)} -> ${shaPrzed.slice(0, 7)}`); }
+  return cofniete;
+}
+
+// ---------- --check ----------
+if (args.includes('--check')) {
+  const kat = path.join(root, 'workflows'); let zle = 0;
+  const pliki = existsSync(kat) ? readdirSync(kat).filter((f) => f.endsWith('.json')) : [];
+  if (!pliki.length) { console.log('workflow: brak definicji w workflows/'); process.exit(1); }
+  for (const f of pliki) { try { const d = JSON.parse(readFileSync(path.join(kat, f), 'utf8')); const p = sprawdzDefinicje(d); if (p.length) { zle++; console.log(`workflow: ${f}: ${p.join('; ')}`); } else console.log(`workflow: ${f}: ${d.stany.length} stanow (${d.stany.map((s) => s.id).join(' -> ')} -> ${d.koniec}) ok`); } catch (e) { zle++; console.log(`workflow: ${f}: ${e.message}`); } }
+  process.exit(zle ? 1 : 0);
+}
+
+// ---------- checkpoint ----------
+const [cel, ...reszta] = pozycyjne;
+if (!cel) blad('uzycie: node sdk/workflow.mjs <identyfikator|projekt> "<zadanie>" | --wznow | --check');
+let ctx; try { ctx = przygotuj(cel, { log: info }); } catch (e) { blad(e.message); }
+const nazwaWf = opt('--workflow', 'zadanie'); let def; try { def = czytajWorkflow(nazwaWf); } catch (e) { blad(e.message); }
+const zadanieId = ctx.zadanieId ?? 'zadanie';
+const katCp = path.join(ctx.runtime, 'workflow'); mkdirSync(katCp, { recursive: true });
+const plikCp = path.join(katCp, `${zadanieId}.json`);
+const zapisz = (cp) => { cp.zapis = new Date().toISOString(); const tmp = plikCp + '.tmp'; writeFileSync(tmp, JSON.stringify(cp, null, 1) + '\n'); renameSync(tmp, plikCp); };
+const teraz = () => new Date().toISOString();
+let cp = existsSync(plikCp) ? JSON.parse(readFileSync(plikCp, 'utf8')) : null;
+if (wznow) {
+  if (!cp) blad(`brak checkpointu do wznowienia: ${plikCp}`);
+  if (cp.wynik === 'GOTOWE') { info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); nic do zrobienia, zadnej sesji nie uruchamiam`); console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: 'GOTOWE', nic_do_zrobienia: true, koszt_suma: cp.koszt_suma }, null, 1)); process.exit(0); }
+  info(`wznowienie ${zadanieId}: ostatni stan ${cp.stan_biezacy} (${cp.stany[cp.stan_biezacy]?.status ?? '?'}), wynik poprzedni ${cp.wynik ?? 'brak'}`);
+  if (cp.wynik === 'ZATRZYMANE') {
+    const sz = cp.stany[cp.stan_biezacy];
+    if (odblokuj && sz) { sz.proby_poprzednie = [...(sz.proby_poprzednie ?? []), ...sz.proby]; sz.proby = []; sz.status = 'nowy'; info(`${cp.stan_biezacy}: ODBLOKOWANY przez czlowieka (--odblokuj): licznik prob wyzerowany, historia ${sz.proby_poprzednie.length} prob zachowana`); }
+    else info(`${cp.stan_biezacy}: zadanie ZATRZYMANE (${cp.powod}); bez --odblokuj licznik prob zostaje`);
+  }
+} else {
+  if (cp && !odNowa) blad(`${zadanieId} ma juz checkpoint (${cp.wynik ?? cp.stan_biezacy}); uzyj --wznow albo --od-nowa`);
+  const tresc = reszta.join(' ').trim(); if (!tresc) blad('podaj tresc zadania');
+  cp = { projekt: ctx.projekt, zadanie: zadanieId, workflow: nazwaWf, tresc, wersja: ctx.wersja, start: teraz(), wynik: null, powod: null, stan_biezacy: null, koszt_suma: 0, stany: {} };
+}
+const model = opt('--model', process.env.ASF_SDK_MODEL ?? undefined);
+// dane do szablonu promptu: TYLKO tresc zadania i adres checkpointu; raporty poprzednich stanow sesja pobiera narzedziem MCP checkpoint_workflow
+// (prompt z kryteriami zawierajacymi numery zamowien ZAM-1 blokowal straznik-zadania: ZAM to klucz Jira innego projektu; proba 3.12.2026)
+const daneSzablonu = () => ({ zadanie: cp.tresc, projekt: ctx.projekt, zadanie_id: zadanieId });
+const kosztSuma = () => Number(Object.values(cp.stany).flatMap((s) => s.proby).reduce((a, p) => a + (p.koszt ?? 0), 0).toFixed(4));
+
+// ---------- silnik ----------
+async function main() {
+  cp.wynik = null; cp.powod = null;
+  for (const stan of def.stany) {
+    const s = (cp.stany[stan.id] ??= { status: 'nowy', proby: [] });
+    if (s.status === 'zakonczony') { info(`${stan.id}: zakonczony (proba ${s.proby.length}, ${s.proby.at(-1)?.sha_po?.slice(0, 7) ?? ''}) -> pomijam`); continue; }
+    cp.stan_biezacy = stan.id; const limitS = limity[stan.id] ?? stan.limit_s;
+    for (;;) {
+      let proba, resume = null, prompt;
+      if (s.status === 'bramka' || s.status === 'w_toku') {
+        proba = s.proby.at(-1); resume = proba?.sesja ?? null;
+        if (!resume) { info(`${stan.id}: przerwany bez identyfikatora sesji -> rollback i nowa proba`); proba.wynik = 'przerwany'; if (stan.rollback) proba.rollback = rollback(ctx.projektDir, proba.sha_przed); s.status = 'nieudany'; continue; }
+        proba.wznowienia = (proba.wznowienia ?? 0) + 1;
+        if (s.status === 'bramka') s.zgoda = { sesja: resume, czas: teraz() }; // zgoda czlowieka dotyczy stanu zadania, nie jednej sesji: kolejne proby tego stanu ja dziedzicza
+        prompt = s.status === 'bramka'
+          ? 'Zgoda udzielona przez człowieka. Kontynuuj od miejsca, w którym sesja się zatrzymała, i na koniec oddaj raport według schematu.'
+          : 'Sesja została przerwana (proces silnika workflow zginął w trakcie pracy). Sprawdź stan repozytorium (git status, git diff), dokończ tylko ten stan workflow i oddaj raport według schematu z dowodami.';
+        info(`${stan.id}: ${s.status === 'bramka' ? 'po zgodzie' : 'po awarii'} wznawiam sesje ${resume} (proba ${proba.nr}, wznowienie ${proba.wznowienia})`);
+      } else {
+        if (s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: wyczerpane proby (${stan.maks_prob}); ostatnia: ${s.proby.at(-1)?.wynik}`; break; }
+        proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null, limit_s: limitS };
+        s.proby.push(proba); prompt = szablon(stan.prompt, daneSzablonu());
+        info(`${stan.id}: proba ${proba.nr}/${stan.maks_prob} · limit ${limitS} s · budzet ${stan.budzet_usd ?? '-'} USD · rola ${stan.rola}`);
+      }
+      s.status = 'w_toku'; zapisz(cp);
+      const out = await sesja(ctx, { prompt, schema: SCHEMATY[stan.schemat], resume, model, limitS, budzetUsd: stan.budzet_usd, log: info, onInit: (id) => {
+        proba.sesja = id; zapisz(cp);
+        if (!resume && stan.bramka && s.zgoda) { const kat = path.join(ctx.runtime, 'zgody'); mkdirSync(kat, { recursive: true }); writeFileSync(path.join(kat, `${id}.json`), JSON.stringify({ session_id: id, projekt: ctx.projekt, kto: 'workflow', przeniesiona_z: s.zgoda.sesja, zadanie: zadanieId, stan: stan.id, kiedy: teraz() }, null, 2)); info(`${stan.id}: zgoda czlowieka z sesji ${s.zgoda.sesja.slice(0, 8)} przeniesiona na probe ${proba.nr} (sesja ${id.slice(0, 8)})`); }
+      } });
+      proba.koniec = teraz(); if (out.result) { proba.koszt = out.result.total_cost_usd; proba.tury = out.result.num_turns; info(`${stan.id}: ${podsumuj(out.result)}`); }
+      if (out.result?.deferred_tool_use) {
+        proba.wynik = 'bramka'; s.status = 'bramka'; cp.wynik = 'BRAMKA'; cp.powod = `${stan.id}: delegacja do ${stan.rola} czeka na zgode czlowieka`; cp.koszt_suma = kosztSuma(); zapisz(cp);
+        info(`BRAMKA: node scripts/zgoda.mjs ${ctx.projekt} ${proba.sesja} · potem: asf resume ${cel}`); console.log(JSON.stringify(streszczenie(), null, 1)); process.exit(3);
+      }
+      if (out.result && out.result.num_turns === 0 && !out.przerwane) { proba.wynik = 'sesja bez tury (prompt odrzucony przez hook UserPromptSubmit?)'; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania)`; break; }
+      if (out.przerwane === 'limit') proba.wynik = 'limit';
+      else if (out.przerwane === 'blad') proba.wynik = `blad: ${out.blad}`;
+      else if (!out.result || out.result.subtype !== 'success') proba.wynik = out.result?.subtype === 'error_max_budget_usd' ? 'budzet' : (out.result?.subtype ?? 'brak wyniku');
+      else {
+        const raport = out.result.structured_output; const { powody, zatrzymaj } = sprawdzRaport(stan, raport);
+        if (!powody.length) { proba.wynik = 'OK'; proba.sha_po = git(ctx.projektDir, 'rev-parse', 'HEAD').out; proba.zmiany = git(ctx.projektDir, 'status', '--porcelain').out.split(/\r?\n/).filter(Boolean); s.status = 'zakonczony'; s.raport = raport; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); break; }
+        proba.wynik = `odrzucony: ${powody.join('; ')}`; s.raport_odrzucony = raport;
+        if (zatrzymaj) { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powody.join('; ')} (decyzja czlowieka)`; break; }
+      }
+      // porazka proby: rollback (gdy stan zmienia repozytorium), potem kolejna proba albo ZATRZYMANE
+      if (stan.rollback) { proba.rollback = rollback(ctx.projektDir, proba.sha_przed); info(`${stan.id}: rollback -> ${proba.rollback.length ? proba.rollback.join(', ') : 'nic do cofniecia'}`); }
+      s.status = 'nieudany'; cp.koszt_suma = kosztSuma(); zapisz(cp);
+      info(`${stan.id}: proba ${proba.nr} NIEUDANA (${proba.wynik})`);
+    }
+    if (cp.wynik === 'ZATRZYMANE') break;
+  }
+  if (!cp.wynik) { cp.wynik = 'GOTOWE'; cp.stan_biezacy = def.koniec; cp.zakonczono = teraz(); }
+  cp.koszt_suma = kosztSuma(); zapisz(cp);
+  console.log(JSON.stringify(streszczenie(), null, 1));
+  info(`${cp.wynik}${cp.powod ? ': ' + cp.powod : ''} · koszt ${cp.koszt_suma} USD · checkpoint ${path.relative(root, plikCp).replace(/\\/g, '/')}`);
+  process.exit(cp.wynik === 'GOTOWE' ? 0 : 4);
+}
+const streszczenie = () => ({ projekt: cp.projekt, zadanie: cp.zadanie, workflow: cp.workflow, wynik: cp.wynik, stan_biezacy: cp.stan_biezacy, powod: cp.powod, koszt_suma: cp.koszt_suma, stany: Object.fromEntries(Object.entries(cp.stany).map(([k, v]) => [k, { status: v.status, proby: v.proby.length, ostatnia: v.proby.at(-1)?.wynik ?? null, sesja: v.proby.at(-1)?.sesja ?? null }])) });
+main().catch((e) => blad(e?.message ?? String(e)));

@@ -1,0 +1,23 @@
+{
+  "nazwa": "zadanie",
+  "opis": "Standardowe zadanie programistyczne: analiza -> implementacja (po zgodzie czlowieka) -> testy -> review -> gotowe. Kazdy stan to jedna sesja z kodu z wlasnym schematem raportu (E018, ADR 0017). Dane miedzy stanami ida przez checkpoint czytany narzedziem MCP checkpoint_workflow, nie przez prompt (straznik zadania blokuje prompt z numerami wygladajacymi jak zgloszenia innego projektu).",
+  "koniec": "gotowe",
+  "stany": [
+    {
+      "id": "analiza", "rola": "analityk", "maks_prob": 2, "limit_s": 420, "budzet_usd": 2.0, "rollback": false, "schemat": "analiza",
+      "prompt": "Stan workflow: ANALIZA. Zadanie: {{zadanie}}. Zleć analitykowi (subagent asf-profil-java:analityk) analizę według procedury delegowania: klasyfikacja, kryteria akceptacji (ponumerowane), założenia, pliki do zmiany. Nie zlecaj implementacji ani testów w tym stanie. Na koniec oddaj raport według schematu: kryteria jako lista, dowody jako \"polecenie -> wynik\" (np. stan_projektu, git status, odczytane pliki)."
+    },
+    {
+      "id": "implementacja", "rola": "developer", "bramka": true, "maks_prob": 3, "limit_s": 900, "budzet_usd": 4.0, "rollback": true, "schemat": "implementacja",
+      "prompt": "Stan workflow: IMPLEMENTACJA. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}; pole stany.analiza.raport.kryteria) i przepisz je do briefu. Zleć developerowi (subagent asf-profil-java:developer) implementację według procedury delegowania (brief z CEL, PLIKI, KRYTERIA, SPRAWDZENIE). Nie zlecaj testera ani reviewera w tym stanie: to następne stany workflow. Nie commituj. Na koniec oddaj raport według schematu: zmienione pliki, wynik testów ze skryptu testy-java, dowody jako \"polecenie -> wynik\"."
+    },
+    {
+      "id": "testy", "rola": "tester", "maks_prob": 2, "limit_s": 420, "budzet_usd": 2.0, "rollback": false, "schemat": "testy",
+      "prompt": "Stan workflow: TESTY. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy i zmienione pliki z implementacji narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}). Zleć testerowi (subagent asf-profil-java:tester) sprawdzenie kryterium po kryterium i uruchomienie testów skryptem testy-java. Nie zmieniaj kodu. Na koniec oddaj raport według schematu: liczba kryteriów PASS i FAIL, wynik testów, dowody jako \"polecenie -> wynik\"."
+    },
+    {
+      "id": "review", "rola": "reviewer", "maks_prob": 2, "limit_s": 420, "budzet_usd": 2.0, "rollback": false, "schemat": "review",
+      "prompt": "Stan workflow: REVIEW. Zadanie: {{zadanie}}. Najpierw pobierz zmienione pliki i wynik testów narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}). Zleć reviewerowi (subagent asf-profil-java:reviewer) przegląd diffu według checklisty review-java i dziennika audytu (MCP). Nie zmieniaj kodu. Na koniec oddaj raport według schematu: werdykt OK albo POPRAWKI z listą uwag, dowody jako \"polecenie -> wynik\"."
+    }
+  ]
+}

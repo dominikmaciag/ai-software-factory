@@ -1,0 +1,54 @@
+workflow: routing: PLAT-4 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-4: ostatni stan implementacja (w_toku), wynik poprzedni brak
+workflow: analiza: zakonczony (proba 1, 35c4977) -> pomijam
+workflow: implementacja: po awarii wznawiam sesje 878c2a8f-343f-4ca6-b7a7-8647c5c71562 (proba 1, wznowienie 2)
+workflow: sesja 878c2a8f-343f-4ca6-b7a7-8647c5c71562 · paczki asf-core@0.17.1, asf-profil-java@0.17.1 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 83 s · 1.130 USD · odmowy 0
+workflow: implementacja: PRZYJETY -> checkpoint 1
+workflow: testy: proba 1/2 · limit 420 s · budzet 2 USD · rola tester
+workflow: sesja c8a5b573-4717-40de-a90a-6620d147fa3e · paczki asf-core@0.17.1, asf-profil-java@0.17.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:tester · Tester PLAT-4 anuluj
+workflow: testy: success · tury 5 · 142 s · 1.291 USD · odmowy 0
+workflow: testy: PRZYJETY -> checkpoint 1
+workflow: review: proba 1/2 · limit 420 s · budzet 2 USD · rola reviewer
+workflow: sesja b224a39a-f012-47fe-b931-ad56dcfcd633 · paczki asf-core@0.17.1, asf-profil-java@0.17.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:reviewer · Review PLAT-4 anuluj
+workflow: review: success · tury 7 · 173 s · 1.459 USD · odmowy 1
+workflow: review: PRZYJETY -> checkpoint 1
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-4",
+ "workflow": "zadanie",
+ "wynik": "GOTOWE",
+ "stan_biezacy": "gotowe",
+ "powod": null,
+ "koszt_suma": 4.3167,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "221b3e52-0239-4954-83a5-c970d4bb5f25"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "878c2a8f-343f-4ca6-b7a7-8647c5c71562"
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "c8a5b573-4717-40de-a90a-6620d147fa3e"
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "b224a39a-f012-47fe-b931-ad56dcfcd633"
+  }
+ }
+}
+workflow: GOTOWE · koszt 4.3167 USD · checkpoint ../runtime/platnosci-demo/workflow/PLAT-4.json
+exit=0

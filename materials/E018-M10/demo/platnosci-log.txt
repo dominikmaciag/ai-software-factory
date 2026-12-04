@@ -1,0 +1,6 @@
+c5c1ab9 PLAT-5: liczba platnosci dla zamowienia (silnik workflow 0.17.1: 3 proby z limitem
+849e3a7 Wymaganie PLAT-5 (liczba platnosci dla zamowienia): test od czlowieka, czerwony (E
+d40a63c PLAT-4: anulowanie platnosci zamowienia (silnik workflow 0.17.1, sesja 878c2a8f wz
+35c4977 paczki asf 0.17.1
+99c1051 PLAT-5 odlozone: wymaganie wejdzie osobno (E018, incydent 2); zostaje PLAT-4 (test
+6fcf5e4 Wymagania PLAT-4 (anulowanie platnosci) i PLAT-5 (liczba platnosci zamowienia): te

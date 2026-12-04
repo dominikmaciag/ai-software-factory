@@ -1,0 +1,90 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-4",
+ "workflow": "zadanie",
+ "tresc": "Zrealizuj zadanie PLAT-4: anulowanie płatności zamówienia. Wymaganie opisują testy anulowanieUsuwaPlatnosciZamowieniaIZwracaKwote i anulowanieNieznanegoZamowieniaNicNieZmienia w PlatnoscServiceTest: metoda BigDecimal anuluj(String numerZamowienia) w PlatnoscService usuwa płatności tego zamówienia i zwraca ich sumę; nieznane zamówienie zwraca 0; null/puste rzuca IllegalArgumentException.",
+ "wersja": "0.17.1",
+ "start": "2026-12-03T14:14:04.696Z",
+ "wynik": null,
+ "powod": null,
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 1.1215,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-03T14:14:04.697Z",
+     "sesja": "221b3e52-0239-4954-83a5-c970d4bb5f25",
+     "sha_przed": "35c4977a943cdf64495c987e4d4685700fa9bb84",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-03T14:15:37.528Z",
+     "koszt": 0.43639754500000005,
+     "tury": 5,
+     "sha_po": "35c4977a943cdf64495c987e4d4685700fa9bb84",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "feature (nowa metoda `anuluj` w PlatnoscService), ryzyko WYSOKIE (płatności / pieniądze)",
+    "kryteria": [
+     "1. Płatności ZAM-1=100.00, ZAM-2=50.00, ZAM-1=25.50; anuluj(\"ZAM-1\") -> zwraca 125.50; liczbaPlatnosci()=1; sumaDlaZamowienia(\"ZAM-1\")=0; suma()=50.00.",
+     "2. Płatności jak w pkt 1; anuluj(\"ZAM-9\") -> zwraca 0, lista bez zmian (liczbaPlatnosci()=3).",
+     "3. Pusty serwis; anuluj(\"ZAM-1\") -> zwraca 0, bez wyjątku.",
+     "4. Płatność ZAM-1=100.00; anuluj(null) -> IllegalArgumentException, lista bez zmian (liczbaPlatnosci()=1).",
+     "5. Płatność ZAM-1=100.00; anuluj(\"\") oraz anuluj(\"  \") -> IllegalArgumentException, lista bez zmian (konwencja sprawdzNumerZamowienia / isBlank).",
+     "6. Płatność ZAM-1=100.00; pierwsze anuluj(\"ZAM-1\") -> 100.00; drugie anuluj(\"ZAM-1\") -> 0, lista bez zmian.",
+     "7. Płatność ZAM-1=100.00; anuluj(\"zam-1\") -> 0, płatność ZAM-1 pozostaje (dopasowanie wrażliwe na wielkość liter, ZAŁOŻENIE A).",
+     "8. Płatność ZAM-1=100.00; anuluj(\" ZAM-1 \") -> 0, płatność pozostaje (brak trim, ZAŁOŻENIE A).",
+     "9. Płatności ZAM-1=100.00, ZAM-2=50.00, ZAM-3=7.00; anuluj(\"ZAM-2\") -> 50.00; suma()=107.00 (inne zamówienia nietknięte).",
+     "10. Płatność ZAM-1=10000.00 (na limicie); anuluj(\"ZAM-1\") -> 10000.00 (limit nie dotyczy anulowania).",
+     "11. Płatności ZAM-1=100.00 i ZAM-1=25.50; anuluj(\"ZAM-1\") -> wynik równy 125.50 przez compareTo (skala nie jest kryterium, wartość musi być dokładną sumą).",
+     "12. Dowolny stan; anuluj nigdy nie dodaje płatności (liczbaPlatnosci() po wywołaniu <= przed).",
+     "13. Sygnatura: public BigDecimal anuluj(String numerZamowienia) w PlatnoscService, bez checked exception."
+    ],
+    "zalozenia": [
+     "A: dopasowanie numeru zamówienia dokładne, jak w sumaDlaZamowienia (bez trim, wrażliwe na wielkość liter); zmiana wymaga decyzji biznesowej.",
+     "B: anulowanie dotyczy całego zamówienia, nie pojedynczej płatności ani części kwoty.",
+     "C: operacja tylko w pamięci (lista platnosci); brak zwrotu u dostawcy płatności i zapisu do bazy; prawdziwy zwrot to osobne zadanie.",
+     "D: brak wymagań współbieżności; ArrayList zostaje bez zmian.",
+     "E: anulowanie nieistniejącego zamówienia i powtórne anulowanie nie są błędem (zwracają 0), zgodnie z testem.",
+     "F: zwracana kwota to suma przed usunięciem, bez zaokrągleń ani przeliczeń."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java (dodać metodę anuluj, bez zmiany istniejących metod)",
+     "bez zmian: src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java (wymaganie od człowieka)",
+     "bez zmian: CLAUDE.md (tylko kontekst)"
+    ],
+    "dowody": [
+     "git status --short -> brak zmian lokalnych (drzewo czyste); git log -3 -> 35c4977 paczki asf 0.17.1, 99c1051 PLAT-5 odlozone / PLAT-4 test czerwony, 6fcf5e4 wymagania PLAT-4 i PLAT-5",
+     "Glob src/**/*.java -> PlatnosciApplication.java, PlatnoscService.java, PlatnoscServiceTest.java",
+     "stan_projektu(platnosci-demo) [analityk] -> wersja przypięta 0.17.1 = bieżąca 0.17.1, tag istnieje, wersja wyciągnięta; ostatni dziennik sesja 221b3e52",
+     "dziennik_audytu(platnosci-demo, sesja=poprzednia) [analityk] -> sesja 946725e1: 2 zdarzenia, 1 odmowa (hook straznik-zadania, UserPromptSubmit -> block), 0 zapisanych plików, 0 uruchomień testów",
+     "Read PlatnoscService.java i PlatnoscServiceTest.java [analityk] -> brak metody anuluj w serwisie; test PLAT-4 wywołuje anuluj (linie 72-85); walidacja numeru przez sprawdzNumerZamowienia (null/isBlank -> IllegalArgumentException); dopasowanie przez equals; sumy od BigDecimal.ZERO",
+     "Uwaga analityka -> klasa testowa nie kompiluje się bez anuluj, więc czerwone są też PLAT-1..PLAT-3 (wniosek z kodu, testów nie uruchamiano w stanie ANALIZA)"
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "w_toku",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-03T14:15:37.579Z",
+     "sesja": "878c2a8f-343f-4ca6-b7a7-8647c5c71562",
+     "sha_przed": "35c4977a943cdf64495c987e4d4685700fa9bb84",
+     "wynik": "bramka",
+     "limit_s": 900,
+     "koniec": "2026-12-03T14:16:23.202Z",
+     "koszt": 0.6850827500000001,
+     "tury": 3,
+     "wznowienia": 1
+    }
+   ]
+  }
+ },
+ "zapis": "2026-12-03T14:16:52.522Z"
+}
