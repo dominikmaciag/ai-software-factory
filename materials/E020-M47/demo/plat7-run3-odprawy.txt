@@ -1,0 +1,68 @@
+workflow: routing: PLAT-7 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-7: ostatni stan implementacja (bramka), wynik poprzedni BRAMKA
+workflow: analiza: zakonczony (proba 1, 63f2957) -> pomijam
+workflow: implementacja: po zgodzie wznawiam sesje f7ea3a8c-025b-4367-b52c-31e1509a55e5 (proba 1, wznowienie 1)
+workflow: sesja f7ea3a8c-025b-4367-b52c-31e1509a55e5 · paczki asf-core@0.20.0, asf-profil-java@0.20.0 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 96 s · 1.288 USD · odmowy 0
+workflow: implementacja: PRZYJETY -> checkpoint 1
+workflow: bramki: uruchamiam bramki jakosci (guardians/bramki.mjs platnosci-demo --zadanie PLAT-7)
+workflow: bramki: PASS      kompilacja    2.7 s · exit 0
+workflow: bramki: PASS      testy         5.4 s · Tests run: 13, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      architektura  5.4 s · Tests run: 2, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      styl          4.0 s · exit 0
+workflow: bramki: PASS      sekrety       0.1 s · zmienione i nowe: 1 plikow · trafien 0
+workflow: bramki: PASS      zakres        0.0 s · zmienione: 1 · dozwolone z analizy: 5
+workflow: bramki: PRZYJETY -> checkpoint 1
+workflow: testy: proba 1/2 · limit 420 s · budzet 2 USD · rola tester
+workflow: sesja 57cb0f85-5bc2-4e1c-82a3-7479d71ff5ee · paczki asf-core@0.20.0, asf-profil-java@0.20.0 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:tester · Tester PLAT-7 kryteria
+workflow: testy: success · tury 5 · 130 s · 1.328 USD · odmowy 0
+workflow: testy: PRZYJETY -> checkpoint 1
+workflow: review: proba 1/2 · limit 420 s · budzet 2 USD · rola reviewer
+workflow: sesja 66caccf7-c8a8-4207-aae1-df65dad33f43 · paczki asf-core@0.20.0, asf-profil-java@0.20.0 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:reviewer · Review PLAT-7 najwiekszaPlatnosc
+workflow: review: success · tury 6 · 160 s · 1.538 USD · odmowy 1
+workflow: review: PRZYJETY -> checkpoint 1
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-7",
+ "workflow": "zadanie",
+ "wynik": "GOTOWE",
+ "stan_biezacy": "gotowe",
+ "powod": null,
+ "koszt_suma": 4.4895,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "79977a83-6b60-453f-b852-16eb75c2dfcc"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "f7ea3a8c-025b-4367-b52c-31e1509a55e5"
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "57cb0f85-5bc2-4e1c-82a3-7479d71ff5ee"
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "66caccf7-c8a8-4207-aae1-df65dad33f43"
+  }
+ }
+}
+workflow: GOTOWE · koszt 4.4895 USD · checkpoint ../runtime/platnosci-demo/workflow/PLAT-7.json
+exit=0

@@ -1,0 +1,32 @@
+# {{NAZWA}}
+
+Frontend produktu **{{PRODUKT}}**: Angular (komponenty standalone, signals, strict TypeScript), podłączony do AI Software Factory (profil `angular`). Osobne repozytorium, własny cykl życia. Backend produktu to osobne repozytorium `{{PARA}}` (profil `java-spring`); łączy je kontrakt API REST.
+
+## Budowanie i testy
+
+- Testy: `npx ng test --watch=false` (Karma w ChromeHeadless; reporter JUnit zapisuje `reports/junit/testy.xml`, który czyta skill `testy-angular`).
+- Kompilacja bez budowania: `npx tsc --noEmit -p tsconfig.app.json`.
+- Lint: `npx eslint .`.
+- Budowanie: `npx ng build`.
+- Bramki jakości (uruchamia orkiestrator, `asf gates {{NAZWA}}`): kompilacja (tsc), testy (JUnit XML), styl (ESLint), sekrety, zakres.
+
+## Układ kodu
+
+- `src/app/`: komponenty standalone per widok; stan lokalny w signals.
+- `src/app/api/`: serwisy `HttpClient` i modele `*.model.ts` odwzorowujące kontrakt API z `{{PARA}}`; komponenty nie wołają HTTP bezpośrednio.
+
+## Zasady
+
+- Testy `*.spec.ts` opisują wymagania. Naprawiamy kod, nie testy.
+- Każda zmiana kończy się uruchomieniem testów i podaniem wyniku.
+- Zależności (`package.json`) i konfiguracja (`angular.json`, `karma.conf.js`, `eslint.config.js`) zmienia tylko człowiek.
+- Model odpowiedzi API zmienia się tylko razem ze zmianą kontraktu w `{{PARA}}`.
+- Odpowiadaj po polsku, zwięźle.
+
+## Dokumentacja
+
+Dokumenty czytaj tylko wtedy, gdy zadanie ich dotyczy. Dopisuj je tutaj po jednym w linii: ścieżka pliku w odwróconych apostrofach, dwukropek i zdanie, kiedy go czytać.
+
+## Skąd są role i skille
+
+Zespół agentów przychodzi z pluginów orkiestratora (`asf-core`, `asf-profil-angular`) wpisanych w `.claude/settings.json`. W tym repozytorium nie ma kopii ról, skilli ani hooków: nie dodawaj ich tutaj.

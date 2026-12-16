@@ -10,7 +10,7 @@
 //   2. szablon: CLAUDE.md z templates/<profil>/ (istniejacego pliku nie nadpisuje)
 //   3. rejestracja: wpis w registry/projects.yaml
 //   4. instalacja: pluginy rdzenia i profilu w przypietej wersji (scripts/install.mjs)
-//   5. proba startowa: rejestr, routing, launch --check, testy projektu, izolacja kontekstu (E014), brak kopii rol; raport ../runtime/<nazwa>/bootstrap.json
+//   5. proba startowa: rejestr, routing, launch --check, testy projektu (java-spring: Maven Wrapper; angular: ng test + skrypt testy-angular, 0.19.0), izolacja kontekstu (E014), brak kopii rol; raport ../runtime/<nazwa>/bootstrap.json
 // Bootstrap NIE kopiuje rol, skilli ani hookow: przychodza z pluginow (ADR 0010). Kod wyjscia: 0 ok, 2 odmowa albo nieudany krok.
 import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -160,6 +160,17 @@ const zakoncz = () => {
       const pod = node(path.join(root, '.claude', 'skills', 'testy-java', 'scripts', 'testy.mjs'), projektDir);
       let w = null; try { w = JSON.parse(pod.out.split(/\r?\n/).filter(Boolean).at(-1)); } catch {}
       p(t.status === 0 && w?.status === 'PASS', `testy projektu: ${w ? `${w.tests} testow, ${w.failures} bledow, ${w.status}` : 'brak raportu'} (${Math.round((Date.now() - t0) / 1000)} s)`);
+    }
+  } else if (profil === 'angular') { // 0.19.0: Karma w ChromeHeadless z reporterem JUnit (karma.conf.js z szablonu produktu), wynik ze skryptu skilla testy-angular
+    const npx = (() => { const r = spawnSync(process.platform === 'win32' ? 'where.exe' : 'which', ['npx'], { encoding: 'utf8' }); return (r.stdout ?? '').split(/\r?\n/).map((l) => l.trim()).find((l) => process.platform !== 'win32' || /\.cmd$/i.test(l)) ?? null; })();
+    if (!npx) p(false, 'testy: brak npx w PATH');
+    else if (!existsSync(path.join(projektDir, 'karma.conf.js')) && !existsSync(path.join(projektDir, 'jest.config.js'))) p(false, 'testy: brak karma.conf.js (ani jest.config.js) w projekcie; szablon produktu daje karma.conf.js z reporterem JUnit');
+    else {
+      const t0 = Date.now();
+      const t = spawnSync(`"${npx}"`, ['ng', 'test', '--watch=false'], { cwd: projektDir, encoding: 'utf8', shell: true, timeout: 600000, env: { ...process.env, CI: 'true', NO_COLOR: '1' } });
+      const pod = node(path.join(root, '.claude', 'skills', 'testy-angular', 'scripts', 'testy.mjs'), projektDir);
+      let w = null; try { w = JSON.parse(pod.out.split(/\r?\n/).filter(Boolean).at(-1)); } catch {}
+      p(t.status === 0 && w?.status === 'PASS', `testy projektu (ng test, JUnit): ${w ? `${w.tests} testow, ${w.failures} bledow, ${w.status}` : 'brak raportu'} (${Math.round((Date.now() - t0) / 1000)} s)`);
     }
   } else czesci.push(`testy: profil ${profil} nie ma jeszcze proby testow (sprawdz recznie)`);
   const nad = instrukcjeNadProjektem(projektDir);

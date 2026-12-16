@@ -201,10 +201,10 @@ if (existsSync(p('policies', 'project-base.json'))) {
   if (!existsSync(p('scripts', 'asf.mjs'))) fail('asf', 'brak scripts/asf.mjs');
   else {
     const r = spawnSync(process.execPath, [p('scripts', 'asf.mjs')], { cwd: p(), encoding: 'utf8' });
-    const brak = ['bootstrap.mjs', 'route.mjs', 'launch.mjs', 'audyt.mjs', 'kontekst.mjs', 'install.mjs', 'doctor.mjs'].filter((s) => !existsSync(p('scripts', s)));
+    const brak = ['bootstrap.mjs', 'route.mjs', 'launch.mjs', 'audyt.mjs', 'kontekst.mjs', 'install.mjs', 'doctor.mjs', 'new-product.mjs'].filter((s) => !existsSync(p('scripts', s)));
     if (r.status !== 0 || !/asf <polecenie>/.test(r.stdout ?? '')) fail('asf', 'asf.mjs bez argumentow nie wypisuje pomocy');
     else if (brak.length) fail('asf', `brak skryptow pod spodem: ${brak.join(', ')}`);
-    else ok('asf', 'init · register · select · run · status · audit · upgrade · rollback -> istniejace skrypty');
+    else ok('asf', 'init · register · select · run · gates · status · audit · upgrade · rollback · new-product -> istniejace skrypty');
   }
 }
 
@@ -231,23 +231,69 @@ if (existsSync(p('policies', 'project-base.json'))) {
   /bramki-przed-review.mjs/.test(pol) && existsSync(p('.claude', 'hooks', 'bramki-przed-review.mjs')) ? ok('bramki-hook', 'bramki-przed-review w polityce fabryki (PreToolUse Agent)') : fail('bramki-hook', 'brak hooka bramki-przed-review w polityce albo w .claude/hooks');
 }
 
+// 8j. profile technologiczne (ADR 0019): kazdy profil z policies/profil/ ma szablon, paczke z czterema rolami i skillem testow, kontrakty rol i bramki jakosci
+{
+  const PROFILE = { 'java-spring': 'asf-profil-java', angular: 'asf-profil-angular' };
+  const role = ['analityk', 'developer', 'tester', 'reviewer'];
+  let bramkiDef = {}; try { bramkiDef = JSON.parse(czytaj('guardians/bramki.json')).profile ?? {}; } catch {}
+  const profile = existsSync(p('policies', 'profil')) ? readdirSync(p('policies', 'profil')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')) : [];
+  for (const profil of profile) {
+    const paczka = PROFILE[profil]; const braki = [];
+    if (!paczka) { fail(`profil ${profil}`, 'profil bez paczki w mapie PROFILE (bootstrap/install/launch/doctor)'); continue; }
+    if (!existsSync(p('templates', profil, 'CLAUDE.md'))) braki.push(`brak templates/${profil}/CLAUDE.md`);
+    const brakRol = role.filter((r) => !existsSync(p('plugins', paczka, 'agents', `${r}.md`))); if (brakRol.length) braki.push(`paczka ${paczka} bez rol: ${brakRol.join(', ')}`);
+    const skille = existsSync(p('plugins', paczka, 'skills')) ? readdirSync(p('plugins', paczka, 'skills')) : []; if (!skille.some((s) => /^testy-/.test(s))) braki.push(`paczka ${paczka} bez skilla testy-*`);
+    const brakK = role.filter((r) => !existsSync(p('kontrakty', `${r}.json`))); if (brakK.length) braki.push(`brak kontraktow: ${brakK.join(', ')}`);
+    if (!(bramkiDef[profil] ?? []).length) braki.push('brak bramek w guardians/bramki.json');
+    braki.length ? fail(`profil ${profil}`, braki.join(' · ')) : ok(`profil ${profil}`, `szablon · ${paczka}: ${role.length} role, skille ${skille.join(', ')} · kontrakty · bramki ${(bramkiDef[profil] ?? []).map((b) => b.id).join(' -> ')}`);
+  }
+}
+
+// 8k. szablon produktu (ADR 0019): templates/produkt/ spojny ze skryptem new-product (pliki szkieletow, znane pola do wypelnienia)
+{
+  const wymagane = ['README.md', 'backend/pom.xml', 'backend/mvnw', 'backend/mvnw.cmd', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/.gitignore', 'backend/CLAUDE.md', 'backend/src/main/java/Application.java', 'backend/src/test/java/ArchitekturaTest.java', 'backend/src/test/java/ApplicationTest.java', 'frontend/karma.conf.js', 'frontend/CLAUDE.md', 'frontend/.claude/settings.json', 'backend/.claude/settings.json'];
+  const brak = wymagane.filter((f) => !existsSync(p('templates', 'produkt', f)));
+  if (!existsSync(p('scripts', 'new-product.mjs'))) fail('szablon produktu', 'brak scripts/new-product.mjs');
+  else if (!sprawdzSkladnie('scripts/new-product.mjs')) fail('szablon produktu', 'scripts/new-product.mjs: blad skladni');
+  else if (brak.length) fail('szablon produktu', `brak plikow w templates/produkt: ${brak.join(', ')}`);
+  else {
+    const ZNANE = new Set(['NAZWA', 'PRODUKT', 'PAKIET', 'KLASA', 'PARA']); const nieznane = new Set();
+    const skan = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) skan(f); else if (/\.(md|xml|json|java|js|properties|gitignore)$/.test(e.name) || e.name === '.gitignore') for (const m of readFileSync(f, 'utf8').matchAll(/\{\{(\w+)\}\}/g)) if (!ZNANE.has(m[1])) nieznane.add(`${path.relative(p('templates', 'produkt'), f).replace(/\\/g, '/')}: {{${m[1]}}}`); } };
+    skan(p('templates', 'produkt'));
+    nieznane.size ? fail('szablon produktu', `nieznane pola w szablonie: ${[...nieznane].join(', ')}`) : ok('szablon produktu', `templates/produkt: ${wymagane.length} plikow · pola {{NAZWA}} {{PRODUKT}} {{PAKIET}} {{KLASA}} {{PARA}} · scripts/new-product.mjs`);
+  }
+}
+
+// 8j. self-review i handoff (E020, ADR 0020): kazdy kontrakt ma samokontrola (>=3 punkty, unikalne id), hooki w polityce, schematy silnika wymagaja self_review
+{
+  let zle = [];
+  for (const f of readdirSync(p('kontrakty')).filter((x) => x.endsWith('.json'))) { const k = JSON.parse(readFileSync(p('kontrakty', f), 'utf8')); const ids = (k.samokontrola ?? []).map((x) => x.id); if (ids.length < 3 || new Set(ids).size !== ids.length || ids.some((i) => !/^[a-z0-9-]+$/.test(i))) zle.push(f); }
+  const pol = readFileSync(p('policies', 'project-base.json'), 'utf8'); const sdkSrc = readFileSync(p('sdk', 'workflow.mjs'), 'utf8');
+  if (!/samokontrola\.mjs/.test(pol) || !/handoff\.mjs/.test(pol)) zle.push('polityka bez hookow samokontrola/handoff');
+  if ((sdkSrc.match(/'self_review'\]/g) ?? []).length < 4) zle.push('schematy silnika bez self_review');
+  zle.length ? fail('self-review', zle.join(', ')) : ok('self-review', 'samokontrola w 4 kontraktach · hooki samokontrola i handoff · self_review w 4 schematach');
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
+// 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,
+// wiec ta sama nazwa roli w dwu podkatalogach to dwa profile tej samej roli; kontrakt kontrakty/<rola>.json jest wspolny)
+const listaAgentow = (dir) => existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? readdirSync(path.join(dir, e.name)).filter((f) => f.endsWith('.md')).map((f) => `${e.name}/${f}`) : e.name.endsWith('.md') ? [e.name] : [])) : [];
 if (existsSync(agentsDir)) {
-  const pliki = readdirSync(agentsDir).filter((f) => f.endsWith('.md'));
+  const pliki = listaAgentow(agentsDir);
   for (const plik of pliki) {
     const tresc = czytaj(path.join('.claude', 'agents', plik)).replace(/\r\n/g, '\n');
     const m = /^---\n([\s\S]*?)\n---\n/.exec(tresc);
     const pola = {};
     if (m) for (const linia of m[1].split('\n')) { const k = /^([\w-]+):\s*(.*)$/.exec(linia); if (k) pola[k[1]] = k[2].trim(); }
     if (!m || !pola.name || !pola.description) { fail(`agent ${plik}`, 'frontmatter musi miec name i description (docs: sub-agents)'); continue; }
-    if (pola.name !== plik.replace(/\.md$/, '')) warn(`agent ${plik}`, `name "${pola.name}" rozni sie od nazwy pliku (tozsamosc daje pole name)`);
-    ok(`agent ${pola.name}`, `${pola.tools ? 'tools: ' + pola.tools : 'wszystkie narzedzia'}${pola.model ? ' · model: ' + pola.model : ''}`);
+    if (pola.name !== path.basename(plik, '.md')) warn(`agent ${plik}`, `name "${pola.name}" rozni sie od nazwy pliku (tozsamosc daje pole name)`);
+    ok(`agent ${plik.includes('/') ? plik.replace(/\.md$/, '') : pola.name}`, `${pola.tools ? 'tools: ' + pola.tools : 'wszystkie narzedzia'}${pola.model ? ' · model: ' + pola.model : ''}`);
   }
   if (pliki.length && !existsSync(p('policies', 'delegowanie.md'))) warn('policies/delegowanie.md', 'sa subagenci, ale brak procedury delegowania wstrzykiwanej przez stempel sesji');
   // 9c. kontrakty rol (E006): kontrakty/<rola>.json zgodne z frontmatterem (model, narzedzia), wejscie/wyjscie niepuste
   for (const plik of pliki) {
-    const rola = plik.replace(/\.md$/, '');
+    const rola = path.basename(plik, '.md'); const etykieta = plik.includes('/') ? plik.replace(/\.md$/, '') : rola;
     const kp = p('kontrakty', rola + '.json');
     if (!existsSync(kp)) { warn(`kontrakt ${rola}`, 'brak kontrakty/' + rola + '.json (rola bez kontraktu wejscia/wyjscia)'); continue; }
     try {
@@ -258,10 +304,10 @@ if (existsSync(agentsDir)) {
       const narz = (pola.tools ?? '').split(',').map((t) => t.trim()).filter(Boolean).sort().join(',');
       const kn = [...(k.narzedzia ?? [])].sort().join(',');
       const model = pola.model ?? 'inherit';
-      if (narz !== kn) fail(`kontrakt ${rola}`, `narzedzia w kontrakcie (${kn || 'brak'}) != tools w agencie (${narz || 'wszystkie'})`);
-      else if ((k.model ?? 'inherit') !== model) fail(`kontrakt ${rola}`, `model w kontrakcie (${k.model}) != model agenta (${model})`);
-      else if (!(k.wejscie ?? []).length || !(k.wyjscie ?? []).length) fail(`kontrakt ${rola}`, 'wejscie i wyjscie musza byc niepuste');
-      else ok(`kontrakt ${rola}`, `model ${model} · ${k.narzedzia.length} narz. · wejscie ${k.wejscie.join('/')} · wyjscie ${k.wyjscie.length} linii`);
+      if (narz !== kn) fail(`kontrakt ${etykieta}`, `narzedzia w kontrakcie (${kn || 'brak'}) != tools w agencie (${narz || 'wszystkie'})`);
+      else if ((k.model ?? 'inherit') !== model) fail(`kontrakt ${etykieta}`, `model w kontrakcie (${k.model}) != model agenta (${model})`);
+      else if (!(k.wejscie ?? []).length || !(k.wyjscie ?? []).length) fail(`kontrakt ${etykieta}`, 'wejscie i wyjscie musza byc niepuste');
+      else ok(`kontrakt ${etykieta}`, `model ${model} · ${k.narzedzia.length} narz. · wejscie ${k.wejscie.join('/')} · wyjscie ${k.wyjscie.length} linii`);
     } catch (e) { fail(`kontrakt ${rola}`, `niepoprawny JSON: ${e.message.split('\n')[0]}`); }
   }
 }
@@ -286,7 +332,7 @@ if (existsSync(skillsDir)) {
     else if (brak.length) fail(`skill ${d}`, `allowed-tools wskazuje brakujace pliki: ${brak.join(', ')}`);
     else ok(`skill ${pola.name || d}`, `opis ${pola.description.length} zn. · ${linie} linii${skrypty.length ? ' · skrypty: ' + skrypty.join(', ') : ''}${pola['disable-model-invocation'] === 'true' ? ' · tylko czlowiek' : ''}`);
   }
-  for (const plik of (existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => f.endsWith('.md')) : [])) {
+  for (const plik of listaAgentow(agentsDir)) {
     const fm = /^---\n([\s\S]*?)\n---\n/.exec(czytaj(path.join('.claude', 'agents', plik)).replace(/\r\n/g, '\n'))?.[1] ?? '';
     const sk = /^skills:\s*(.*)$/m.exec(fm)?.[1];
     if (!sk) continue;

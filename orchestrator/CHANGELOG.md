@@ -29,6 +29,22 @@
 
 
 
+
+
+
+
+## [0.20.1] - 2026-12-04
+- wydanie patch
+
+## [0.20.0] - 2026-12-04
+- wydanie minor
+
+## [0.19.1] - 2026-12-04
+- szablon produktu: ArchitekturaTest z allowEmptyShould(true) dla pustego szkieletu (znalezione przy asf new-product firstmate)
+
+## [0.19.0] - 2026-12-04
+- szablon produktu i profil angular (sesja boczna, między E019 a E020): role, skille i bramki Angulara, templates/produkt, asf new-product (ADR 0019)
+
 ## [0.18.1] - 2026-12-04
 - wydanie patch
 

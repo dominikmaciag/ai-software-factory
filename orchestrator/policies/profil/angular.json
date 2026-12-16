@@ -1,10 +1,17 @@
 {
-  "_opis": "Warstwa PROFILU angular (E015, ADR 0014): zezwolenia dla narzedzi tej technologii. Tylko allow; zakazy i straznicy sa w warstwie fabryki.",
+  "_opis": "Warstwa PROFILU angular (E015, ADR 0014; pelny profil od 0.19.0, ADR 0019): zezwolenia dla narzedzi tej technologii. Tylko allow; zakazy i straznicy sa w warstwie fabryki. Testy: ng test (Karma, ChromeHeadless, reporter JUnit) albo jest; skrypt skilla testy-angular czyta reports/junit/*.xml.",
   "permissions": {
     "allow": [
       "Bash(npm test*)",
       "Bash(npm run build*)",
-      "Bash(npx ng *)"
+      "Bash(npm run lint*)",
+      "Bash(npx ng *)",
+      "Bash(npx tsc*)",
+      "Bash(npx eslint*)",
+      "Bash(npx jest*)",
+      "Bash(node *testy.mjs*)",
+      "Skill(testy-angular)",
+      "Skill(asf-profil-angular:testy-angular)"
     ]
   }
 }

@@ -4,14 +4,16 @@ Projekt Angular podłączony do AI Software Factory (profil `angular`). Osobne r
 
 ## Budowanie i testy
 
-- Testy: `npm test -- --watch=false`.
-- Budowanie: `npm run build`.
+- Testy: `npx ng test --watch=false` (Karma w ChromeHeadless; reporter JUnit zapisuje `reports/junit/testy.xml`, który czyta skill `testy-angular`).
+- Kompilacja bez budowania: `npx tsc --noEmit -p tsconfig.app.json`.
+- Lint: `npx eslint .`.
+- Budowanie: `npx ng build`.
 
 ## Zasady
 
-- Testy opisują wymagania. Naprawiamy kod, nie testy.
+- Testy `*.spec.ts` opisują wymagania. Naprawiamy kod w `src/app/`, nie testy.
 - Każda zmiana kończy się uruchomieniem testów i podaniem wyniku.
-- Zależności (`package.json`) zmienia tylko człowiek.
+- Zależności (`package.json`) i konfiguracja (`angular.json`, `karma.conf.js`, `eslint.config.js`) zmienia tylko człowiek.
 - Odpowiadaj po polsku, zwięźle.
 
 ## Dokumentacja

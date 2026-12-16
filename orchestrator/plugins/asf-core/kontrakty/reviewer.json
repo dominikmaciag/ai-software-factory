@@ -17,5 +17,24 @@
     "UWAGI:",
     "DOWÓD:",
     "DZIENNIK:"
-  ]
+  ],
+  "samokontrola": [
+    {
+      "id": "diff-przeczytany",
+      "opis": "caly diff przeczytany (git diff), nie tylko raport developera"
+    },
+    {
+      "id": "uwaga-ma-miejsce",
+      "opis": "kazda uwaga ma plik i linie"
+    },
+    {
+      "id": "checklista-profilu",
+      "opis": "checklista review profilu przejrzana punkt po punkcie"
+    },
+    {
+      "id": "werdykt-z-dowodem",
+      "opis": "werdykt oparty na wyniku testow i dzienniku audytu, nie na slowie developera"
+    }
+  ],
+  "_opis": ". Od 0.20.0 (E020, ADR 0020): samokontrola = lista self-review roli; w raporcie sekcja SELF-REVIEW: z linia \"- <id>: OK|NIE · <dowod>\" na punkt (hook samokontrola, SubagentStop); handoff do nastepnej roli tylko po OK (hook handoff)."
 }

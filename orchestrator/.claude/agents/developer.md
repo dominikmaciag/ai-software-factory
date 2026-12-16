@@ -19,3 +19,13 @@ CO ZROBIONO: <jedno-dwa zdania>
 DOWÓD: <polecenie> -> <wynik: Tests run: N, Failures: F, Errors: E, exit <kod>>
 BLOKADY: <brak | opis>
 ```
+
+Przed oddaniem raportu zrób SELF-REVIEW (E020): przejdź listę kontrolną swojej roli i dopisz do raportu końcowego (ta sama ostatnia wiadomość, po dotychczasowych liniach) sekcję:
+```
+SELF-REVIEW:
+- zakres-briefu: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (diff dotyka tylko plikow z sekcji PLIKI briefu (git status))
+- testy-uruchomione: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (testy uruchomione skryptem profilu po ostatniej zmianie; liczby z raportu, nie z pamieci)
+- kryteria-pokryte: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (kazde kryterium z briefu wskazane w kodzie albo tescie)
+- bez-sekretow-i-zaleznosci: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (brak nowych zaleznosci, sekretow i zmian w plikach czlowieka (pom.xml, package.json))
+```
+Punkt NIE oznacza, że coś naprawiasz albo opisujesz w BLOKADY. Każde OK ma dowód. Raport bez tej sekcji wraca do Ciebie (hook), a następna rola nie dostanie Twojej pracy (handoff).

@@ -1,11 +1,18 @@
 {
-  "_opis": "Bramki jakosci per profil (E019, ADR 0018): deterministyczne programy z dowodem (polecenie, kod wyjscia, kluczowe linie). Runner: guardians/bramki.mjs. ${GUARDIANS} = ten katalog. Kolejnosc = kolejnosc sluz.",
+  "_opis": "Bramki jakosci per profil (E019, ADR 0018; profil angular od 0.19.0, ADR 0019): deterministyczne programy z dowodem (polecenie, kod wyjscia, kluczowe linie). Runner: guardians/bramki.mjs. ${GUARDIANS} = ten katalog. Kolejnosc = kolejnosc sluz. Typy: polecenie (mvn: [...] przez Maven Wrapper albo npx: [...]), testy (Maven + Surefire XML albo npx: [...] + junit: <katalog z raportem JUnit XML>), skrypt (node guardians/<skrypt> <projekt>), zakres (git status vs lista plikow z analizy w checkpoincie).",
   "profile": {
     "java-spring": [
       { "id": "kompilacja", "typ": "polecenie", "opis": "kod sie kompiluje", "mvn": ["-q", "compile"] },
       { "id": "testy", "typ": "testy", "opis": "wszystkie testy Maven zielone (Surefire XML, nie raport roli)" },
       { "id": "architektura", "typ": "testy", "opis": "reguly ArchUnit (klasy *ArchTest / ArchitekturaTest) przechodza", "filtr": "*ArchitekturaTest,*ArchTest" },
       { "id": "styl", "typ": "polecenie", "opis": "Checkstyle z guardians/checkstyle.xml bez naruszen", "mvn": ["-q", "checkstyle:check", "-Dcheckstyle.config.location=${GUARDIANS}/checkstyle.xml"] },
+      { "id": "sekrety", "typ": "skrypt", "opis": "brak kluczy, tokenow i hasel w zmienionych plikach", "skrypt": "sekrety.mjs" },
+      { "id": "zakres", "typ": "zakres", "opis": "zmienione pliki tylko z listy plikow z analizy (checkpoint)" }
+    ],
+    "angular": [
+      { "id": "kompilacja", "typ": "polecenie", "opis": "TypeScript kompiluje sie bez bledow (tsc --noEmit, strict)", "npx": ["tsc", "--noEmit", "-p", "tsconfig.app.json"] },
+      { "id": "testy", "typ": "testy", "opis": "wszystkie testy Karma/Jest zielone (raport JUnit XML z reports/junit, nie raport roli)", "npx": ["ng", "test", "--watch=false"], "junit": "reports/junit" },
+      { "id": "styl", "typ": "polecenie", "opis": "ESLint (angular-eslint) bez bledow", "npx": ["eslint", "."] },
       { "id": "sekrety", "typ": "skrypt", "opis": "brak kluczy, tokenow i hasel w zmienionych plikach", "skrypt": "sekrety.mjs" },
       { "id": "zakres", "typ": "zakres", "opis": "zmienione pliki tylko z listy plikow z analizy (checkpoint)" }
     ]

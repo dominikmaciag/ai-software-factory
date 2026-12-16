@@ -27,5 +27,17 @@ projects:
     jira: PLAT
     gitlab: asf/platnosci-demo
     profile: java-spring
-    orchestrator_version: '0.18.1'
-    previous_version: '0.18.0'
+    orchestrator_version: '0.20.1'
+    previous_version: '0.20.0'
+  firstmate-backend:
+    path: ../projects/firstmate-backend
+    jira: FIRSTMATEB
+    gitlab: firstmate/firstmate-backend
+    profile: java-spring
+    orchestrator_version: '0.19.0'
+  firstmate-frontend:
+    path: ../projects/firstmate-frontend
+    jira: FIRSTMATEF
+    gitlab: firstmate/firstmate-frontend
+    profile: angular
+    orchestrator_version: '0.19.0'

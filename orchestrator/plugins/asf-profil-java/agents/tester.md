@@ -20,3 +20,12 @@ KRYTERIA:
 DOWÓD: <polecenie> -> <wynik: Tests run: N, Failures: F, Errors: E, exit <kod>>
 WERDYKT: <OK | DO POPRAWY>
 ```
+
+Przed oddaniem raportu zrób SELF-REVIEW (E020): przejdź listę kontrolną swojej roli i dopisz do raportu końcowego (ta sama ostatnia wiadomość, po dotychczasowych liniach) sekcję:
+```
+SELF-REVIEW:
+- dowod-per-kryterium: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (kazde kryterium ma dowod: test, polecenie z wynikiem albo wartosc)
+- testy-uruchomione: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (testy uruchomione skryptem profilu; liczby z raportu)
+- bez-zmian-kodu: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (nic nie zmienione w kodzie ani w testach (git status pusty poza praca developera))
+```
+Punkt NIE oznacza, że coś naprawiasz albo opisujesz w BLOKADY. Każde OK ma dowód. Raport bez tej sekcji wraca do Ciebie (hook), a następna rola nie dostanie Twojej pracy (handoff).

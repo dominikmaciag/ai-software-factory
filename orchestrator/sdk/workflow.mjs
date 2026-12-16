@@ -48,11 +48,12 @@ export function sprawdzDefinicje(def) {
 }
 const STR = { type: 'string' }, LISTA = { type: 'array', items: { type: 'string' } }, STATUS = { type: 'string', enum: ['OK', 'BLOKADA', 'BLAD'] };
 const TESTY = { type: 'object', additionalProperties: false, required: ['tests', 'failures', 'errors', 'status'], properties: { tests: { type: 'integer' }, failures: { type: 'integer' }, errors: { type: 'integer' }, status: { type: 'string', enum: ['PASS', 'FAIL', 'BRAK'] } } };
+const SELF_REVIEW = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['punkt', 'wynik', 'dowod'], properties: { punkt: STR, wynik: { type: 'string', enum: ['OK', 'NIE'] }, dowod: STR } }, description: 'E020: punkty samokontroli roli z kontraktu (SELF-REVIEW: w raporcie roli), kazdy z dowodem' };
 export const SCHEMATY = {
-  analiza: { type: 'object', additionalProperties: false, required: ['status', 'kryteria', 'dowody'], properties: { status: STATUS, klasyfikacja: STR, kryteria: LISTA, zalozenia: LISTA, pliki: LISTA, dowody: LISTA } },
-  implementacja: { type: 'object', additionalProperties: false, required: ['status', 'zmienione_pliki', 'testy', 'dowody'], properties: { status: STATUS, zmienione_pliki: LISTA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
-  testy: { type: 'object', additionalProperties: false, required: ['status', 'kryteria_pass', 'kryteria_fail', 'testy', 'dowody'], properties: { status: STATUS, kryteria_pass: { type: 'integer' }, kryteria_fail: { type: 'integer' }, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
-  review: { type: 'object', additionalProperties: false, required: ['status', 'werdykt', 'dowody'], properties: { status: STATUS, werdykt: { type: 'string', enum: ['OK', 'POPRAWKI'] }, uwagi: LISTA, dowody: LISTA } },
+  analiza: { type: 'object', additionalProperties: false, required: ['status', 'kryteria', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, klasyfikacja: STR, kryteria: LISTA, zalozenia: LISTA, pliki: LISTA, dowody: LISTA } },
+  implementacja: { type: 'object', additionalProperties: false, required: ['status', 'zmienione_pliki', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, zmienione_pliki: LISTA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
+  testy: { type: 'object', additionalProperties: false, required: ['status', 'kryteria_pass', 'kryteria_fail', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, kryteria_pass: { type: 'integer' }, kryteria_fail: { type: 'integer' }, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
+  review: { type: 'object', additionalProperties: false, required: ['status', 'werdykt', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, werdykt: { type: 'string', enum: ['OK', 'POPRAWKI'] }, uwagi: LISTA, dowody: LISTA } },
 };
 /** powody odrzucenia raportu stanu; `zatrzymaj` = nie ponawiac, czlowiek decyduje */
 export function sprawdzRaport(stan, r) {
@@ -61,6 +62,8 @@ export function sprawdzRaport(stan, r) {
   if (!Array.isArray(r.dowody) || !r.dowody.length) p.push('brak dowodow');
   else if (!r.dowody.some((d) => /->|=>|:/.test(String(d)))) p.push('dowody nie maja postaci "polecenie -> wynik"');
   if (r.status !== 'OK') { p.push(`status ${r.status}`); if (r.status === 'BLOKADA') zatrzymaj = true; }
+  // E020 (ADR 0020): self-review roli kompletny, z dowodem, bez NIE
+  if (stan.rola) { try { const k = JSON.parse(readFileSync(path.join(root, 'kontrakty', `${stan.rola}.json`), 'utf8')); const sr = Array.isArray(r.self_review) ? r.self_review : []; for (const pk of k.samokontrola ?? []) { const x = sr.find((y) => y.punkt === pk.id); if (!x) p.push(`self_review: brak punktu ${pk.id}`); else if (x.wynik === 'NIE') p.push(`self_review: ${pk.id} = NIE`); else if (!x.dowod || x.dowod.length < 4) p.push(`self_review: ${pk.id} bez dowodu`); } } catch {} }
   if (stan.schemat === 'analiza' && !(r.kryteria?.length >= 1)) p.push('brak kryteriow');
   if (stan.schemat === 'implementacja') { if (r.testy?.status !== 'PASS') p.push(`testy ${r.testy?.status ?? 'brak'}`); if (!r.zmienione_pliki?.length) p.push('brak zmienionych plikow'); }
   if (stan.schemat === 'testy') { if (r.testy?.status !== 'PASS') p.push(`testy ${r.testy?.status ?? 'brak'}`); if (r.kryteria_fail > 0) { p.push(`kryteria FAIL: ${r.kryteria_fail}`); zatrzymaj = true; } }
@@ -122,7 +125,9 @@ if (wznow) {
 const model = opt('--model', process.env.ASF_SDK_MODEL ?? undefined);
 // dane do szablonu promptu: TYLKO tresc zadania i adres checkpointu; raporty poprzednich stanow sesja pobiera narzedziem MCP checkpoint_workflow
 // (prompt z kryteriami zawierajacymi numery zamowien ZAM-1 blokowal straznik-zadania: ZAM to klucz Jira innego projektu; proba 3.12.2026)
-const daneSzablonu = () => ({ zadanie: cp.tresc, projekt: ctx.projekt, zadanie_id: zadanieId });
+// 0.19.0 (ADR 0019): {{paczka}} = plugin profilu projektu (asf-profil-java | asf-profil-angular), {{skill_testy}} = skill testow profilu; prompty workflow nie wymieniaja Javy wprost
+const PACZKI = { 'java-spring': ['asf-profil-java', 'testy-java'], angular: ['asf-profil-angular', 'testy-angular'] };
+const daneSzablonu = () => ({ zadanie: cp.tresc, projekt: ctx.projekt, zadanie_id: zadanieId, paczka: PACZKI[ctx.rejestr?.profile]?.[0] ?? 'asf-profil-java', skill_testy: PACZKI[ctx.rejestr?.profile]?.[1] ?? 'testy-java' });
 const kosztSuma = () => Number(Object.values(cp.stany).flatMap((s) => s.proby).reduce((a, p) => a + (p.koszt ?? 0), 0).toFixed(4));
 
 // ---------- silnik ----------
@@ -144,6 +149,7 @@ async function main() {
       const rap = cp.stany.implementacja?.raport ?? null; const bt = wynik.bramki.find((b) => b.id === 'testy'); const bz = wynik.bramki.find((b) => b.id === 'zakres');
       const rozb = [];
       if (rap && bt && rap.testy?.status === 'PASS' && bt.status === 'FAIL') rozb.push({ twierdzenie: 'raport implementacji: testy PASS', dowod: `bramka testy: ${bt.dowod[0]}` });
+      const srT = (rap?.self_review ?? []).find((x) => x.punkt === 'testy-uruchomione'); if (srT && srT.wynik === 'OK' && bt && bt.status === 'FAIL') rozb.push({ twierdzenie: `self-review developera: testy-uruchomione OK (${srT.dowod})`, dowod: `bramka testy: ${bt.dowod[0]}` });
       if (rap && bz && bz.status === 'FAIL') rozb.push({ twierdzenie: `raport implementacji: zmienione_pliki ${JSON.stringify(rap.zmienione_pliki ?? [])}`, dowod: `bramka zakres: ${bz.dowod.slice(1).join(', ')}` });
       s.bramki = { status: wynik.status, hash_drzewa: wynik.hash_drzewa, plik: path.relative(root, path.join(ctx.runtime, 'bramki', 'ostatnie.json')).replace(/\\/g, '/'), bramki: wynik.bramki.map((b) => ({ id: b.id, status: b.status, czas_ms: b.czas_ms, dowod: b.dowod.slice(0, 4) })) };
       if (rozb.length) { s.rozbieznosc = rozb; for (const x of rozb) info(`${stan.id}: ROZBIEZNOSC · ${x.twierdzenie} · ${x.dowod}`); }
@@ -178,7 +184,7 @@ async function main() {
         proba.wynik = 'bramka'; s.status = 'bramka'; cp.wynik = 'BRAMKA'; cp.powod = `${stan.id}: delegacja do ${stan.rola} czeka na zgode czlowieka`; cp.koszt_suma = kosztSuma(); zapisz(cp);
         info(`BRAMKA: node scripts/zgoda.mjs ${ctx.projekt} ${proba.sesja} · potem: asf resume ${cel}`); console.log(JSON.stringify(streszczenie(), null, 1)); process.exit(3);
       }
-      if (out.result && out.result.num_turns === 0 && !out.przerwane) { proba.wynik = 'sesja bez tury (prompt odrzucony przez hook UserPromptSubmit?)'; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania)`; break; }
+      if (out.result && out.result.num_turns === 0 && !out.przerwane && (out.result.total_cost_usd ?? 0) < 0.001 && !out.result.structured_output) { /* E020: po wewnetrznym ponowieniu structured output num_turns bywa 0 mimo pracy; prompt zablokowany = zero kosztu i zero raportu */ proba.wynik = 'sesja bez tury (prompt odrzucony przez hook UserPromptSubmit?)'; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania)`; break; }
       if (out.przerwane === 'limit') proba.wynik = 'limit';
       else if (out.przerwane === 'blad') proba.wynik = `blad: ${out.blad}`;
       else if (!out.result || out.result.subtype !== 'success') proba.wynik = out.result?.subtype === 'error_max_budget_usd' ? 'budzet' : (out.result?.subtype ?? 'brak wyniku');

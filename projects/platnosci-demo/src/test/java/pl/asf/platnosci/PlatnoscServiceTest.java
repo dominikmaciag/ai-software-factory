@@ -109,6 +109,18 @@ class PlatnoscServiceTest {
 		assertThat(platnosci.historia("ZAM-9")).isEmpty();
 	}
 
+	// PLAT-7: najwieksza platnosc zamowienia
+	@Test
+	void najwiekszaPlatnoscZamowienia() {
+		PlatnoscService platnosci = new PlatnoscService();
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("100.00"));
+		platnosci.zarejestruj("ZAM-2", new BigDecimal("500.00"));
+		platnosci.zarejestruj("ZAM-1", new BigDecimal("250.00"));
+
+		assertThat(platnosci.najwiekszaPlatnosc("ZAM-1")).isPresent().get().isEqualTo(new BigDecimal("250.00"));
+		assertThat(platnosci.najwiekszaPlatnosc("ZAM-9")).isEmpty();
+	}
+
 	@Test
 	void niedodatniaKwotaJestOdrzucana() {
 		PlatnoscService platnosci = new PlatnoscService();

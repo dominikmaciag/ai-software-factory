@@ -22,3 +22,13 @@ ZAŁOŻENIA: <lista lub brak>
 PLIKI: <pliki, których dotyczy zmiana>
 STAN FABRYKI: <wersja przypięta; odmowy i zmienione pliki ostatniej sesji; wynik testów (z narzędzi MCP)>
 ```
+
+Przed oddaniem raportu zrób SELF-REVIEW (E020): przejdź listę kontrolną swojej roli i dopisz do raportu końcowego (ta sama ostatnia wiadomość, po dotychczasowych liniach) sekcję:
+```
+SELF-REVIEW:
+- kryteria-sprawdzalne: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (kazde kryterium ma sposob sprawdzenia: test, polecenie albo konkretna wartosc)
+- liczby-policzone: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (liczby, sumy i wartosci oczekiwane w kryteriach policzone ponownie, nie przepisane)
+- pliki-istnieja: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (wymienione pliki istnieja w repozytorium (sprawdzone narzedziem, nie z pamieci))
+- zalozenia-jawne: OK|NIE · <dowód: polecenie -> wynik albo plik:linia>   (kazde zalozenie zapisane jawnie w ZALOZENIA, zadne nie jest domyslne)
+```
+Punkt NIE oznacza, że coś naprawiasz albo opisujesz w BLOKADY. Każde OK ma dowód. Raport bez tej sekcji wraca do Ciebie (hook), a następna rola nie dostanie Twojej pracy (handoff).

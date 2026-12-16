@@ -5,7 +5,9 @@
 // Zrodla zostaja tam, gdzie byly (.claude/agents, .claude/skills, .claude/hooks, kontrakty, policies, mcp): to jedyne miejsce edycji.
 // plugins/ jest wynikiem pakowania, ale lezy w Git, bo przypieta wersja (tag -> runtime/orchestrator/<wersja>) musi go zawierac.
 // Trzy pluginy (docs: plugins, plugins-reference): asf-core (hooki, kontrakty, procedury), asf-profil-java (role + skille Java),
-// asf-profil-angular (skill Angular). Po spakowaniu Claude Code nadaje nazwy z przedrostkiem pluginu (docs: components):
+// asf-profil-angular (od 0.19.0, ADR 0019: role z .claude/agents/angular/ + skille angular, testy-angular, review-angular; Claude Code skanuje
+// .claude/agents/ rekurencyjnie, tozsamosc daje pole name, wiec role obu profili maja te same nazwy w osobnych podkatalogach).
+// Po spakowaniu Claude Code nadaje nazwy z przedrostkiem pluginu (docs: components):
 //   skill  testy-java            -> /asf-profil-java:testy-java
 //   rola   developer             -> asf-profil-java:developer
 // Serwer MCP NIE jedzie w pluginie: launcher uzywa --strict-mcp-config (ADR 0009), a ten tryb wylacza takze serwery z pluginow
@@ -61,10 +63,11 @@ function buduj(out) {
   for (const h of HOOKI_PROFILU_JAVA) kopiuj(`.claude/hooks/${h}`, `${java}/hooks/${h}`);
   zapisz(`${java}/hooks/hooks.json`, JSON.stringify({ hooks: hooksJava }, null, 2) + '\n');
 
-  // --- asf-profil-angular ---
+  // --- asf-profil-angular: role i skille dla Angular (0.19.0) ---
   const ng = `plugins/${ANGULAR}`;
-  zapisz(`${ng}/.claude-plugin/plugin.json`, manifest(ANGULAR, 'Profil Angular: skill angular (konwencje frontendu).'));
-  kopiuj('.claude/skills/angular', `${ng}/skills/angular`);
+  zapisz(`${ng}/.claude-plugin/plugin.json`, manifest(ANGULAR, 'Profil Angular: role analityk, developer, tester, reviewer oraz skille angular, testy-angular, review-angular.'));
+  for (const a of readdirSync(p('.claude', 'agents', 'angular')).filter((f) => f.endsWith('.md'))) zapisz(`${ng}/agents/${a}`, czytaj('.claude', 'agents', 'angular', a).replace(/^skills:\s*(.*)$/m, (_, l) => 'skills: ' + l.split(',').map((s) => `${ANGULAR}:${s.trim()}`).join(', ')));
+  for (const s of ['angular', 'testy-angular', 'review-angular']) kopiuj(`.claude/skills/${s}`, `${ng}/skills/${s}`);
 
   // --- katalog pluginow (docs: plugin-marketplaces): sciezki wzgledne, wersja = VERSION ---
   zapisz('.claude-plugin/marketplace.json', JSON.stringify({ name: nazwaKatalogu(wersja), owner: { name: 'AI Software Factory' }, metadata: { description: `Orkiestrator AI Software Factory ${wersja}` }, plugins: [CORE, JAVA, ANGULAR].map((n) => ({ name: n, source: `./plugins/${n}`, version: wersja })) }, null, 2) + '\n');

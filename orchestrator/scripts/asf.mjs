@@ -9,6 +9,7 @@
 //   audit <projekt> [sesja|ostatnia]                             dziennik sesji + zaladowane instrukcje
 //   upgrade <projekt> [--wersja X.Y.Z]                           przejscie na wydanie (domyslnie biezace); poprzednia wersja zapamietana
 //   rollback <projekt>                                           powrot do poprzedniej wersji z rejestru
+//   new-product <nazwa> [--katalog ../projects]                  szablon produktu: <nazwa>-backend (java-spring) + <nazwa>-frontend (angular), bootstrap x2 (0.19.0)
 // Kod wyjscia: kod skryptu pod spodem; status: 0 gdy bramka PASS, 1 gdy FAIL; 2 blad argumentow.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -33,13 +34,15 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   status [projekt]                                stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
   upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
-  rollback <projekt>                              powrot do poprzedniej wersji`;
+  rollback <projekt>                              powrot do poprzedniej wersji
+  new-product <nazwa> [--katalog ../projects] [--check]   szablon produktu: dwa repozytoria (backend java-spring + frontend angular), rejestr, instalacja, proba startowa`;
 const rejestr = () => czytajRejestr(path.join(root, 'registry', 'projects.yaml'));
 const wersjaBiezaca = () => readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
 
 switch (cmd) {
   case 'init': wyjdz(skrypt('bootstrap.mjs', rest));
   case 'register': wyjdz(skrypt('bootstrap.mjs', [...rest, '--bez-testow']));
+  case 'new-product': wyjdz(skrypt('new-product.mjs', rest)); // ADR 0019: szablon produktu = dwa bootstrapy
   case 'select': wyjdz(skrypt('route.mjs', rest));
   case 'run': {
     const sdk = rest.includes('--sdk'), wf = rest.includes('--workflow'); const r2 = rest.filter((a) => a !== '--sdk' && a !== '--workflow');

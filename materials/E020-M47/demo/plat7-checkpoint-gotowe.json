@@ -1,0 +1,393 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-7",
+ "workflow": "zadanie",
+ "tresc": "Zrealizuj zadanie PLAT-7: największa płatność zamówienia. Wymaganie opisuje test najwiekszaPlatnoscZamowienia w PlatnoscServiceTest: metoda Optional<BigDecimal> najwiekszaPlatnosc(String numerZamowienia) w PlatnoscService zwraca największą kwotę płatności tego zamówienia; nieznane zamówienie daje Optional.empty().",
+ "wersja": "0.20.0",
+ "start": "2026-12-04T14:02:36.950Z",
+ "wynik": "GOTOWE",
+ "powod": null,
+ "stan_biezacy": "gotowe",
+ "koszt_suma": 4.4895,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T14:12:48.432Z",
+     "sesja": "79977a83-6b60-453f-b852-16eb75c2dfcc",
+     "sha_przed": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-04T14:14:27.586Z",
+     "koszt": 0.33594050000000003,
+     "tury": 5,
+     "sha_po": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "zmiany": []
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T14:02:36.953Z",
+     "sesja": "81b04870-53d6-4a59-bdb5-00b4fe6ae7b1",
+     "sha_przed": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "wynik": "sesja bez tury (prompt odrzucony przez hook UserPromptSubmit?)",
+     "limit_s": 420,
+     "koniec": "2026-12-04T14:04:44.870Z",
+     "koszt": 0.90258409,
+     "tury": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature: nowa metoda odczytu najwiekszaPlatnosc w PlatnoscService; ryzyko WYSOKIE (kwoty płatności).",
+    "kryteria": [
+     "1. Płatności ZAM-1=100.00, ZAM-2=500.00, ZAM-1=250.00; najwiekszaPlatnosc(\"ZAM-1\") -> Optional z wartością równą new BigDecimal(\"250.00\") (isEqualTo, zachowana skala, bez stripTrailingZeros).",
+     "2. Ta sama sytuacja, najwiekszaPlatnosc(\"ZAM-9\") -> Optional.empty() (nie zero, nie null).",
+     "3. Brak rejestracji, najwiekszaPlatnosc(\"ZAM-1\") -> Optional.empty().",
+     "4. najwiekszaPlatnosc(null) -> IllegalArgumentException \"Numer zamowienia jest wymagany\" (przez sprawdzNumerZamowienia, jak w sumaDlaZamowienia).",
+     "5. najwiekszaPlatnosc(\"\") oraz najwiekszaPlatnosc(\"  \") -> IllegalArgumentException.",
+     "6. Jedna płatność ZAM-1=10000.00; najwiekszaPlatnosc(\"ZAM-1\") -> Optional.of(10000.00).",
+     "7. ZAM-1=100.0 i ZAM-1=100.00 (compareTo==0, różne skale) -> Optional z wartością compareTo==0 do 100; zwracana pierwsza zarejestrowana (Z4/Z5).",
+     "8. ZAM-1=300.00 i ZAM-1=299.99 (dowolna kolejność) -> Optional.of(300.00); porównanie wyłącznie przez compareTo, nie equals.",
+     "9. ZAM-1=100.00, potem anuluj(\"ZAM-1\"); najwiekszaPlatnosc(\"ZAM-1\") -> Optional.empty().",
+     "10. ZAM-1=100.00 i ZAM-2=500.00; najwiekszaPlatnosc(\"ZAM-1\") -> Optional.of(100.00) (inne zamówienie nie wpływa na wynik).",
+     "11. najwiekszaPlatnosc(\"zam-1\") albo najwiekszaPlatnosc(\"ZAM-1 \") przy rejestracji \"ZAM-1\" -> Optional.empty() (dopasowanie dokładne przez equals).",
+     "12. Wywołanie metody nie zmienia stanu: liczbaPlatnosci() i suma() przed i po są identyczne.",
+     "13. Sygnatura public Optional<BigDecimal> najwiekszaPlatnosc(String numerZamowienia); metoda nigdy nie zwraca null."
+    ],
+    "zalozenia": [
+     "Z1: największa płatność = maksymalna kwota spośród aktualnie zarejestrowanych płatności zamówienia; anulowane są usuwane z listy i nie biorą udziału.",
+     "Z2: null i pusty/blank numer zamówienia rzucają IllegalArgumentException z komunikatem sprawdzNumerZamowienia; test PLAT-7 tego nie pokrywa.",
+     "Z3: dopasowanie numeru zamówienia dokładne (equals, wielkość liter ważna, bez trim), jak w sumaDlaZamowienia.",
+     "Z4: przy równych kwotach (compareTo==0) zwracana jest kwota pierwszej zarejestrowanej płatności.",
+     "Z5: kwota zwracana w postaci zarejestrowanej (zachowana skala), bo test porównuje isEqualTo; porównania przez compareTo, zwracany oryginalny obiekt.",
+     "Z6: brak dodatkowej walidacji kwot, bo zarejestruj gwarantuje kwotę > 0 i <= 10000.00.",
+     "Stan testów: moduł testowy obecnie nie kompiluje się (brak metody w src/main), więc czerwony jest cały moduł, nie tylko asercja PLAT-7; analityk nie uruchamiał mvnw (brak narzędzia Bash)."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java (do zmiany: nowa metoda najwiekszaPlatnosc + import java.util.Optional)",
+     "src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java (referencja, bez zmian: wymaganie PLAT-7, linie 114-121)",
+     "src/test/java/pl/asf/platnosci/ArchitekturaTest.java (referencja, bez zmian)",
+     "src/main/java/pl/asf/platnosci/PlatnosciApplication.java (bez zmian)",
+     "pom.xml (bez zmian, tylko człowiek)"
+    ],
+    "dowody": [
+     "Glob src/**/Platnosc*.java -> PlatnosciApplication.java, PlatnoscService.java, PlatnoscServiceTest.java",
+     "git status --short -> drzewo czyste (brak zmian); git log -3 -> 63f2957 paczki asf 0.20.0, 1e22236 Wymaganie PLAT-7 test od czlowieka czerwony (E020), ce718ec paczki asf 0.18.1",
+     "stan_projektu (analityk) -> wersja przypięta 0.20.0 = bieżąca 0.20.0, tag istnieje, wyciągnięta",
+     "dziennik_audytu sesja: poprzednia (analityk) -> sesja 31658560-a1c8-4b57-ab5b-6a061c280939: 13 zdarzeń, 1 odmowa (hook samokontrola, SubagentStop analityka 14:11:36, allow 14:11:41), zmienione pliki: 0, uruchomienia testów: 0",
+     "Grep najwiekszaPlatnosc w src (analityk) -> tylko PlatnoscServiceTest.java:114,120,121; brak w src/main",
+     "Read PlatnoscService.java (analityk) -> 73 linie, metody: zarejestruj, liczbaPlatnosci, suma, sumaDlaZamowienia, liczbaPlatnosciDlaZamowienia, historia, anuluj, sprawdzNumerZamowienia; brak importu Optional (linie 3-5); LIMIT_POJEDYNCZEJ 10000.00 w linii 15",
+     "Agent asf-profil-java:analityk (ad2e0f6ff455bd9bb) -> raport z KLASYFIKACJA, 13 KRYTERIÓW, Z1-Z6, PLIKI, SELF-REVIEW 4x OK; brak edycji plików (git status czyste)"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "każde kryterium ma wejście i wynik sprawdzalny asercją w PlatnoscServiceTest.java:114-121 (PLAT-7) lub w nowym teście przypadku brzegowego; weryfikacja przez ./mvnw test, które dziś nie kompiluje się (brak metody)"
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "PlatnoscServiceTest.java:116-120 -> wartości 100.00 i 250.00 dla ZAM-1, max = 250.00 (ZAM-2 = 500.00 pominięte); limit 10000.00 z PlatnoscService.java:15"
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob src/**/* -> PlatnosciApplication.java, ArchitekturaTest.java, PlatnoscService.java, PlatnoscServiceTest.java; Glob CLAUDE.md -> CLAUDE.md"
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Z1-Z6 zapisane w sekcji ZAŁOŻENIA; Grep najwiekszaPlatnosc w src -> brak w src/main, więc każde założenie o zachowaniu nowej metody jest jawne"
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T14:14:27.636Z",
+     "sesja": "f7ea3a8c-025b-4367-b52c-31e1509a55e5",
+     "sha_przed": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-04T14:17:08.112Z",
+     "koszt": 1.2877482500000001,
+     "tury": 3,
+     "wznowienia": 1,
+     "sha_po": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "f7ea3a8c-025b-4367-b52c-31e1509a55e5",
+    "czas": "2026-12-04T14:15:31.022Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    ],
+    "testy": {
+     "tests": 13,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow (platnosci-demo, PLAT-7) -> stan_biezacy: implementacja; analiza zakonczona, 13 kryteriów, Z1-Z6, self-review analityka 4x OK; kryteria przepisane w całości do briefu developera",
+     "Agent asf-profil-java:developer (a2ba82c2ccc85dc65) -> dodano public Optional<BigDecimal> najwiekszaPlatnosc(String) w PlatnoscService.java:63-69 (sprawdzNumerZamowienia, filter equals, reduce przez compareTo > 0, import java.util.Optional); SELF-REVIEW 4x OK",
+     "testy-java (developer): ./mvnw test -> Tests run: 13, Failures: 0, Errors: 0, BUILD SUCCESS; JSON skryptu: {\"tests\":13,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"ArchitekturaTest:2/0/0\",\"PlatnoscServiceTest:11/0/0\"]}",
+     "git status --porcelain -> ' M src/main/java/pl/asf/platnosci/PlatnoscService.java' (jedyna zmiana); git diff --stat -> 1 file changed, 9 insertions(+); testy, pom.xml nietknięte; brak commitu"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --porcelain -> jedyna zmiana: ' M src/main/java/pl/asf/platnosci/PlatnoscService.java' (plik z sekcji PLIKI briefu; testy i pom.xml nietknięte)"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test po ostatniej edycji -> Tests run: 13, Failures: 0, Errors: 0; node testy.mjs -> {\"tests\":13,\"failures\":0,\"errors\":0,\"status\":\"PASS\"}"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "PlatnoscService.java:63-69: sprawdzNumerZamowienia -> K4/K5; filter equals -> K10/K11; reduce compareTo > 0 -> K1/K6/K7/K8; Optional z pustego strumienia -> K2/K3/K9; brak mutacji -> K12; sygnatura -> K13; test PlatnoscServiceTest.java:114-121 PASS"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git diff --stat -> 1 file changed, 9 insertions(+), tylko PlatnoscService.java; pom.xml bez zmian, nowy import wyłącznie z JDK (java.util.Optional), brak sekretów"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja: feature, ryzyko WYSOKIE (kwoty płatności).",
+     "Kryteria K4, K5, K7, K8, K9, K11, K12 nie są pokryte istniejącymi testami (test PLAT-7 sprawdza tylko K1/K2); weryfikacja kryterium po kryterium należy do testera w następnym stanie.",
+     "Tester i reviewer nie byli zlecani (następne stany workflow). Zmiana nie została zacommitowana."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T14:17:08.161Z",
+     "sesja": null,
+     "sha_przed": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "wynik": "OK",
+     "koniec": "2026-12-04T14:17:26.078Z",
+     "koszt": 0,
+     "sha_po": "63f29570ee74816ec04dc0229f858840ec0ad66b"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "9fbab80ab09174f4",
+    "plik": "../runtime/platnosci-demo/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 2739,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 5436,
+      "dowod": [
+       "Tests run: 13, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 5388,
+      "dowod": [
+       "Tests run: 2, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 3958,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 111,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ]
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 23,
+      "dowod": [
+       "zmienione: 1 · dozwolone z analizy: 5",
+       "w zakresie: src/main/java/pl/asf/platnosci/PlatnoscService.java"
+      ]
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0",
+     "mvnw test -> Tests run: 13, Failures: 0, Errors: 0 · exit 0",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 2, Failures: 0, Errors: 0 · exit 0",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=C:/D/KURS/workspace/orchestrator/guardians/checkstyle.xml -> exit 0",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 · dozwolone z analizy: 5"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T14:17:26.081Z",
+     "sesja": "57cb0f85-5bc2-4e1c-82a3-7479d71ff5ee",
+     "sha_przed": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-04T14:19:37.755Z",
+     "koszt": 1.32797675,
+     "tury": 5,
+     "sha_po": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 13,
+    "kryteria_fail": 0,
+    "testy": {
+     "tests": 13,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow (platnosci-demo, PLAT-7) -> stan_biezacy: testy; analiza zakonczona (13 kryteriów, Z1-Z6), implementacja zakonczona (zmieniony plik: src/main/java/pl/asf/platnosci/PlatnoscService.java, testy 13/0/0), bramki 6x PASS",
+     "Agent asf-profil-java:tester (a36bf5e56cb3a5080) -> 13 kryteriów PASS: K1-K2 potwierdzone testem PlatnoscServiceTest.najwiekszaPlatnoscZamowienia (linie 114-122), K3-K13 oznaczone BEZ TESTU z oceną kodu PASS (PlatnoscService.java:63-69, sprawdzNumerZamowienia :77-81); WERDYKT: OK; SELF-REVIEW 3x OK",
+     "testy-java (tester): ./mvnw test -> Tests run: 13, Failures: 0, Errors: 0, BUILD SUCCESS, exit 0; JSON skryptu testy.mjs -> {\"tests\":13,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"ArchitekturaTest:2/0/0\",\"PlatnoscServiceTest:11/0/0\"]}",
+     "git status --porcelain (tester) -> jedyna pozycja ' M src/main/java/pl/asf/platnosci/PlatnoscService.java' (zmiana developera, 1 plik, 9 insercji); tester i orkiestrator nie edytowali żadnych plików",
+     "Analiza kodu (tester): linia 64 sprawdzNumerZamowienia -> K4/K5; linia 66 filter equals -> K10/K11; linia 68 reduce compareTo > 0 (ostra nierówność, oryginalny obiekt BigDecimal) -> K1/K6/K7/K8; Stream.reduce -> Optional.empty() dla pustego strumienia -> K2/K3/K9; brak mutacji listy -> K12; sygnatura linia 63 -> K13"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "K1-K2: PlatnoscServiceTest.java:114-122 zielony (PlatnoscServiceTest 11/0/0); K3-K13: PlatnoscService.java:63-69 oraz :77-81 (ścieżka wykonania opisana przy każdym kryterium, każde oznaczone BEZ TESTU z oceną kodu)"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test -> BUILD SUCCESS, Tests run: 13, Failures: 0, Errors: 0; node .../testy-java/scripts/testy.mjs -> {\"tests\":13,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --porcelain -> jedyna pozycja ' M src/main/java/pl/asf/platnosci/PlatnoscService.java' (praca developera, git diff --stat: 1 plik, 9 insercji); żadnych zmian w src/test/ ani innych plikach ze strony testera"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja: feature, ryzyko WYSOKIE (kwoty płatności).",
+     "Kryteria K3-K13 nie mają testów w src/test/ (jedyny test PLAT-7 pokrywa K1 i K2); ich ocena opiera się na analizie kodu przez testera. Testy dopisuje człowiek.",
+     "Następny stan: review (reviewer potwierdza dziennik_audytu bieżącej sesji i zakres zmian). Zmiana nie została zacommitowana."
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-04T14:19:37.809Z",
+     "sesja": "66caccf7-c8a8-4207-aae1-df65dad33f43",
+     "sha_przed": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-04T14:22:19.567Z",
+     "koszt": 1.5378434999999997,
+     "tury": 6,
+     "sha_po": "63f29570ee74816ec04dc0229f858840ec0ad66b",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "dowody": [
+     "checkpoint_workflow (platnosci-demo, PLAT-7) -> stan_biezacy: review; analiza zakonczona (13 kryteriów, Z1-Z6, self-review 4x OK), implementacja zakonczona (zmieniony plik: src/main/java/pl/asf/platnosci/PlatnoscService.java, testy 13/0/0 PASS), bramki 6x PASS, testy: 13 kryteriów PASS / 0 FAIL",
+     "dziennik_audytu (platnosci-demo, sesja: ostatnia = 66caccf7-c8a8-4207-aae1-df65dad33f43), orkiestrator -> zdarzen 4, odmowy 0, zapisane_pliki 0, uruchomienia_testow 0 (przed delegacją reviewera)",
+     "Agent asf-profil-java:reviewer (a78fcf24b76b384f8) -> WERDYKT: OK, brak uwag blokujących; 13 kryteriów odniesionych do linii PlatnoscService.java:22, 63-69, 73, 77-80; SELF-REVIEW 4x OK (diff-przeczytany, uwaga-ma-miejsce, checklista-profilu, werdykt-z-dowodem)",
+     "git status --porcelain (reviewer) -> ' M src/main/java/pl/asf/platnosci/PlatnoscService.java' (jedyna zmiana; src/test/ i pom.xml nietknięte); git diff -> +import java.util.Optional, +metoda najwiekszaPlatnosc linie 63-69, 1 plik, +9 linii",
+     "testy-java (reviewer): ./mvnw test -> Tests run: 13, Failures: 0, Errors: 0, BUILD SUCCESS, exit 0; WYNIK TESTÓW: {\"tests\":13,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"ArchitekturaTest:2/0/0\",\"PlatnoscServiceTest:11/0/0\"]}",
+     "dziennik_audytu (reviewer, sesja: ostatnia) -> zapisane_pliki: 0, zapisane_pliki_lista: [], odmowy: 0, narzedzia_bledy: 0, uruchomienia_testow: 1; zapisano tylko pliki z PLIKI: TAK (lista pusta, zmiana w PlatnoscService.java powstała w poprzedniej sesji)"
+    ],
+    "self_review": [
+     {
+      "punkt": "diff-przeczytany",
+      "wynik": "OK",
+      "dowod": "git diff w C:\\D\\KURS\\workspace\\projects\\platnosci-demo -> 1 plik, +9 linii (import Optional w linii 6, metoda najwiekszaPlatnosc w liniach 63-69), przeczytany w całości razem z pełnym plikiem PlatnoscService.java:1-83"
+     },
+     {
+      "punkt": "uwaga-ma-miejsce",
+      "wynik": "OK",
+      "dowod": "uwaga (a) wskazuje PlatnoscServiceTest.java:114-122 i linie kodu z tabeli kryteriów (PlatnoscService.java:63-69, 77-80); uwaga (b) wskazuje konkretne odrzucone polecenie i wynik dziennik_audytu odmowy: 0"
+     },
+     {
+      "punkt": "checklista-profilu",
+      "wynik": "OK",
+      "dowod": "checklista.md punkty 1-5 przejrzane: 1 zakres (git status --porcelain -> 1 plik, brak zmian w src/test/ i pom.xml), 2 zgodność (13 kryteriów odniesionych do linii 22, 63-69, 73, 77-80), 3 przypadki graniczne (null/blank 78, remis skali 68, compareTo zamiast equals 68, wielkość liter/spacje 66), 4 testy (skrypt testy.mjs -> PASS 13/0/0), 5 werdykt"
+     },
+     {
+      "punkt": "werdykt-z-dowodem",
+      "wynik": "OK",
+      "dowod": "./mvnw test -> Tests run: 13, Failures: 0, Errors: 0, BUILD SUCCESS; node testy.mjs -> status PASS; dziennik_audytu -> zapisane_pliki 0, odmowy 0; werdykt wynika z tych wyników i własnej lektury kodu, nie z raportu developera"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja: feature, ryzyko WYSOKIE (kwoty płatności).",
+     "Informacyjnie (reviewer): kryteria 3-9 i 11-13 nie mają testów w src/test/ (ocenione z lektury kodu); test PLAT-7 (PlatnoscServiceTest.java:114-122) pokrywa kryteria 1, 2, 10. Testy dopisuje człowiek.",
+     "Informacyjnie (reviewer): złożone polecenie Bash (git diff --stat ... && echo) odrzucił system uprawnień sesji automatycznej; nie jest to odmowa hooka (dziennik: odmowy 0), zakres potwierdzony przez git status --porcelain i git diff.",
+     "Zmieniony plik: src/main/java/pl/asf/platnosci/PlatnoscService.java (import java.util.Optional + metoda najwiekszaPlatnosc, +9 linii). Zmiana niezacommitowana. Orkiestrator i reviewer nie edytowali kodu."
+    ]
+   }
+  }
+ },
+ "zapis": "2026-12-04T14:22:19.617Z",
+ "zakonczono": "2026-12-04T14:22:19.617Z"
+}

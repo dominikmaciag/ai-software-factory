@@ -1,0 +1,25 @@
+workflow: routing: PLAT-7 -> platnosci-demo (klucz Jira)
+workflow: analiza: proba 1/2 · limit 420 s · budzet 2 USD · rola analityk
+workflow: sesja 81b04870-53d6-4a59-bdb5-00b4fe6ae7b1 · paczki asf-core@0.20.0, asf-profil-java@0.20.0 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:analityk · Analiza PLAT-7 najwieksza platnosc
+workflow: sesja 81b04870-53d6-4a59-bdb5-00b4fe6ae7b1 · paczki asf-core@0.20.0, asf-profil-java@0.20.0 · MCP orkiestrator:connected
+workflow: analiza: success · tury 0 · 0 s · 0.903 USD · odmowy 0
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-7",
+ "workflow": "zadanie",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "analiza",
+ "powod": "analiza: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania)",
+ "koszt_suma": 0.9026,
+ "stany": {
+  "analiza": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "sesja bez tury (prompt odrzucony przez hook UserPromptSubmit?)",
+   "sesja": "81b04870-53d6-4a59-bdb5-00b4fe6ae7b1"
+  }
+ }
+}
+workflow: ZATRZYMANE: analiza: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania) · koszt 0.9026 USD · checkpoint ../runtime/platnosci-demo/workflow/PLAT-7.json
+exit=4

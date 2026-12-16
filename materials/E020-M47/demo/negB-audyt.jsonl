@@ -1,0 +1,2 @@
+{"czas":"2026-12-04T14:05:57.970Z","zdarzenie":"SubagentStop","hook":"samokontrola","agent_type":"asf-profil-java:analityk","agent_id":"a9eafd6c2bd0f8cc7","rola":"analityk","self_review":"OK","braki":[],"nie":[],"wymuszony":false,"decyzja":
+{"czas":"2026-12-04T14:06:04.419Z","zdarzenie":"PreToolUse","hook":"handoff","agent_type":"glowny","narzedzie":"Agent","rola":"developer","poprzednik":"analityk","decyzja":"allow","zrodlo":"dziennik sesji (2026-12-04T14:05:57.970Z)"}

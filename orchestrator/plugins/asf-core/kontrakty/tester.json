@@ -1,7 +1,34 @@
 {
   "rola": "tester",
   "model": "inherit",
-  "narzedzia": ["Read", "Glob", "Grep", "Bash"],
-  "wejscie": ["KRYTERIA", "PLIKI"],
-  "wyjscie": ["KRYTERIA:", "DOWÓD:", "WERDYKT:"]
+  "narzedzia": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Bash"
+  ],
+  "wejscie": [
+    "KRYTERIA",
+    "PLIKI"
+  ],
+  "wyjscie": [
+    "KRYTERIA:",
+    "DOWÓD:",
+    "WERDYKT:"
+  ],
+  "samokontrola": [
+    {
+      "id": "dowod-per-kryterium",
+      "opis": "kazde kryterium ma dowod: test, polecenie z wynikiem albo wartosc"
+    },
+    {
+      "id": "testy-uruchomione",
+      "opis": "testy uruchomione skryptem profilu; liczby z raportu"
+    },
+    {
+      "id": "bez-zmian-kodu",
+      "opis": "nic nie zmienione w kodzie ani w testach (git status pusty poza praca developera)"
+    }
+  ],
+  "_opis": ". Od 0.20.0 (E020, ADR 0020): samokontrola = lista self-review roli; w raporcie sekcja SELF-REVIEW: z linia \"- <id>: OK|NIE · <dowod>\" na punkt (hook samokontrola, SubagentStop); handoff do nastepnej roli tylko po OK (hook handoff)."
 }

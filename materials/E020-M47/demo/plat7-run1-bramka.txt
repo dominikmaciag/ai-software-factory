@@ -1,0 +1,37 @@
+workflow: routing: PLAT-7 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-7: ostatni stan analiza (nieudany), wynik poprzedni ZATRZYMANE
+workflow: analiza: ODBLOKOWANY przez czlowieka (--odblokuj): licznik prob wyzerowany, historia 1 prob zachowana
+workflow: analiza: proba 1/2 · limit 420 s · budzet 2 USD · rola analityk
+workflow: sesja 79977a83-6b60-453f-b852-16eb75c2dfcc · paczki asf-core@0.20.0, asf-profil-java@0.20.0 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:analityk · Analiza PLAT-7 najwieksza platnosc
+workflow: analiza: success · tury 5 · 98 s · 0.336 USD · odmowy 0
+workflow: analiza: PRZYJETY -> checkpoint 1
+workflow: implementacja: proba 1/3 · limit 900 s · budzet 4 USD · rola developer
+workflow: sesja f7ea3a8c-025b-4367-b52c-31e1509a55e5 · paczki asf-core@0.20.0, asf-profil-java@0.20.0 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:developer · PLAT-7 najwiekszaPlatnosc
+workflow: implementacja: success · tury 3 · 38 s · 0.700 USD · odmowy 0
+workflow: BRAMKA: node scripts/zgoda.mjs platnosci-demo f7ea3a8c-025b-4367-b52c-31e1509a55e5 · potem: asf resume PLAT-7
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-7",
+ "workflow": "zadanie",
+ "wynik": "BRAMKA",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: delegacja do developer czeka na zgode czlowieka",
+ "koszt_suma": 1.0358,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "79977a83-6b60-453f-b852-16eb75c2dfcc"
+  },
+  "implementacja": {
+   "status": "bramka",
+   "proby": 1,
+   "ostatnia": "bramka",
+   "sesja": "f7ea3a8c-025b-4367-b52c-31e1509a55e5"
+  }
+ }
+}
+exit=3

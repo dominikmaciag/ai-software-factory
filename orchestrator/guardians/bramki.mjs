@@ -1,11 +1,13 @@
 // bramki.mjs - runner bramek jakosci (E019, ADR 0018): straznicy techniczni jako KOD, nie opinia modelu.
+// 0.19.0 (ADR 0019): profil angular: polecenia przez npx (tsc, ng test, eslint), raport testow z JUnit XML (karma-junit-reporter / jest-junit);
+// parser Surefire rozszerzony do ogolnego JUnit XML (ten sam format), wiec jedna funkcja czyta oba.
 // Uruchamia bramki z guardians/bramki.json dla profilu projektu, kazda z dowodem (polecenie, kod wyjscia, kluczowe linie, czas),
 // zapisuje wynik do runtime/<projekt>/bramki/<zadanie>-<czas>.json i ostatnie.json (z hashem drzewa roboczego: hook bramki-przed-review
 // sprawdza, czy wynik jest swiezy). Uzycie:
 //   node guardians/bramki.mjs <projekt> [--zadanie PLAT-6] [--tylko kompilacja,testy] [--json]
 //   node guardians/bramki.mjs --check
 // Kod wyjscia: 0 wszystkie PASS, 1 ktoras FAIL, 2 blad.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -20,7 +22,7 @@ const DEF = JSON.parse(readFileSync(path.join(GUARDIANS, 'bramki.json'), 'utf8')
 const info = (m) => console.error(`bramki: ${m}`);
 
 if (args.includes('--check')) {
-  let zle = 0; for (const [profil, lista] of Object.entries(DEF.profile ?? {})) { const ids = new Set(); for (const b of lista) { if (!b.id || ids.has(b.id)) { zle++; console.log(`bramki: ${profil}: brak/duplikat id`); } ids.add(b.id); if (!['polecenie', 'testy', 'skrypt', 'zakres'].includes(b.typ)) { zle++; console.log(`bramki: ${profil}/${b.id}: nieznany typ ${b.typ}`); } if (b.typ === 'skrypt' && !existsSync(path.join(GUARDIANS, b.skrypt ?? ''))) { zle++; console.log(`bramki: ${profil}/${b.id}: brak skryptu ${b.skrypt}`); } } console.log(`bramki: profil ${profil}: ${lista.map((b) => b.id).join(' -> ')}${zle ? '' : ' ok'}`); }
+  let zle = 0; for (const [profil, lista] of Object.entries(DEF.profile ?? {})) { const ids = new Set(); for (const b of lista) { if (!b.id || ids.has(b.id)) { zle++; console.log(`bramki: ${profil}: brak/duplikat id`); } ids.add(b.id); if (!['polecenie', 'testy', 'skrypt', 'zakres'].includes(b.typ)) { zle++; console.log(`bramki: ${profil}/${b.id}: nieznany typ ${b.typ}`); } if (b.typ === 'skrypt' && !existsSync(path.join(GUARDIANS, b.skrypt ?? ''))) { zle++; console.log(`bramki: ${profil}/${b.id}: brak skryptu ${b.skrypt}`); } if (b.typ === 'polecenie' && !Array.isArray(b.mvn) && !Array.isArray(b.npx)) { zle++; console.log(`bramki: ${profil}/${b.id}: polecenie bez mvn ani npx`); } if (b.typ === 'testy' && b.npx && !b.junit) { zle++; console.log(`bramki: ${profil}/${b.id}: testy przez npx wymagaja pola junit (katalog raportow)`); } } console.log(`bramki: profil ${profil}: ${lista.map((b) => b.id).join(' -> ')}${zle ? '' : ' ok'}`); }
   if (!existsSync(path.join(GUARDIANS, 'checkstyle.xml'))) { zle++; console.log('bramki: brak guardians/checkstyle.xml'); }
   process.exit(zle ? 1 : 0);
 }
@@ -37,29 +39,46 @@ const runtime = path.resolve(root, '..', 'runtime', projekt);
 const git = (...a) => { const r = spawnSync('git', a, { cwd: dir, encoding: 'utf8' }); return String(r.stdout ?? ''); };
 export const hashDrzewa = (d) => { const g = (...a) => String(spawnSync('git', a, { cwd: d, encoding: 'utf8' }).stdout ?? ''); return createHash('sha256').update(g('rev-parse', 'HEAD') + g('status', '--porcelain', '--untracked-files=all') + g('diff')).digest('hex').slice(0, 16); };
 const mvnw = process.platform === 'win32' ? path.join(dir, 'mvnw.cmd') : path.join(dir, 'mvnw');
+// npx z PATH pelna sciezka (where.exe), bo .cmd idzie przez powloke jak mvnw; CI=true wylacza pytania i kolory npm/ng
+const npx = (() => { const r = spawnSync(process.platform === 'win32' ? 'where.exe' : 'which', ['npx'], { encoding: 'utf8' }); return (r.stdout ?? '').split(/\r?\n/).map((l) => l.trim()).find((l) => process.platform !== 'win32' || /\.cmd$/i.test(l)) ?? 'npx'; })();
+const kluczoweNpx = (txt, n = 6) => txt.split(/\r?\n/).map((l) => l.replace(/\x1b\[[0-9;]*m/g, '').trim()).filter((l) => l && /error|fail|problem|TS\d{4}|Executed \d+ of|SUCCESS|FAILED|✖|✔|Cannot|not found/i.test(l)).slice(-n);
 const kluczowe = (txt, n = 6) => txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !/^\[INFO\]\s*(-|Scanning|Building|Tests run: .*Time elapsed|$)/.test(l) && !/^WARNING: A (terminally deprecated|restricted method)/.test(l) && !/^WARNING: /.test(l) && !/Re-run Maven|For more information|please read|Help [0-9]|^\[ERROR\]$/.test(l)).filter((l) => /ERROR|FAIL|error:|warning:|Tests run:|BUILD|violation|rule|Rule|\.java/i.test(l)).slice(-n);
 // .cmd na Windows wymaga powloki (NoDefaultCurrentDirectoryInExePath=1 na tej maszynie: pelna sciezka w cudzyslowie; patrz bootstrap 0.11.1)
-const uruchom = (cmd, a) => { const t0 = Date.now(); const r = /.cmd$/i.test(cmd) ? spawnSync(`"${cmd}"`, a, { cwd: dir, encoding: 'utf8', shell: true, windowsHide: true, timeout: 600000 }) : spawnSync(cmd, a, { cwd: dir, encoding: 'utf8', windowsHide: true, timeout: 600000 }); return { exit: r.status ?? -1, out: (r.stdout ?? '') + (r.stderr ?? '') + (r.error ? String(r.error.message) : ''), ms: Date.now() - t0 }; };
-const surefire = (filtr) => {
-  const sdir = path.join(dir, 'target', 'surefire-reports'); const suma = { tests: 0, failures: 0, errors: 0, skipped: 0, klasy: [] };
+const uruchom = (cmd, a) => { const t0 = Date.now(); const env = { ...process.env, CI: 'true', NO_COLOR: '1' }; const r = /.cmd$/i.test(cmd) ? spawnSync(`"${cmd}"`, a, { cwd: dir, encoding: 'utf8', shell: true, windowsHide: true, timeout: 600000, env }) : spawnSync(cmd, a, { cwd: dir, encoding: 'utf8', windowsHide: true, timeout: 600000, env }); return { exit: r.status ?? -1, out: (r.stdout ?? '') + (r.stderr ?? '') + (r.error ? String(r.error.message) : ''), ms: Date.now() - t0 }; };
+// JUnit XML: Surefire (target/surefire-reports/TEST-*.xml) albo katalog raportu z karma-junit-reporter / jest-junit (dowolne *.xml); jeden format <testsuite tests failures errors skipped> + <testcase>/<failure|error>
+const junit = (sdir, filtr, prefix = '') => {
+  const suma = { tests: 0, failures: 0, errors: 0, skipped: 0, klasy: [] };
   if (!existsSync(sdir)) return { ...suma, status: 'BRAK_RAPORTOW' };
   const re = filtr ? new RegExp('(' + filtr.split(',').map((f) => f.trim().replace(/\./g, '\\.').replace(/\*/g, '.*')).join('|') + ')$') : null;
-  for (const f of readdirSync(sdir).filter((x) => x.startsWith('TEST-') && x.endsWith('.xml'))) {
-    const xml = readFileSync(path.join(sdir, f), 'utf8'); const naglowek = xml.slice(0, 2000); const nazwa = (/<testsuite[^>]*\bname="([^"]+)"/.exec(naglowek) ?? [])[1] ?? f;
-    if (re && !re.test(nazwa)) continue;
-    const n = (k) => Number((new RegExp(`\\b${k}="(\\d+)"`).exec(naglowek) ?? [0, 0])[1]);
-    const k = { klasa: nazwa, tests: n('tests'), failures: n('failures'), errors: n('errors'), skipped: n('skipped') };
-    const bledy = [...xml.matchAll(/<testcase[^>]*\bname="([^"]+)"[^>]*>\s*<(failure|error)[^>]*message="([^"]{0,240})/g)].map((m) => `${m[1]}: ${m[3].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>')}`);
-    suma.klasy.push({ ...k, bledy }); suma.tests += k.tests; suma.failures += k.failures; suma.errors += k.errors; suma.skipped += k.skipped;
+  const odkoduj = (t) => t.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  for (const f of readdirSync(sdir).filter((x) => x.startsWith(prefix) && x.endsWith('.xml'))) {
+    const xml = readFileSync(path.join(sdir, f), 'utf8');
+    for (const ts of xml.matchAll(/<testsuite\b([^>]*)>([\s\S]*?)(?=<testsuite\b|<\/testsuites>|$)/g)) {
+      const atr = ts[1]; const nazwa = (/\bname="([^"]*)"/.exec(atr) ?? [])[1] || f;
+      if (re && !re.test(nazwa)) continue;
+      const n = (k) => Number((new RegExp(`\\b${k}="(\\d+)"`).exec(atr) ?? [0, 0])[1]);
+      const k = { klasa: nazwa, tests: n('tests'), failures: n('failures'), errors: n('errors'), skipped: n('skipped') };
+      if (!k.tests && !k.failures && !k.errors) continue; // pusty kontener
+      // komunikat bledu: atrybut message (Surefire) albo tresc elementu (karma-junit-reporter); do 240 znakow
+      const bledy = [...ts[2].matchAll(/<testcase[^>]*\bname="([^"]+)"[^>]*>\s*<(failure|error)\b([^>]*)>?([\s\S]{0,400}?)(?=<\/(failure|error)>|<\/testcase>|<testcase\b)/g)].map((m) => `${m[1]}: ${odkoduj((/\bmessage="([^"]*)"/.exec(m[3]) ?? [, ''])[1] || m[4].replace(/<!\[CDATA\[|\]\]>/g, '')).slice(0, 240)}`);
+      suma.klasy.push({ ...k, bledy }); suma.tests += k.tests; suma.failures += k.failures; suma.errors += k.errors; suma.skipped += k.skipped;
+    }
   }
   return { ...suma, status: suma.klasy.length ? (suma.failures + suma.errors ? 'FAIL' : 'PASS') : 'BRAK_RAPORTOW' };
 };
+const surefire = (filtr) => junit(path.join(dir, 'target', 'surefire-reports'), filtr, 'TEST-');
 
 const wyniki = [];
 for (const b of lista) {
   const t0 = Date.now(); let r = { id: b.id, opis: b.opis, typ: b.typ, status: 'FAIL', polecenie: '', exit: null, dowod: [] };
   try {
-    if (b.typ === 'polecenie') { const a = b.mvn.map((x) => x.replace('${GUARDIANS}', GUARDIANS.replace(/\\/g, '/'))); r.polecenie = `mvnw ${a.join(' ')}`; const u = uruchom(mvnw, a); r.exit = u.exit; r.dowod = u.exit === 0 ? [`exit ${u.exit}`, ...kluczowe(u.out, 2)] : kluczowe(u.out, 6).concat([`exit ${u.exit}`]); r.status = u.exit === 0 ? 'PASS' : 'FAIL'; }
+    if (b.typ === 'polecenie' && b.npx) { r.polecenie = `npx ${b.npx.join(' ')}`; const u = uruchom(npx, b.npx); r.exit = u.exit; r.dowod = u.exit === 0 ? [`exit ${u.exit}`, ...kluczoweNpx(u.out, 2)] : kluczoweNpx(u.out, 6).concat([`exit ${u.exit}`]); r.status = u.exit === 0 ? 'PASS' : 'FAIL'; }
+    else if (b.typ === 'polecenie') { const a = b.mvn.map((x) => x.replace('${GUARDIANS}', GUARDIANS.replace(/\\/g, '/'))); r.polecenie = `mvnw ${a.join(' ')}`; const u = uruchom(mvnw, a); r.exit = u.exit; r.dowod = u.exit === 0 ? [`exit ${u.exit}`, ...kluczowe(u.out, 2)] : kluczowe(u.out, 6).concat([`exit ${u.exit}`]); r.status = u.exit === 0 ? 'PASS' : 'FAIL'; }
+    if (b.typ === 'testy' && b.npx) { // raport JUnit XML z TEGO uruchomienia: stary katalog raportow precz
+      const jdir = path.join(dir, b.junit); rmSync(jdir, { recursive: true, force: true }); r.polecenie = `npx ${b.npx.join(' ')}`; const u = uruchom(npx, b.npx); r.exit = u.exit; const s = junit(jdir, b.filtr);
+      r.junit = { tests: s.tests, failures: s.failures, errors: s.errors, status: s.status, katalog: b.junit, klasy: s.klasy.map((k) => `${k.klasa.slice(0, 60)}:${k.tests}/${k.failures}/${k.errors}`) };
+      r.dowod = [`tests ${s.tests}, failures ${s.failures}, errors ${s.errors} · exit ${u.exit}`, ...s.klasy.flatMap((k) => k.bledy.slice(0, 3)), ...(u.exit !== 0 || s.status === 'BRAK_RAPORTOW' ? kluczoweNpx(u.out, 4) : [])]; r.status = u.exit === 0 && s.status === 'PASS' ? 'PASS' : 'FAIL';
+    } else
     if (b.typ === 'testy') { const a = ['test', ...(b.filtr ? [`-Dtest=${b.filtr}`, '-Dsurefire.failIfNoSpecifiedTests=true'] : [])]; r.polecenie = `mvnw ${a.join(' ')}`; const u = uruchom(mvnw, a); r.exit = u.exit; const s = surefire(b.filtr); r.surefire = { tests: s.tests, failures: s.failures, errors: s.errors, status: s.status, klasy: s.klasy.map((k) => `${k.klasa.split('.').pop()}:${k.tests}/${k.failures}/${k.errors}`) }; r.dowod = [`Tests run: ${s.tests}, Failures: ${s.failures}, Errors: ${s.errors} · exit ${u.exit}`, ...s.klasy.flatMap((k) => k.bledy.slice(0, 3)), ...(u.exit !== 0 && s.status === 'BRAK_RAPORTOW' ? kluczowe(u.out, 4) : [])]; r.status = u.exit === 0 && s.status === 'PASS' ? 'PASS' : 'FAIL'; }
     if (b.typ === 'skrypt') { r.polecenie = `node guardians/${b.skrypt} <projekt>`; const u = uruchom(process.execPath, [path.join(GUARDIANS, b.skrypt), dir]); r.exit = u.exit; let j = null; try { j = JSON.parse(u.out); } catch {} r.dowod = j ? [`${j.zakres}: ${j.pliki} plikow · trafien ${j.trafienia?.length ?? 0}`, ...(j.trafienia ?? []).slice(0, 5).map((t) => `${t.plik}:${t.linia} ${t.wzorzec} ${t.fragment}${t.testowy ? ' (plik testowy)' : ''}`)] : kluczowe(u.out, 4); r.status = u.exit === 0 ? 'PASS' : 'FAIL'; }
     if (b.typ === 'zakres') {

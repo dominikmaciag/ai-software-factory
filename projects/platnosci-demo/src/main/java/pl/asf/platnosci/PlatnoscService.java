@@ -3,6 +3,7 @@ package pl.asf.platnosci;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -57,6 +58,14 @@ public class PlatnoscService {
 				.filter(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia))
 				.map(Platnosc::kwota)
 				.toList();
+	}
+
+	public Optional<BigDecimal> najwiekszaPlatnosc(String numerZamowienia) {
+		sprawdzNumerZamowienia(numerZamowienia);
+		return platnosci.stream()
+				.filter(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia))
+				.map(Platnosc::kwota)
+				.reduce((pierwsza, kolejna) -> kolejna.compareTo(pierwsza) > 0 ? kolejna : pierwsza);
 	}
 
 	public BigDecimal anuluj(String numerZamowienia) {

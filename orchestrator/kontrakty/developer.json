@@ -1,7 +1,43 @@
 {
   "rola": "developer",
   "model": "inherit",
-  "narzedzia": ["Read", "Glob", "Grep", "Edit", "Write", "Bash"],
-  "wejscie": ["CEL", "PLIKI", "KRYTERIA", "SPRAWDZENIE"],
-  "wyjscie": ["ZMIENIONE PLIKI:", "CO ZROBIONO:", "DOWÓD:", "BLOKADY:"]
+  "narzedzia": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "wejscie": [
+    "CEL",
+    "PLIKI",
+    "KRYTERIA",
+    "SPRAWDZENIE"
+  ],
+  "wyjscie": [
+    "ZMIENIONE PLIKI:",
+    "CO ZROBIONO:",
+    "DOWÓD:",
+    "BLOKADY:"
+  ],
+  "samokontrola": [
+    {
+      "id": "zakres-briefu",
+      "opis": "diff dotyka tylko plikow z sekcji PLIKI briefu (git status)"
+    },
+    {
+      "id": "testy-uruchomione",
+      "opis": "testy uruchomione skryptem profilu po ostatniej zmianie; liczby z raportu, nie z pamieci"
+    },
+    {
+      "id": "kryteria-pokryte",
+      "opis": "kazde kryterium z briefu wskazane w kodzie albo tescie"
+    },
+    {
+      "id": "bez-sekretow-i-zaleznosci",
+      "opis": "brak nowych zaleznosci, sekretow i zmian w plikach czlowieka (pom.xml, package.json)"
+    }
+  ],
+  "_opis": ". Od 0.20.0 (E020, ADR 0020): samokontrola = lista self-review roli; w raporcie sekcja SELF-REVIEW: z linia \"- <id>: OK|NIE · <dowod>\" na punkt (hook samokontrola, SubagentStop); handoff do nastepnej roli tylko po OK (hook handoff)."
 }
