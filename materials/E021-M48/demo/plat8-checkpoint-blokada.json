@@ -1,0 +1,180 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-8",
+ "workflow": "zadanie",
+ "tresc": "Zwrot jednej platnosci: metoda public BigDecimal zwroc(String numerZamowienia, BigDecimal kwota) w PlatnoscService usuwa z rejestru jedna platnosc zamowienia o podanej kwocie i zwraca te kwote. Wymaganie i test od czlowieka: src/test, test zwrotUsuwaPlatnoscZamowieniaIZwracaKwote; kryteria w wymagania/PLAT-8.json.",
+ "wersja": "0.21.0",
+ "start": "2026-12-16T16:04:36.644Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "implementacja: status BLOKADA; self_review: testy-uruchomione = NIE (decyzja czlowieka)",
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 2.8412,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-16T16:04:36.645Z",
+     "sesja": "e7c34ef4-9d3d-4956-b8ae-74306d15bfae",
+     "sha_przed": "0bc1ea479805b577bf98f14843413b9c0b80c7a1",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-16T16:06:05.090Z",
+     "koszt": 0.649115575,
+     "tury": 3,
+     "sha_po": "0bc1ea479805b577bf98f14843413b9c0b80c7a1",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "feature (nowa metoda zwrotu jednej płatności, wymaganie od człowieka: PLAT-8); ryzyko WYSOKIE (płatności: usuwa płatność z rejestru, zmienia sumy i historię zamówienia)",
+    "kryteria": [
+     "1. zwroc(\"ZAM-1\", 100.00) przy rejestrze {ZAM-1:100.00, ZAM-1:250.00, ZAM-2:100.00} -> zwraca wartość równą 100.00 (isEqualByComparingTo), sumaDlaZamowienia(\"ZAM-1\") = 250.00, sumaDlaZamowienia(\"ZAM-2\") = 100.00, liczbaPlatnosci() = 2 (test, linie 140-142; liczbaPlatnosci() nie jest sprawdzane w teście)",
+     "2. zwroc(\"ZAM-1\", 999.00) przy takim samym rejestrze -> IllegalArgumentException (test, linie 143-144); rejestr bez zmian: historia(\"ZAM-1\") = [100.00, 250.00], liczbaPlatnosci() = 3 (test tego nie sprawdza po wyjątku)",
+     "3. ZAM-1 ma dwie płatności po 100.00, zwroc(\"ZAM-1\", 100.00) -> zwraca 100.00, liczbaPlatnosciDlaZamowienia(\"ZAM-1\") spada z 2 do 1, liczbaPlatnosci() spada z 3 do 2 (brak testu; wymaganie 2)",
+     "4. ZAM-1 ma płatność 100.00, zwroc(\"ZAM-1\", 100.0) -> zwraca wartość równą 100.00 i usuwa płatność (porównanie przez compareTo, nie equals; brak testu; wymaganie 3)",
+     "5. ZAM-1 ma płatności 100.00 i 250.00, zwroc(\"ZAM-1\", 350.00) -> IllegalArgumentException, rejestr bez zmian (ZAŁOŻENIE 1)",
+     "6. zwroc(\"ZAM-9\", 100.00) (brak płatności zamówienia) -> IllegalArgumentException, liczbaPlatnosci() bez zmian (wymaganie 4; brak testu)",
+     "7. Po zwrocie jedynej płatności 100.00 zamówienia ZAM-1 ponowne zwroc(\"ZAM-1\", 100.00) -> IllegalArgumentException (brak testu)",
+     "8. zwroc(null, 100.00) i zwroc(\"  \", 100.00) -> IllegalArgumentException, rejestr bez zmian (wymaganie 6; brak testu)",
+     "9. zwroc(\"ZAM-1\", null) -> IllegalArgumentException, rejestr bez zmian (ZAŁOŻENIE 3)",
+     "10. zwroc(\"ZAM-1\", BigDecimal.ZERO) i kwota ujemna -> IllegalArgumentException, rejestr bez zmian (ZAŁOŻENIE 3)",
+     "11. Płatności innych zamówień nie zmieniają się przy żadnym zwrocie (wymaganie 5; test sprawdza ZAM-2 po udanym zwrocie, linia 142)"
+    ],
+    "zalozenia": [
+     "1. Zwrot częściowy i zwrot sumy kilku płatności nie są obsługiwane; kwota niepasująca do pojedynczej płatności to IllegalArgumentException",
+     "2. Przy kilku płatnościach o tej samej kwocie usuwana jest pierwsza w kolejności rejestracji (FIFO); wymaganie tego nie rozstrzyga, różnica widoczna tylko przy różnej skali w historia",
+     "3. null, zero i kwota ujemna to IllegalArgumentException, zgodnie z zarejestruj; wymaganie tego nie opisuje",
+     "4. Zwracana wartość to kwota usuniętej płatności z rejestru (przy równości compareTo brak różnicy obserwowalnej)",
+     "5. Walidacja numeru i kwoty jest przed wyszukiwaniem, więc odrzucone wywołanie nie zmienia rejestru",
+     "6. zwroc nie zachowuje się jak anuluj (PLAT-4), który dla nieznanego zamówienia zwraca 0; tutaj wymagany jest IllegalArgumentException",
+     "7. Limit 10 000,00 (PLAT-1) nie dotyczy zwrotu"
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    ],
+    "dowody": [
+     "Agent(asf-profil-java:analityk, brief ZADANIE+PLIKI) -> raport z klasyfikacją, 11 kryteriami, 7 założeniami, plikami i SELF-REVIEW (4 punkty OK)",
+     "stan_projektu(platnosci-demo) -> profil java-spring, wersja_przypieta 0.21.0 = wersja_biezaca 0.21.0, tag_istnieje true, wersja_wyciagnieta true (wykonane przez analityka)",
+     "dziennik_audytu(platnosci-demo, sesja=poprzednia) -> sesja 475e06b8, zdarzen 1, odmowy 1 (hook slepe-review, agent reviewer:proba, Read runtime/platnosci-demo/workflow/PLAT-7.json), zapisane_pliki 0, uruchomienia_testow 0 (wykonane przez analityka)",
+     "Read wymagania/PLAT-8.json -> 6 kryteriów, zgodne z raportem analityka",
+     "Read src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java -> test zwrotUsuwaPlatnoscZamowieniaIZwracaKwote w liniach 133-145",
+     "Read src/main/java/pl/asf/platnosci/PlatnoscService.java -> brak metody zwroc; anuluj linie 71-75; sprawdzNumerZamowienia linie 77-81; walidacja kwoty w zarejestruj linie 20-30",
+     "Testy nie były uruchamiane w stanie ANALIZA -> wynik testu PLAT-8 nieznany z dziennika (analityk podaje, że wg commitu 7969d90 test jest czerwony; niezweryfikowane uruchomieniem)",
+     "Zmiany w repozytorium w tym stanie -> brak (analityk ma tylko narzędzia odczytu; orkiestrator niczego nie edytował; git status nie był uruchamiany)"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "każde kryterium ma wejście i wartość oczekiwaną albo odniesienie do linii testu (kryterium 1 -> PlatnoscServiceTest.java:140-142; kryterium 2 -> :143-144; kryteria 3-11 -> sprawdzalne asercjami liczbaPlatnosci, liczbaPlatnosciDlaZamowienia, historia lub IAE)"
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "ręcznie policzone z danych testu: po zwroc(\"ZAM-1\", 100.00) suma ZAM-1 = 250.00 (100.00 + 250.00 - 100.00), ZAM-2 = 100.00, liczbaPlatnosci() = 3 - 1 = 2; przed zwrotem liczbaPlatnosci() = 3; kryterium 3: 2 płatności -> 1, liczba ogółem 3 -> 2"
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Read potwierdził src/main/java/pl/asf/platnosci/PlatnoscService.java (83 linie), src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java (147 linii) i wymagania/PLAT-8.json; Glob src/main/**/*.java zwrócił PlatnosciApplication.java i PlatnoscService.java"
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "sekcja ZAŁOŻENIA, pozycje 1-7; każde niedopowiedzenie (zwrot częściowy, FIFO, null/0/ujemna kwota, zwracana wartość, kolejność walidacji, relacja do anuluj, limit) oznaczone jako ZAŁOŻENIE; żadne nie jest przyjęte domyślnie bez zapisu"
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-16T16:06:05.153Z",
+     "sesja": "fc9c26af-4c4a-4a57-b586-3bf51e0e6199",
+     "sha_przed": "0bc1ea479805b577bf98f14843413b9c0b80c7a1",
+     "wynik": "odrzucony: self_review: zakres-briefu = NIE",
+     "limit_s": 900,
+     "koniec": "2026-12-16T16:20:24.676Z",
+     "koszt": 1.0650363999999999,
+     "tury": 4,
+     "wznowienia": 1,
+     "rollback": [
+      "przywrocono src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    },
+    {
+     "nr": 2,
+     "start": "2026-12-16T16:20:24.751Z",
+     "sesja": "311cc979-8e9b-4ca0-ac87-41f4b7412ae3",
+     "sha_przed": "0bc1ea479805b577bf98f14843413b9c0b80c7a1",
+     "wynik": "odrzucony: status BLOKADA; self_review: testy-uruchomione = NIE",
+     "limit_s": 900,
+     "koniec": "2026-12-16T16:22:32.031Z",
+     "koszt": 1.1270282,
+     "tury": 3
+    }
+   ],
+   "zgoda": {
+    "sesja": "fc9c26af-4c4a-4a57-b586-3bf51e0e6199",
+    "czas": "2026-12-16T16:19:24.273Z"
+   },
+   "raport_odrzucony": {
+    "status": "BLOKADA",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    ],
+    "testy": {
+     "tests": 14,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow(platnosci-demo, PLAT-8) -> stany.analiza.raport.kryteria: 11 kryteriów i 7 założeń, przepisane w całości do briefu developera; implementacja: w_toku, proby 2",
+     "Agent(asf-profil-java:developer, brief CEL+PLIKI+KRYTERIA+SPRAWDZENIE) -> dodana metoda zwroc w PlatnoscService.java; developer nie uruchomił testów ani git status: Bash odmówił mu z komunikatem \"wykonawca: sesja automatyczna, brak zezwolenia na Bash\"",
+     "git status --short (uruchomił orkiestrator) ->  M src/main/java/pl/asf/platnosci/PlatnoscService.java (jedyna pozycja)",
+     "git diff (uruchomił orkiestrator) -> jeden hunk: 16 dodanych linii, metoda public BigDecimal zwroc(String, BigDecimal): sprawdzNumerZamowienia, odrzucenie kwoty null lub signum <= 0, pętla po indeksie z equals numeru i compareTo kwoty, usunięcie jednego elementu, zwrot kwoty z rejestru, IllegalArgumentException po pętli; bez zmian w importach, pom.xml i src/test",
+     "./mvnw test (uruchomił orkiestrator) -> Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS (PlatnoscServiceTest 12/0/0, ArchitekturaTest 2/0/0)",
+     "node .../skills/testy-java/scripts/testy.mjs C:/D/KURS/workspace/projects/platnosci-demo -> WYNIK TESTÓW: {\"tests\":14,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"pl.asf.platnosci.ArchitekturaTest:2/0/0\",\"pl.asf.platnosci.PlatnoscServiceTest:12/0/0\"]}",
+     "SendMessage(developer af053ccf7b6a7bfd1, zlecenie naprawy self-review z wynikami poleceń) -> poprawiony raport: Bash nadal zablokowany (druga odmowa na git status --short), kod bez zmian, self-review 3x OK i 1x NIE (testy-uruchomione)",
+     "git commit -> nie wykonano (zgodnie z poleceniem)"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short (uruchomił orkiestrator, nie developer) -> \" M src/main/java/pl/asf/platnosci/PlatnoscService.java\" jako jedyna pozycja; zgodne z jedyną edycją developera w PlatnoscService.java:77-91"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "NIE",
+      "dowod": "developer sam nie uruchomił testów (Bash zablokowany: \"wykonawca: sesja automatyczna, brak zezwolenia na Bash\", dwukrotnie); z drugiej ręki: testy.mjs uruchomiony przez orkiestratora po ostatniej zmianie -> tests 14, failures 0, errors 0, status PASS"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "wg definicji punktu (kod albo test); wykonaniem potwierdzone tylko kryteria 1, 2 i 11 (test zwrotUsuwaPlatnoscZamowieniaIZwracaKwote, PlatnoscServiceTest.java:140-144, zielony w uruchomieniu orkiestratora); kryteria 3, 4 -> PlatnoscService.java:82-88; kryteria 5, 6, 7 -> :89-90; kryterium 8 -> :78; kryteria 9, 10 -> :79-81; te wskazane tylko w kodzie, nigdy nie wykonane"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git diff (uruchomił orkiestrator) -> jedyny hunk to metoda zwroc (16 linii), bez zmian w importach, pom.xml i src/test"
+     }
+    ],
+    "uwagi": [
+     "Status BLOKADA mimo zielonych testów: punkt self-review \"testy-uruchomione\" developera pozostaje NIE, bo Bash był dla niego zablokowany w obu próbach. Pole self_review przepisane wiernie z poprawionego raportu roli.",
+     "Testy, git status i git diff uruchomił orkiestrator, nie developer. Wynik: 14 testów, 0 failures, 0 errors, PASS; zmieniony tylko PlatnoscService.java.",
+     "Do decyzji człowieka: nadać developerowi zezwolenie na Bash i powtórzyć stan, albo przyjąć uruchomienie testów przez orkiestratora jako wystarczający dowód.",
+     "Kryteria 3-10 nie mają testów automatycznych w src/test; zgodność widać tylko w kodzie. Developer zgłasza to do decyzji człowieka (testy zmienia człowiek); sprawdzenie kryterium po kryterium należy do testera w następnym stanie.",
+     "Orkiestrator nie edytował kodu; nic nie zostało zacommitowane."
+    ]
+   }
+  }
+ },
+ "zapis": "2026-12-16T16:22:32.031Z"
+}

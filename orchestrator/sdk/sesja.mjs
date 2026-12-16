@@ -42,23 +42,25 @@ export const git = (cwd, ...args) => { const r = spawnSync('git', args, { cwd, e
 
 /**
  * Jedna sesja z kodu. Zwraca { init, result, narzedzia, sesjaId, przerwane: null | 'limit' | 'blad', blad }.
- * opcje: prompt, schema, resume, model, maxTurns, limitS (sekundy; AbortController), budzetUsd (maxBudgetUsd), onInit(sesjaId, init), log
+ * opcje: prompt, schema, resume, model, maxTurns, limitS (sekundy; AbortController), budzetUsd (maxBudgetUsd), onInit(sesjaId, init), log, opcje (nadpisania opcji query, np. slepe review)
  */
-export async function sesja(ctx, { prompt, schema, resume, model, maxTurns = 40, limitS, budzetUsd, onInit, log = info }) {
+export async function sesja(ctx, { prompt, schema, resume, model, maxTurns = 40, limitS, budzetUsd, onInit, log = info, opcje = {} }) {
   let sesjaId = resume ?? null; let init = null, result = null; const narzedzia = [];
   const straznik = async (inp) => {
     const cmd = String(inp.tool_input?.command ?? '');
     if (/\bgit\s+push\b/.test(cmd)) { dziennik(ctx.runtime, inp.session_id ?? sesjaId, { zdarzenie: 'PreToolUse', narzedzie: 'Bash', decyzja: 'deny', polecenie: cmd.slice(0, 160) }); return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'wykonawca (straznik w procesie): push wykonuje czlowiek' } }; }
     return {};
   };
+  let dozwolone = '(brak listy)'; try { dozwolone = JSON.parse(readFileSync(ctx.settings, 'utf8')).permissions.allow.map((x) => /^Bash\((.*)\)$/.exec(x)?.[1]).filter(Boolean).join(', '); } catch {}
   const abort = new AbortController(); let zegar = null, przerwane = null, blad = null;
   if (limitS) zegar = setTimeout(() => { przerwane = 'limit'; log(`LIMIT CZASU ${limitS} s: przerywam sesje ${sesjaId ?? ''}`); abort.abort(); }, limitS * 1000);
   const q = query({ prompt, options: {
     cwd: ctx.projektDir, env: ctx.env, settings: ctx.settings, settingSources: ['project'], mcpServers: ctx.mcp, strictMcpConfig: true, addDirs: [path.join(ctx.wersjaDir, 'plugins')],
     permissionMode: 'acceptEdits', maxTurns, abortController: abort, ...(budzetUsd ? { maxBudgetUsd: budzetUsd } : {}), ...(model ? { model } : {}), ...(resume ? { resume } : {}),
     ...(schema ? { outputFormat: { type: 'json_schema', schema } } : {}),
-    canUseTool: async (tool) => ({ behavior: 'deny', message: `wykonawca: sesja automatyczna, brak zezwolenia na ${tool}` }),
+    canUseTool: async (tool) => ({ behavior: 'deny', message: `wykonawca: sesja automatyczna, brak zezwolenia na to wywolanie ${tool}.${tool === 'Bash' ? ` Dozwolone polecenia: ${dozwolone}. Uruchamiaj je pojedynczo w katalogu projektu, dokladnie w tej postaci (np. git status --short, a nie git -C <sciezka> status).` : ''}` }), // E021: sama odmowa bez podpowiedzi konczyla sie BLOKADA developera (PLAT-8)
     hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [straznik] }] },
+    ...opcje, // E021 (ADR 0021): slepe review podmienia katalog, srodowisko, narzedzia, MCP i straznika
   } });
   try {
     for await (const m of q) {

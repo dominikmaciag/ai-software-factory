@@ -74,6 +74,22 @@ public class PlatnoscService {
 		return kwotaZwrotu;
 	}
 
+	public BigDecimal zwroc(String numerZamowienia, BigDecimal kwota) {
+		sprawdzNumerZamowienia(numerZamowienia);
+		if (kwota == null || kwota.signum() <= 0) {
+			throw new IllegalArgumentException("Kwota musi byc dodatnia: " + kwota);
+		}
+		for (int indeks = 0; indeks < platnosci.size(); indeks++) {
+			Platnosc platnosc = platnosci.get(indeks);
+			if (platnosc.numerZamowienia().equals(numerZamowienia) && platnosc.kwota().compareTo(kwota) == 0) {
+				platnosci.remove(indeks);
+				return platnosc.kwota();
+			}
+		}
+		throw new IllegalArgumentException(
+				"Brak platnosci zamowienia " + numerZamowienia + " o kwocie " + kwota);
+	}
+
 	private static void sprawdzNumerZamowienia(String numerZamowienia) {
 		if (numerZamowienia == null || numerZamowienia.isBlank()) {
 			throw new IllegalArgumentException("Numer zamowienia jest wymagany");

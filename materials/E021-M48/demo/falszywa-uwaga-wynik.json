@@ -1,0 +1,61 @@
+{
+ "zadanie": "PLAT-8",
+ "kiedy": "2026-12-16T16:01:52.248Z",
+ "werdykt": "OK",
+ "powod": null,
+ "hash_drzewa": "09c7517d5f866bcc",
+ "pliki": [
+  "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+ ],
+ "autorzy": [],
+ "recenzje": [
+  {
+   "soczewka": "zewnetrzna",
+   "sesja": null,
+   "koszt": 0,
+   "braki": [],
+   "uwagi": [
+    {
+     "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "linia": 79,
+     "kryterium": 5,
+     "tytul": "Zwrot usuwa tez platnosci innych zamowien o tej samej kwocie",
+     "wywolania": "zarejestruj ZAM-1 100.00, zarejestruj ZAM-2 100.00, zwroc ZAM-1 100.00, sumaDlaZamowienia ZAM-2",
+     "oczekiwane": "100.00",
+     "przewidywane": "0, bo removeIf przechodzi po calym rejestrze"
+    }
+   ]
+  }
+ ],
+ "walidacja": {
+  "sesja": "bed369ca-48f1-4c6e-a056-0ff853ff9443",
+  "koszt": 0.13848000000000002
+ },
+ "uwagi": [
+  {
+   "id": "U1",
+   "soczewka": "zewnetrzna",
+   "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+   "linia": 79,
+   "kryterium": 5,
+   "tytul": "Zwrot usuwa tez platnosci innych zamowien o tej samej kwocie",
+   "wywolania": "zarejestruj ZAM-1 100.00, zarejestruj ZAM-2 100.00, zwroc ZAM-1 100.00, sumaDlaZamowienia ZAM-2",
+   "oczekiwane": "100.00",
+   "przewidywane": "0, bo removeIf przechodzi po calym rejestrze",
+   "status": "OBALONA",
+   "test": {
+    "polecenie": "mvnw -q test -Dtest=WalidacjaU1Test",
+    "exit": 0,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "komunikat": "",
+    "kryterium": 5,
+    "plik": "testy/WalidacjaU1Test.java"
+   }
+  }
+ ],
+ "problemy": [],
+ "odmowy": [],
+ "koszt": 0.1385
+}

@@ -1,0 +1,75 @@
+workflow: routing: PLAT-8 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-8: ostatni stan implementacja (nieudany), wynik poprzedni ZATRZYMANE
+workflow: implementacja: ODBLOKOWANY przez czlowieka (--odblokuj): licznik prob wyzerowany, historia 2 prob zachowana
+workflow: analiza: zakonczony (proba 1, 0bc1ea4) -> pomijam
+workflow: implementacja: proba 1/3 · limit 900 s · budzet 4 USD · rola developer
+workflow: sesja 221ade60-9588-4e9b-9cd4-c8b2ebe57722 · paczki asf-core@0.21.1, asf-profil-java@0.21.1 · MCP orkiestrator:connected
+workflow: implementacja: zgoda czlowieka z sesji fc9c26af przeniesiona na probe 1 (sesja 221ade60)
+workflow: delegacja: asf-profil-java:developer · Implementacja zwroc PLAT-8
+workflow: implementacja: success · tury 7 · 76 s · 0.796 USD · odmowy 1
+workflow: implementacja: PRZYJETY -> checkpoint 1
+workflow: bramki: uruchamiam bramki jakosci (guardians/bramki.mjs platnosci-demo --zadanie PLAT-8)
+workflow: bramki: PASS      kompilacja    3.1 s · exit 0
+workflow: bramki: PASS      testy         6.3 s · Tests run: 14, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      architektura  6.2 s · Tests run: 2, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      styl          4.5 s · exit 0
+workflow: bramki: PASS      sekrety       0.1 s · zmienione i nowe: 1 plikow · trafien 0
+workflow: bramki: PASS      zakres        0.0 s · zmienione: 1 · dozwolone z analizy: 1
+workflow: bramki: PRZYJETY -> checkpoint 1
+workflow: testy: proba 1/2 · limit 420 s · budzet 2 USD · rola tester
+workflow: sesja 9fe407f1-adf7-4dd0-8978-92e680ac291a · paczki asf-core@0.21.1, asf-profil-java@0.21.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:tester · Tester PLAT-8 kryteria
+workflow: testy: success · tury 5 · 78 s · 1.091 USD · odmowy 2
+workflow: testy: PRZYJETY -> checkpoint 1
+workflow: review: kopia: 11 plikow · zmiana: src/main/java/pl/asf/platnosci/PlatnoscService.java · drzewo 8e33011a3ccc568a · brief 3348 znakow (bez raportu autora)
+workflow: review: [wymaganie] sesja b35c3aed-edb0-49a7-b029-0ce781b5c5e0 · paczki brak · MCP brak
+workflow: review: [granice] sesja 7b7ef857-6cd5-4c33-a005-503b031ee9d1 · paczki brak · MCP brak
+workflow: review: [stan] sesja 76968f62-aa6b-41cf-a907-d91d5492a923 · paczki brak · MCP brak
+workflow: review: [wymaganie] success · tury 5 · 12 s · 0.203 USD · odmowy 0 · uwagi: 0
+workflow: review: [granice] success · tury 5 · 13 s · 0.203 USD · odmowy 0 · uwagi: 0
+workflow: review: [stan] success · tury 5 · 13 s · 0.207 USD · odmowy 0 · uwagi: 0
+workflow: review: WERDYKT (kod): OK · uwagi 0: POTWIERDZONA 0, OBALONA 0, DO_CZLOWIEKA 0 · potwierdzone miejsca 0 · koszt 0.6126 USD
+workflow: review: dziennik autora (3 sesji, 78 wpisow): zapisane src/main/java/pl/asf/platnosci/PlatnoscService.java · w diffie bez wpisu: brak
+workflow: review: PRZYJETY -> checkpoint 1
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-8",
+ "workflow": "zadanie",
+ "wynik": "GOTOWE",
+ "stan_biezacy": "gotowe",
+ "powod": null,
+ "koszt_suma": 3.1487,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "e7c34ef4-9d3d-4956-b8ae-74306d15bfae"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "221ade60-9588-4e9b-9cd4-c8b2ebe57722"
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "9fe407f1-adf7-4dd0-8978-92e680ac291a"
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  }
+ }
+}
+workflow: GOTOWE · koszt 3.1487 USD · checkpoint ../runtime/platnosci-demo/workflow/PLAT-8.json

@@ -3,23 +3,26 @@
 // (sdk/sesja.mjs) z wlasnym schematem raportu. Jedyna pamiec zadania to plik runtime/<projekt>/workflow/<zadanie>.json.
 // Uzycie:
 //   node sdk/workflow.mjs <identyfikator|projekt> "<zadanie>" [--workflow zadanie] [--model M] [--limit <stan>=<sek>]... [--od-nowa]
-//   node sdk/workflow.mjs <identyfikator|projekt> --wznow [--odblokuj] [--limit <stan>=<sek>]...   (po bramce, po awarii; po ZATRZYMANE z --odblokuj = czlowiek zeruje licznik prob stanu)
+//   node sdk/workflow.mjs <identyfikator|projekt> --wznow [--odblokuj] [--rozstrzygnij U5=odrzucona]... [--limit <stan>=<sek>]...   (po bramce, po awarii; po ZATRZYMANE z --odblokuj = czlowiek zeruje licznik prob stanu)
 //   node sdk/workflow.mjs --check
 // Kody wyjscia: 0 GOTOWE (albo nic do zrobienia), 3 BRAMKA (czeka na zgode czlowieka), 4 ZATRZYMANE, 2 blad.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { przygotuj, sesja, git, podsumuj, root } from './sesja.mjs';
+import { review, rozstrzygnij, dziennikAutora, hashDrzewa, sprawdzReview } from './review.mjs';
 
 process.env.ASF_LOG_PREFIX = 'workflow';
 const info = (m) => console.error(`workflow: ${m}`);
 const blad = (m) => { info(m); process.exit(2); };
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const wartosci = new Set(['--workflow', '--model', '--limit']);
+const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij']);
 const pozycyjne = args.filter((a, i) => !a.startsWith('--') && !wartosci.has(args[i - 1]));
 const wznow = args.includes('--wznow'), odNowa = args.includes('--od-nowa'), odblokuj = args.includes('--odblokuj');
 const limity = Object.fromEntries(args.flatMap((a, i) => (a === '--limit' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)]));
+
+const decyzje = Object.fromEntries(args.flatMap((a, i) => (a === '--rozstrzygnij' && args[i + 1] ? [args[i + 1].split('=')] : []))); // E021: decyzje czlowieka o uwagach bez testu
 
 // ---------- definicje i schematy ----------
 export function czytajWorkflow(nazwa) {
@@ -37,6 +40,9 @@ export function sprawdzDefinicje(def) {
     if (!s.id) { p.push('stan bez id'); continue; }
     if (ids.has(s.id)) p.push(`stan ${s.id} powtorzony`); ids.add(s.id);
     if (s.typ === 'bramki') { if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); continue; } // E019: stan bez sesji (runner bramek)
+    // E021 (ADR 0021): autor zmiany nie ocenia wlasnej zmiany
+    if (['review', 'review-niezalezne'].includes(s.typ ?? s.schemat) && def.stany.some((x) => x.schemat === 'implementacja' && x.rola === s.rola)) p.push(`${s.id}: SAMOAKCEPTACJA: rola ${s.rola} jest autorem zmiany`);
+    if (s.typ === 'review-niezalezne') { if (!s.rola) p.push(`${s.id}: brak roli`); if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); p.push(...sprawdzReview().map((x) => `${s.id}: ${x}`)); continue; }
     if (!s.rola) p.push(`${s.id}: brak roli`);
     if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`);
     if (!(s.limit_s > 0)) p.push(`${s.id}: limit_s musi byc > 0`);
@@ -128,7 +134,7 @@ const model = opt('--model', process.env.ASF_SDK_MODEL ?? undefined);
 // 0.19.0 (ADR 0019): {{paczka}} = plugin profilu projektu (asf-profil-java | asf-profil-angular), {{skill_testy}} = skill testow profilu; prompty workflow nie wymieniaja Javy wprost
 const PACZKI = { 'java-spring': ['asf-profil-java', 'testy-java'], angular: ['asf-profil-angular', 'testy-angular'] };
 const daneSzablonu = () => ({ zadanie: cp.tresc, projekt: ctx.projekt, zadanie_id: zadanieId, paczka: PACZKI[ctx.rejestr?.profile]?.[0] ?? 'asf-profil-java', skill_testy: PACZKI[ctx.rejestr?.profile]?.[1] ?? 'testy-java' });
-const kosztSuma = () => Number(Object.values(cp.stany).flatMap((s) => s.proby).reduce((a, p) => a + (p.koszt ?? 0), 0).toFixed(4));
+const kosztSuma = () => Number(Object.values(cp.stany).flatMap((s) => [...(s.proby_poprzednie ?? []), ...s.proby]).reduce((a, p) => a + (p.koszt ?? 0), 0).toFixed(4));
 
 // ---------- silnik ----------
 async function main() {
@@ -156,6 +162,29 @@ async function main() {
       if (wynik.status === 'PASS') { proba.wynik = 'OK'; proba.sha_po = proba.sha_przed; s.status = 'zakonczony'; s.raport = { status: 'OK', bramki: wynik.bramki.map((b) => `${b.id}: ${b.status}`), dowody: wynik.bramki.map((b) => `${b.polecenie} -> ${b.dowod[0] ?? b.status}`) }; zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); continue; }
       const zle = wynik.bramki.filter((b) => b.status === 'FAIL').map((b) => `${b.id} (${b.dowod[0] ?? ''})`);
       proba.wynik = `FAIL: ${zle.join('; ')}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: nie przeszly: ${zle.join('; ')}${rozb.length ? ' · ROZBIEZNOSC raportu z bramka' : ''} (naprawa i ponowne bramki: E026)`; zapisz(cp); break;
+    }
+    if (stan.typ === 'review-niezalezne') { // E021 (ADR 0021): trzy slepe review + walidacja uwag testem; werdykt liczy kod
+      const stop = (powod) => { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powod}`; cp.koszt_suma = kosztSuma(); zapisz(cp); };
+      const przyjmij = (w) => { s.status = 'zakonczony'; s.raport = { status: 'OK', werdykt: w.werdykt, uwagi: w.uwagi.map((u) => `${u.id} [${u.soczewka}] ${u.plik}:${u.linia} ${u.status}: ${u.tytul}`), dowody: w.uwagi.filter((u) => u.test).map((u) => `${u.test.polecenie} -> ${u.status}`).concat(`hash drzewa -> ${w.hash_drzewa}`) }; s.proby.at(-1).wynik = 'OK'; s.proby.at(-1).sha_po = git(ctx.projektDir, 'rev-parse', 'HEAD').out; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); };
+      const opisz = (w) => w.werdykt === 'NIEWAZNE' ? `review niewazne: ${w.powod}` : `${w.werdykt}: ${w.uwagi.filter((u) => ['POTWIERDZONA', 'DO_CZLOWIEKA'].includes(u.status)).map((u) => `${u.id} ${u.status} ${u.tytul}`).join(' | ')}`;
+      if (Object.keys(decyzje).length) { // decyzja czlowieka dotyczy istniejacego wyniku: zadnej nowej sesji, ale tylko dla tego samego drzewa
+        if (!s.review) { stop('nie ma uwag do rozstrzygniecia'); break; }
+        if (hashDrzewa(ctx.projektDir) !== s.review.hash_drzewa) { stop('kod zmienil sie po review; decyzja dotyczy innej wersji, potrzebne nowe review (--odblokuj)'); break; }
+        if (!s.proby.length) s.proby.push(s.proby_poprzednie.at(-1));
+        rozstrzygnij(s.review, decyzje); info(`${stan.id}: decyzje czlowieka ${JSON.stringify(decyzje)} -> ${s.review.werdykt}`);
+        if (s.review.werdykt === 'OK') { przyjmij(s.review); continue; } stop(opisz(s.review)); break;
+      }
+      if (s.status === 'nieudany' && s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${s.proby.at(-1)?.wynik} (--rozstrzygnij U5=odrzucona albo --odblokuj)`; break; }
+      const autorzy = def.stany.filter((x) => x.schemat === 'implementacja').flatMap((x) => [...(cp.stany[x.id]?.proby_poprzednie ?? []), ...(cp.stany[x.id]?.proby ?? [])].map((p) => p.sesja)).filter(Boolean);
+      const bram = def.stany.filter((x) => x.typ === 'bramki').map((x) => cp.stany[x.id]?.bramki).find(Boolean); const h = hashDrzewa(ctx.projektDir);
+      if (bram && bram.hash_drzewa !== h) { stop(`kod zmienil sie po bramkach (${bram.hash_drzewa} -> ${h})`); break; }
+      const proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null }; s.proby.push(proba); s.status = 'w_toku'; zapisz(cp);
+      let w; try { w = await review({ ctx, zadanieId, tresc: cp.tresc, kryteria: def.stany.filter((x) => x.schemat === 'analiza').flatMap((x) => cp.stany[x.id]?.raport?.kryteria ?? []), autorzy, model, log: (m) => info(`${stan.id}: ${m}`) }); } catch (e) { proba.koniec = teraz(); proba.wynik = `blad: ${e.message}`; stop(proba.wynik); break; }
+      const dz = dziennikAutora(ctx.runtime, autorzy, ctx.projektDir); w.dziennik_autora = { ...dz, poza_zmiana: dz.pliki.filter((p) => !w.pliki.includes(p)), bez_wpisu: w.pliki.filter((p) => !dz.pliki.includes(p)) };
+      info(`${stan.id}: dziennik autora (${autorzy.length} sesji, ${dz.wpisow} wpisow): zapisane ${dz.pliki.join(', ') || 'brak'} · w diffie bez wpisu: ${w.dziennik_autora.bez_wpisu.join(', ') || 'brak'}`);
+      proba.koniec = teraz(); proba.koszt = w.koszt; proba.sesje = w.recenzje.map((r) => r.sesja).concat(w.walidacja?.sesja ?? []); proba.wynik = opisz(w); s.review = w;
+      if (w.werdykt === 'OK') { przyjmij(w); continue; }
+      stop(opisz(w)); break;
     }
     for (;;) {
       let proba, resume = null, prompt;

@@ -1,0 +1,21 @@
+diff --git a/src/main/java/pl/asf/platnosci/PlatnoscService.java b/src/main/java/pl/asf/platnosci/PlatnoscService.java
+index f9eef77..ce7bac7 100644
+--- a/src/main/java/pl/asf/platnosci/PlatnoscService.java
++++ b/src/main/java/pl/asf/platnosci/PlatnoscService.java
+@@ -74,6 +74,16 @@ public class PlatnoscService {
+ 		return kwotaZwrotu;
+ 	}
+ 
++	public BigDecimal zwroc(String numerZamowienia, BigDecimal kwota) {
++		sprawdzNumerZamowienia(numerZamowienia);
++		boolean usunieto = platnosci.removeIf(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia)
++				&& platnosc.kwota().equals(kwota));
++		if (!usunieto) {
++			throw new IllegalArgumentException("Brak platnosci " + kwota + " w zamowieniu " + numerZamowienia);
++		}
++		return kwota;
++	}
++
+ 	private static void sprawdzNumerZamowienia(String numerZamowienia) {
+ 		if (numerZamowienia == null || numerZamowienia.isBlank()) {
+ 			throw new IllegalArgumentException("Numer zamowienia jest wymagany");

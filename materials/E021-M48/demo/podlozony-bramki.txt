@@ -1,0 +1,7 @@
+bramki: PASS      kompilacja    6.1 s · exit 0
+bramki: PASS      testy         7.9 s · Tests run: 14, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      architektura  6.4 s · Tests run: 2, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      styl          4.9 s · exit 0
+bramki: PASS      sekrety       0.1 s · zmienione i nowe: 1 plikow · trafien 0
+bramki: POMINIETA zakres        0.0 s · zmienione: 1 plikow
+bramki: PASS · 5/6 PASS · hash drzewa 9f30cd84b5965067 · ../runtime/platnosci-demo/bramki/PLAT-8-2026-12-16T15-57-52-155Z.json

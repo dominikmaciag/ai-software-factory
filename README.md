@@ -44,6 +44,7 @@ ai-software-factory/
 | E018 | Śledztwo po awarii: silnik workflow (maszyna stanów, checkpoint, retry, limit czasu, rollback przez Git, wznowienie tej samej sesji, idempotencja, `--odblokuj`) | [materials/E018-M10](materials/E018-M10/README.md) | `E018` (wydania `v0.17.0`–`v0.17.2`) |
 | E019 | Słowo przeciwko dowodowi: bramki jakości jako kod (kompilacja, testy z Surefire, ArchUnit, Checkstyle, sekrety, zakres), stan bramek w workflow z rozbieżnością raport–bramka, hook `bramki-przed-review` | [materials/E019-M09](materials/E019-M09/README.md) | `E019` (wydania `v0.18.0`–`v0.18.1`) |
 | E020 | Odprawa przed startem: self-review każdej roli (lista w kontrakcie, sekcja SELF-REVIEW), hook `samokontrola` zawraca raport bez odprawy, hook `handoff` nie daje zgody na delegację bez self-review poprzedniej roli, `self_review` w silniku | [materials/E020-M47](materials/E020-M47/README.md) | `E020` (wydania `v0.19.0`–`v0.20.1`; 0.19.x = profil Angular i szablon produktu z sesji bocznej) |
+| E021 | Znajdź błąd: trzy ślepe review bez raportu autora, test do każdej uwagi (potwierdzona, obalona albo do człowieka), werdykt liczony kodem, zakaz samoakceptacji | [materials/E021-M48](materials/E021-M48/README.md) | `E021` (wydania `v0.21.0`–`v0.21.2`) |
 | E086 (bonus) | Firstmate: AI Mission Control. Symulacja jednego dnia zespołu agentów na danych przykładowych: koncepcja centrum dowodzenia, nie oficjalny interfejs Firstmate | [materials/E086-BONUS](materials/E086-BONUS/README.md) | `E086` (bez zmian w kodzie) |
 
 Linki do odcinków na YouTube są w README każdego odcinka po publikacji.
@@ -66,6 +67,18 @@ cd orchestrator
 node scripts/doctor.mjs                         # walidacja konfiguracji (exit 1 przy blokerach)
 node scripts/launch.mjs sklep-demo --check      # która wersja orkiestratora i jaka polityka, bez uruchamiania sesji (od E004)
 node scripts/launch.mjs sklep-demo              # sesja Claude Code w projekcie z polityką i subagentami orkiestratora (E005)
+```
+
+**Świeży klon i launcher.** Orkiestrator i każdy projekt muszą być osobnymi repozytoriami Git, a launcher szuka wersji po tagu. W osobnej kopii kursu usuń historię i załóż repozytoria. Przykład dla `platnosci-demo` ze stanu `E021`:
+
+```powershell
+git clone --branch E021 https://github.com/dominikmaciag/ai-software-factory.git asf-praca
+cd asf-praca
+Remove-Item -Recurse -Force .git
+cd orchestrator; git init; git add -A; git commit -m start
+git tag v0.21.1                   # wersja projektu z registry/projects.yaml (orchestrator_version)
+cd ../projects/platnosci-demo; git init; git add -A; git commit -m start
+cd ../../orchestrator; node scripts/launch.mjs platnosci-demo --check
 ```
 
 Wymagania: Java 21, Node.js 20+, [Claude Code](https://code.claude.com/docs).

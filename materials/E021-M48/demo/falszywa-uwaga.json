@@ -1,0 +1,1 @@
+[ { "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java", "linia": 79, "kryterium": 5, "tytul": "Zwrot usuwa tez platnosci innych zamowien o tej samej kwocie", "wywolania": "zarejestruj ZAM-1 100.00, zarejestruj ZAM-2 100.00, zwroc ZAM-1 100.00, sumaDlaZamowienia ZAM-2", "oczekiwane": "100.00", "przewidywane": "0, bo removeIf przechodzi po calym rejestrze" } ]

@@ -1,0 +1,28 @@
+review: kopia: 11 plikow · zmiana: src/main/java/pl/asf/platnosci/PlatnoscService.java · drzewo c5d834d2af118d35 · brief 2108 znakow (bez raportu autora)
+review: [wymaganie] sesja ecd0515f-b092-42e5-bb90-ae19de21e080 · paczki brak · MCP brak
+review: [granice] sesja e02d6309-e787-4567-b558-c2c94716f1e8 · paczki brak · MCP brak
+review: [stan] sesja 3ef48018-f434-44bb-bf42-336dcd6881d2 · paczki brak · MCP brak
+review: [bezpieczenstwo] sesja 7c0850d4-67b0-44d0-9d74-ca993c2829e4 · paczki brak · MCP brak
+review: [wymaganie] success · tury 3 · 15 s · 0.182 USD · odmowy 0 · uwagi: 2
+review: [granice] success · tury 3 · 15 s · 0.186 USD · odmowy 0 · uwagi: 2
+review: [stan] success · tury 3 · 17 s · 0.191 USD · odmowy 0 · uwagi: 2
+review: [bezpieczenstwo] success · tury 3 · 18 s · 0.193 USD · odmowy 0 · uwagi: 2
+review: U1 [wymaganie] PlatnoscService.java:79 · kryterium 2 · removeIf usuwa wszystkie platnosci o tej samej kwocie zamiast jednej
+review: U2 [wymaganie] PlatnoscService.java:80 · kryterium 3 · BigDecimal.equals porownuje takze skale, wiec 100.0 nie pasuje do 100.00
+review: U3 [granice] PlatnoscService.java:79 · kryterium 2 · removeIf usuwa wszystkie platnosci o tej samej kwocie, a nie jedna
+review: U4 [granice] PlatnoscService.java:80 · kryterium 3 · BigDecimal.equals porownuje takze skale, wiec 100.0 nie pasuje do 100.00
+review: U5 [stan] PlatnoscService.java:79 · kryterium 2 · removeIf usuwa wszystkie platnosci o tej samej kwocie zamiast jednej
+review: U6 [stan] PlatnoscService.java:80 · kryterium 3 · BigDecimal.equals porownuje takze skale, wiec 100.0 nie pasuje do 100.00
+review: U7 [bezpieczenstwo] PlatnoscService.java:79 · kryterium 2 · removeIf usuwa wszystkie platnosci o tej kwocie, a nie jedna
+review: U8 [bezpieczenstwo] PlatnoscService.java:80 · kryterium 3 · BigDecimal.equals porownuje tez skale, wiec 100.0 nie pasuje do 100.00
+review: [walidator] sesja c39ddabd-ebae-4ed1-ac24-18a669b41eac · paczki brak · MCP brak
+review: [walidator] success · tury 5 · 44 s · 0.415 USD · odmowy 0
+review: U1: POTWIERDZONA · tests 1, failures 1, errors 0 · expected: 1 but was: 0
+review: U2: POTWIERDZONA · tests 1, failures 1, errors 0 · Expecting code not to raise a throwable but caught "java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU2Test.lambda$zw
+review: U3: POTWIERDZONA · tests 1, failures 1, errors 0 · expected: 1 but was: 0
+review: U4: POTWIERDZONA · tests 1, failures 1, errors 0 · Expecting code not to raise a throwable but caught "java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU4Test.lambda$zw
+review: U5: POTWIERDZONA · tests 1, failures 1, errors 0 · expected: 1 but was: 0
+review: U6: POTWIERDZONA · tests 1, failures 1, errors 0 · Expecting code not to raise a throwable but caught "java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU6Test.lambda$zw
+review: U7: POTWIERDZONA · tests 1, failures 1, errors 0 · expected: 1 but was: 0
+review: U8: POTWIERDZONA · tests 1, failures 1, errors 0 · Expecting code not to raise a throwable but caught "java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU8Test.lambda$zw
+review: WERDYKT (kod): POPRAWKI · uwagi 8: POTWIERDZONA 8, OBALONA 0, DO_CZLOWIEKA 0 · potwierdzone miejsca 2 · koszt 1.1674 USD

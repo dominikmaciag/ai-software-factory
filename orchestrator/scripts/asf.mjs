@@ -30,6 +30,7 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   select <identyfikator>                          ktory projekt (routing)
   run [--sdk|--workflow] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca (Agent SDK); --workflow = silnik workflow z checkpointami
   resume <identyfikator|projekt> [--limit stan=sek]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE)
+  review <projekt> --wymaganie <plik> [--uwagi <plik>]   niezalezne review zmiany w drzewie roboczym: trzy slepe sesje i walidacja uwag testem (E021)
   gates <projekt> [--zadanie X] [--tylko a,b]        bramki jakosci jako kod (kompilacja, testy, architektura, styl, sekrety, zakres)
   status [projekt]                                stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
@@ -52,6 +53,10 @@ switch (cmd) {
     if (sdk) { const r = spawnSync(process.execPath, [path.join(root, 'sdk', 'wykonawca.mjs'), cel, ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }); wyjdz(r); } // E017 (ADR 0016): wykonawca procesu na Agent SDK
     const rej = rejestr();
     wyjdz(skrypt('launch.mjs', rej[cel] ? [cel, ...dalej] : ['--zadanie', cel, ...dalej]));
+  }
+  case 'review': { // E021 (ADR 0021): niezalezne review poza silnikiem
+    const [projekt, ...dalej] = rest; if (!projekt) blad('review <projekt> --wymaganie <plik.json> [--uwagi <plik.json>]');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'review.mjs'), projekt, ...dalej], { cwd: process.cwd(), stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'gates': { // E019 (ADR 0018): bramki jakosci jako kod
     const [projekt, ...dalej] = rest; if (!projekt) blad('gates <projekt> [--zadanie X] [--tylko a,b]');

@@ -1,0 +1,12 @@
+{
+  "zadanie": "PLAT-8",
+  "tresc": "Zwrot jednej platnosci: metoda public BigDecimal zwroc(String numerZamowienia, BigDecimal kwota) w PlatnoscService usuwa z rejestru jedna platnosc zamowienia o podanej kwocie i zwraca te kwote.",
+  "kryteria": [
+    "zwroc(\"ZAM-1\", 100.00) usuwa platnosc 100.00 zamowienia ZAM-1 i zwraca 100.00.",
+    "Gdy zamowienie ma kilka platnosci o tej samej kwocie, znika dokladnie jedna z nich.",
+    "Kwoty porownuje sie co do wartosci: 100.0 i 100.00 to ta sama kwota.",
+    "Gdy zamowienie nie ma platnosci o tej kwocie, leci IllegalArgumentException, a rejestr zostaje bez zmian.",
+    "Platnosci innych zamowien pozostaja bez zmian.",
+    "Brak numeru zamowienia (null, pusty tekst) to IllegalArgumentException."
+  ]
+}

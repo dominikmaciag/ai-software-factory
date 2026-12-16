@@ -1,0 +1,2 @@
+workflow: workflows/proba-samoakceptacja.json: review: SAMOAKCEPTACJA: rola developer jest autorem zmiany
+exit 2

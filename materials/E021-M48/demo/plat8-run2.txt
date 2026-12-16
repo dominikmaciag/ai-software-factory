@@ -1,0 +1,39 @@
+workflow: routing: PLAT-8 -> platnosci-demo (klucz Jira)
+workflow: wznowienie PLAT-8: ostatni stan implementacja (bramka), wynik poprzedni BRAMKA
+workflow: analiza: zakonczony (proba 1, 0bc1ea4) -> pomijam
+workflow: implementacja: po zgodzie wznawiam sesje fc9c26af-4c4a-4a57-b586-3bf51e0e6199 (proba 1, wznowienie 1)
+workflow: sesja fc9c26af-4c4a-4a57-b586-3bf51e0e6199 · paczki asf-core@0.21.0, asf-profil-java@0.21.0 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 4 · 59 s · 1.065 USD · odmowy 1
+workflow: implementacja: rollback -> przywrocono src/main/java/pl/asf/platnosci/PlatnoscService.java
+workflow: implementacja: proba 1 NIEUDANA (odrzucony: self_review: zakres-briefu = NIE)
+workflow: implementacja: proba 2/3 · limit 900 s · budzet 4 USD · rola developer
+workflow: sesja 311cc979-8e9b-4ca0-ac87-41f4b7412ae3 · paczki asf-core@0.21.0, asf-profil-java@0.21.0 · MCP orkiestrator:connected
+workflow: implementacja: zgoda czlowieka z sesji fc9c26af przeniesiona na probe 2 (sesja 311cc979)
+workflow: delegacja: asf-profil-java:developer · Implementacja zwroc PLAT-8
+workflow: sesja 311cc979-8e9b-4ca0-ac87-41f4b7412ae3 · paczki asf-core@0.21.0, asf-profil-java@0.21.0 · MCP orkiestrator:connected
+workflow: implementacja: zgoda czlowieka z sesji fc9c26af przeniesiona na probe 2 (sesja 311cc979)
+workflow: implementacja: success · tury 3 · 23 s · 1.127 USD · odmowy 0
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-8",
+ "workflow": "zadanie",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: status BLOKADA; self_review: testy-uruchomione = NIE (decyzja czlowieka)",
+ "koszt_suma": 2.8412,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "e7c34ef4-9d3d-4956-b8ae-74306d15bfae"
+  },
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 2,
+   "ostatnia": "odrzucony: status BLOKADA; self_review: testy-uruchomione = NIE",
+   "sesja": "311cc979-8e9b-4ca0-ac87-41f4b7412ae3"
+  }
+ }
+}
+workflow: ZATRZYMANE: implementacja: status BLOKADA; self_review: testy-uruchomione = NIE (decyzja czlowieka) · koszt 2.8412 USD · checkpoint ../runtime/platnosci-demo/workflow/PLAT-8.json

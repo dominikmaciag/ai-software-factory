@@ -129,4 +129,18 @@ class PlatnoscServiceTest {
 				.isInstanceOf(IllegalArgumentException.class);
 		assertThat(platnosci.liczbaPlatnosci()).isZero();
 	}
+
+	@Test
+	void zwrotUsuwaPlatnoscZamowieniaIZwracaKwote() {
+		PlatnoscService service = new PlatnoscService();
+		service.zarejestruj("ZAM-1", new BigDecimal("100.00"));
+		service.zarejestruj("ZAM-1", new BigDecimal("250.00"));
+		service.zarejestruj("ZAM-2", new BigDecimal("100.00"));
+
+		assertThat(service.zwroc("ZAM-1", new BigDecimal("100.00"))).isEqualByComparingTo("100.00");
+		assertThat(service.sumaDlaZamowienia("ZAM-1")).isEqualByComparingTo("250.00");
+		assertThat(service.sumaDlaZamowienia("ZAM-2")).isEqualByComparingTo("100.00");
+		assertThatThrownBy(() -> service.zwroc("ZAM-1", new BigDecimal("999.00")))
+				.isInstanceOf(IllegalArgumentException.class);
+	}
 }

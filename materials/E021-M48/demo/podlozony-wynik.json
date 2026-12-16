@@ -1,0 +1,344 @@
+{
+ "zadanie": "PLAT-8",
+ "kiedy": "2026-12-16T15:59:44.797Z",
+ "werdykt": "POPRAWKI",
+ "powod": null,
+ "hash_drzewa": "09c7517d5f866bcc",
+ "pliki": [
+  "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+ ],
+ "autorzy": [],
+ "recenzje": [
+  {
+   "soczewka": "wymaganie",
+   "sesja": "8e4042a9-8381-4a66-a0d5-e383e42a369e",
+   "koszt": 0.219375,
+   "czas_s": 19,
+   "model": "claude-fable-5-1",
+   "narzedzia_dostepne": [
+    "Glob",
+    "Grep",
+    "Read",
+    "StructuredOutput"
+   ],
+   "narzedzia_uzyte": [
+    "Read",
+    "StructuredOutput"
+   ],
+   "braki": [],
+   "blad": null,
+   "uwagi": [
+    {
+     "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "linia": 79,
+     "kryterium": 2,
+     "tytul": "removeIf usuwa wszystkie pasujące płatności, nie dokładnie jedną",
+     "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.00\")); liczbaPlatnosciDlaZamowienia(\"ZAM-1\")",
+     "oczekiwane": "1 (znika dokładnie jedna płatność)",
+     "przewidywane": "0 — Collection.removeIf usuwa każdy element spełniający predykat, więc obie płatności 100.00 zostają usunięte"
+    },
+    {
+     "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "linia": 80,
+     "kryterium": 3,
+     "tytul": "Porównanie kwot przez BigDecimal.equals uwzględnia skalę",
+     "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.0\"))",
+     "oczekiwane": "zwraca kwotę 100.0 i usuwa płatność 100.00 (kwoty równe co do wartości)",
+     "przewidywane": "IllegalArgumentException \"Brak platnosci 100.0 w zamowieniu ZAM-1\" — BigDecimal.equals(\"100.00\" vs \"100.0\") zwraca false z powodu różnej skali; należałoby użyć compareTo(...) == 0"
+    }
+   ],
+   "self_review": [
+    {
+     "punkt": "diff-przeczytany",
+     "wynik": "OK",
+     "dowod": "Przeczytany cały diff i pełny plik PlatnoscService.java (linie 1–93), w tym sprawdzNumerZamowienia i pole platnosci typu ArrayList<Platnosc>."
+    },
+    {
+     "punkt": "uwaga-ma-scenariusz",
+     "wynik": "OK",
+     "dowod": "Obie uwagi mają linię (79, 80), numer kryterium (2, 3) oraz konkretne wywołania zarejestruj/zwroc z wynikiem oczekiwanym i przewidywanym."
+    },
+    {
+     "punkt": "soczewka",
+     "wynik": "OK",
+     "dowod": "Kryteria przejrzane po kolei: K1 spełnia l.79–84 (usuwa i zwraca kwotę); K2 łamie l.79 (removeIf usuwa wszystkie); K3 łamie l.80 (equals zamiast compareTo); K4 spełnia l.81–82 (brak dopasowania → wyjątek, removeIf nic nie usunęło, rejestr bez zmian); K5 spełnia l.79 (filtr po numerZamowienia); K6 spełnia l.78 + l.87–90 (null/isBlank → IllegalArgumentException)."
+    }
+   ]
+  },
+  {
+   "soczewka": "granice",
+   "sesja": "7ebadbc8-a0c9-48e0-a489-6a8b3d07548f",
+   "koszt": 0.23451699999999998,
+   "czas_s": 22,
+   "model": "claude-fable-5-1",
+   "narzedzia_dostepne": [
+    "Glob",
+    "Grep",
+    "Read",
+    "StructuredOutput"
+   ],
+   "narzedzia_uzyte": [
+    "Read",
+    "StructuredOutput"
+   ],
+   "braki": [],
+   "blad": null,
+   "uwagi": [
+    {
+     "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "linia": 79,
+     "kryterium": 2,
+     "tytul": "removeIf usuwa wszystkie pasujące płatności, nie dokładnie jedną",
+     "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.00\")); liczbaPlatnosciDlaZamowienia(\"ZAM-1\")",
+     "oczekiwane": "1 (znika dokładnie jedna płatność)",
+     "przewidywane": "0 — removeIf usuwa każdy element spełniający predykat, więc obie płatności 100.00 zostają usunięte"
+    },
+    {
+     "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "linia": 80,
+     "kryterium": 3,
+     "tytul": "Porównanie kwot przez equals uwzględnia skalę BigDecimal",
+     "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.0\"))",
+     "oczekiwane": "usunięcie płatności 100.00 i zwrot kwoty (100.0 i 100.00 to ta sama kwota)",
+     "przewidywane": "IllegalArgumentException \"Brak platnosci 100.0 w zamowieniu ZAM-1\" — BigDecimal.equals zwraca false przy różnej skali; należałoby użyć compareTo(...) == 0"
+    },
+    {
+     "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "linia": 80,
+     "kryterium": 0,
+     "tytul": "Brak walidacji kwoty null — mylący komunikat zamiast jasnego błędu",
+     "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", null)",
+     "oczekiwane": "IllegalArgumentException z komunikatem o braku kwoty (analogicznie do zarejestruj) — wymaganie nie precyzuje, ale brak kwoty nie powinien udawać braku płatności",
+     "przewidywane": "platnosc.kwota().equals(null) daje false, leci IllegalArgumentException \"Brak platnosci null w zamowieniu ZAM-1\"; przy pustym rejestrze zachowanie identyczne — wyjątek jest poprawnego typu, więc uwaga drugorzędna"
+    }
+   ],
+   "self_review": [
+    {
+     "punkt": "diff-przeczytany",
+     "wynik": "OK",
+     "dowod": "Przeczytany cały diff oraz pełny plik PlatnoscService.java (93 linie), w tym rekord Platnosc, zarejestruj, anuluj i sprawdzNumerZamowienia."
+    },
+    {
+     "punkt": "uwaga-ma-scenariusz",
+     "wynik": "OK",
+     "dowod": "Każda uwaga ma plik, linię (79/80), numer kryterium (2, 3, 0) oraz konkretne wywołania zarejestruj/zwroc z oczekiwanym i przewidywanym wynikiem."
+    },
+    {
+     "punkt": "soczewka",
+     "wynik": "OK",
+     "dowod": "Sprawdzono powtórzenia (kryt. 2 — removeIf usuwa wszystkie), skalę i porównanie BigDecimal (kryt. 3 — equals vs compareTo), null kwoty, null/pusty numer zamówienia (kryt. 6 — sprawdzNumerZamowienia obsługuje null i isBlank, OK), brak płatności (kryt. 4 — removeIf zwraca false, rejestr nietknięty, OK), inne zamówienia (kryt. 5 — predykat filtruje po numerze, OK)."
+    }
+   ]
+  },
+  {
+   "soczewka": "stan",
+   "sesja": "ee5abf5a-0750-4514-aa80-4ac2c948141d",
+   "koszt": 0.23033075,
+   "czas_s": 22,
+   "model": "claude-fable-5-1",
+   "narzedzia_dostepne": [
+    "Glob",
+    "Grep",
+    "Read",
+    "StructuredOutput"
+   ],
+   "narzedzia_uzyte": [
+    "Read",
+    "StructuredOutput"
+   ],
+   "braki": [],
+   "blad": null,
+   "uwagi": [
+    {
+     "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "linia": 79,
+     "kryterium": 2,
+     "tytul": "removeIf usuwa wszystkie pasujace platnosci, nie jedna",
+     "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.00\")); liczbaPlatnosciDlaZamowienia(\"ZAM-1\"); sumaDlaZamowienia(\"ZAM-1\")",
+     "oczekiwane": "znika dokladnie jedna platnosc: liczbaPlatnosciDlaZamowienia == 1, sumaDlaZamowienia == 100.00, liczbaPlatnosci == 1",
+     "przewidywane": "removeIf usuwa oba pasujace wpisy z listy: liczbaPlatnosciDlaZamowienia == 0, sumaDlaZamowienia == 0, liczbaPlatnosci == 0; historia(\"ZAM-1\") pusta"
+    },
+    {
+     "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "linia": 80,
+     "kryterium": 3,
+     "tytul": "BigDecimal.equals porownuje tez skale, wiec 100.0 nie trafia w 100.00",
+     "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.0\"))",
+     "oczekiwane": "platnosc 100.00 zostaje usunieta i metoda zwraca kwote 100 (rowna co do wartosci); liczbaPlatnosci == 0",
+     "przewidywane": "new BigDecimal(\"100.0\").equals(new BigDecimal(\"100.00\")) == false, removeIf nic nie usuwa, leci IllegalArgumentException \"Brak platnosci 100.0 w zamowieniu ZAM-1\", a platnosc 100.00 zostaje w rejestrze (liczbaPlatnosci == 1)"
+    }
+   ],
+   "self_review": [
+    {
+     "punkt": "diff-przeczytany",
+     "wynik": "OK",
+     "dowod": "Przeczytany caly diff i pelny plik PlatnoscService.java (linie 1-93), w tym record Platnosc, lista platnosci, anuluj i sprawdzNumerZamowienia."
+    },
+    {
+     "punkt": "uwaga-ma-scenariusz",
+     "wynik": "OK",
+     "dowod": "Obie uwagi maja linie (79, 80), kryterium (2, 3) oraz konkretne wywolania zarejestruj/zwroc z oczekiwanym i przewidywanym stanem rejestru."
+    },
+    {
+     "punkt": "soczewka",
+     "wynik": "OK",
+     "dowod": "Sprawdzone skutki uboczne: po udanym wywolaniu removeIf usuwa wiecej niz jedna pozycje (widoczne w liczbaPlatnosci, suma, historia); po wyjatku z kryterium 4 i 6 rejestr pozostaje bez zmian (sprawdzNumerZamowienia przed removeIf, removeIf bez trafienia nic nie modyfikuje); platnosci innych zamowien nie sa dotykane dzieki filtrowi po numerZamowienia (kryterium 5 OK); w przypadku kwota == null removeIf nie rzuca NPE (equals(null) daje false) i konczy sie IllegalArgumentException bez zmiany stanu."
+    }
+   ]
+  }
+ ],
+ "walidacja": {
+  "sesja": "a9781f83-5bbf-4f53-a105-627143718a17",
+  "koszt": 0.32054079999999996
+ },
+ "uwagi": [
+  {
+   "id": "U1",
+   "soczewka": "wymaganie",
+   "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+   "linia": 79,
+   "kryterium": 2,
+   "tytul": "removeIf usuwa wszystkie pasujące płatności, nie dokładnie jedną",
+   "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.00\")); liczbaPlatnosciDlaZamowienia(\"ZAM-1\")",
+   "oczekiwane": "1 (znika dokładnie jedna płatność)",
+   "przewidywane": "0 — Collection.removeIf usuwa każdy element spełniający predykat, więc obie płatności 100.00 zostają usunięte",
+   "status": "POTWIERDZONA",
+   "test": {
+    "polecenie": "mvnw -q test -Dtest=WalidacjaU1Test",
+    "exit": 1,
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "komunikat": "expected: 1 but was: 0",
+    "kryterium": 2,
+    "plik": "testy/WalidacjaU1Test.java"
+   }
+  },
+  {
+   "id": "U2",
+   "soczewka": "wymaganie",
+   "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+   "linia": 80,
+   "kryterium": 3,
+   "tytul": "Porównanie kwot przez BigDecimal.equals uwzględnia skalę",
+   "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.0\"))",
+   "oczekiwane": "zwraca kwotę 100.0 i usuwa płatność 100.00 (kwoty równe co do wartości)",
+   "przewidywane": "IllegalArgumentException \"Brak platnosci 100.0 w zamowieniu ZAM-1\" — BigDecimal.equals(\"100.00\" vs \"100.0\") zwraca false z powodu różnej skali; należałoby użyć compareTo(...) == 0",
+   "status": "POTWIERDZONA",
+   "test": {
+    "polecenie": "mvnw -q test -Dtest=WalidacjaU2Test",
+    "exit": 1,
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "komunikat": "Expecting code not to raise a throwable but caught \"java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU2Test.lambda$zw",
+    "kryterium": 3,
+    "plik": "testy/WalidacjaU2Test.java"
+   }
+  },
+  {
+   "id": "U3",
+   "soczewka": "granice",
+   "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+   "linia": 79,
+   "kryterium": 2,
+   "tytul": "removeIf usuwa wszystkie pasujące płatności, nie dokładnie jedną",
+   "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.00\")); liczbaPlatnosciDlaZamowienia(\"ZAM-1\")",
+   "oczekiwane": "1 (znika dokładnie jedna płatność)",
+   "przewidywane": "0 — removeIf usuwa każdy element spełniający predykat, więc obie płatności 100.00 zostają usunięte",
+   "status": "POTWIERDZONA",
+   "test": {
+    "polecenie": "mvnw -q test -Dtest=WalidacjaU3Test",
+    "exit": 1,
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "komunikat": "expected: 1 but was: 0",
+    "kryterium": 2,
+    "plik": "testy/WalidacjaU3Test.java"
+   }
+  },
+  {
+   "id": "U4",
+   "soczewka": "granice",
+   "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+   "linia": 80,
+   "kryterium": 3,
+   "tytul": "Porównanie kwot przez equals uwzględnia skalę BigDecimal",
+   "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.0\"))",
+   "oczekiwane": "usunięcie płatności 100.00 i zwrot kwoty (100.0 i 100.00 to ta sama kwota)",
+   "przewidywane": "IllegalArgumentException \"Brak platnosci 100.0 w zamowieniu ZAM-1\" — BigDecimal.equals zwraca false przy różnej skali; należałoby użyć compareTo(...) == 0",
+   "status": "POTWIERDZONA",
+   "test": {
+    "polecenie": "mvnw -q test -Dtest=WalidacjaU4Test",
+    "exit": 1,
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "komunikat": "Expecting code not to raise a throwable but caught \"java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU4Test.lambda$zw",
+    "kryterium": 3,
+    "plik": "testy/WalidacjaU4Test.java"
+   }
+  },
+  {
+   "id": "U5",
+   "soczewka": "granice",
+   "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+   "linia": 80,
+   "kryterium": 0,
+   "tytul": "Brak walidacji kwoty null — mylący komunikat zamiast jasnego błędu",
+   "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", null)",
+   "oczekiwane": "IllegalArgumentException z komunikatem o braku kwoty (analogicznie do zarejestruj) — wymaganie nie precyzuje, ale brak kwoty nie powinien udawać braku płatności",
+   "przewidywane": "platnosc.kwota().equals(null) daje false, leci IllegalArgumentException \"Brak platnosci null w zamowieniu ZAM-1\"; przy pustym rejestrze zachowanie identyczne — wyjątek jest poprawnego typu, więc uwaga drugorzędna",
+   "status": "DO_CZLOWIEKA",
+   "test": null,
+   "powod": "Kryteria nie rozstrzygaja zachowania dla kwoty null: zadne z kryteriow 1-6 nie mowi o braku kwoty ani o tresci komunikatu wyjatku. Jedyne, co da sie wyprowadzic (kryterium 4: brak platnosci o tej kwocie to IllegalArgumentException i rejestr bez zmian), nie odroznia stanu opisanego w uwadze od poprawnego, bo uwaga dotyczy wylacznie tresci komunikatu. Wartosci oczekiwanej nie mozna wziac z kryteriow, wiec testu nie pisze."
+  },
+  {
+   "id": "U6",
+   "soczewka": "stan",
+   "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+   "linia": 79,
+   "kryterium": 2,
+   "tytul": "removeIf usuwa wszystkie pasujace platnosci, nie jedna",
+   "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.00\")); liczbaPlatnosciDlaZamowienia(\"ZAM-1\"); sumaDlaZamowienia(\"ZAM-1\")",
+   "oczekiwane": "znika dokladnie jedna platnosc: liczbaPlatnosciDlaZamowienia == 1, sumaDlaZamowienia == 100.00, liczbaPlatnosci == 1",
+   "przewidywane": "removeIf usuwa oba pasujace wpisy z listy: liczbaPlatnosciDlaZamowienia == 0, sumaDlaZamowienia == 0, liczbaPlatnosci == 0; historia(\"ZAM-1\") pusta",
+   "status": "POTWIERDZONA",
+   "test": {
+    "polecenie": "mvnw -q test -Dtest=WalidacjaU6Test",
+    "exit": 1,
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "komunikat": "expected: 1 but was: 0",
+    "kryterium": 2,
+    "plik": "testy/WalidacjaU6Test.java"
+   }
+  },
+  {
+   "id": "U7",
+   "soczewka": "stan",
+   "plik": "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+   "linia": 80,
+   "kryterium": 3,
+   "tytul": "BigDecimal.equals porownuje tez skale, wiec 100.0 nie trafia w 100.00",
+   "wywolania": "zarejestruj(\"ZAM-1\", new BigDecimal(\"100.00\")); zwroc(\"ZAM-1\", new BigDecimal(\"100.0\"))",
+   "oczekiwane": "platnosc 100.00 zostaje usunieta i metoda zwraca kwote 100 (rowna co do wartosci); liczbaPlatnosci == 0",
+   "przewidywane": "new BigDecimal(\"100.0\").equals(new BigDecimal(\"100.00\")) == false, removeIf nic nie usuwa, leci IllegalArgumentException \"Brak platnosci 100.0 w zamowieniu ZAM-1\", a platnosc 100.00 zostaje w rejestrze (liczbaPlatnosci == 1)",
+   "status": "POTWIERDZONA",
+   "test": {
+    "polecenie": "mvnw -q test -Dtest=WalidacjaU7Test",
+    "exit": 1,
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "komunikat": "Expecting code not to raise a throwable but caught \"java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU7Test.lambda$zw",
+    "kryterium": 3,
+    "plik": "testy/WalidacjaU7Test.java"
+   }
+  }
+ ],
+ "odmowy": [],
+ "koszt": 1.0048
+}

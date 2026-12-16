@@ -1,0 +1,7 @@
+review: kopia: 11 plikow · zmiana: src/main/java/pl/asf/platnosci/PlatnoscService.java · drzewo 09c7517d5f866bcc · brief 1745 znakow (bez raportu autora)
+review: U1 [zewnetrzna] PlatnoscService.java:79 · kryterium 5 · Zwrot usuwa tez platnosci innych zamowien o tej samej kwocie
+review: [walidator] sesja 4f5a6418-cdd8-473d-be89-adbbe056df1a · paczki brak · MCP brak
+review: [walidator] success · tury 5 · 14 s · 0.003 USD · odmowy 0
+review: U1: DO_CZLOWIEKA · walidator nie oddal testu
+review: WERDYKT (kod): NIEWAZNE · drzewo projektu zmienilo sie w trakcie review (09c7517d5f866bcc -> b0d34803f0b2f1a9) · uwagi 1: POTWIERDZONA 0, OBALONA 0, DO_CZLOWIEKA 1 · potwierdzone miejsca 0 · koszt 0.0033 USD
+exit 4

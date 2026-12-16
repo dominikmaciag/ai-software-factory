@@ -274,6 +274,14 @@ if (existsSync(p('policies', 'project-base.json'))) {
   zle.length ? fail('self-review', zle.join(', ')) : ok('self-review', 'samokontrola w 4 kontraktach · hooki samokontrola i handoff · self_review w 4 schematach');
 }
 
+// 8l. niezalezne review (E021, ADR 0021): review/review.json tylko do odczytu, stan review-niezalezne w workflow zadanie, reguly decyzyjne pokryte testami
+{
+  const c = spawnSync(process.execPath, [p('sdk', 'review.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('sdk', 'review.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const st = JSON.parse(czytaj(path.join('workflows', 'zadanie.json'))).stany.find((s) => s.id === 'review');
+  const zle = []; if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 160)); if (st?.typ !== 'review-niezalezne') zle.push('workflow zadanie bez stanu review-niezalezne'); if (u.status !== 0) zle.push('sdk/review.test.mjs: testy czerwone');
+  zle.length ? fail('review', zle.join(' · ')) : ok('review', `${(c.stdout ?? '').trim().replace(/^review: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 // 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,

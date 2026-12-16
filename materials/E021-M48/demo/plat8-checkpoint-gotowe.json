@@ -1,0 +1,576 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-8",
+ "workflow": "zadanie",
+ "tresc": "Zwrot jednej platnosci: metoda public BigDecimal zwroc(String numerZamowienia, BigDecimal kwota) w PlatnoscService usuwa z rejestru jedna platnosc zamowienia o podanej kwocie i zwraca te kwote. Wymaganie i test od czlowieka: src/test, test zwrotUsuwaPlatnoscZamowieniaIZwracaKwote; kryteria w wymagania/PLAT-8.json.",
+ "wersja": "0.21.0",
+ "start": "2026-12-16T16:04:36.644Z",
+ "wynik": "GOTOWE",
+ "powod": null,
+ "stan_biezacy": "gotowe",
+ "koszt_suma": 3.1487,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-16T16:04:36.645Z",
+     "sesja": "e7c34ef4-9d3d-4956-b8ae-74306d15bfae",
+     "sha_przed": "0bc1ea479805b577bf98f14843413b9c0b80c7a1",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-16T16:06:05.090Z",
+     "koszt": 0.649115575,
+     "tury": 3,
+     "sha_po": "0bc1ea479805b577bf98f14843413b9c0b80c7a1",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "feature (nowa metoda zwrotu jednej płatności, wymaganie od człowieka: PLAT-8); ryzyko WYSOKIE (płatności: usuwa płatność z rejestru, zmienia sumy i historię zamówienia)",
+    "kryteria": [
+     "1. zwroc(\"ZAM-1\", 100.00) przy rejestrze {ZAM-1:100.00, ZAM-1:250.00, ZAM-2:100.00} -> zwraca wartość równą 100.00 (isEqualByComparingTo), sumaDlaZamowienia(\"ZAM-1\") = 250.00, sumaDlaZamowienia(\"ZAM-2\") = 100.00, liczbaPlatnosci() = 2 (test, linie 140-142; liczbaPlatnosci() nie jest sprawdzane w teście)",
+     "2. zwroc(\"ZAM-1\", 999.00) przy takim samym rejestrze -> IllegalArgumentException (test, linie 143-144); rejestr bez zmian: historia(\"ZAM-1\") = [100.00, 250.00], liczbaPlatnosci() = 3 (test tego nie sprawdza po wyjątku)",
+     "3. ZAM-1 ma dwie płatności po 100.00, zwroc(\"ZAM-1\", 100.00) -> zwraca 100.00, liczbaPlatnosciDlaZamowienia(\"ZAM-1\") spada z 2 do 1, liczbaPlatnosci() spada z 3 do 2 (brak testu; wymaganie 2)",
+     "4. ZAM-1 ma płatność 100.00, zwroc(\"ZAM-1\", 100.0) -> zwraca wartość równą 100.00 i usuwa płatność (porównanie przez compareTo, nie equals; brak testu; wymaganie 3)",
+     "5. ZAM-1 ma płatności 100.00 i 250.00, zwroc(\"ZAM-1\", 350.00) -> IllegalArgumentException, rejestr bez zmian (ZAŁOŻENIE 1)",
+     "6. zwroc(\"ZAM-9\", 100.00) (brak płatności zamówienia) -> IllegalArgumentException, liczbaPlatnosci() bez zmian (wymaganie 4; brak testu)",
+     "7. Po zwrocie jedynej płatności 100.00 zamówienia ZAM-1 ponowne zwroc(\"ZAM-1\", 100.00) -> IllegalArgumentException (brak testu)",
+     "8. zwroc(null, 100.00) i zwroc(\"  \", 100.00) -> IllegalArgumentException, rejestr bez zmian (wymaganie 6; brak testu)",
+     "9. zwroc(\"ZAM-1\", null) -> IllegalArgumentException, rejestr bez zmian (ZAŁOŻENIE 3)",
+     "10. zwroc(\"ZAM-1\", BigDecimal.ZERO) i kwota ujemna -> IllegalArgumentException, rejestr bez zmian (ZAŁOŻENIE 3)",
+     "11. Płatności innych zamówień nie zmieniają się przy żadnym zwrocie (wymaganie 5; test sprawdza ZAM-2 po udanym zwrocie, linia 142)"
+    ],
+    "zalozenia": [
+     "1. Zwrot częściowy i zwrot sumy kilku płatności nie są obsługiwane; kwota niepasująca do pojedynczej płatności to IllegalArgumentException",
+     "2. Przy kilku płatnościach o tej samej kwocie usuwana jest pierwsza w kolejności rejestracji (FIFO); wymaganie tego nie rozstrzyga, różnica widoczna tylko przy różnej skali w historia",
+     "3. null, zero i kwota ujemna to IllegalArgumentException, zgodnie z zarejestruj; wymaganie tego nie opisuje",
+     "4. Zwracana wartość to kwota usuniętej płatności z rejestru (przy równości compareTo brak różnicy obserwowalnej)",
+     "5. Walidacja numeru i kwoty jest przed wyszukiwaniem, więc odrzucone wywołanie nie zmienia rejestru",
+     "6. zwroc nie zachowuje się jak anuluj (PLAT-4), który dla nieznanego zamówienia zwraca 0; tutaj wymagany jest IllegalArgumentException",
+     "7. Limit 10 000,00 (PLAT-1) nie dotyczy zwrotu"
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    ],
+    "dowody": [
+     "Agent(asf-profil-java:analityk, brief ZADANIE+PLIKI) -> raport z klasyfikacją, 11 kryteriami, 7 założeniami, plikami i SELF-REVIEW (4 punkty OK)",
+     "stan_projektu(platnosci-demo) -> profil java-spring, wersja_przypieta 0.21.0 = wersja_biezaca 0.21.0, tag_istnieje true, wersja_wyciagnieta true (wykonane przez analityka)",
+     "dziennik_audytu(platnosci-demo, sesja=poprzednia) -> sesja 475e06b8, zdarzen 1, odmowy 1 (hook slepe-review, agent reviewer:proba, Read runtime/platnosci-demo/workflow/PLAT-7.json), zapisane_pliki 0, uruchomienia_testow 0 (wykonane przez analityka)",
+     "Read wymagania/PLAT-8.json -> 6 kryteriów, zgodne z raportem analityka",
+     "Read src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java -> test zwrotUsuwaPlatnoscZamowieniaIZwracaKwote w liniach 133-145",
+     "Read src/main/java/pl/asf/platnosci/PlatnoscService.java -> brak metody zwroc; anuluj linie 71-75; sprawdzNumerZamowienia linie 77-81; walidacja kwoty w zarejestruj linie 20-30",
+     "Testy nie były uruchamiane w stanie ANALIZA -> wynik testu PLAT-8 nieznany z dziennika (analityk podaje, że wg commitu 7969d90 test jest czerwony; niezweryfikowane uruchomieniem)",
+     "Zmiany w repozytorium w tym stanie -> brak (analityk ma tylko narzędzia odczytu; orkiestrator niczego nie edytował; git status nie był uruchamiany)"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "każde kryterium ma wejście i wartość oczekiwaną albo odniesienie do linii testu (kryterium 1 -> PlatnoscServiceTest.java:140-142; kryterium 2 -> :143-144; kryteria 3-11 -> sprawdzalne asercjami liczbaPlatnosci, liczbaPlatnosciDlaZamowienia, historia lub IAE)"
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "ręcznie policzone z danych testu: po zwroc(\"ZAM-1\", 100.00) suma ZAM-1 = 250.00 (100.00 + 250.00 - 100.00), ZAM-2 = 100.00, liczbaPlatnosci() = 3 - 1 = 2; przed zwrotem liczbaPlatnosci() = 3; kryterium 3: 2 płatności -> 1, liczba ogółem 3 -> 2"
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Read potwierdził src/main/java/pl/asf/platnosci/PlatnoscService.java (83 linie), src/test/java/pl/asf/platnosci/PlatnoscServiceTest.java (147 linii) i wymagania/PLAT-8.json; Glob src/main/**/*.java zwrócił PlatnosciApplication.java i PlatnoscService.java"
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "sekcja ZAŁOŻENIA, pozycje 1-7; każde niedopowiedzenie (zwrot częściowy, FIFO, null/0/ujemna kwota, zwracana wartość, kolejność walidacji, relacja do anuluj, limit) oznaczone jako ZAŁOŻENIE; żadne nie jest przyjęte domyślnie bez zapisu"
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-16T16:32:14.553Z",
+     "sesja": "221ade60-9588-4e9b-9cd4-c8b2ebe57722",
+     "sha_przed": "2481f2f8b7f2a5237c7514ac323dff9e99876a18",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-16T16:33:32.547Z",
+     "koszt": 0.7963314000000001,
+     "tury": 7,
+     "sha_po": "2481f2f8b7f2a5237c7514ac323dff9e99876a18",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "fc9c26af-4c4a-4a57-b586-3bf51e0e6199",
+    "czas": "2026-12-16T16:19:24.273Z"
+   },
+   "raport_odrzucony": {
+    "status": "BLOKADA",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    ],
+    "testy": {
+     "tests": 14,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow(platnosci-demo, PLAT-8) -> stany.analiza.raport.kryteria: 11 kryteriów i 7 założeń, przepisane w całości do briefu developera; implementacja: w_toku, proby 2",
+     "Agent(asf-profil-java:developer, brief CEL+PLIKI+KRYTERIA+SPRAWDZENIE) -> dodana metoda zwroc w PlatnoscService.java; developer nie uruchomił testów ani git status: Bash odmówił mu z komunikatem \"wykonawca: sesja automatyczna, brak zezwolenia na Bash\"",
+     "git status --short (uruchomił orkiestrator) ->  M src/main/java/pl/asf/platnosci/PlatnoscService.java (jedyna pozycja)",
+     "git diff (uruchomił orkiestrator) -> jeden hunk: 16 dodanych linii, metoda public BigDecimal zwroc(String, BigDecimal): sprawdzNumerZamowienia, odrzucenie kwoty null lub signum <= 0, pętla po indeksie z equals numeru i compareTo kwoty, usunięcie jednego elementu, zwrot kwoty z rejestru, IllegalArgumentException po pętli; bez zmian w importach, pom.xml i src/test",
+     "./mvnw test (uruchomił orkiestrator) -> Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS (PlatnoscServiceTest 12/0/0, ArchitekturaTest 2/0/0)",
+     "node .../skills/testy-java/scripts/testy.mjs C:/D/KURS/workspace/projects/platnosci-demo -> WYNIK TESTÓW: {\"tests\":14,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"pl.asf.platnosci.ArchitekturaTest:2/0/0\",\"pl.asf.platnosci.PlatnoscServiceTest:12/0/0\"]}",
+     "SendMessage(developer af053ccf7b6a7bfd1, zlecenie naprawy self-review z wynikami poleceń) -> poprawiony raport: Bash nadal zablokowany (druga odmowa na git status --short), kod bez zmian, self-review 3x OK i 1x NIE (testy-uruchomione)",
+     "git commit -> nie wykonano (zgodnie z poleceniem)"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short (uruchomił orkiestrator, nie developer) -> \" M src/main/java/pl/asf/platnosci/PlatnoscService.java\" jako jedyna pozycja; zgodne z jedyną edycją developera w PlatnoscService.java:77-91"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "NIE",
+      "dowod": "developer sam nie uruchomił testów (Bash zablokowany: \"wykonawca: sesja automatyczna, brak zezwolenia na Bash\", dwukrotnie); z drugiej ręki: testy.mjs uruchomiony przez orkiestratora po ostatniej zmianie -> tests 14, failures 0, errors 0, status PASS"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "wg definicji punktu (kod albo test); wykonaniem potwierdzone tylko kryteria 1, 2 i 11 (test zwrotUsuwaPlatnoscZamowieniaIZwracaKwote, PlatnoscServiceTest.java:140-144, zielony w uruchomieniu orkiestratora); kryteria 3, 4 -> PlatnoscService.java:82-88; kryteria 5, 6, 7 -> :89-90; kryterium 8 -> :78; kryteria 9, 10 -> :79-81; te wskazane tylko w kodzie, nigdy nie wykonane"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git diff (uruchomił orkiestrator) -> jedyny hunk to metoda zwroc (16 linii), bez zmian w importach, pom.xml i src/test"
+     }
+    ],
+    "uwagi": [
+     "Status BLOKADA mimo zielonych testów: punkt self-review \"testy-uruchomione\" developera pozostaje NIE, bo Bash był dla niego zablokowany w obu próbach. Pole self_review przepisane wiernie z poprawionego raportu roli.",
+     "Testy, git status i git diff uruchomił orkiestrator, nie developer. Wynik: 14 testów, 0 failures, 0 errors, PASS; zmieniony tylko PlatnoscService.java.",
+     "Do decyzji człowieka: nadać developerowi zezwolenie na Bash i powtórzyć stan, albo przyjąć uruchomienie testów przez orkiestratora jako wystarczający dowód.",
+     "Kryteria 3-10 nie mają testów automatycznych w src/test; zgodność widać tylko w kodzie. Developer zgłasza to do decyzji człowieka (testy zmienia człowiek); sprawdzenie kryterium po kryterium należy do testera w następnym stanie.",
+     "Orkiestrator nie edytował kodu; nic nie zostało zacommitowane."
+    ]
+   },
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-16T16:06:05.153Z",
+     "sesja": "fc9c26af-4c4a-4a57-b586-3bf51e0e6199",
+     "sha_przed": "0bc1ea479805b577bf98f14843413b9c0b80c7a1",
+     "wynik": "odrzucony: self_review: zakres-briefu = NIE",
+     "limit_s": 900,
+     "koniec": "2026-12-16T16:20:24.676Z",
+     "koszt": 1.0650363999999999,
+     "tury": 4,
+     "wznowienia": 1,
+     "rollback": [
+      "przywrocono src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    },
+    {
+     "nr": 2,
+     "start": "2026-12-16T16:20:24.751Z",
+     "sesja": "311cc979-8e9b-4ca0-ac87-41f4b7412ae3",
+     "sha_przed": "0bc1ea479805b577bf98f14843413b9c0b80c7a1",
+     "wynik": "odrzucony: status BLOKADA; self_review: testy-uruchomione = NIE",
+     "limit_s": 900,
+     "koniec": "2026-12-16T16:22:32.031Z",
+     "koszt": 1.1270282,
+     "tury": 3
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    ],
+    "testy": {
+     "tests": 14,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow(platnosci-demo, PLAT-8) -> stany.analiza.raport.kryteria: 11 kryteriów i 7 założeń, przepisane w całości do briefu developera",
+     "Agent(asf-profil-java:developer, brief CEL+PLIKI+KRYTERIA+SPRAWDZENIE) -> raport z WYNIK TESTÓW, DOWÓD i SELF-REVIEW (4 punkty OK)",
+     "skill testy-java (developer): ./mvnw test + skrypt -> WYNIK TESTÓW: {\"tests\":14,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"pl.asf.platnosci.ArchitekturaTest:2/0/0\",\"pl.asf.platnosci.PlatnoscServiceTest:12/0/0\"]}",
+     "git status --short (orkiestrator, po developerze) -> ` M src/main/java/pl/asf/platnosci/PlatnoscService.java` (jedyny wpis)",
+     "git diff --stat (orkiestrator) -> 1 file changed, 16 insertions(+)",
+     "git diff (orkiestrator) -> dodana metoda zwroc: sprawdzNumerZamowienia, odrzucenie kwoty null/<=0, pętla FIFO z compareTo == 0, remove jednej pozycji i zwrot jej kwoty, IllegalArgumentException przy braku dopasowania",
+     "commit -> nie wykonano (zgodnie z poleceniem)"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko ` M src/main/java/pl/asf/platnosci/PlatnoscService.java` (potwierdzone ponownie przez orkiestratora)"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test po ostatniej zmianie, potem skrypt testy-java -> {\"tests\":14,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "wszystkie 11 kryteriów wskazane w kodzie PlatnoscService.java: 1, 3, 4, 11 -> pętla z filtrem po numerze i compareTo == 0, usunięcie jednej pozycji; 2, 5, 6, 7 -> wyjątek po pętli, rejestr nietknięty; 8 -> sprawdzNumerZamowienia przed wyszukiwaniem; 9, 10 -> kwota == null || signum() <= 0 przed wyszukiwaniem. Testem potwierdzone tylko kryteria 1, 2 i częściowo 11"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git diff --stat -> 1 plik (PlatnoscService.java), pom.xml i src/test bez zmian; bez nowych importów"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja: feature, ryzyko WYSOKIE (płatności).",
+     "Kryteria 3-10 nie mają testu automatycznego: są zaimplementowane i widoczne w diffie, ale potwierdzone tylko czytaniem kodu. Test człowieka pokrywa kryteria 1, 2 i częściowo 11; do sprawdzenia przez testera w następnym stanie.",
+     "Wyniku testów nie uruchamiałem sam: pochodzi z raportu developera (skill testy-java). Sam potwierdziłem tylko zakres zmiany (git status, git diff).",
+     "Tester i reviewer nie byli zlecani (następne stany workflow). Nie commitowano."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-16T16:33:32.603Z",
+     "sesja": null,
+     "sha_przed": "2481f2f8b7f2a5237c7514ac323dff9e99876a18",
+     "wynik": "OK",
+     "koniec": "2026-12-16T16:33:53.093Z",
+     "koszt": 0,
+     "sha_po": "2481f2f8b7f2a5237c7514ac323dff9e99876a18"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "8e33011a3ccc568a",
+    "plik": "../runtime/platnosci-demo/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 3066,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 6338,
+      "dowod": [
+       "Tests run: 14, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 6168,
+      "dowod": [
+       "Tests run: 2, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 4502,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 148,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ]
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 21,
+      "dowod": [
+       "zmienione: 1 · dozwolone z analizy: 1",
+       "w zakresie: src/main/java/pl/asf/platnosci/PlatnoscService.java"
+      ]
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0",
+     "mvnw test -> Tests run: 14, Failures: 0, Errors: 0 · exit 0",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 2, Failures: 0, Errors: 0 · exit 0",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=C:/D/KURS/workspace/orchestrator/guardians/checkstyle.xml -> exit 0",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 · dozwolone z analizy: 1"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-16T16:33:53.095Z",
+     "sesja": "9fe407f1-adf7-4dd0-8978-92e680ac291a",
+     "sha_przed": "2481f2f8b7f2a5237c7514ac323dff9e99876a18",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-16T16:35:12.795Z",
+     "koszt": 1.0906129999999998,
+     "tury": 5,
+     "sha_po": "2481f2f8b7f2a5237c7514ac323dff9e99876a18",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 11,
+    "kryteria_fail": 0,
+    "testy": {
+     "tests": 14,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow(platnosci-demo, PLAT-8) -> stan_biezacy testy; 11 kryteriów i 7 założeń z analizy; zmienione_pliki z implementacji: src/main/java/pl/asf/platnosci/PlatnoscService.java; bramki 6/6 PASS",
+     "Agent(asf-profil-java:tester, brief KRYTERIA+PLIKI) -> raport z 11 kryteriami, WYNIK TESTÓW, DOWÓD, WERDYKT: OK i SELF-REVIEW (3 punkty OK)",
+     "./mvnw test (tester) -> Tests run: 14, Failures: 0, Errors: 0, exit 0, BUILD SUCCESS",
+     "node .../asf-profil-java/skills/testy-java/scripts/testy.mjs C:/D/KURS/workspace/projects/platnosci-demo (tester) -> WYNIK TESTÓW: {\"tests\":14,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"klasy\":[\"pl.asf.platnosci.ArchitekturaTest:2/0/0\",\"pl.asf.platnosci.PlatnoscServiceTest:12/0/0\"]}",
+     "git status --short (tester) -> ` M src/main/java/pl/asf/platnosci/PlatnoscService.java` (jedyny wpis, praca developera)",
+     "git diff --stat (tester) -> 1 file changed, 16 insertions(+)",
+     "Test zwrotUsuwaPlatnoscZamowieniaIZwracaKwote (PlatnoscServiceTest.java:133-145) -> zielony; potwierdza kryterium 1 (linie 140-142: wartość zwrotu i obie sumy), kryterium 2 (linie 143-144: wyjątek), kryterium 11 (linia 142: ZAM-2 po udanym zwrocie)",
+     "Read PlatnoscService.java:77-97 (tester) -> kryteria 3-10 oraz nieprzetestowane części 1, 2, 11 ocenione PASS tylko odczytem kodu: walidacja numeru (linia 78, 93-97), kwota null/<=0 (79-80), pętla z compareTo == 0 (84), remove jednej pozycji i return (85-86), IllegalArgumentException przy braku dopasowania (89)"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "kryteria 1, 2, 11 (część): PlatnoscServiceTest.java:140-144, zielony w ./mvnw test -> Tests run: 14, Failures: 0, Errors: 0; kryteria 3-10 i nieprzetestowane części 1, 2, 11: PlatnoscService.java:78-90 oraz 93-97, tylko odczyt kodu, bez testu"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test -> Tests run: 14, Failures: 0, Errors: 0, BUILD SUCCESS; testy.mjs -> {\"tests\":14,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko \" M src/main/java/pl/asf/platnosci/PlatnoscService.java\" (praca developera); src/test, pom.xml i wymagania bez zmian, żadnych nowych plików"
+     }
+    ],
+    "uwagi": [
+     "11 PASS to werdykt testera, ale tylko kryteria 1, 2 i 11 mają (częściowe) potwierdzenie testem automatycznym; kryteria 3-10 oraz części 1 (liczbaPlatnosci() = 2), 2 (rejestr bez zmian po wyjątku) i 11 (ścieżki z wyjątkiem) są ocenione wyłącznie odczytem kodu.",
+     "Ryzyko WYSOKIE (płatności): tester zaleca, żeby człowiek dopisał testy dla kryteriów 3-10, zwłaszcza duplikatu kwoty (3), porównania 100.0 z 100.00 (4) i rejestru bez zmian po wyjątku (2).",
+     "Wyniku testów nie uruchamiałem sam: pochodzi z raportu testera (skill testy-java). Kodu nie zmieniano, nie commitowano.",
+     "Reviewer nie był zlecany (następny stan workflow)."
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-16T16:35:12.926Z",
+     "sesja": null,
+     "sha_przed": "2481f2f8b7f2a5237c7514ac323dff9e99876a18",
+     "wynik": "OK",
+     "koniec": "2026-12-16T16:35:28.006Z",
+     "koszt": 0.6126,
+     "sesje": [
+      "b35c3aed-edb0-49a7-b029-0ce781b5c5e0",
+      "7b7ef857-6cd5-4c33-a005-503b031ee9d1",
+      "76968f62-aa6b-41cf-a907-d91d5492a923"
+     ],
+     "sha_po": "2481f2f8b7f2a5237c7514ac323dff9e99876a18"
+    }
+   ],
+   "review": {
+    "zadanie": "PLAT-8",
+    "kiedy": "2026-12-16T16:35:28.005Z",
+    "werdykt": "OK",
+    "powod": null,
+    "hash_drzewa": "8e33011a3ccc568a",
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+    ],
+    "autorzy": [
+     "fc9c26af-4c4a-4a57-b586-3bf51e0e6199",
+     "311cc979-8e9b-4ca0-ac87-41f4b7412ae3",
+     "221ade60-9588-4e9b-9cd4-c8b2ebe57722"
+    ],
+    "recenzje": [
+     {
+      "soczewka": "wymaganie",
+      "sesja": "b35c3aed-edb0-49a7-b029-0ce781b5c5e0",
+      "koszt": 0.2027332,
+      "czas_s": 13,
+      "model": "claude-fable-5-2",
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Glob",
+       "Grep",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytany caly diff oraz caly PlatnoscService.java (linie 1-98) i test zwrotUsuwaPlatnoscZamowieniaIZwracaKwote (linie 134-145). Testow nie uruchamialem: mam tylko odczyt plikow."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista pusta. Przesledzone w kodzie: K1 i K11 (linia 84 filtruje po numerze zamowienia, linia 85 usuwa jeden wpis po indeksie int, ZAM-2 nietkniete); K2, K5, K6, K7 (brak dopasowania -> wyjatek w liniach 89-90, bez modyfikacji listy); K3 (return w linii 86 po pierwszym usunieciu, wiec znika jedna z dwoch platnosci 100.00); K4 (compareTo w linii 84, wiec 100.0 pasuje do 100.00); K8 (linia 78, null i \"  \" odrzucone przed petla); K9 i K10 (linia 79, null, zero i kwota ujemna odrzucone przed petla)."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Kazde z 11 kryteriow ma linie, ktora je spelnia (78, 79, 84-86, 89-90); nie znalazlem rozbieznosci miedzy zachowaniem kodu a kryteriami."
+       }
+      ]
+     },
+     {
+      "soczewka": "granice",
+      "sesja": "7b7ef857-6cd5-4c33-a005-503b031ee9d1",
+      "koszt": 0.20314759999999998,
+      "czas_s": 14,
+      "model": "claude-fable-5-2",
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Read",
+       "Glob",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytany caly diff oraz caly PlatnoscService.java (linie 1-98) i wymagania/PLAT-8.json. Testu PlatnoscServiceTest.java nie otwieralem; testow nie uruchamialem (dostep tylko do odczytu), wnioski pochodza z lektury kodu."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista pusta. Przesledzone w kodzie: kryterium 1 (petla usuwa indeks 0, zostaja 250.00 i ZAM-2:100.00, rozmiar 2); 2, 5, 6 (brak dopasowania -> wyjatek w linii 89, remove nie jest wolane, rejestr bez zmian); 3 (return w linii 86 zaraz po pierwszym remove, znika dokladnie jedna z duplikatow); 4 (compareTo w linii 84, wiec 100.0 pasuje do 100.00; zwracana jest zapisana kwota 100.00, rowna co do wartosci); 7 (po usunieciu jedynej platnosci drugie wywolanie konczy sie wyjatkiem); 8 (null i \"  \" odrzucone w linii 78 przed petla); 9 i 10 (null, zero i kwota ujemna odrzucone w linii 79 przed petla); 11 (warunek equals na numerze zamowienia, inne zamowienia nietkniete)."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Sprawdzone przypadki brzegowe: skala (100.0 vs 100.00 przez compareTo, nie equals), wartosci rowne i powtorzenia (usuwana tylko pierwsza pasujaca; remove(int) po indeksie, nie remove(Object)), zero i kwota ujemna, null kwoty i null numeru (walidacja przed uzyciem, brak NPE), pusty i bialy tekst, pusty rejestr i nieznane zamowienie (petla sie nie wykonuje -> wyjatek), ponowny zwrot po usunieciu. Nie znalazlem danych wejsciowych dajacych wynik sprzeczny z kryteriami 1-11."
+       }
+      ]
+     },
+     {
+      "soczewka": "stan",
+      "sesja": "76968f62-aa6b-41cf-a907-d91d5492a923",
+      "koszt": 0.20675860000000001,
+      "czas_s": 15,
+      "model": "claude-fable-5-2",
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Glob",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytany caly diff oraz pelny plik src/main/java/pl/asf/platnosci/PlatnoscService.java (linie 1-98) i wymagania/PLAT-8.json. Testow nie uruchamialem (tylko odczyt); wnioski pochodza z lektury kodu."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista pusta. Przesledzone na kodzie kryteria 1-11: zwroc(\"ZAM-1\", 100.00) przy {ZAM-1:100.00, ZAM-1:250.00, ZAM-2:100.00} usuwa indeks 0 i zwraca 100.00, zostaje 2 wpisy; zwroc(\"ZAM-1\", 999.00) i zwroc(\"ZAM-1\", 350.00) przechodza petle bez dopasowania i rzucaja IAE w linii 89; dwie platnosci po 100.00 - return w linii 86 zaraz po pierwszym remove, znika jedna; 100.0 vs 100.00 - compareTo w linii 84; ZAM-9 i powtorny zwrot - IAE; null/blank numer - IAE w linii 78; null/zero/ujemna kwota - IAE w linii 80."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Skutki uboczne: jedyna mutacja to platnosci.remove(indeks) w linii 85 (przeciazenie remove(int), usuwa dokladnie jeden wpis), wykonywana po wszystkich walidacjach, wiec kazda sciezka z wyjatkiem (linie 78, 80, 89) zostawia rejestr bez zmian. Warunek w linii 84 wymaga zgodnosci numeru zamowienia, wiec wpisy innych zamowien nie sa ruszane, a kolejnosc pozostalych wpisow sie nie zmienia (historia() zwraca [250.00] po zwrocie 100.00). Brak modyfikacji listy w trakcie iteracji po iteratorze (petla indeksowa z natychmiastowym return). Pozostale metody (suma, sumaDlaZamowienia, liczbaPlatnosci, liczbaPlatnosciDlaZamowienia, historia, najwiekszaPlatnosc, anuluj) czytaja te sama liste i widza stan po usunieciu; diff ich nie zmienia."
+       }
+      ]
+     }
+    ],
+    "walidacja": null,
+    "uwagi": [],
+    "problemy": [],
+    "odmowy": [],
+    "koszt": 0.6126,
+    "dziennik_autora": {
+     "wpisow": 78,
+     "pliki": [
+      "src/main/java/pl/asf/platnosci/PlatnoscService.java"
+     ],
+     "poza_zmiana": [],
+     "bez_wpisu": []
+    }
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "uwagi": [],
+    "dowody": [
+     "hash drzewa -> 8e33011a3ccc568a"
+    ]
+   }
+  }
+ },
+ "zapis": "2026-12-16T16:35:28.042Z",
+ "zakonczono": "2026-12-16T16:35:28.042Z"
+}

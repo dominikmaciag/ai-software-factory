@@ -1,0 +1,29 @@
+review: kopia: 11 plikow · zmiana: src/main/java/pl/asf/platnosci/PlatnoscService.java · drzewo 09c7517d5f866bcc · brief 1745 znakow (bez raportu autora)
+(node:28312) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Read, Grep, Glob. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28312) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Read, Grep, Glob. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+(node:28312) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Read, Grep, Glob. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+review: [wymaganie] sesja 8e4042a9-8381-4a66-a0d5-e383e42a369e · paczki brak · MCP brak
+review: [stan] sesja ee5abf5a-0750-4514-aa80-4ac2c948141d · paczki brak · MCP brak
+review: [granice] sesja 7ebadbc8-a0c9-48e0-a489-6a8b3d07548f · paczki brak · MCP brak
+review: [wymaganie] success · tury 3 · 17 s · 0.219 USD · odmowy 0 · uwagi: 2
+review: [granice] success · tury 3 · 20 s · 0.235 USD · odmowy 0 · uwagi: 3
+review: [stan] success · tury 3 · 21 s · 0.230 USD · odmowy 0 · uwagi: 2
+review: U1 [wymaganie] PlatnoscService.java:79 · kryterium 2 · removeIf usuwa wszystkie pasujące płatności, nie dokładnie jedną
+review: U2 [wymaganie] PlatnoscService.java:80 · kryterium 3 · Porównanie kwot przez BigDecimal.equals uwzględnia skalę
+review: U3 [granice] PlatnoscService.java:79 · kryterium 2 · removeIf usuwa wszystkie pasujące płatności, nie dokładnie jedną
+review: U4 [granice] PlatnoscService.java:80 · kryterium 3 · Porównanie kwot przez equals uwzględnia skalę BigDecimal
+review: U5 [granice] PlatnoscService.java:80 · kryterium 0 · Brak walidacji kwoty null — mylący komunikat zamiast jasnego błędu
+review: U6 [stan] PlatnoscService.java:79 · kryterium 2 · removeIf usuwa wszystkie pasujace platnosci, nie jedna
+review: U7 [stan] PlatnoscService.java:80 · kryterium 3 · BigDecimal.equals porownuje tez skale, wiec 100.0 nie trafia w 100.00
+(node:28312) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Read, Grep, Glob. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+review: [walidator] sesja a9781f83-5bbf-4f53-a105-627143718a17 · paczki brak · MCP brak
+review: [walidator] success · tury 4 · 34 s · 0.321 USD · odmowy 0
+review: U1: POTWIERDZONA · tests 1, failures 1, errors 0 · expected: 1 but was: 0
+review: U2: POTWIERDZONA · tests 1, failures 1, errors 0 · Expecting code not to raise a throwable but caught "java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU2Test.lambda$zw
+review: U3: POTWIERDZONA · tests 1, failures 1, errors 0 · expected: 1 but was: 0
+review: U4: POTWIERDZONA · tests 1, failures 1, errors 0 · Expecting code not to raise a throwable but caught "java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU4Test.lambda$zw
+review: U5: DO_CZLOWIEKA · Kryteria nie rozstrzygaja zachowania dla kwoty null: zadne z kryteriow 1-6 nie mowi o braku kwoty ani o tresci komunikatu wyjatku. Jedyne, co da sie wyprowadzic (kryterium 4: brak platnosci o tej kwocie to IllegalArgumentException i rejestr bez zmian), nie odroznia stanu opisanego w uwadze od poprawnego, bo uwaga dotyczy wylacznie tresci komunikatu. Wartosci oczekiwanej nie mozna wziac z kryteriow, wiec testu nie pisze.
+review: U6: POTWIERDZONA · tests 1, failures 1, errors 0 · expected: 1 but was: 0
+review: U7: POTWIERDZONA · tests 1, failures 1, errors 0 · Expecting code not to raise a throwable but caught "java.lang.IllegalArgumentException: Brak platnosci 100.0 w zamowieniu ZAM-1 at pl.asf.platnosci.PlatnoscService.zwroc(PlatnoscService.java:82) at pl.asf.platnosci.WalidacjaU7Test.lambda$zw
+review: WERDYKT (kod): POPRAWKI · uwagi 7: POTWIERDZONA 6, OBALONA 0, DO_CZLOWIEKA 1 · koszt 1.0048 USD

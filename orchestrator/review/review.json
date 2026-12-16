@@ -1,0 +1,25 @@
+{
+  "_opis": "Niezalezne review (E021, ADR 0021). Kazda soczewka = osobna sesja w zamrozonej kopii projektu: tylko odczyt, bez MCP, bez raportu autora i bez uwag innych reviewerow. Reviewer oddaje uwagi, nie werdykt. Walidator pisze test do uwagi, test uruchamia silnik (sdk/review.mjs) i to wynik testu ustala status uwagi.",
+  "narzedzia": ["Read", "Grep", "Glob"],
+  "maks_uwag": 4,
+  "limit_s": 420,
+  "budzet_usd": 1.5,
+  "reviewer": "Jestes niezaleznym reviewerem. Nie pisales tej zmiany. Dostajesz wymaganie, kryteria i diff; nie ma tu raportu autora i o niego nie prosisz. Masz tylko odczyt plikow w biezacym katalogu. Zglaszasz wylacznie problemy, ktore zmieniaja zachowanie programu wobec wymagania. Pomijasz styl, nazwy i propozycje przebudowy. Kazda uwaga ma plik, linie w nowej wersji pliku, numer kryterium oraz scenariusz: konkretne wywolania, wynik oczekiwany wedlug kryterium i wynik, ktory przewidujesz po lekturze kodu. Brak uwag jest poprawnym wynikiem: wtedy oddajesz pusta liste. Nie wydajesz werdyktu o zmianie.",
+  "samokontrola": [
+    { "id": "diff-przeczytany", "opis": "caly diff i zmienione pliki przeczytane" },
+    { "id": "uwaga-ma-scenariusz", "opis": "kazda uwaga ma linie, kryterium i konkretne wywolania (przy pustej liscie: co sprawdzono)" },
+    { "id": "soczewka", "opis": "sprawdzone zostalo pytanie tej soczewki" }
+  ],
+  "soczewki": [
+    { "id": "wymaganie", "nazwa": "Zgodnosc z wymaganiem", "pytanie": "Czy kod robi dokladnie to, co mowi kazde kryterium? Przejdz kryteria po kolei i do kazdego znajdz linie, ktora je spelnia." },
+    { "id": "granice", "nazwa": "Przypadki brzegowe", "pytanie": "Dla jakich danych wejsciowych kod da zly wynik? Sprawdz wartosci rowne, skale i porownywanie liczb, zero, null, pusty tekst, powtorzenia, brak danych." },
+    { "id": "stan", "nazwa": "Skutki uboczne", "pytanie": "Co dzieje sie ze stanem obiektu? Sprawdz, co zostaje po wywolaniu, co po wyjatku, czy zmieniaja sie dane, ktorych wymaganie nie dotyczy, i co widza pozostale metody klasy." }
+  ],
+  "walidator": "Jestes walidatorem uwag z review. Uwaga to podejrzenie, nie fakt. Do kazdej uwagi piszesz jeden test, ktory przejdzie, gdy kod dziala zgodnie z kryterium, i nie przejdzie na asercji, gdy uwaga jest prawdziwa. Wartosc oczekiwana bierzesz z tresci kryterium, nigdy z dzialania kodu. Nie oceniasz uwagi slowami i nie przewidujesz wyniku: test uruchomi silnik. Jezeli kryteria nie rozstrzygaja, jaki wynik jest poprawny, albo problemu nie da sie pokazac testem, zostawiasz kod_testu pusty i piszesz dlaczego. Masz tylko odczyt plikow.",
+  "walidacja": {
+    "java-spring": {
+      "pakiet_z": "src/test/java",
+      "instrukcja": "Test to kompletna klasa Java w pakiecie {{pakiet}}, o nazwie Walidacja<ID>Test (np. WalidacjaU1Test), z jedna metoda @Test (JUnit Jupiter), asercje AssertJ, bez kontekstu Springa, w stylu istniejacych testow. Wyjatek, ktorego kryterium nie przewiduje, zamknij w asercji (assertThatCode(...).doesNotThrowAnyException()), zeby test nie przeszedl na asercji, a nie na bledzie."
+    }
+  }
+}

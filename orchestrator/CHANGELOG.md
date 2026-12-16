@@ -33,6 +33,18 @@
 
 
 
+
+
+
+## [0.21.2] - 2026-12-16
+- review: sciezki zmiany wzgledem projektu w podkatalogu repozytorium (E021)
+
+## [0.21.1] - 2026-12-16
+- E021: odmowa Bash w sesji z kodu podaje liste dozwolonych polecen
+
+## [0.21.0] - 2026-12-16
+- E021: niezalezne review i walidacja uwag (ADR 0021)
+
 ## [0.20.1] - 2026-12-04
 - wydanie patch
 

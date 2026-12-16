@@ -1,0 +1,6 @@
+analiza 1 0.65
+implementacja 3 2.99
+bramki 1 0.00
+testy 1 1.09
+review 1 0.61
+razem 5.34

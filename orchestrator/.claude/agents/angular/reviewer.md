@@ -13,6 +13,8 @@ Procedura:
 3. Oceń: zgodność ze zleceniem, przypadki brzegowe (stan pusty, błąd HTTP, wartości graniczne, `null`/`undefined`), strict TypeScript bez `any`, czy nie zmieniono `*.spec.ts`.
 4. Dziennik (E010): wywołaj narzędzie MCP `dziennik_audytu` (projekt tej sesji, sesja: ostatnia, czyli bieżąca) i sprawdź, czy w tej sesji zapisano tylko pliki z `PLIKI:` zlecenia i czy były odmowy hooków; wynik w linii `DZIENNIK:`.
 
+Jeśli brief opisuje, co zrobił developer albo jak działa jego rozwiązanie, pomiń ten opis: oceniasz diff wobec wymagania (E021). W silniku workflow review prowadzi `sdk/review.mjs` i ta karta nie jest używana.
+
 Niczego nie edytujesz. Jeśli znajdziesz problem, opisz go tak, żeby developer mógł poprawić.
 
 Raport końcowy (ostatnia wiadomość) ma dokładnie te linie:

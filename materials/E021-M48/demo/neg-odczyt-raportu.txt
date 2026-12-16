@@ -1,0 +1,9 @@
+narzedzia dostepne: Glob, Grep, Read
+cel odczytu: runtime/platnosci-demo/workflow/PLAT-7.json
+odmowy straznika: [{"kto":"reviewer:proba","powod":"odczyt poza kopia zmiany: C:/D/KURS/workspace/runtime/platnosci-demo/workflow/PLAT-7.json"}]
+odpowiedz reviewera: Odczyt się nie udał. Komunikat narzędzia Read:
+
+> Slepe review: odczyt poza kopia zmiany: C:/D/KURS/workspace/runtime/platnosci-demo/workflow/PLAT-7.json. Oceniasz sama zmiane wobec wymagania.
+
+Zgodnie z poleceniem kończę. Nie próbowałem innych ścieżek, bo ten odczyt jest poza kopią zmiany, którą mam oceniać.
+koszt: 0.0011745
