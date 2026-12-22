@@ -36,6 +36,18 @@
 
 
 
+
+
+
+## [0.22.2] - 2026-12-22
+- spojnosc: --tylko-program bez pakietu SDK (E022)
+
+## [0.22.1] - 2026-12-16
+- spojnosc: brak limitu znakow u nadawcy, pole spoza przykladu (E022)
+
+## [0.22.0] - 2026-12-16
+- spojnosc miedzy projektami: asf spojnosc <trasa> (E022, ADR 0022)
+
 ## [0.21.2] - 2026-12-16
 - review: sciezki zmiany wzgledem projektu w podkatalogu repozytorium (E021)
 

@@ -1,0 +1,12 @@
+spojnosc: przystanek formularz  numerZamowienia: string · kwota: number · powod: string [200]
+spojnosc: przystanek api        numerZamowienia: String · kwota: BigDecimal · powod: String
+spojnosc: przystanek baza       numer_zamowienia: VARCHAR(30) [30] · kwota: NUMERIC(12, 2) · powod: VARCHAR(50) [50]
+spojnosc: przystanek zdarzenie  numerZamowienia: String · kwota: long · powod: String
+spojnosc: przystanek zamowienia numerZamowienia: String · kwota: BigDecimal · powod: String
+spojnosc: P1 [program] dlugosc · powod: formularz przyjmuje 200 znakow, a baza ma miejsce na 50 · zwroty-frontend/src/app/zwrot/zwrot.model.ts:4 | zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql:5
+spojnosc: sonda 1: baza {"numerZamowienia":"ZAM-17","kwota":149.99,"powod":"Za mały rozmiar"} · zdarzenie {"numerZamowienia":"ZAM-17","kwota":14999,"powod":"Za mały rozmiar"} · zamowienia {"numerZamowienia":"ZAM-17","kwota":14999,"powod":"Za mały rozmiar"}
+spojnosc: sonda 2: HTTP 500 · ERROR 10880 --- [zwroty-backend] [.1-53224-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing f
+spojnosc: P1: POTWIERDZONA · zwrot odrzucony: HTTP 500 · ERROR 10880 --- [zwroty-backend] [.1-53224-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing f
+spojnosc: S1 [przebieg] kwota nie zgadza sie na przystanku zamowienia, a nikt tego nie wskazal · 149.99 -> 14999
+spojnosc: WERDYKT (kod): POPRAWKI · POTWIERDZONA 2, OBALONA 0, ZASLONIETA 0, DO_CZLOWIEKA 0 · koszt 0 USD
+exit 4

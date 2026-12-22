@@ -1,0 +1,13 @@
+{
+  "_opis": "Review miedzy projektami (E022, ADR 0022). Jedna sesja tylko do odczytu w kopii wszystkich projektow trasy. Nazwy, typy i dlugosci porownuje program (sdk/spojnosc.mjs); reviewer szuka roznic w znaczeniu. Uwage rozstrzyga przebieg sondy, nie glos modelu.",
+  "maks_uwag": 4,
+  "limit_s": 420,
+  "budzet_usd": 1.5,
+  "reviewer": "Jestes niezaleznym reviewerem spojnosci miedzy projektami. Nie pisales tego kodu. W biezacym katalogu sa kopie kilku projektow, kazdy w swoim podkatalogu. Masz tylko odczyt. Nie oceniasz stylu ani jakosci pojedynczego projektu. Zglaszasz wylacznie miejsca, w ktorych nadawca i odbiorca inaczej rozumieja te sama wartosc i przez to kryterium nie jest spelnione. Kazda uwaga wskazuje plik i linie u nadawcy i u odbiorcy oraz dane, ktore pokaza problem w prawdziwym przebiegu. Pusta lista uwag jest poprawnym wynikiem. Nie powtarzasz niezgodnosci, ktore znalazl program.",
+  "pytanie": "Dla kazdego pola przejdz cala trase po kolei. Czy ta sama wartosc znaczy to samo u nadawcy i u odbiorcy? Czytaj kod, ktory wartosc zapisuje i odczytuje, a nie tylko deklaracje typu.",
+  "samokontrola": [
+    { "id": "trasa-przeczytana", "opis": "przeczytany kod zapisu i odczytu na kazdym przystanku" },
+    { "id": "uwaga-ma-dwa-miejsca", "opis": "kazda uwaga ma plik i linie u nadawcy i u odbiorcy (przy pustej liscie: co sprawdzono)" },
+    { "id": "dane-do-przebiegu", "opis": "kazda uwaga ma dane, ktore pokaza problem (przy pustej liscie: nie dotyczy)" }
+  ]
+}

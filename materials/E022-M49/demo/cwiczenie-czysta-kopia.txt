@@ -1,0 +1,7 @@
+spojnosc: przystanek formularz  numerZamowienia: string [30] · kwota: number · powod: string [200] · waluta: string
+spojnosc: przystanek api        numerZamowienia: String · kwota: BigDecimal · powod: String · waluta: String
+spojnosc: przystanek baza       numer_zamowienia: VARCHAR(30) [30] · kwota: NUMERIC(12, 2) · powod: VARCHAR(200) [200]
+spojnosc: przystanek zdarzenie  numerZamowienia: String · kwota: BigDecimal · powod: String
+spojnosc: przystanek zamowienia numerZamowienia: String · kwota: BigDecimal · powod: String
+spojnosc: P1 [program] nazwa · formularz wysyla waluta, a baza nie ma takiego pola · zwroty-frontend/src/app/zwrot/zwrot.model.ts:5
+spojnosc: WERDYKT (kod): DO_CZLOWIEKA · POTWIERDZONA 0, OBALONA 0, ZASLONIETA 0, DO_CZLOWIEKA 1 · koszt 0 USD

@@ -1,0 +1,222 @@
+{
+ "produkt": "zwroty",
+ "zadanie": "ZWROT-1",
+ "kiedy": "2026-12-16T19:21:19.035Z",
+ "werdykt": "OK",
+ "powod": null,
+ "hashe": {
+  "zwroty-frontend": "a3341c7e5def238e",
+  "zwroty-backend": "10bb0330e15f342a",
+  "zamowienia-demo": "82a1b32c1323a5a4"
+ },
+ "kontrakty": {
+  "formularz": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "string",
+    "dlugosc": 30,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 2
+   },
+   {
+    "pole": "kwota",
+    "typ": "number",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 3
+   },
+   {
+    "pole": "powod",
+    "typ": "string",
+    "dlugosc": 200,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 4
+   }
+  ],
+  "api": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   }
+  ],
+  "baza": [
+   {
+    "pole": "numer_zamowienia",
+    "typ": "VARCHAR(30)",
+    "dlugosc": 30,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 3
+   },
+   {
+    "pole": "kwota",
+    "typ": "NUMERIC(12, 2)",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 4
+   },
+   {
+    "pole": "powod",
+    "typ": "VARCHAR(200)",
+    "dlugosc": 200,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V2__dluzszy_powod.sql",
+    "linia": 1
+   }
+  ],
+  "zdarzenie": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 6
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 6
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 6
+   }
+  ],
+  "zamowienia": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   }
+  ]
+ },
+ "uwagi": [],
+ "recenzja": {
+  "sesja": "61729de4-718e-4ab6-bded-d57407b71b8c",
+  "koszt": 0.3693898,
+  "czas_s": 43,
+  "model": "claude-fable-5-2",
+  "narzedzia_dostepne": [
+   "Glob",
+   "Grep",
+   "Read",
+   "StructuredOutput"
+  ],
+  "narzedzia_uzyte": [
+   "Glob",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "StructuredOutput"
+  ],
+  "braki": [],
+  "self_review": [
+   {
+    "punkt": "trasa-przeczytana",
+    "wynik": "OK",
+    "dowod": "Przeczytany kod zapisu i odczytu na kazdym przystanku. Formularz: zwrot.component.ts:20-22 (walidatory), zwrot.component.html:3-5, zwrot.service.ts:12 (POST bez przeksztalcen). Api: ZwrotRequest.java:5, ZwrotController.java:28-29. Baza: ZwrotService.java:26-41 (walidacja i INSERT), 47-49 (odczyt), V1__zwroty.sql:3-5, V2__dluzszy_powod.sql:1. Zdarzenie: ZwrotZarejestrowany.java:6-9, PlikowyNadawcaZdarzen.java:27. Zamowienia: ZdarzenieZwrotu.java:5, ZwrotyService.java:23 i 29-32, OdbiorZdarzen.java:27-28. Nie uruchamialem kodu ani testow (tylko odczyt)."
+   },
+   {
+    "punkt": "uwaga-ma-dwa-miejsca",
+    "wynik": "OK",
+    "dowod": "Lista pusta. Kwota: number w zlotych (zwrot.component.ts:21) -> BigDecimal (ZwrotRequest.java:5) -> NUMERIC(12,2) (V1__zwroty.sql:4) -> BigDecimal w zlotych w zdarzeniu (ZwrotZarejestrowany.java:6) -> BigDecimal sumowany w zlotych (ZwrotyService.java:29-32); nigdzie nie ma przeliczenia na grosze ani zmiany skali. Powod: limit 200 w formularzu (zwrot.model.ts:8) = VARCHAR(200) po migracji V2; zdarzenie i odbiorca nie przycinaja. Numer: limit 30 w formularzu, w ZwrotService.java:29 i w V1__zwroty.sql:3; nazwy pol JSON identyczne na wszystkich przystankach. Kryterium 5: ZwrotService.java:26-34 odrzuca pusty numer i kwote <= 0. Poza zakresem uwag, ale warte wiedzy: PlikowyNadawcaZdarzen.java:27 uzywa numeru zamowienia jako nazwy pliku, wiec numer ze znakiem '/' konczy sie bledem i wycofaniem transakcji, a drugi zwrot tego samego zamowienia nadpisuje plik pierwszego. To wlasciwosc zastepczego transportu plikowego, nie rozbieznosc znaczenia wartosci."
+   },
+   {
+    "punkt": "dane-do-przebiegu",
+    "wynik": "OK",
+    "dowod": "Nie dotyczy: lista uwag jest pusta. Dane przykladowe {ZAM-17, 149.99, \"Za mały rozmiar\"} przesledzone w kodzie: do bazy trafia 149.99 i pelny powod, zdarzenie niesie 149.99, sumaZwrotow daje 149.99, powod odczytany w UTF-8 bez zmian."
+   }
+  ]
+ },
+ "odmowy": [],
+ "przebiegi": [
+  {
+   "nr": 1,
+   "wejscie": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "formularz": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "api": {
+    "status": 201,
+    "przyslano": {
+     "numerZamowienia": "ZAM-17",
+     "kwota": 149.99,
+     "powod": "Za mały rozmiar"
+    },
+    "odpowiedz": "{\"id\":1,\"numerZamowienia\":\"ZAM-17\",\"kwota\":149.99,\"powod\":\"Za mały rozmiar\"}",
+    "komunikat": "Zwrot przyjęty."
+   },
+   "baza": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "zdarzenie": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "zamowienia": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   }
+  }
+ ],
+ "koszt": 0.3694
+}

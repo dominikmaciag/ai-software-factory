@@ -1,0 +1,20 @@
+{
+  "_opis": "Trasa zwrotu przez trzy repozytoria (E022, ADR 0022). Przystanek = miejsce, w ktorym te same dane sa zapisane po swojemu. Polaczenie = nadawca i odbiorca, ktorych kontrakty porownuje program. cel = przystanki, na ktorych wartosc z formularza musi sie zgadzac wedlug wymagania.",
+  "produkt": "zwroty",
+  "wymaganie": "wymaganie.json",
+  "sonda": "sonda.mjs",
+  "przyklad": { "numerZamowienia": "ZAM-17", "kwota": 149.99, "powod": "Za mały rozmiar" },
+  "przystanki": [
+    { "id": "formularz", "projekt": "zwroty-frontend", "plik": "src/app/zwrot/zwrot.model.ts", "czytnik": "ts-interface", "nazwa": "ZgloszenieZwrotu", "limity": "src/app/zwrot/zwrot.component.ts" },
+    { "id": "api", "projekt": "zwroty-backend", "plik": "src/main/java/pl/asf/zwroty/web/ZwrotRequest.java", "czytnik": "java-record", "nazwa": "ZwrotRequest" },
+    { "id": "baza", "projekt": "zwroty-backend", "plik": "src/main/resources/db/migration", "czytnik": "sql-migracje", "nazwa": "zwroty", "pomin": ["id"] },
+    { "id": "zdarzenie", "projekt": "zwroty-backend", "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java", "czytnik": "java-record", "nazwa": "ZwrotZarejestrowany" },
+    { "id": "zamowienia", "projekt": "zamowienia-demo", "plik": "src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java", "czytnik": "java-record", "nazwa": "ZdarzenieZwrotu" }
+  ],
+  "polaczenia": [
+    { "z": "formularz", "do": "api", "sprawdz": ["nazwa", "typ"] },
+    { "z": "formularz", "do": "baza", "sprawdz": ["nazwa", "typ", "dlugosc"] },
+    { "z": "zdarzenie", "do": "zamowienia", "sprawdz": ["nazwa", "typ"] }
+  ],
+  "cel": ["baza", "zamowienia"]
+}

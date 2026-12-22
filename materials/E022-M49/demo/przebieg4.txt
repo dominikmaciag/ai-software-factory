@@ -1,0 +1,12 @@
+spojnosc: przystanek formularz  numerZamowienia: string [30] · kwota: number · powod: string [200]
+spojnosc: przystanek api        numerZamowienia: String · kwota: BigDecimal · powod: String
+spojnosc: przystanek baza       numer_zamowienia: VARCHAR(30) [30] · kwota: NUMERIC(12, 2) · powod: VARCHAR(200) [200]
+spojnosc: przystanek zdarzenie  numerZamowienia: String · kwota: BigDecimal · powod: String
+spojnosc: przystanek zamowienia numerZamowienia: String · kwota: BigDecimal · powod: String
+spojnosc: program: brak niezgodnosci nazw, typow i dlugosci
+spojnosc: kopia tylko do odczytu: zwroty-frontend, zwroty-backend, zamowienia-demo · 63 plikow
+spojnosc: [reviewer] sesja 61729de4-718e-4ab6-bded-d57407b71b8c · paczki brak · MCP brak
+spojnosc: [reviewer] success · tury 19 · 42 s · 0.369 USD · odmowy 0 · uwagi: 0
+spojnosc: sonda 1: baza {"numerZamowienia":"ZAM-17","kwota":149.99,"powod":"Za mały rozmiar"} · zdarzenie {"numerZamowienia":"ZAM-17","kwota":149.99,"powod":"Za mały rozmiar"} · zamowienia {"numerZamowienia":"ZAM-17","kwota":149.99,"powod":"Za mały rozmiar"}
+spojnosc: WERDYKT (kod): OK · POTWIERDZONA 0, OBALONA 0, ZASLONIETA 0, DO_CZLOWIEKA 0 · koszt 0.3694 USD
+exit 0

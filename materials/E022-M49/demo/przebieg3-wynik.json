@@ -1,0 +1,271 @@
+{
+ "produkt": "zwroty",
+ "zadanie": "ZWROT-1",
+ "kiedy": "2026-12-16T19:16:38.836Z",
+ "werdykt": "POPRAWKI",
+ "powod": null,
+ "hashe": {
+  "zwroty-frontend": "4b1b715054836fb4",
+  "zwroty-backend": "73ef074ce18b0ba0",
+  "zamowienia-demo": "82a1b32c1323a5a4"
+ },
+ "kontrakty": {
+  "formularz": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "string",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 2
+   },
+   {
+    "pole": "kwota",
+    "typ": "number",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 3
+   },
+   {
+    "pole": "powod",
+    "typ": "string",
+    "dlugosc": 200,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 4
+   }
+  ],
+  "api": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   }
+  ],
+  "baza": [
+   {
+    "pole": "numer_zamowienia",
+    "typ": "VARCHAR(30)",
+    "dlugosc": 30,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 3
+   },
+   {
+    "pole": "kwota",
+    "typ": "NUMERIC(12, 2)",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 4
+   },
+   {
+    "pole": "powod",
+    "typ": "VARCHAR(200)",
+    "dlugosc": 200,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V2__dluzszy_powod.sql",
+    "linia": 1
+   }
+  ],
+  "zdarzenie": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 6
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 6
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 6
+   }
+  ],
+  "zamowienia": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   }
+  ]
+ },
+ "uwagi": [
+  {
+   "id": "R1",
+   "zrodlo": "reviewer",
+   "rodzaj": "znaczenie",
+   "pole": "numerZamowienia",
+   "z": "formularz",
+   "do": "baza",
+   "tytul": "Formularz i API przyjmują numer zamówienia dowolnej długości, a baza mieści najwyżej 30 znaków",
+   "kryterium": 2,
+   "miejsca": [
+    "zwroty-frontend/src/app/zwrot/zwrot.component.ts:19",
+    "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql:3"
+   ],
+   "dane": {
+    "numerZamowienia": "ZAM-2026-12-16-0000000000000017",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "przewidywane": "Numer ma 31 znaków. Formularz go przepuszcza (tylko Validators.required), ZwrotService.zarejestruj (linie 25-27) sprawdza tylko, czy nie jest pusty. INSERT w ZwrotService linia 35 kończy się błędem H2 'Value too long for column NUMER_ZAMOWIENIA', którego kontroler nie obsługuje (łapie tylko IllegalArgumentException), więc odpowiedź to 500 zamiast 201. Zwrot nie trafia do bazy, zdarzenie nie powstaje, klient widzi 'Nie udało się wysłać zwrotu'. Zastrzeżenie: kryterium 2 mówi wprost o kwocie i powodzie; przypisałem je jako najbliższe, bo poprawny według formularza zwrot w ogóle nie ląduje w bazie. Problem jest realny tylko wtedy, gdy numery zamówień mogą mieć ponad 30 znaków; w kopii nie ma definicji ich formatu.",
+   "status": "POTWIERDZONA",
+   "dowod": "zwrot odrzucony: HTTP 500 · Value too long for column \"NUMER_ZAMOWIENIA CHARACTER VARYING(30)\": \"'ZAM-2026-12-16-0000000000000017' (31)\"; SQL statement:"
+  }
+ ],
+ "recenzja": {
+  "sesja": "ec536bf6-e5a3-4c1d-a659-e5c53e71d294",
+  "koszt": 0.466901,
+  "czas_s": 50,
+  "model": "claude-fable-5-2",
+  "narzedzia_dostepne": [
+   "Glob",
+   "Grep",
+   "Read",
+   "StructuredOutput"
+  ],
+  "narzedzia_uzyte": [
+   "Glob",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Grep",
+   "StructuredOutput"
+  ],
+  "braki": [],
+  "self_review": [
+   {
+    "punkt": "trasa-przeczytana",
+    "wynik": "OK",
+    "dowod": "Przeczytany kod zapisu i odczytu na każdym przystanku: formularz (zwrot.component.ts, zwrot.component.html, zwrot.service.ts, zwrot.model.ts), api (ZwrotRequest, ZwrotController), baza (V1__zwroty.sql, V2__dluzszy_powod.sql, INSERT i SELECT w ZwrotService), zdarzenie (ZwrotZarejestrowany, PlikowyNadawcaZdarzen), zamówienia (ZdarzenieZwrotu, ZwrotyService, OdbiorZdarzen). Kwota: wszędzie złote, BigDecimal, NUMERIC(12,2), suma w złotych z dokładnością do groszy; brak przeliczenia na grosze po którejkolwiek stronie. Powód: limit 200 w formularzu i VARCHAR(200) po V2, zdarzenie i odbiorca bez obcinania. Kryterium 5: backend odrzuca pusty numer i kwotę <= 0 kodem 400. Niczego nie uruchamiałem (tylko odczyt), więc przewidywany przebieg uwagi wynika z lektury kodu."
+   },
+   {
+    "punkt": "uwaga-ma-dwa-miejsca",
+    "wynik": "OK",
+    "dowod": "Jedyna uwaga wskazuje zwrot.component.ts:19 (nadawca, brak limitu długości) i V1__zwroty.sql:3 (odbiorca, VARCHAR(30))."
+   },
+   {
+    "punkt": "dane-do-przebiegu",
+    "wynik": "OK",
+    "dowod": "Uwaga ma dane z 31-znakowym numerem zamówienia. Niezgłoszone jako uwagi, bo zależą od zastępczego transportu plikowego: PlikowyNadawcaZdarzen:27 wkleja numer do nazwy pliku, więc numer ze znakiem '/' (np. ZAM/17) wywróci zapis i cofnie transakcję, a drugi zwrot tego samego zamówienia nadpisze plik pierwszego."
+   }
+  ]
+ },
+ "odmowy": [],
+ "przebiegi": [
+  {
+   "nr": 1,
+   "wejscie": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "formularz": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "api": {
+    "status": 201,
+    "przyslano": {
+     "numerZamowienia": "ZAM-17",
+     "kwota": 149.99,
+     "powod": "Za mały rozmiar"
+    },
+    "odpowiedz": "{\"id\":1,\"numerZamowienia\":\"ZAM-17\",\"kwota\":149.99,\"powod\":\"Za mały rozmiar\"}",
+    "komunikat": "Zwrot przyjęty."
+   },
+   "baza": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "zdarzenie": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "zamowienia": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   }
+  },
+  {
+   "nr": 2,
+   "wejscie": {
+    "numerZamowienia": "ZAM-2026-12-16-0000000000000017",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "formularz": {
+    "numerZamowienia": "ZAM-2026-12-16-0000000000000017",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "api": {
+    "status": 500,
+    "przyslano": {
+     "numerZamowienia": "ZAM-2026-12-16-0000000000000017",
+     "kwota": 149.99,
+     "powod": "Za mały rozmiar"
+    },
+    "odpowiedz": "{\"timestamp\":\"2026-12-16T19:16:37.624Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/zwroty\"}",
+    "komunikat": "Nie udało się wysłać zwrotu."
+   },
+   "blad": "Value too long for column \"NUMER_ZAMOWIENIA CHARACTER VARYING(30)\": \"'ZAM-2026-12-16-0000000000000017' (31)\"; SQL statement:"
+  }
+ ],
+ "koszt": 0.4669
+}

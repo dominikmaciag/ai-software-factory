@@ -1,0 +1,23 @@
+=== zwroty-frontend
+bramki: PASS      kompilacja    2.4 s · exit 0
+bramki: PASS      testy         18.0 s · tests 5, failures 0, errors 0 · exit 0
+bramki: PASS      styl          5.2 s · exit 0
+bramki: PASS      sekrety       0.1 s · zmienione i nowe: 0 plikow · trafien 0
+bramki: POMINIETA zakres        0.0 s · zmienione: 0 plikow
+bramki: PASS · 4/5 PASS · hash drzewa a3341c7e5def238e · ../runtime/zwroty-frontend/bramki/bez-zadania-2026-12-16T19-24-45-153Z.json
+=== zwroty-backend
+bramki: PASS      kompilacja    4.1 s · exit 0
+bramki: PASS      testy         12.7 s · Tests run: 10, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      architektura  7.6 s · Tests run: 3, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      styl          4.7 s · exit 0
+bramki: PASS      sekrety       0.1 s · zmienione i nowe: 0 plikow · trafien 0
+bramki: POMINIETA zakres        0.0 s · zmienione: 0 plikow
+bramki: PASS · 5/6 PASS · hash drzewa 10bb0330e15f342a · ../runtime/zwroty-backend/bramki/bez-zadania-2026-12-16T19-25-14-681Z.json
+=== zamowienia-demo
+bramki: PASS      kompilacja    3.3 s · exit 0
+bramki: PASS      testy         7.1 s · Tests run: 12, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      architektura  6.7 s · Tests run: 2, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      styl          4.5 s · exit 0
+bramki: PASS      sekrety       0.1 s · zmienione i nowe: 0 plikow · trafien 0
+bramki: POMINIETA zakres        0.0 s · zmienione: 0 plikow
+bramki: PASS · 5/6 PASS · hash drzewa 82a1b32c1323a5a4 · ../runtime/zamowienia-demo/bramki/bez-zadania-2026-12-16T19-25-36-812Z.json

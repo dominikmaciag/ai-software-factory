@@ -282,6 +282,13 @@ if (existsSync(p('policies', 'project-base.json'))) {
   zle.length ? fail('review', zle.join(' · ')) : ok('review', `${(c.stdout ?? '').trim().replace(/^review: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
+// 8m. spojnosc miedzy projektami (E022, ADR 0022): definicje tras czytelne, kontrakty przystankow da sie odczytac, reguly pokryte testami
+{
+  const c = spawnSync(process.execPath, [p('sdk', 'spojnosc.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('sdk', 'spojnosc.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const zle = []; if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 160)); if (u.status !== 0) zle.push('sdk/spojnosc.test.mjs: testy czerwone');
+  zle.length ? fail('spojnosc', zle.join(' · ')) : ok('spojnosc', `${(c.stdout ?? '').trim().replace(/^spojnosc: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 // 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,

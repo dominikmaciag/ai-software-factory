@@ -1,0 +1,27 @@
+new-product: produkt zwroty · katalog C:\D\KURS\workspace\projects
+new-product: backend  zwroty-backend · profil java-spring · jira ZWROTYB · gitlab zwroty/zwroty-backend
+new-product: frontend zwroty-frontend · profil angular · jira ZWROTYF · gitlab zwroty/zwroty-frontend
+new-product: orkiestrator 0.21.2 · Angular CLI 19 · pakiet pl.asf.zwroty · klasa ZwrotyApplication
+new-product: PASS 1. walidacja: katalogi wolne, nazwy i klucze ZWROTYB/ZWROTYF unikalne w rejestrze, tag v0.21.2, szablon kompletny, npx/java w PATH
+new-product: PASS 2. backend: C:\D\KURS\workspace\projects\zwroty-backend · 11 plikow ze szkieletu · repozytorium Git z pierwszym commitem
+new-product:   npx.cmd --yes -p @angular/cli@19 ng new zwroty-frontend --defaults --style=css --ssr=false --skip- -> exit 0 (52 s)
+new-product:   npx.cmd ng generate config karma -> exit 0 (4 s)
+new-product:   npm.cmd install --save-dev karma-junit-reporter -> exit 0 (3 s)
+new-product:   npx.cmd ng add angular-eslint@19 --skip-confirmation -> exit 0 (20 s)
+new-product: PASS 3. frontend: C:\D\KURS\workspace\projects\zwroty-frontend · Angular CLI 19 · karma.conf.js (ChromeHeadless, JUnit -> reports/junit) · angular-eslint · commit
+new-product:   bootstrap: PASS 1. walidacja: repozytorium Git, nazwa, klucz ZWROTYB i sciezka zwroty/zwroty-backend unikalne, profil java-spring ma szablon i paczke
+new-product:   bootstrap: PASS 2. szablon: CLAUDE.md juz istnieje: nie nadpisuje
+new-product:   bootstrap: PASS 3. rejestracja: dopisano zwroty-backend do registry/projects.yaml (7 projekty)
+new-product:   bootstrap: PASS 4. instalacja: enabledPlugins: asf-core@asf-0-21-2, asf-profil-java@asf-0-21-2
+new-product:   bootstrap: PASS 5. proba startowa: ok rejestr bez duplikatow · ok routing ZWROTYB-1 -> zwroty-backend · ok launch --check przechodzi · ok testy projektu: 4 testow, 0 bledow, PASS (13 s) · ok nad projektem nie ma plikow instrukcji · ok w projekcie 0 kopii rol, skilli i hookow
+new-product:   bootstrap: GOTOWE: zwroty-backend podlaczony · pierwsze zadanie: node scripts/launch.mjs --zadanie ZWROTYB-1
+new-product:   bootstrap: PASS 1. walidacja: repozytorium Git, nazwa, klucz ZWROTYF i sciezka zwroty/zwroty-frontend unikalne, profil angular ma szablon i paczke
+new-product:   bootstrap: PASS 2. szablon: CLAUDE.md juz istnieje: nie nadpisuje
+new-product:   bootstrap: PASS 3. rejestracja: dopisano zwroty-frontend do registry/projects.yaml (8 projekty)
+new-product:   bootstrap: PASS 4. instalacja: enabledPlugins: asf-core@asf-0-21-2, asf-profil-angular@asf-0-21-2
+new-product:   bootstrap: PASS 5. proba startowa: ok rejestr bez duplikatow · ok routing ZWROTYF-1 -> zwroty-frontend · ok launch --check przechodzi · ok testy projektu (ng test, JUnit): 3 testow, 0 bledow, PASS (22 s) · ok nad projektem nie ma plikow instrukcji · ok w projekcie 0 kopii rol, skilli i hookow
+new-product:   bootstrap: GOTOWE: zwroty-frontend podlaczony · pierwsze zadanie: node scripts/launch.mjs --zadanie ZWROTYF-1
+new-product: PASS 4. bootstrap: zwroty-backend PASS · zwroty-frontend PASS
+new-product: raport: ../runtime/zwroty/new-product.json
+new-product: GOTOWE: produkt zwroty = zwroty-backend + zwroty-frontend · rejestr dopisany (commit w orkiestratorze robi czlowiek)
+new-product: dalej: node scripts/asf.mjs status zwroty-backend · asf gates zwroty-backend · asf gates zwroty-frontend · pierwsze zadania: ZWROTYB-1, ZWROTYF-1

@@ -1,0 +1,3 @@
+form { max-width: 30rem; margin: 3rem auto; display: grid; gap: 1rem; font-family: system-ui, sans-serif; }
+label { display: grid; gap: 0.3rem; }
+input, textarea, button { font: inherit; padding: 0.6rem; }

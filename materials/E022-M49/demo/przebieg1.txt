@@ -1,0 +1,21 @@
+spojnosc: przystanek formularz  numerZamowienia: string · kwota: number · powod: string [200]
+spojnosc: przystanek api        numerZamowienia: String · kwota: BigDecimal · powodZwrotu: String
+spojnosc: przystanek baza       numer_zamowienia: VARCHAR(30) [30] · kwota: NUMERIC(12, 2) · powod: VARCHAR(50) [50]
+spojnosc: przystanek zdarzenie  numerZamowienia: String · kwota: long · powod: String
+spojnosc: przystanek zamowienia numerZamowienia: String · kwota: BigDecimal · powod: String
+spojnosc: P1 [program] nazwa · formularz wysyla powod, a api czeka na powodZwrotu · zwroty-frontend/src/app/zwrot/zwrot.model.ts:4 | zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java:5
+spojnosc: P2 [program] dlugosc · powod: formularz przyjmuje 200 znakow, a baza ma miejsce na 50 · zwroty-frontend/src/app/zwrot/zwrot.model.ts:4 | zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql:5
+spojnosc: kopia tylko do odczytu: zwroty-frontend, zwroty-backend, zamowienia-demo · 62 plikow
+spojnosc: [reviewer] sesja 8d842941-b8be-4db7-9407-0a990bc2c27b · paczki brak · MCP brak
+spojnosc: [reviewer] success · tury 18 · 39 s · 0.434 USD · odmowy 0 · uwagi: 2
+spojnosc: R1 [reviewer] Zdarzenie niesie kwote w groszach (long), a system zamowien czyta ja jako zlote · zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java:8 | zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZwrotyService.java:31
+spojnosc: R2 [reviewer] Formularz przepuszcza kwote z wiecej niz 2 miejscami po przecinku, a baza trzyma NUMERIC(12,2) · zwroty-frontend/src/app/zwrot/zwrot.component.ts:20 | zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql:4
+spojnosc: sonda 1: baza {"numerZamowienia":"ZAM-17","kwota":149.99,"powod":null} · zdarzenie {"numerZamowienia":"ZAM-17","kwota":14999,"powod":null} · zamowienia {"numerZamowienia":"ZAM-17","kwota":14999,"powod":null}
+spojnosc: P1: POTWIERDZONA · powod: formularz "Za mały rozmiar" -> baza null
+spojnosc: sonda 2: baza {"numerZamowienia":"ZAM-17","kwota":149.99,"powod":null} · zdarzenie {"numerZamowienia":"ZAM-17","kwota":14999,"powod":null} · zamowienia {"numerZamowienia":"ZAM-17","kwota":14999,"powod":null}
+spojnosc: P2: ZASLONIETA · powod: formularz 200 znakow -> baza null · pole ginie wczesniej na trasie, dlugosci nie da sie sprawdzic
+spojnosc: R1: POTWIERDZONA · kwota: formularz 149.99 -> zamowienia 14999
+spojnosc: sonda 3: baza {"numerZamowienia":"ZAM-17","kwota":150,"powod":null} · zdarzenie {"numerZamowienia":"ZAM-17","kwota":15000,"powod":null} · zamowienia {"numerZamowienia":"ZAM-17","kwota":15000,"powod":null}
+spojnosc: R2: POTWIERDZONA · kwota: formularz 149.999 -> baza 150
+spojnosc: WERDYKT (kod): POPRAWKI · POTWIERDZONA 3, OBALONA 0, ZASLONIETA 1, DO_CZLOWIEKA 0 · koszt 0.4345 USD
+exit 4

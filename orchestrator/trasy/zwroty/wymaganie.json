@@ -1,0 +1,11 @@
+{
+  "zadanie": "ZWROT-1",
+  "tresc": "Klient zglasza zwrot w formularzu: numer zamowienia, kwota i powod. Zwrot trafia do bazy zwrotow i do systemu zamowien.",
+  "kryteria": [
+    "Formularz przyjmuje kwote w zlotych z groszami, na przyklad 149.99, i powod do 200 znakow.",
+    "W bazie zwrotow jest ta sama kwota i ten sam powod, ktore wpisal klient.",
+    "W systemie zamowien suma zwrotow zamowienia jest w zlotych i rowna sie kwocie wpisanej przez klienta.",
+    "Powod zwrotu dociera do systemu zamowien w calosci.",
+    "Zwrot bez numeru zamowienia albo z kwota nie wieksza od zera jest odrzucany."
+  ]
+}

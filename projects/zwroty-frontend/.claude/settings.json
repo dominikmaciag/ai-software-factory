@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": []
+  },
+  "enabledPlugins": {
+    "asf-core@asf-0-21-2": true,
+    "asf-profil-angular@asf-0-21-2": true
+  },
+  "_opis": "Warstwa PROJEKTU (E015, ADR 0014): tylko dopisuje allow; zakazy fabryki i zezwolenia profilu angular przychodza z launchera. enabledPlugins dopisuje scripts/install.mjs (bootstrap, krok 4)."
+}

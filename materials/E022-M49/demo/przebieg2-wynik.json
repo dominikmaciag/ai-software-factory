@@ -1,0 +1,226 @@
+{
+ "produkt": "zwroty",
+ "zadanie": "ZWROT-1",
+ "kiedy": "2026-12-16T19:12:04.751Z",
+ "werdykt": "POPRAWKI",
+ "powod": null,
+ "hashe": {
+  "zwroty-frontend": "a38f0b55010c2bee",
+  "zwroty-backend": "695fedc1b423785e",
+  "zamowienia-demo": "82a1b32c1323a5a4"
+ },
+ "kontrakty": {
+  "formularz": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "string",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 2
+   },
+   {
+    "pole": "kwota",
+    "typ": "number",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 3
+   },
+   {
+    "pole": "powod",
+    "typ": "string",
+    "dlugosc": 200,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 4
+   }
+  ],
+  "api": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/ZwrotRequest.java",
+    "linia": 5
+   }
+  ],
+  "baza": [
+   {
+    "pole": "numer_zamowienia",
+    "typ": "VARCHAR(30)",
+    "dlugosc": 30,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 3
+   },
+   {
+    "pole": "kwota",
+    "typ": "NUMERIC(12, 2)",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 4
+   },
+   {
+    "pole": "powod",
+    "typ": "VARCHAR(50)",
+    "dlugosc": 50,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 5
+   }
+  ],
+  "zdarzenie": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 3
+   },
+   {
+    "pole": "kwota",
+    "typ": "long",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 3
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/domena/ZwrotZarejestrowany.java",
+    "linia": 3
+   }
+  ],
+  "zamowienia": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zamowienia-demo/src/main/java/pl/asf/zamowienia/zwroty/ZdarzenieZwrotu.java",
+    "linia": 5
+   }
+  ]
+ },
+ "uwagi": [
+  {
+   "id": "P1",
+   "zrodlo": "program",
+   "rodzaj": "dlugosc",
+   "pole": "powod",
+   "z": "formularz",
+   "do": "baza",
+   "dlugosc": 200,
+   "tytul": "powod: formularz przyjmuje 200 znakow, a baza ma miejsce na 50",
+   "miejsca": [
+    "zwroty-frontend/src/app/zwrot/zwrot.model.ts:4",
+    "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql:5"
+   ],
+   "status": "POTWIERDZONA",
+   "dowod": "zwrot odrzucony: HTTP 500 · ERROR 10880 --- [zwroty-backend] [.1-53224-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing f"
+  },
+  {
+   "id": "S1",
+   "zrodlo": "przebieg",
+   "rodzaj": "roznica",
+   "pole": "kwota",
+   "z": "formularz",
+   "do": "zamowienia",
+   "tytul": "kwota nie zgadza sie na przystanku zamowienia, a nikt tego nie wskazal",
+   "miejsca": [],
+   "status": "POTWIERDZONA",
+   "dowod": "149.99 -> 14999"
+  }
+ ],
+ "recenzja": null,
+ "odmowy": [],
+ "przebiegi": [
+  {
+   "nr": 1,
+   "wejscie": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "formularz": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "api": {
+    "status": 201,
+    "przyslano": {
+     "numerZamowienia": "ZAM-17",
+     "kwota": 149.99,
+     "powod": "Za mały rozmiar"
+    },
+    "odpowiedz": "{\"id\":1,\"numerZamowienia\":\"ZAM-17\",\"kwota\":149.99,\"powod\":\"Za mały rozmiar\"}",
+    "komunikat": "Zwrot przyjęty."
+   },
+   "baza": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar"
+   },
+   "zdarzenie": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 14999,
+    "powod": "Za mały rozmiar"
+   },
+   "zamowienia": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 14999,
+    "powod": "Za mały rozmiar"
+   }
+  },
+  {
+   "nr": 2,
+   "wejscie": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozm."
+   },
+   "formularz": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozm."
+   },
+   "api": {
+    "status": 500,
+    "przyslano": {
+     "numerZamowienia": "ZAM-17",
+     "kwota": 149.99,
+     "powod": "Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozmiar. Za mały rozm."
+    },
+    "odpowiedz": "{\"timestamp\":\"2026-12-16T19:12:03.529Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/zwroty\"}",
+    "komunikat": "Nie udało się wysłać zwrotu."
+   },
+   "blad": "ERROR 10880 --- [zwroty-backend] [.1-53224-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing f"
+  }
+ ],
+ "koszt": 0
+}
