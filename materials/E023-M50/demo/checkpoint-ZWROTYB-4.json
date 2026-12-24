@@ -1,0 +1,52 @@
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-4",
+ "workflow": "zadanie",
+ "tresc": "Dodaj komentarz do metody zarejestruj",
+ "wersja": "0.23.5",
+ "start": "2026-12-24T11:12:24.292Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "analiza: budzet 0.01 USD wyczerpany (model sonnet, wysilek low); silnik nie ponawia i nie zmienia modelu (decyzja czlowieka)",
+ "stan_biezacy": "analiza",
+ "koszt_suma": 0.0364,
+ "stany": {
+  "analiza": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T11:12:24.295Z",
+     "sesja": "f7afafb7-001d-4894-a253-674292b54329",
+     "sha_przed": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "wynik": "budzet",
+     "limit_s": 420,
+     "koniec": "2026-12-24T11:12:29.006Z",
+     "koszt": 0.03636759999999999,
+     "tury": 1,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "low",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.0361
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0003
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    }
+   ]
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "tekst bez zmiany zachowania: „komentarz” w tresci zadania"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-24T11:12:29.008Z"
+}

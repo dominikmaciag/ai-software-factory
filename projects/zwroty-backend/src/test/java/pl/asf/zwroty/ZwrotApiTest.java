@@ -69,6 +69,19 @@ class ZwrotApiTest {
 		assertThat(wyslij("{\"numerZamowienia\":\"ZAM-3\"}").statusCode()).isEqualTo(400);
 	}
 
+	@Test
+	void przyjmujeZwrotRownyLimitowi() throws Exception {
+		assertThat(wyslij("{\"numerZamowienia\":\"ZAM-6\",\"kwota\":10000.00}").statusCode()).isEqualTo(201);
+	}
+
+	@Test
+	void odrzucaZwrotPowyzejLimitu() throws Exception {
+		HttpResponse<String> odpowiedz = wyslij("{\"numerZamowienia\":\"ZAM-7\",\"kwota\":10000.01}");
+
+		assertThat(odpowiedz.statusCode()).isEqualTo(400);
+		assertThat(odpowiedz.body()).contains("10000");
+	}
+
 	private HttpResponse<String> wyslij(String tresc) throws IOException, InterruptedException {
 		HttpRequest zadanie = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/zwroty"))
 				.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(tresc)).build();

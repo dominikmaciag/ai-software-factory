@@ -32,6 +32,7 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   resume <identyfikator|projekt> [--limit stan=sek]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE)
   review <projekt> --wymaganie <plik> [--uwagi <plik>]   niezalezne review zmiany w drzewie roboczym: trzy slepe sesje i walidacja uwag testem (E021)
   spojnosc <trasa> [--tylko-program]                     te same dane w kilku projektach: porownanie kontraktow, review znaczenia i przebieg od formularza do odbiorcy (E022)
+  modele "<zadanie>" | --sprawdz | --rachunek <projekt> <zadanie>   routing modeli: klasa ryzyka i tabela dla rol, sprawdzenie par model i wysilek prawdziwa sesja, rachunek z podzialem na modele (E023)
   gates <projekt> [--zadanie X] [--tylko a,b]        bramki jakosci jako kod (kompilacja, testy, architektura, styl, sekrety, zakres)
   status [projekt]                                stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
@@ -62,6 +63,10 @@ switch (cmd) {
   case 'spojnosc': { // E022 (ADR 0022): kontrakty miedzy projektami na wspolnej trasie
     if (!rest[0]) blad('spojnosc <trasa> [--tylko-program] [--bez-sondy]');
     wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'spojnosc.mjs'), ...rest], { cwd: process.cwd(), stdio: 'inherit', encoding: 'utf8' }));
+  }
+  case 'modele': { // E023 (ADR 0023): routing modeli
+    if (!rest[0]) blad('modele "<zadanie>" [--pliki a,b] | --sprawdz [--para model/effort] | --rachunek <projekt> <zadanie> | --check');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'modele.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'gates': { // E019 (ADR 0018): bramki jakosci jako kod
     const [projekt, ...dalej] = rest; if (!projekt) blad('gates <projekt> [--zadanie X] [--tylko a,b]');

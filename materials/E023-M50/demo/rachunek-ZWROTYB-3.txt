@@ -1,0 +1,48 @@
+$ node scripts/asf.mjs modele --rachunek zwroty-backend ZWROTYB-3
+modele: ZWROTYB-3 · przebieg 1 · routing, klasa ryzyka NISKIE · wynik ZATRZYMANE
+  analiza        proba 1  claude-haiku-5-5     wysilek low          0.0125 USD
+  analiza        proba 2  claude-haiku-5-5     wysilek low          0.0067 USD
+  implementacja  proba 1  claude-haiku-5-5     wysilek low          0.0178 USD
+  implementacja  proba 1  claude-haiku-5-5     wysilek low          0.0116 USD
+  testy          proba 1  claude-haiku-5-5     wysilek low          0.0177 USD
+  testy          proba 2  claude-haiku-5-5     wysilek low          0.0128 USD
+  ----------------------------------------------------------------------------
+  claude-haiku-5-5                                                  0.0791 USD
+  RAZEM                                                             0.0791 USD
+
+modele: ZWROTYB-3 · przebieg 2 · routing, klasa ryzyka NISKIE · wynik ZATRZYMANE
+  analiza        proba 1  claude-haiku-5-5     wysilek medium       0.0142 USD
+  ----------------------------------------------------------------------------
+  claude-haiku-5-5                                                  0.0142 USD
+  RAZEM                                                             0.0142 USD
+
+modele: ZWROTYB-3 · przebieg 3 · routing, klasa ryzyka NISKIE · wynik ZATRZYMANE
+  analiza        proba 1  claude-sonnet-5-5    wysilek low, medium  0.1279 USD
+  analiza        proba 1  claude-haiku-5-5     PONAD LIMIT TLA      0.0052 USD
+  ----------------------------------------------------------------------------
+  claude-sonnet-5-5                                                 0.1279 USD
+  claude-haiku-5-5                                                  0.0052 USD
+  RAZEM                                                             0.1331 USD
+
+modele: ZWROTYB-3 · przebieg 4 · routing, klasa ryzyka NISKIE · wynik GOTOWE
+  analiza        proba 1  claude-sonnet-5-5    wysilek low          0.1558 USD
+  implementacja  proba 1  claude-sonnet-5-5    wysilek low          0.2881 USD
+  testy          proba 1  claude-sonnet-5-5    wysilek low          0.2757 USD
+  review         proba 1  claude-sonnet-5-5    wysilek medium       0.1276 USD
+  ----------------------------------------------------------------------------
+  claude-sonnet-5-5                                                 0.8472 USD
+  RAZEM                                                             0.8472 USD
+
+modele: ZWROTYB-3 · przebieg 5 · jeden model dla wszystkich rol: opus · wynik ZATRZYMANE
+  analiza        proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0003 USD
+  analiza        proba 1  claude-opus-5-5      wysilek medium       0.4528 USD
+  implementacja  proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0003 USD
+  implementacja  proba 1  claude-opus-5-5      wysilek medium       0.5120 USD
+  ----------------------------------------------------------------------------
+  claude-opus-5-5                                                   0.9648 USD
+  claude-haiku-5-5                                                  0.0006 USD
+  RAZEM                                                             0.9654 USD
+
+modele: przebiegi: 1: 0.08 USD · 2: 0.01 USD · 3: 0.13 USD · 4: 0.85 USD · 5: 0.97 USD
+modele: koszty sa szacunkiem liczonym po stronie klienta
+exit 0

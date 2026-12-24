@@ -1,0 +1,11 @@
+$ node scripts/asf.mjs modele --rachunek zwroty-backend ZWROTYB-4
+modele: ZWROTYB-4 · przebieg 1 · routing, klasa ryzyka NISKIE · wynik ZATRZYMANE
+  analiza        proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0003 USD
+  analiza        proba 1  claude-sonnet-5-5    wysilek low          0.0361 USD
+  ----------------------------------------------------------------------------
+  claude-sonnet-5-5                                                 0.0361 USD
+  claude-haiku-5-5                                                  0.0003 USD
+  RAZEM                                                             0.0364 USD
+
+modele: koszty sa szacunkiem liczonym po stronie klienta
+exit 0

@@ -1,0 +1,663 @@
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-2",
+ "workflow": "zadanie",
+ "tresc": "Zwrot nie moze byc wiekszy niz 10000 zl",
+ "wersja": "0.23.5",
+ "start": "2026-12-24T11:14:08.969Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "review: POPRAWKI: U1 POTWIERDZONA toPlainString() w komunikacie limitu przy ogromnym wykładniku daje OutOfMemoryError i 500 zamiast 400",
+ "stan_biezacy": "review",
+ "koszt_suma": 1.6571,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T11:14:08.972Z",
+     "sesja": "fdfef0f5-62e2-4644-8683-4da7031944ff",
+     "sha_przed": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T11:15:03.362Z",
+     "koszt": 0.19439109999999998,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.1941
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0003
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature, ryzyko WYSOKIE (kwoty zwrotu). Zmiana w domenie, kontrakt API bez zmiany struktury.",
+    "kryteria": [
+     "1. kwota=10000.00 -> 201, zwrot zapisany, zdarzenie ZwrotZarejestrowany wysłane (granica włącznie)",
+     "2. kwota=10000, 10000.0, 1E+4 -> 201; porównanie przez compareTo, nie equals",
+     "3. kwota=10000.01 -> 400 z komunikatem zawierającym \"10000\"; brak INSERT-a i zdarzenia",
+     "4. kwota=9999.99 -> 201",
+     "5. kwota=10000.001 lub 10000.011 -> 400 (limit albo skala, ten sam status)",
+     "6. kwota=1E+10 lub 99999999999 -> 400 z powodu limitu, nie 500 z bazy; limit sprawdzany przed INSERT-em",
+     "7. kwota=0, 0.00, 0.0 -> 400 \"musi byc dodatnia\" (bez zmian)",
+     "8. kwota=-0.01 lub -10000.01 -> 400 \"musi byc dodatnia\"; reguła dodatniości działa przed limitem",
+     "9. brak pola kwota lub null -> 400, bez NPE i 500; limit sprawdzany po sprawdzeniu null",
+     "10. kwota=149.999 -> 400 (więcej niż 2 miejsca po przecinku), bez zmian",
+     "11. Kwota 10000.00 w odpowiedzi i zdarzeniu ma compareTo==0 z 10000; limit niczego nie zaokrągla ani nie przycina",
+     "12. Zwrot odrzucony przez limit (kryteria 3, 5, 6) nie zapisuje wiersza w zwroty i nie tworzy pliku zwrot-<numer>.json",
+     "13. Limit to stała w ZwrotService (np. MAKS_KWOTA = new BigDecimal(\"10000\")), sprawdzenie kwota.compareTo(MAKS_KWOTA) > 0 w domenie; kontroler tylko mapuje IllegalArgumentException na 400; kontroler i DTO bez nowych pól",
+     "14. Kolejność walidacji w zarejestruj: numer, kwota null lub <=0, skala, na końcu limit; dotychczasowe komunikaty bez zmian; ./mvnw test przechodzi w całości (ZwrotApiTest, ZwrotApplicationTest, ArchitekturaTest) i Checkstyle bez uwag"
+    ],
+    "dowody": [
+     "Agent asf-profil-java:analityk (ZADANIE, PLIKI) -> raport z KRYTERIAMI, ZAŁOŻENIAMI, PLIKAMI i SELF-REVIEW, wszystkie 4 punkty OK",
+     "stan_projektu / dziennik_audytu (sesja: poprzednia), wykonane przez analityka -> wersja przypięta 0.23.5 równa bieżącej; sesja f7afafb7 ma 1 zdarzenie (SessionEnd), 0 odmów, 0 zapisanych plików, 0 uruchomień testów",
+     "Glob **/*.{java,md} (analityk) -> ZwrotService, ZwrotController, ZwrotRequest, ZwrotApiTest, ArchitekturaTest, CLAUDE.md; brak docs/api.md",
+     "Read ZwrotService.java:26-37 (analityk) -> walidacja: kwota <=0 w linii 32, skala >2 po stripTrailingZeros w linii 35; brak limitu górnego",
+     "Read ZwrotApiTest.java:56-83 (analityk) -> testy przyjmujeZwrotRownyLimitowi i odrzucaZwrotPowyzejLimitu już istnieją; odrzucaZwrotPowyzejLimitu jest czerwony (commit d0abfda)",
+     "git status, ./mvnw test -> nie uruchamiane; stan ANALIZA to tylko czytanie, dowody pochodzą z raportu analityka"
+    ],
+    "zalozenia": [
+     "Limit jest włącznie: 10000.00 przechodzi, 10000.01 jest odrzucone (potwierdzają go istniejące testy)",
+     "Waluta to PLN, system nie przechowuje waluty",
+     "Limit dotyczy pojedynczego zwrotu, bez sum na zamówienie, bo kod nie wiąże zwrotów z zamówieniami",
+     "Limit jest na sztywno w kodzie, bez konfiguracji",
+     "Błąd to 400 z tekstowym komunikatem, jak dla pozostałych walidacji (nie 422)",
+     "Zmienia się zachowanie POST /api/zwroty, ale nie struktura kontraktu; docs/api.md nie istnieje. Wpis o nowym błędzie 400 i informacja dla zwroty-frontend to decyzja człowieka",
+     "Poza zakresem: constraint CHECK w bazie. Schemat nie był czytany i nie sprawdzono, czy kolumna kwota mieści 1E+10 (ryzyko dla kryterium 6)"
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java (jedyna zmiana kodu, metoda zarejestruj, po linii 37)",
+     "src/test/java/pl/asf/zwroty/ZwrotApiTest.java (bez zmian w tym zadaniu; brak testów dla kryteriów 2, 4-6, 8, 12)",
+     "Bez zmian: ZwrotController.java, ZwrotRequest.java, ArchitekturaTest.java"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Każde kryterium ma wejście i wynik sprawdzalny testem HTTP. Kryteria 1, 3, 9 i 10 mają gotowe testy w ZwrotApiTest.java:72-83 (przyjmujeZwrotRownyLimitowi, odrzucaZwrotPowyzejLimitu) oraz :56-70 (odrzucaUlamekGrosza, odrzucaZwrotBezKwoty). Kryterium 14 sprawdza ./mvnw test."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "ZwrotService.java:32 odrzuca kwotę <=0; :35 odrzuca skalę >2 po stripTrailingZeros, więc 10000.00 ma skalę 0 i przechodzi, a 10000.001 ma skalę 3 i jest odrzucone. 9999.99 < 10000 <= 10000.00 < 10000.01; compareTo daje 0 dla 10000 i 10000.00. Kolejność walidacji z ZwrotService.java:26-37."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob **/*.{java,md} zwrócił ZwrotService.java, ZwrotController.java, ZwrotRequest.java, ZwrotApiTest.java, ArchitekturaTest.java i CLAUDE.md; nie zwrócił docs/api.md, co jest zapisane w założeniach."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Lista ZAŁOŻENIA zawiera: limit włącznie, PLN, limit na pojedynczy zwrot, stała w kodzie, kod 400, kontrakt i dokumentację API oraz zakres poza analizą (baza, schemat). Żadne założenie nie jest tylko domyślne."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T11:15:03.424Z",
+     "sesja": "6ca50551-b201-4359-ba9d-206250ab41be",
+     "sha_przed": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-24T11:16:49.728Z",
+     "koszt": 0.4516316,
+     "tury": 3,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-opus-5-5": 0.4515
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "zmiany": [
+      "M src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "6ca50551-b201-4359-ba9d-206250ab41be",
+    "czas": "2026-12-24T11:15:38.009Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "testy": {
+     "tests": 12,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "mcp checkpoint_workflow(zwroty-backend, ZWROTYB-2) -> analiza zakończona, 14 kryteriów w stany.analiza.raport.kryteria, przepisane w całości do briefu developera",
+     "Agent asf-profil-java:developer (CEL, PLIKI, KRYTERIA, SPRAWDZENIE) -> raport z DOWÓD, BLOKADY i SELF-REVIEW, wszystkie 4 punkty OK",
+     "node testy-java/scripts/testy.mjs (developer) -> WYNIK TESTÓW: {\"tests\":12,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"} (ArchitekturaTest 3/0/0, ZwrotApiTest 8/0/0, ZwrotyApplicationTest 1/0/0)",
+     "./mvnw test (developer) -> Tests run: 12, Failures: 0, Errors: 0, BUILD SUCCESS; odrzucaZwrotPowyzejLimitu przeszedł z czerwonego na zielony",
+     "git status --short (orkiestrator) -> tylko M src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+     "git diff (orkiestrator) -> dodana stała MAKS_KWOTA = new BigDecimal(\"10000\") i sprawdzenie kwota.compareTo(MAKS_KWOTA) > 0 po walidacji skali, przed INSERT-em; rzuca IllegalArgumentException(\"Kwota zwrotu przekracza limit 10000 zl: \" + kwota.toPlainString())"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko ' M src/main/java/pl/asf/zwroty/domena/ZwrotService.java'"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "Po ostatniej zmianie ./mvnw test -> Tests run: 12, Failures: 0, Errors: 0, BUILD SUCCESS; testy.mjs -> {\"tests\":12,\"failures\":0,\"errors\":0,\"status\":\"PASS\"}"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "ZwrotService.java:15 stała MAKS_KWOTA (kryt. 13); :39-42 limit przez compareTo po null/<=0 (l.33) i skali (l.36), przed INSERT-em (l.44) (kryt. 1-9, 12, 14); test odrzucaZwrotPowyzejLimitu (ZwrotApiTest.java:78) zielony (kryt. 3); przyjmujeZwrotRownyLimitowi (ZwrotApiTest.java:73) zielony (kryt. 1); kwota bez zaokrągleń (kryt. 11). Checkstyle z kryt. 14 nie uruchomiony lokalnie, patrz uwagi"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git diff --stat -> 1 file changed, 5 insertions(+); pom.xml bez zmian, brak sekretów i nowych importów"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja: feature, ryzyko WYSOKIE (kwoty zwrotu).",
+     "Checkstyle (część kryterium 14) nie był uruchomiony lokalnie, bo plik reguł przekazuje runner bramek (pom.xml:56). Sprawdzi go `asf gates zwroty-backend`.",
+     "Brak testów dla kryteriów 2, 4-6, 8 i 12. Testy dopisuje człowiek, a kryteria sprawdzi tester w następnym stanie.",
+     "Zmienia się zachowanie POST /api/zwroty: nowy błąd 400 przy kwocie powyżej limitu. Pliku docs/api.md nie ma. Wpis do kontraktu i zadanie w zwroty-frontend to decyzja człowieka.",
+     "Nie wykonano commita. Tester i reviewer to następne stany workflow."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T11:16:49.791Z",
+     "sesja": null,
+     "sha_przed": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "wynik": "OK",
+     "koniec": "2026-12-24T11:17:18.680Z",
+     "koszt": 0,
+     "sha_po": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "19c1c5aa22e4a501",
+    "plik": "../runtime/zwroty-backend/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 4004,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 12247,
+      "dowod": [
+       "Tests run: 12, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 7618,
+      "dowod": [
+       "Tests run: 3, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 4609,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 107,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ]
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 24,
+      "dowod": [
+       "zmienione: 1 · dozwolone z analizy: 3",
+       "w zakresie: src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+      ]
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0",
+     "mvnw test -> Tests run: 12, Failures: 0, Errors: 0 · exit 0",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 3, Failures: 0, Errors: 0 · exit 0",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=C:/D/KURS/workspace/orchestrator/guardians/checkstyle.xml -> exit 0",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 · dozwolone z analizy: 3"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T11:17:18.684Z",
+     "sesja": "13b58aca-b788-4c43-9a43-8c869f4706e1",
+     "sha_przed": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T11:18:23.331Z",
+     "koszt": 0.2912167,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.2911
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "zmiany": [
+      "M src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 14,
+    "kryteria_fail": 0,
+    "testy": {
+     "tests": 12,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "mcp checkpoint_workflow(zwroty-backend, ZWROTYB-2) -> 14 kryteriów z analizy, zmieniony plik: ZwrotService.java",
+     "node testy-java/scripts/testy.mjs (tester) -> WYNIK TESTÓW: {\"tests\":12,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"} (ArchitekturaTest 3/0/0, ZwrotApiTest 8/0/0, ZwrotyApplicationTest 1/0/0)",
+     "./mvnw test (tester) -> Tests run: 12, Failures: 0, Errors: 0, BUILD SUCCESS",
+     "git status --short (tester) -> tylko M src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+     "Kryteria 1, 3, 9, 10 -> PASS potwierdzone testami (przyjmujeZwrotRownyLimitowi, odrzucaZwrotPowyzejLimitu, odrzucaZwrotBezKwoty, odrzucaUlamekGrosza)",
+     "Kryteria 2, 4-8, 11, 12 -> brak testów w src/test; PASS z oceny kodu (ZwrotService.java:33 null/<=0, :36 skala, :39 limit compareTo, :44 INSERT po limicie)",
+     "Kryterium 13 -> PASS (ZwrotService.java:15 MAKS_KWOTA, :39 compareTo; kontroler i DTO bez zmian)",
+     "Kryterium 14 -> PASS dla kolejności walidacji i testów; Checkstyle niezweryfikowany przez testera, ale bramka styl PASS w checkpointcie (mvnw checkstyle:check, exit 0)"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Każde kryterium ma dowód: nazwę testu w ZwrotApiTest.java albo numer linii w ZwrotService.java (15, 27-48). Kryteria bez testu są oznaczone BEZ TESTU z oceną kodu. Checkstyle oznaczony jako niezweryfikowany przez testera."
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test -> Tests run: 12, Failures: 0, Errors: 0; node testy.mjs -> {\"tests\":12,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short przed testami -> tylko ' M src/main/java/pl/asf/zwroty/domena/ZwrotService.java' (praca developera). Tester nie edytował żadnych plików; zmiana to 5 dodanych linii."
+     }
+    ],
+    "uwagi": [
+     "8 z 14 kryteriów (2, 4-8, 11, 12) nie ma testów w src/test; PASS wynika z oceny kodu. Testy dopisuje człowiek.",
+     "Test przyjmujeZwrotRownyLimitowi sprawdza tylko status 201, bez asercji zapisu i zdarzenia.",
+     "Kryterium 12: tester nie czytał NadawcaZdarzen; wniosek z kolejności wywołań (wyjątek przed INSERT-em i wysyłką).",
+     "Zmienia się zachowanie POST /api/zwroty (nowy 400); docs/api.md nie istnieje, wpis do kontraktu i zadanie w zwroty-frontend to decyzja człowieka.",
+     "Kod nie był zmieniany w tym stanie."
+    ]
+   }
+  },
+  "review": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T11:22:10.351Z",
+     "sesja": null,
+     "sha_przed": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "wynik": "POPRAWKI: U1 POTWIERDZONA toPlainString() w komunikacie limitu przy ogromnym wykładniku daje OutOfMemoryError i 500 zamiast 400",
+     "koniec": "2026-12-24T11:23:19.617Z",
+     "koszt": 0.3785,
+     "sesje": [
+      "dbfe3b19-481b-46b1-8122-9c2f664c8c56",
+      "e654a5fe-afe7-417e-b53e-000c6cd6dbf1",
+      "e5add7a6-6adc-40eb-8053-f6d47d347d94",
+      "0cc36fad-8ebf-4e8d-a344-8ac0d0f75fa5"
+     ],
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5, claude-haiku-5-5",
+      "effort": "high",
+      "modele": [
+       "claude-opus-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.0017,
+       "claude-opus-5-5": 0.3767
+      }
+     }
+    }
+   ],
+   "review": {
+    "zadanie": "ZWROTYB-2",
+    "kiedy": "2026-12-24T11:23:19.605Z",
+    "werdykt": "POPRAWKI",
+    "powod": null,
+    "hash_drzewa": "19c1c5aa22e4a501",
+    "pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "autorzy": [
+     "6ca50551-b201-4359-ba9d-206250ab41be"
+    ],
+    "recenzje": [
+     {
+      "soczewka": "wymaganie",
+      "sesja": "dbfe3b19-481b-46b1-8122-9c2f664c8c56",
+      "koszt": 0.0665188,
+      "czas_s": 19,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0004,
+       "claude-opus-5-5": 0.0661
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Glob",
+       "Read",
+       "Glob",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff, czyli dodaną stałą MAKS_KWOTA (L15) i nowy warunek z limitem (L39-42). Przeczytałem też pełny ZwrotService.java, ZwrotController.java i schemat V1__zwroty.sql, w którym kolumna kwota to NUMERIC(12,2)."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Brak uwag. Sprawdziłem tak: kwoty 10000.00, 10000, 10000.0 i 1E+4 dają compareTo==0, więc limit ich nie odrzuca i jest 201 (kryteria 1, 2, 11). Dla 10000.01 i 99999999999 compareTo>0, więc 400 z komunikatem 'przekracza limit 10000 zl' (kryteria 3, 6). Dla 1E+10 po stripTrailingZeros skala wynosi -10, więc test skali przepuszcza, a limit (L39) zwraca 400 przed INSERT-em w L44, zamiast 500 z bazy (kryterium 6). 10000.001 i 10000.011 odpadają na skali, ten sam status 400 (kryterium 5). Kwoty 0, -0.01 i -10000.01 oraz null odpadają w L33 przed limitem (kryteria 7, 8, 9). 149.999 odpada w L36 (kryterium 10). Wyjątek pada przed INSERT-em i przed nadawca.wyslij, więc nie powstaje ani wiersz, ani plik zdarzenia (kryterium 12). Kolejność walidacji to numer, kwota null lub <=0, skala, limit, a dotychczasowe komunikaty się nie zmieniły (kryterium 14). Kontroler i DTO są bez zmian, a kontroler tylko mapuje IllegalArgumentException na 400 (kryterium 13)."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Przy każdym z kryteriów 1-14 wskazałem linię, która je spełnia: L15 i L39-42 dla limitu, L33 dla null i dodatniości, L36 dla skali, kontroler L37-41 dla mapowania na 400. Nie znalazłem rozbieżności z wymaganiem. Kryterium 14 w części dotyczącej uruchomienia ./mvnw test i Checkstyle oceniłem tylko z lektury kodu, bo mam dostęp wyłącznie do odczytu."
+       }
+      ]
+     },
+     {
+      "soczewka": "granice",
+      "sesja": "e654a5fe-afe7-417e-b53e-000c6cd6dbf1",
+      "koszt": 0.07616780000000001,
+      "czas_s": 26,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0005,
+       "claude-opus-5-5": 0.0757
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Glob",
+       "Read",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [
+       {
+        "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+        "linia": 41,
+        "kryterium": 6,
+        "tytul": "toPlainString() w komunikacie limitu przy ogromnym wykładniku daje OutOfMemoryError i 500 zamiast 400",
+        "wywolania": "POST /api/zwroty {\"numerZamowienia\":\"Z-1\",\"kwota\":1E+999999999,\"powod\":\"x\"}. Jackson ma limit długości liczby (1000 znaków), a ten literał ma 12, więc przejdzie do BigDecimal. Kwota jest dodatnia. stripTrailingZeros().scale() daje -999999999, więc nie przekracza 2. compareTo(MAKS_KWOTA) > 0 jest prawdą, więc program wchodzi do throw.",
+        "oczekiwane": "400 z komunikatem o limicie zawierającym \"10000\", bez INSERT-a. Kryterium 6 mówi o kwocie dużo większej od limitu: ma być 400 z powodu limitu, a nie 500.",
+        "przewidywane": "Komunikat jest budowany przez kwota.toPlainString(). Dla wykładnika rzędu 1e9 metoda próbuje zbudować napis z około miliardem zer. Wynik to OutOfMemoryError albo \"Requested array size exceeds VM limit\". To Error, a nie IllegalArgumentException, więc handler kontrolera go nie przechwyci i wyjdzie 500, a JVM może się chwilowo zatkać. Wcześniejsze komunikaty doklejają kwotę przez toString(), który zwraca zapis naukowy, więc tego problemu nie mają. Ten sam problem wystąpi przy umiarkowanie dużych wykładnikach, np. 1E+100000000."
+       }
+      ],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff i plik ZwrotService.java po zmianie (linie 1-56). Sprawdziłem też ZwrotController (mapowanie IllegalArgumentException na 400) i ZwrotRequest (kwota jako BigDecimal)."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Uwaga dotyczy linii 41 i kryterium 6. Ma konkretne żądanie POST z kwotą 1E+999999999, wynik oczekiwany (400) i przewidywany (OOM, 500)."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Sprawdziłem granicę: 10000.00, 10000, 10000.0 i 1E+4 dają compareTo == 0 i przechodzą. 10000.01 daje 400 z \"10000\" w komunikacie. 10000.001 odpada na skali, więc 400. 1E+10 ma skalę -10, przechodzi sprawdzenie skali i odpada na limicie, więc 400 przed INSERT-em. Kwota 0 lub ujemna odpada na signum przed limitem. Null odpada na sprawdzeniu null przed compareTo, więc nie ma NPE. Limit niczego nie zaokrągla. Jedyny znaleziony problem to toPlainString dla skrajnie dużego wykładnika."
+       }
+      ]
+     },
+     {
+      "soczewka": "stan",
+      "sesja": "e5add7a6-6adc-40eb-8053-f6d47d347d94",
+      "koszt": 0.057943400000000006,
+      "czas_s": 18,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-opus-5-5": 0.0576
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Grep",
+       "Grep",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff i cały ZwrotService.java (56 linii). Sprawdziłem też ZwrotController: handler IllegalArgumentException jest w liniach 37-39 i zwraca 400, kontroler nie dostał nowych pól. Nie znalazłem pliku konfiguracji Checkstyle z regułą LineLength."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Przeszedłem w kodzie po scenariuszach: 10000.00, 10000.0, 1E+4 -> compareTo==0, więc 201. 10000.01 -> limit w L39, 400 przed INSERT-em w L44. 10000.001 -> 400 już przy skali w L36. 1E+10 -> stripTrailingZeros daje skalę -10, przechodzi sprawdzenie skali i limit w L39 zwraca 400. 99999999999 -> limit, 400. 0 i -0.01 -> 400 'musi byc dodatnia' w L33, przed limitem. null -> L33, bez NPE. 149.999 -> skala. Kolejność walidacji: numer, null/<=0, skala, limit. Dotychczasowe komunikaty bez zmian."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Skutki uboczne: limit jest static final, ZwrotService nie trzyma stanu, którego wywołanie mogłoby zmienić. Limit rzuca wyjątek przed INSERT-em (L44), przed odczytem przez znajdz (L47) i przed nadawca.wyslij (L48). Odrzucony zwrot nie zapisuje więc wiersza, nie wysyła zdarzenia i nie tworzy pliku. Obiekt kwota nie jest modyfikowany: stripTrailingZeros i toPlainString zwracają nowe wartości, więc do INSERT-u idzie oryginalna kwota bez zaokrąglenia. Metoda znajdz bez zmian."
+       }
+      ]
+     }
+    ],
+    "walidacja": {
+     "sesja": "0cc36fad-8ebf-4e8d-a344-8ac0d0f75fa5",
+     "koszt": 0.1778331,
+     "model": "claude-opus-5-5",
+     "uzyte": {
+      "claude-haiku-5-5": 0.0005,
+      "claude-opus-5-5": 0.1773
+     },
+     "wysilki": [
+      "high"
+     ]
+    },
+    "uwagi": [
+     {
+      "id": "U1",
+      "soczewka": "granice",
+      "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+      "linia": 41,
+      "kryterium": 6,
+      "tytul": "toPlainString() w komunikacie limitu przy ogromnym wykładniku daje OutOfMemoryError i 500 zamiast 400",
+      "wywolania": "POST /api/zwroty {\"numerZamowienia\":\"Z-1\",\"kwota\":1E+999999999,\"powod\":\"x\"}. Jackson ma limit długości liczby (1000 znaków), a ten literał ma 12, więc przejdzie do BigDecimal. Kwota jest dodatnia. stripTrailingZeros().scale() daje -999999999, więc nie przekracza 2. compareTo(MAKS_KWOTA) > 0 jest prawdą, więc program wchodzi do throw.",
+      "oczekiwane": "400 z komunikatem o limicie zawierającym \"10000\", bez INSERT-a. Kryterium 6 mówi o kwocie dużo większej od limitu: ma być 400 z powodu limitu, a nie 500.",
+      "przewidywane": "Komunikat jest budowany przez kwota.toPlainString(). Dla wykładnika rzędu 1e9 metoda próbuje zbudować napis z około miliardem zer. Wynik to OutOfMemoryError albo \"Requested array size exceeds VM limit\". To Error, a nie IllegalArgumentException, więc handler kontrolera go nie przechwyci i wyjdzie 500, a JVM może się chwilowo zatkać. Wcześniejsze komunikaty doklejają kwotę przez toString(), który zwraca zapis naukowy, więc tego problemu nie mają. Ten sam problem wystąpi przy umiarkowanie dużych wykładnikach, np. 1E+100000000.",
+      "status": "POTWIERDZONA",
+      "test": {
+       "polecenie": "mvnw -q test -Dtest=WalidacjaU1Test",
+       "exit": 1,
+       "tests": 1,
+       "failures": 1,
+       "errors": 0,
+       "komunikat": "[kwota 1E+2147483647: kryterium 6 wymaga 400 z powodu limitu (IllegalArgumentException), nie 500] Expecting actual throwable to be an instance of: java.lang.IllegalArgumentException but was: java.lang.OutOfMemoryError: too large to fit in a",
+       "kryterium": 6,
+       "plik": "testy/WalidacjaU1Test.java"
+      }
+     }
+    ],
+    "problemy": [
+     {
+      "miejsce": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java:41:6",
+      "uwagi": [
+       "U1"
+      ]
+     }
+    ],
+    "odmowy": [],
+    "koszt": 0.3785,
+    "dziennik_autora": {
+     "wpisow": 29,
+     "pliki": [
+      "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+     ],
+     "poza_zmiana": [],
+     "bez_wpisu": []
+    }
+   },
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T11:18:23.563Z",
+     "sesja": null,
+     "sha_przed": "d0abfda5ffc0edcdb8f3975b921e9f6f2501c6bb",
+     "wynik": "OK: ",
+     "koniec": "2026-12-24T11:18:44.586Z",
+     "koszt": 0.3414,
+     "sesje": [
+      "dc109080-ef14-4656-95ea-e83e0f336af4",
+      "ea4f973d-ba0e-462f-a15c-b297f26d4202",
+      "f2029af5-907b-4592-868c-0ceb40b8b598"
+     ],
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5, claude-haiku-5-5",
+      "effort": "high",
+      "modele": [
+       "claude-opus-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.001,
+       "claude-opus-5-5": 0.3404
+      }
+     }
+    }
+   ]
+  }
+ },
+ "routing": {
+  "klasa": "wysokie",
+  "powod": "pieniadze, dane albo bezpieczenstwo: „Zwrot” w tresci zadania"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-24T11:23:19.622Z"
+}

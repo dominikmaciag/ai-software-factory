@@ -289,6 +289,14 @@ if (existsSync(p('policies', 'project-base.json'))) {
   zle.length ? fail('spojnosc', zle.join(' · ')) : ok('spojnosc', `${(c.stdout ?? '').trim().replace(/^spojnosc: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
+// 8n. routing modeli (E023, ADR 0023): tabela kompletna dla rol workflow, bez modelu zapasowego, zgodna z kartami rol, silnik nie ustawia fallbackModel, reguly pokryte testami
+{
+  const c = spawnSync(process.execPath, [p('sdk', 'modele.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('sdk', 'modele.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const zle = []; if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (u.status !== 0) zle.push('sdk/modele.test.mjs: testy czerwone');
+  for (const f of ['sesja.mjs', 'workflow.mjs', 'review.mjs', 'wykonawca.mjs']) if (/fallbackModel\s*:/.test(readFileSync(p('sdk', f), 'utf8'))) zle.push(`sdk/${f} ustawia fallbackModel`);
+  zle.length ? fail('routing modeli', zle.join(' · ')) : ok('routing modeli', `${(c.stdout ?? '').trim().replace(/^modele: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 // 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,

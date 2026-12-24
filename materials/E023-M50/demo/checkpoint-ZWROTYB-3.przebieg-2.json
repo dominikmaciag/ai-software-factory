@@ -1,0 +1,110 @@
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-3",
+ "workflow": "zadanie",
+ "tresc": "Zmien tresc komunikatu bledu 'Brak numeru zamowienia' na 'Podaj numer zamowienia'",
+ "wersja": "0.23.0",
+ "start": "2026-12-24T10:02:11.454Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "analiza: status BLOKADA (decyzja czlowieka)",
+ "stan_biezacy": "analiza",
+ "koszt_suma": 0.0142,
+ "stany": {
+  "analiza": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T10:02:11.458Z",
+     "sesja": "6a7a42f9-6068-411f-a552-fdfc4e8a3863",
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "odrzucony: status BLOKADA",
+     "limit_s": 420,
+     "koniec": "2026-12-24T10:03:21.221Z",
+     "koszt": 0.01422975,
+     "tury": 3,
+     "model": {
+      "zadany": "haiku",
+      "effort_zadany": "medium",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0142
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    }
+   ],
+   "raport_odrzucony": {
+    "status": "BLOKADA",
+    "klasyfikacja": "Feature, ryzyko NISKIE: zmiana literału komunikatu walidacji w jednym miejscu, bez zmiany statusu HTTP, walidacji ani kształtu odpowiedzi. Etap ANALIZA zakończony; kod i testy nie były zmieniane.",
+    "kryteria": [
+     "K1: POST /api/zwroty z numerZamowienia = null -> HTTP 400, treść dokładnie 'Podaj numer zamowienia'.",
+     "K2: numerZamowienia = \"\" -> HTTP 400, ta sama treść.",
+     "K3: numerZamowienia = \"   \" -> HTTP 400, ta sama treść (isBlank).",
+     "K4: pole numerZamowienia nieobecne w JSON -> HTTP 400, ta sama treść. ZwrotApiTest.java:69 sprawdza tylko status, więc potrzebna nowa asercja treści.",
+     "K5: wielkość liter: 'Podaj numer zamowienia' (małe p i z).",
+     "K6: po zmianie grep -ri \"Brak numeru\" src/ -> 0 trafień.",
+     "K7: numer 31 znaków -> HTTP 400, treść 'Numer zamowienia ma wiecej niz 30 znakow' (kolejność walidacji bez zmian).",
+     "K8: poprawne zgłoszenie -> HTTP 201, kształt odpowiedzi (id, numerZamowienia, kwota, powod) bez zmian.",
+     "K9: komunikat nie jest logowany; zmiana dotyczy tylko treści odpowiedzi HTTP 400.",
+     "K10: ./mvnw test po zmianie -> 10 testów, 0 failures, 0 errors (stan przed zmianą według dziennika testera: PASS)."
+    ],
+    "dowody": [
+     "stan_projektu (zwroty-backend) -> wersja przypięta 0.23.0 = bieżąca 0.23.0, tag istnieje, odmowy 0, zapisane_pliki 0 w ostatniej sesji; wynik testów 10 testów, 0 failures, PASS (wpis testera b0812c5d).",
+     "dziennik_audytu (sesja: poprzednia) -> zgodnie z raportem analityka; stan_projektu wskazuje nowszy dziennik 6a7a42f9 (10:02:20), analityk zakłada, że to bieżąca sesja (niezweryfikowane).",
+     "Grep 'Brak numeru|numeru zamowienia' (cały projekt) -> 1 trafienie: src/main/java/pl/asf/zwroty/domena/ZwrotService.java:27; brak w testach.",
+     "Grep 'IllegalArgumentException|ExceptionHandler|getMessage|Podaj numer' -> ZwrotController.java:37-40 (handler zwraca getMessage()), ZwrotService.java:27-36; brak 'Podaj numer' w kodzie.",
+     "Read ZwrotService.java -> MAKS_DLUGOSC_NUMERU = 30 (linia 14), komunikat w linii 27.",
+     "Read ZwrotController.java -> handler zwraca blad.getMessage() bez przetwarzania, status 400.",
+     "Grep ZwrotApiTest.java -> linie 58 i 69 sprawdzają tylko status 400.",
+     "Glob docs/**/*.md -> No files found (docs/api.md nie istnieje)."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java (linia 27: zmiana literału 'Brak numeru zamowienia' na 'Podaj numer zamowienia')",
+     "src/main/java/pl/asf/zwroty/web/ZwrotController.java (bez zmian; propaguje getMessage())",
+     "src/test/java/pl/asf/zwroty/ZwrotApiTest.java (tylko odczyt; nowa asercja treści należy do człowieka/testera)",
+     "NIE ZMIENIAĆ: pom.xml, src/test/**"
+    ],
+    "zalozenia": [
+     "Z1: zmieniamy wyłącznie literał w ZwrotService.java:27; status 400 i mechanizm @ExceptionHandler bez zmian.",
+     "Z2: nowy tekst dokładnie 'Podaj numer zamowienia', ASCII, zgodnie ze stylem pozostałych komunikatów (wersja z ogonkami wymagałaby decyzji zespołu).",
+     "Z3: komunikat obejmuje null, pusty napis i same białe znaki (jak dziś).",
+     "Z4: treść 400 traktujemy jako tekst, nie jako pole kontraktu (patrz BLOKADA).",
+     "Z5: frontend nie porównuje tego tekstu na sztywno; nieweryfikowalne z backendu.",
+     "Z6: bez i18n i bez zmian w innych komunikatach."
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Analityk: każde kryterium K1-K10 ma sposób sprawdzenia (test API/curl z nową asercją treści, grep -ri 'Brak numeru' src/ -> 0, ./mvnw test -> 10 PASS)."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "ZwrotService.java:14 MAKS_DLUGOSC_NUMERU = 30 (Read); liczba testów 10 z wpisu testera (niezweryfikowane przeze mnie przez uruchomienie testów)."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "ZwrotService.java i ZwrotController.java odczytane (Read); ZwrotApiTest.java znaleziony (Grep); docs/api.md nieobecny (Glob -> No files found)."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Założenia Z1-Z6 zapisane jawnie; Z2, Z4, Z5 oznaczone jako założenie."
+     }
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "tekst bez zmiany zachowania: „tresc komunikatu” w tresci zadania"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-24T10:03:21.223Z"
+}

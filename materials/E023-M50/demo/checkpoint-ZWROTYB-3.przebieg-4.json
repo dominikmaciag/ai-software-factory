@@ -1,0 +1,555 @@
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-3",
+ "workflow": "zadanie",
+ "tresc": "Zmien tresc komunikatu bledu 'Brak numeru zamowienia' na 'Podaj numer zamowienia'",
+ "wersja": "0.23.1",
+ "start": "2026-12-24T10:08:11.382Z",
+ "wynik": "GOTOWE",
+ "powod": null,
+ "stan_biezacy": "gotowe",
+ "koszt_suma": 0.8473,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T10:08:11.385Z",
+     "sesja": "6e27a41c-3c6d-4bc7-899f-01e7bf3200c1",
+     "sha_przed": "36cc5ce89acb20d21feff282bcaaf1f6b831622a",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T10:08:50.017Z",
+     "koszt": 0.15583599999999997,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "low",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.1558
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "36cc5ce89acb20d21feff282bcaaf1f6b831622a",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Zmiana treści komunikatu (copy), bez zmiany logiki. Ryzyko NISKIE. Komunikat jest w jednym miejscu, a status HTTP i walidacja się nie zmieniają. Jedyne ryzyko to klient (frontend), który porównuje tekst błędu.",
+    "kryteria": [
+     "1. ZwrotService.zarejestruj(null, 10.00, \"x\") -> IllegalArgumentException z komunikatem dokładnie 'Podaj numer zamowienia'.",
+     "2. ZwrotService.zarejestruj(\"   \", 10.00, \"x\") (same spacje, isBlank) -> IllegalArgumentException('Podaj numer zamowienia').",
+     "3. ZwrotService.zarejestruj(\"\", 10.00, \"x\") -> IllegalArgumentException('Podaj numer zamowienia').",
+     "4. POST zwrotu bez numeru zamówienia, z poprawną resztą danych -> odpowiedź 400 z ciałem 'Podaj numer zamowienia'. ZwrotController.java:40 zwraca getMessage(), więc zmienia się tylko tekst, a status zostaje taki jak dziś.",
+     "5. W src/main nie ma już ciągu 'Brak numeru zamowienia' (grep -> 0 trafień).",
+     "6. Pozostałe komunikaty i walidacje bez zmian: numer dłuższy niż 30 znaków -> 'Numer zamowienia ma wiecej niz 30 znakow'; kwota ≤ 0 lub null -> 'Kwota zwrotu musi byc dodatnia: ...'; kwota z więcej niż 2 miejscami po przecinku -> 'Kwota ma wiecej niz dwa miejsca po przecinku: ...'.",
+     "7. Kolejność walidacji bez zmian: numer pusty, potem długość numeru, potem kwota. Przy pustym numerze i złej kwocie wygrywa komunikat o numerze.",
+     "8. ./mvnw test -> wszystkie testy zielone, w tym ArchitekturaTest. Żaden istniejący test nie asercjuje starego tekstu."
+    ],
+    "zalozenia": [
+     "Pisownia bez polskich znaków ('zamowienia'), zgodna z pozostałymi komunikatami w ZwrotService. Tekst dokładnie 'Podaj numer zamowienia', bez kropki.",
+     "Zakres obejmuje tylko ten jeden komunikat.",
+     "docs/api.md nie istnieje (Glob docs/**/* -> brak plików), więc nie ma wpisu kontraktu do aktualizacji. Zmiana dotyka zwroty-frontend tylko wtedy, gdy ten tekst porównuje. To informacja dla człowieka, bez tworzenia zadania.",
+     "Testu na ten komunikat nie ma. Developer może dodać asercję w ZwrotApiTest, jeśli człowiek zdecyduje."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java (linia 27, jedyna zmiana)",
+     "src/main/java/pl/asf/zwroty/web/ZwrotController.java (linia 40 przekazuje getMessage(); bez zmian, tylko do wiadomości)"
+    ],
+    "dowody": [
+     "stan_projektu(zwroty-backend) -> wersja 0.23.1, tag_istnieje: true",
+     "dziennik_audytu(zwroty-backend, sesja: poprzednia) -> odmowy 1, zapisane_pliki 0, wyniki_testow []",
+     "Grep 'Brak numeru zamowienia' w repozytorium -> jedno trafienie, ZwrotService.java:27",
+     "Grep 'numeru zam|Podaj numer|getMessage|.message' w src -> tylko ZwrotService.java:27 i ZwrotController.java:40; w src/test brak trafień",
+     "Glob docs/**/* -> brak plików",
+     "Read ZwrotService.java:25-37 -> kolejność walidacji: numer, długość (30), kwota > 0, miejsca po przecinku ≤ 2",
+     "git status -> nie uruchamiano: stan ANALIZA, bez zmian w kodzie"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Każde kryterium ma wejście i oczekiwany wynik. Kryteria 1-4 i 6-7 sprawdza test jednostkowy lub API, kryterium 5 grep 'Brak numeru zamowienia' w src/main, kryterium 8 ./mvnw test."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "Limit 30 i 2 miejsca po przecinku odczytane z ZwrotService.java:14 (MAKS_DLUGOSC_NUMERU = 30), :13 (GROSZE = 2) i :29-37. Grep -> dokładnie 1 trafienie starego tekstu."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Grep zwrócił ZwrotService.java:27 i ZwrotController.java:40 (pliki istnieją, odczytane narzędziem). Glob docs/**/* potwierdził brak docs/api.md, co jest zapisane w założeniach."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Cztery założenia wypisane w ZAŁOŻENIACH: pisownia bez polskich znaków i brak kropki, zakres jednego komunikatu, brak docs/api.md z ryzykiem dla frontendu, brak testu na komunikat."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T10:08:50.077Z",
+     "sesja": "9b1a23f0-97e0-40d4-9355-a2555708e3ef",
+     "sha_przed": "36cc5ce89acb20d21feff282bcaaf1f6b831622a",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-24T10:09:40.257Z",
+     "koszt": 0.28813809999999995,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "low",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2881
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "36cc5ce89acb20d21feff282bcaaf1f6b831622a",
+     "zmiany": [
+      "M src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "9b1a23f0-97e0-40d4-9355-a2555708e3ef",
+    "czas": "2026-12-24T10:09:01.497Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "testy": {
+     "tests": 10,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow(zwroty-backend, ZWROTYB-3) -> 8 kryteriów z analizy, wpisane do briefu developera",
+     "git diff -> ZwrotService.java:27 'Brak numeru zamowienia' zmienione na 'Podaj numer zamowienia'; to jedyna zmiana",
+     "testy-java (raport developera) -> {\"tests\":10,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}; ArchitekturaTest 3/0/0, ZwrotApiTest 6/0/0, ZwrotyApplicationTest 1/0/0",
+     "./mvnw test -> Tests run: 10, Failures: 0, Errors: 0, BUILD SUCCESS",
+     "grep 'Brak numeru zamowienia' w src/main -> 0 trafień",
+     "git status --short -> tylko ZwrotService.java zmodyfikowany"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> ' M src/main/java/pl/asf/zwroty/domena/ZwrotService.java', czyli tylko jeden plik z sekcji PLIKI."
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test uruchomiony po edycji. Skrypt testy.mjs podał tests=10, failures=0, errors=0, status PASS (ArchitekturaTest 3/0/0)."
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "Komunikat jest w ZwrotService.java:27 i dotyczy null, pustego i samych spacji, bo to ten sam warunek. Zmieniono tylko tekst, więc kolejność walidacji, pozostałe komunikaty i status 400 zostały bez zmian. Grep starego tekstu daje 0 trafień. Developer nie sprawdzał osobno przypadków null, \"\" i \"   \" w testach."
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git status --short nie pokazuje zmian w pom.xml ani nowych plików. Dodano tylko literał tekstowy."
+     }
+    ],
+    "uwagi": [
+     "Nie zlecałem testera ani reviewera, bo to następne stany workflow. Niczego nie commitowałem.",
+     "Testu na ten komunikat nie ma. Kryteria 1-3 (null, pusty, spacje) nie są sprawdzone osobnym testem, a wnioskuję je z jednego wspólnego warunku w kodzie.",
+     "docs/api.md nie istnieje. Frontend (zwroty-frontend) może porównywać stary tekst błędu, co wymaga sprawdzenia przez człowieka."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T10:09:40.309Z",
+     "sesja": null,
+     "sha_przed": "36cc5ce89acb20d21feff282bcaaf1f6b831622a",
+     "wynik": "OK",
+     "koniec": "2026-12-24T10:10:10.154Z",
+     "koszt": 0,
+     "sha_po": "36cc5ce89acb20d21feff282bcaaf1f6b831622a"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "5652e12abcd093a6",
+    "plik": "../runtime/zwroty-backend/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 4099,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 12886,
+      "dowod": [
+       "Tests run: 10, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 7709,
+      "dowod": [
+       "Tests run: 3, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 4701,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 118,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ]
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 34,
+      "dowod": [
+       "zmienione: 1 · dozwolone z analizy: 2",
+       "w zakresie: src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+      ]
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0",
+     "mvnw test -> Tests run: 10, Failures: 0, Errors: 0 · exit 0",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 3, Failures: 0, Errors: 0 · exit 0",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=C:/D/KURS/workspace/orchestrator/guardians/checkstyle.xml -> exit 0",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 · dozwolone z analizy: 2"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T10:10:10.156Z",
+     "sesja": "e05a6351-328d-4b9a-93bc-d42d723ac649",
+     "sha_przed": "36cc5ce89acb20d21feff282bcaaf1f6b831622a",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T10:11:13.892Z",
+     "koszt": 0.27571330000000005,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "low",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2757
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "36cc5ce89acb20d21feff282bcaaf1f6b831622a",
+     "zmiany": [
+      "M src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 8,
+    "kryteria_fail": 0,
+    "testy": {
+     "tests": 10,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "checkpoint_workflow(zwroty-backend, ZWROTYB-3) -> 8 kryteriów z analizy, zmieniony plik: ZwrotService.java",
+     "tester: grep 'Brak numeru zamowienia|Podaj numer zamowienia' w src -> 1 trafienie, ZwrotService.java:27, nowy tekst (kryterium 5 PASS)",
+     "tester: testy-java -> {\"tests\":10,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}; ArchitekturaTest 3/0/0, ZwrotApiTest 6/0/0, ZwrotyApplicationTest 1/0/0",
+     "tester: ./mvnw test -> Tests run: 10, Failures: 0, Errors: 0, BUILD SUCCESS (kryterium 8 PASS)",
+     "tester: odczyt ZwrotService.java:26-36 i ZwrotController.java:37-41 -> kryteria 1, 2, 3, 4, 6, 7 PASS wg oceny kodu",
+     "tester: git status --short -> ' M src/main/java/pl/asf/zwroty/domena/ZwrotService.java' (jedyna zmiana)"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Każde kryterium ma dowód: kryteria 1, 2, 3, 6 i 7 w ZwrotService.java:26-36, kryterium 4 w ZwrotController.java:37-41, kryterium 5 w grepie (1 trafienie, nowy tekst w ZwrotService.java:27), kryterium 8 w ./mvnw test -> Tests run: 10, Failures: 0, Errors: 0"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "node .../testy.mjs C:/D/KURS/workspace/projects/zwroty-backend -> {\"tests\":10,\"failures\":0,\"errors\":0,\"status\":\"PASS\"}"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short -> ' M src/main/java/pl/asf/zwroty/domena/ZwrotService.java'. To jedyna zmiana i pochodzi od developera, tester niczego nie edytował."
+     }
+    ],
+    "uwagi": [
+     "Kryteria 1, 2, 3, 4, 6 i 7 nie mają testu automatycznego w src/test. Tester ocenił je PASS na podstawie kodu, nie testu. Tylko kryteria 5 i 8 potwierdzono wykonanym poleceniem. Rozważ dopisanie przez człowieka asercji na komunikaty w ZwrotApiTest.",
+     "docs/api.md nie istnieje. Frontend (zwroty-frontend) może porównywać stary tekst błędu, co wymaga sprawdzenia przez człowieka.",
+     "Kod nie był zmieniany w tym stanie. Werdykt testera: OK."
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T10:11:14.015Z",
+     "sesja": null,
+     "sha_przed": "36cc5ce89acb20d21feff282bcaaf1f6b831622a",
+     "wynik": "OK",
+     "koniec": "2026-12-24T10:11:23.889Z",
+     "koszt": 0.1276,
+     "sesje": [
+      "135ef4e1-1057-493f-891a-0ab6de41eb20",
+      "a6fb2629-d079-4679-87f9-cd47dbfeeab3",
+      "93461613-9a90-4ec0-b585-08b711ab731e"
+     ],
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "modele": [
+       "claude-sonnet-5-5"
+      ],
+      "uzyte": {
+       "claude-sonnet-5-5": 0.1276
+      }
+     },
+     "sha_po": "36cc5ce89acb20d21feff282bcaaf1f6b831622a"
+    }
+   ],
+   "review": {
+    "zadanie": "ZWROTYB-3",
+    "kiedy": "2026-12-24T10:11:23.888Z",
+    "werdykt": "OK",
+    "powod": null,
+    "hash_drzewa": "5652e12abcd093a6",
+    "pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "autorzy": [
+     "9b1a23f0-97e0-40d4-9355-a2555708e3ef"
+    ],
+    "recenzje": [
+     {
+      "soczewka": "wymaganie",
+      "sesja": "135ef4e1-1057-493f-891a-0ab6de41eb20",
+      "koszt": 0.045713500000000004,
+      "czas_s": 10,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-sonnet-5-5": 0.0457
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Grep",
+       "Read",
+       "Grep",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytano diff i cały ZwrotService.java. Zmieniona jest jedna linia (27), tekst wyjątku. Przeczytano też ZwrotController i ZwrotRequest."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Uwag nie zgłoszono. Kryteria 1-3 spełnia linia 26-27 (null, puste i same spacje dają 'Podaj numer zamowienia'). Kryterium 4: ZwrotController.java:40 zwraca getMessage(), a w web nie ma osobnej walidacji numeru. Kryterium 5: grep po całym katalogu nie znalazł 'Brak numeru zamowienia'. Kryteria 6-7: linie 29-37 nie zostały zmienione, a kolejność walidacji została taka sama."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Każde kryterium 1-7 porównano z konkretną linią kodu. Kryterium 8 (uruchomienie testów) sprawdzono tylko częściowo: grep nie znalazł starego tekstu w żadnym teście, ale testów nie uruchamiałem."
+       }
+      ]
+     },
+     {
+      "soczewka": "granice",
+      "sesja": "a6fb2629-d079-4679-87f9-cd47dbfeeab3",
+      "koszt": 0.0440267,
+      "czas_s": 9,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-sonnet-5-5": 0.044
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Grep",
+       "Read",
+       "Grep",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Diff i ZwrotService.java (linie 24-45) przeczytane; kontroler i ZwrotRequest sprawdzone grepem."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdziłem null, \"\" i \"   \" (linia 26), kolejność walidacji (linie 26-37), grep starego tekstu w repo (0 trafień) oraz kontroler (linia 40 zwraca getMessage, status 400)."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Warunek na linii 26 jest nietknięty, więc null, pusty tekst i same spacje dają nowy komunikat. Kolejność kontroli i pozostałe komunikaty też się nie zmieniły. Przypadków brzegowych kwoty (zero, skala) diff nie dotyka."
+       }
+      ]
+     },
+     {
+      "soczewka": "stan",
+      "sesja": "93461613-9a90-4ec0-b585-08b711ab731e",
+      "koszt": 0.0378614,
+      "czas_s": 6,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-sonnet-5-5": 0.0379
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Grep",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem ZwrotService.java w całości. Diff zmienia jeden literał w linii 27."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdziłem: kolejność walidacji (linie 26-37) jest bez zmian. Wszystkie walidacje rzucają wyjątek przed INSERT, więc po błędzie nie zostaje żaden stan. Grep 'Brak numeru zamowienia' zwrócił 0 trafień."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Zmiana literału nie dotyka stanu. Pola baza i nadawca są final. Walidacja jest przed zapisem do bazy i przed nadawca.wyslij. Inne metody (znajdz) nie zależą od tego komunikatu."
+       }
+      ]
+     }
+    ],
+    "walidacja": null,
+    "uwagi": [],
+    "problemy": [],
+    "odmowy": [],
+    "koszt": 0.1276,
+    "dziennik_autora": {
+     "wpisow": 29,
+     "pliki": [
+      "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+     ],
+     "poza_zmiana": [],
+     "bez_wpisu": []
+    }
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "uwagi": [],
+    "dowody": [
+     "hash drzewa -> 5652e12abcd093a6"
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "tekst bez zmiany zachowania: „tresc komunikatu” w tresci zadania"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-24T10:11:23.917Z",
+ "zakonczono": "2026-12-24T10:11:23.917Z"
+}

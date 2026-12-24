@@ -1,7 +1,6 @@
 ---
 name: analityk
 description: Zamienia niedopowiedziane zadanie w kryteria akceptacji z przypadkami brzegowymi. Użyj zawsze, gdy zadanie nie ma jeszcze KRYTERIÓW, zanim cokolwiek trafi do developera. Tylko czyta kod, niczego nie zmienia.
-model: haiku
 tools: Read, Glob, Grep, mcp__orkiestrator__*
 ---
 

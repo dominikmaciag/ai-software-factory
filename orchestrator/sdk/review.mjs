@@ -125,7 +125,7 @@ export function dziennikAutora(runtime, autorzy, projektDir) {
 }
 
 /** Cale review: kopia -> soczewki rownolegle -> walidacja -> werdykt. autorzy: identyfikatory sesji, ktore pisaly te zmiane. */
-export async function review({ ctx, zadanieId, tresc, kryteria, autorzy = [], model, log = info0, katalog, uwagiZewnetrzne }) {
+export async function review({ ctx, zadanieId, tresc, kryteria, autorzy = [], model, effort, log = info0, katalog, uwagiZewnetrzne }) {
   const zle = sprawdzReview(); if (zle.length) throw new Error(`review/review.json: ${zle.join('; ')}`);
   const profil = ctx.rejestr.profile ?? 'java-spring'; const kat = katalog ?? path.join(ctx.runtime, 'review', zadanieId); const kopia = path.join(kat, 'kopia');
   const hashPrzed = hashDrzewa(ctx.projektDir); const { diff, pliki } = diffZmiany(ctx.projektDir);
@@ -136,10 +136,10 @@ export async function review({ ctx, zadanieId, tresc, kryteria, autorzy = [], mo
   // uwagi z zewnatrz (czlowiek, komentarz z merge requesta): bez sesji reviewerow, od razu do walidacji
   const recenzje = uwagiZewnetrzne ? [{ soczewka: 'zewnetrzna', sesja: null, koszt: 0, braki: [], uwagi: uwagiZewnetrzne }] : await Promise.all(DEF.soczewki.map(async (so) => {
     const start = Date.now();
-    const out = await sesja(ctx, { prompt: `${tekst}\n\nTWOJA SOCZEWKA: ${so.nazwa}\n${so.pytanie}\n\nOddaj najwyzej ${DEF.maks_uwag} uwagi wedlug schematu. Pole self_review: punkty ${sam}.`, schema: SCHEMAT_REVIEW, model, maxTurns: 25, limitS: DEF.limit_s, budzetUsd: DEF.budzet_usd, log: (m) => log(`[${so.id}] ${m}`), opcje: { ...opcjeSesji(ctx, kopia, `reviewer:${so.id}`, odmowy), systemPrompt: DEF.reviewer } });
+    const out = await sesja(ctx, { prompt: `${tekst}\n\nTWOJA SOCZEWKA: ${so.nazwa}\n${so.pytanie}\n\nOddaj najwyzej ${DEF.maks_uwag} uwagi wedlug schematu. Pole self_review: punkty ${sam}.`, schema: SCHEMAT_REVIEW, model, effort, maxTurns: 25, limitS: DEF.limit_s, budzetUsd: DEF.budzet_usd, log: (m) => log(`[${so.id}] ${m}`), opcje: { ...opcjeSesji(ctx, kopia, `reviewer:${so.id}`, odmowy), systemPrompt: DEF.reviewer } });
     const r = out.result?.structured_output; const braki = r ? DEF.samokontrola.filter((s) => !(r.self_review ?? []).some((x) => x.punkt.startsWith(s.id) && x.wynik === 'OK' && x.dowod.length > 3)).map((s) => s.id) : ['brak raportu'];
     log(`[${so.id}] ${podsumuj(out.result)} · uwagi: ${r?.uwagi?.length ?? '-'}${braki.length ? ' · BRAKI: ' + braki.join(', ') : ''}`);
-    return { soczewka: so.id, sesja: out.sesjaId, koszt: out.result?.total_cost_usd ?? 0, czas_s: Math.round((Date.now() - start) / 1000), model: out.init?.model ?? null, narzedzia_dostepne: out.init?.tools ?? null, narzedzia_uzyte: out.narzedzia, braki, blad: out.blad ?? null, uwagi: r?.uwagi ?? null, self_review: r?.self_review ?? null };
+    return { soczewka: so.id, sesja: out.sesjaId, koszt: out.result?.total_cost_usd ?? 0, czas_s: Math.round((Date.now() - start) / 1000), model: out.init?.model ?? null, uzyte: Object.fromEntries(Object.entries(out.result?.modelUsage ?? {}).map(([m, u]) => [m, Number((u.costUSD ?? 0).toFixed(4))])), wysilki: out.wysilki ?? [], narzedzia_dostepne: out.init?.tools ?? null, narzedzia_uzyte: out.narzedzia, braki, blad: out.blad ?? null, uwagi: r?.uwagi ?? null, self_review: r?.self_review ?? null };
   }));
   const samo = recenzje.filter((r) => autorzy.includes(r.sesja)); if (samo.length) throw new Error(`SAMOAKCEPTACJA: sesja ${samo[0].sesja} jest autorem zmiany`);
   const niepelne = recenzje.filter((r) => r.braki.length);
@@ -149,9 +149,9 @@ export async function review({ ctx, zadanieId, tresc, kryteria, autorzy = [], mo
   if (doTestu.length && !cfg) for (const u of doTestu) { u.status = 'DO_CZLOWIEKA'; u.powod = `profil ${profil} nie ma jeszcze walidacji testem`; }
   else if (doTestu.length) {
     const wzor = gitSurowo(ctx.projektDir, 'ls-files', cfg.pakiet_z).split(/\r?\n/).find((f) => /Test\.java$/.test(f)); const pakiet = wzor ? path.posix.dirname(wzor).slice(cfg.pakiet_z.length + 1).split('/').join('.') : '';
-    const out = await sesja(ctx, { prompt: `${tekst}\n\nUWAGI DO WALIDACJI:\n${doTestu.map((u) => `${u.id}: ${u.plik}:${u.linia}, kryterium ${u.kryterium}. ${u.tytul}\n  wywolania: ${u.wywolania}\n  oczekiwane wedlug reviewera: ${u.oczekiwane}\n  przewidywane: ${u.przewidywane}`).join('\n')}\n\n${cfg.instrukcja.replace('{{pakiet}}', pakiet)}`, schema: SCHEMAT_WALIDACJI, model, maxTurns: 25, limitS: DEF.limit_s, budzetUsd: DEF.budzet_usd, log: (m) => log(`[walidator] ${m}`), opcje: { ...opcjeSesji(ctx, kopia, 'walidator', odmowy), systemPrompt: DEF.walidator } });
+    const out = await sesja(ctx, { prompt: `${tekst}\n\nUWAGI DO WALIDACJI:\n${doTestu.map((u) => `${u.id}: ${u.plik}:${u.linia}, kryterium ${u.kryterium}. ${u.tytul}\n  wywolania: ${u.wywolania}\n  oczekiwane wedlug reviewera: ${u.oczekiwane}\n  przewidywane: ${u.przewidywane}`).join('\n')}\n\n${cfg.instrukcja.replace('{{pakiet}}', pakiet)}`, schema: SCHEMAT_WALIDACJI, model, effort, maxTurns: 25, limitS: DEF.limit_s, budzetUsd: DEF.budzet_usd, log: (m) => log(`[walidator] ${m}`), opcje: { ...opcjeSesji(ctx, kopia, 'walidator', odmowy), systemPrompt: DEF.walidator } });
     const testy = out.result?.structured_output?.testy ?? []; log(`[walidator] ${podsumuj(out.result)}`);
-    walidacja = { sesja: out.sesjaId, koszt: out.result?.total_cost_usd ?? 0 }; const katT = path.join(kat, 'testy'); rmSync(katT, { recursive: true, force: true }); mkdirSync(katT, { recursive: true });
+    walidacja = { sesja: out.sesjaId, koszt: out.result?.total_cost_usd ?? 0, model: out.init?.model ?? null, uzyte: Object.fromEntries(Object.entries(out.result?.modelUsage ?? {}).map(([m, u]) => [m, Number((u.costUSD ?? 0).toFixed(4))])), wysilki: out.wysilki ?? [] }; const katT = path.join(kat, 'testy'); rmSync(katT, { recursive: true, force: true }); mkdirSync(katT, { recursive: true });
     for (const u of doTestu) {
       const t = testy.find((x) => x.uwaga === u.id); const klasa = `Walidacja${u.id}Test`;
       if (!t || !t.kod_testu.trim()) { u.status = 'DO_CZLOWIEKA'; u.powod = t?.uzasadnienie ?? 'walidator nie oddal testu'; }

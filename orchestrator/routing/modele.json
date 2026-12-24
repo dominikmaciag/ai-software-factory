@@ -1,0 +1,42 @@
+{
+  "opis": "Klasa ryzyka zadania i rola daja model, wysilek i budzet sesji (ADR 0023).",
+  "domyslna": "srednie",
+  "reguly": [
+    {
+      "klasa": "wysokie",
+      "powod": "pieniadze, dane albo bezpieczenstwo",
+      "tresc": "kwot|zwrot|platn|pieni|rabat|faktur|migracj|uprawnie|haslo|token|sekret",
+      "pliki": "db/migration|Security|pom\\.xml|package\\.json"
+    },
+    {
+      "klasa": "niskie",
+      "powod": "tekst bez zmiany zachowania",
+      "tresc": "literowk|komentarz|dokumentacj|README|javadoc|tresc komunikatu"
+    }
+  ],
+  "modele_pomocnicze": [
+    { "model": "haiku", "limit_usd": 0.005, "powod": "funkcje w tle Claude Code" }
+  ],
+  "role": {
+    "analityk": {
+      "niskie":  { "model": "sonnet", "effort": "low",    "budzet_usd": 1 },
+      "srednie": { "model": "sonnet", "effort": "medium", "budzet_usd": 2 },
+      "wysokie": { "model": "sonnet", "effort": "medium", "budzet_usd": 2 }
+    },
+    "developer": {
+      "niskie":  { "model": "sonnet", "effort": "low",    "budzet_usd": 2 },
+      "srednie": { "model": "sonnet", "effort": "medium", "budzet_usd": 4 },
+      "wysokie": { "model": "opus",   "effort": "high",   "budzet_usd": 6 }
+    },
+    "tester": {
+      "niskie":  { "model": "sonnet", "effort": "low",    "budzet_usd": 1 },
+      "srednie": { "model": "sonnet", "effort": "medium", "budzet_usd": 2 },
+      "wysokie": { "model": "sonnet", "effort": "medium", "budzet_usd": 3 }
+    },
+    "reviewer": {
+      "niskie":  { "model": "sonnet", "effort": "medium", "budzet_usd": 2 },
+      "srednie": { "model": "sonnet", "effort": "medium", "budzet_usd": 3 },
+      "wysokie": { "model": "opus",   "effort": "high",   "budzet_usd": 4 }
+    }
+  }
+}

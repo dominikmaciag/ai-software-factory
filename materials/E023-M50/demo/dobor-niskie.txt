@@ -1,0 +1,10 @@
+$ node scripts/asf.mjs modele ZWROTYB-3: Zmien tresc komunikatu bledu
+modele: zadanie: ZWROTYB-3: Zmien tresc komunikatu bledu
+modele: klasa ryzyka: NISKIE · tekst bez zmiany zachowania: „tresc komunikatu” w tresci zadania
+  analityk   model sonnet  wysilek low     budzet 1 USD
+  developer  model sonnet  wysilek low     budzet 2 USD
+  tester     model sonnet  wysilek low     budzet 1 USD
+  reviewer   model sonnet  wysilek medium  budzet 2 USD
+modele: model pomocniczy: haiku · funkcje w tle Claude Code · limit 0.005 USD na sesje
+modele: model zapasowy: brak (zadanie staje, gdy model nie odpowiada)
+exit 0

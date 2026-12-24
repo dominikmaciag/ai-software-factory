@@ -1,0 +1,464 @@
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-3",
+ "workflow": "zadanie",
+ "tresc": "Zmien tresc komunikatu bledu 'Brak numeru zamowienia' na 'Podaj numer zamowienia'",
+ "wersja": "0.23.0",
+ "start": "2026-12-24T09:49:01.399Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "testy: wyczerpane proby (2); ostatnia: odrzucony: self_review: brak punktu dowod-per-kryterium; self_review: brak punktu testy-uruchomione; self_review: brak punktu bez-zmian-kodu",
+ "stan_biezacy": "testy",
+ "koszt_suma": 0.0791,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T09:49:01.402Z",
+     "sesja": "cec737bd-8587-457a-9f06-8f837937eb3b",
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "odrzucony: brak raportu wedlug schematu",
+     "limit_s": 420,
+     "koniec": "2026-12-24T09:49:40.676Z",
+     "koszt": 0.012502599999999999,
+     "tury": 0,
+     "model": {
+      "zadany": "haiku",
+      "effort_zadany": "low",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0125
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    },
+    {
+     "nr": 2,
+     "start": "2026-12-24T09:49:40.678Z",
+     "sesja": "71803525-55c7-4bcb-8275-de97307dc2e2",
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T09:50:20.771Z",
+     "koszt": 0.006746045,
+     "tury": 3,
+     "model": {
+      "zadany": "haiku",
+      "effort_zadany": "low",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0067
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria": [
+     "Wyjątek IllegalArgumentException z ZwrotService.zarejestruj(null, 20.00, \"x\") ma getMessage() == \"Podaj numer zamowienia\" (zamiast \"Brak numeru zamowienia\").",
+     "Wejścia \"\" i \"   \" dają ten sam wyjątek i ten sam komunikat \"Podaj numer zamowienia\".",
+     "POST zgłoszenia zwrotu z numerZamowienia brakującym, pustym lub białym zwraca HTTP 400, a treść odpowiedzi to \"Podaj numer zamowienia\" (ZwrotController.java:37-40 zwraca getMessage()).",
+     "Numer dłuższy niż 30 znaków nadal daje komunikat \"Numer zamowienia ma wiecej niz 30 znakow\" (bez zmian).",
+     "Dla numerZamowienia = null i kwota = null nadal zgłaszany jest komunikat o numerze (kolejność sprawdzeń bez zmian).",
+     "Dla pustego numeru nie wykonuje się INSERT i nie wywołuje się nadawca.wyslij(...) (bez zmian).",
+     "grep -rn \"Brak numeru zamowienia\" src/ po zmianie -> 0 trafień.",
+     "./mvnw test po zmianie -> wszystkie testy zielone (NIEWYKONANE w etapie ANALIZY)."
+    ],
+    "dowody": [
+     "Grep \"Brak numeru zam\" -> 1 trafienie: src/main/java/pl/asf/zwroty/domena/ZwrotService.java:27",
+     "Grep \"(?i)brak numeru|numeru zam|Podaj numer\" w src -> 1 trafienie: ZwrotService.java:27",
+     "Read ZwrotService.java -> istnieje, 52 linie; MAKS_DLUGOSC_NUMERU = 30 (linia 14)",
+     "Grep ZwrotController.java:37-40 -> obsługa wyjątku zwraca getMessage() jako ciało 400",
+     "Grep ZwrotApiTest.java:69 -> test sprawdza tylko status 400 dla braku kwota; brak asercji treści dla pustego numeru",
+     "Glob docs/**/*.md -> No files found (docs/api.md nie istnieje, brak zmian w dokumentacji)",
+     "stan_projektu (zwroty-backend) -> wersja przypięta 0.23.0, zgodna z bieżącą; dziennik_audytu (sesja: poprzednia) -> 19 zdarzeń, 1 odmowa hooka straznik-zadania (blok promptu), 0 zapisanych plików, 0 uruchomień testów",
+     "git status -> NIE uruchamiano w tym etapie (brak wpływu: etap ANALIZA nie edytuje plików)"
+    ],
+    "zalozenia": [
+     "Tekst dokładnie \"Podaj numer zamowienia\", bez polskich znaków, spójnie z resztą komunikatów w ZwrotService.java.",
+     "Zmiana dotyczy wyłącznie przypadku null/pusty/biały; inne komunikaty bez zmian.",
+     "Zmiana treści błędu nie zmienia ścieżki ani pola odpowiedzi, więc nie wymaga wpisu w docs/api.md ani zadania w zwroty-frontend; jeśli frontend porównuje tekst błędu, trzeba to ustalić z człowiekiem.",
+     "Testy nie sprawdzają treści komunikatu; dopisanie asercji treści to decyzja testera, poza tą analizą.",
+     "Ryzyko NISKIE (zastrzeżenie: komunikat trafia do treści odpowiedzi HTTP 400, więc klient API może na niego polegać)."
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Każde kryterium ma wejście i wartość oczekiwaną lub polecenie (kryterium 7: grep -> 1 trafienie przed, 0 po; kryterium 8: ./mvnw test)."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "Grep \"Brak numeru zam\" -> 1 trafienie: ZwrotService.java:27; limit 30 z ZwrotService.java:14."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Read ZwrotService.java -> 52 linie; Grep ZwrotController.java:37-40 i ZwrotApiTest.java:69 -> istnieją; Glob docs/**/*.md -> No files found."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Wszystkie założenia opisane w sekcji ZAŁOŻENIA raportu analityka; brak docs/api.md potwierdzony Glob."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T09:57:10.904Z",
+     "sesja": "fe52d936-0d5a-4323-a3a6-3d04cbcd8c88",
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-24T09:58:08.533Z",
+     "koszt": 0.011643994999999999,
+     "tury": 3,
+     "model": {
+      "zadany": "haiku",
+      "effort_zadany": "low",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0116
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "zmiany": [
+      "M src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "c70e4167-76bb-447b-8728-1c1a290a1535",
+    "czas": "2026-12-24T09:55:10.716Z"
+   },
+   "raport_odrzucony": {
+    "status": "BLOKADA",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "testy": {
+     "tests": 10,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "grep -rn \"Brak numeru zamowienia\" src/ -> 0 trafien (wg developera)",
+     "grep -rn \"Podaj numer zamowienia\" src/main -> 1 trafienie: ZwrotService.java:27 (wg developera)",
+     "git status --short -> M src/main/java/pl/asf/zwroty/domena/ZwrotService.java (wg developera)",
+     "./mvnw test -> Tests run: 10, Failures: 0, Errors: 0, BUILD SUCCESS (wg developera)",
+     "testy.mjs -> status PASS, tests 10 (wg developera)"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status: tylko ZwrotService.java; brak zmian w src/test i pom.xml (raport developera)."
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test: 10 testow, 0 bledow; testy.mjs PASS (raport developera)."
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "NIE",
+      "dowod": "Kryteria 1-2 i 4-6 spelnione w kodzie; kryterium 3 (treść HTTP 400) bez asercji tresci w ZwrotApiTest, wiec brak automatycznego dowodu. Developer oddal NIE."
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "Diff to jedna linia w ZwrotService.java; brak zmian w pom.xml."
+     }
+    ],
+    "uwagi": [
+     "Developer zakonczyl implementacje. Zmiana jednolinijkowa w ZwrotService.java:27, testy zielone (wg raportu developera; nie uruchamialem ich sam w tej sesji).",
+     "Self-review developera ma punkt NIE (kryterium 3: brak asercji tresci komunikatu w testach). Zgodnie z procedura nie przekazuje dalej do testera, dopoki punkt nie bedzie OK: trzeba dopisac test asercji tresci (test to wymaganie, zmienia go czlowiek) albo zdecydowac, ze kryterium 3 weryfikuje tester recznie.",
+     "Nie commitowano. Tester i reviewer nie zlecone."
+    ]
+   },
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T09:50:20.825Z",
+     "sesja": "c70e4167-76bb-447b-8728-1c1a290a1535",
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "odrzucony: status BLOKADA; self_review: kryteria-pokryte = NIE",
+     "limit_s": 900,
+     "koniec": "2026-12-24T09:55:59.642Z",
+     "koszt": 0.017777925,
+     "tury": 2,
+     "model": {
+      "zadany": "haiku",
+      "effort_zadany": "low",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0178
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "testy": {
+     "tests": 10,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "./mvnw test -> Tests run: 10, Failures: 0, Errors: 0, exit 0 (BUILD SUCCESS)",
+     "node .../testy.mjs C:/D/KURS/workspace/projects/zwroty-backend -> {\"tests\":10,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}",
+     "grep -rn \"Brak numeru zamowienia\" src/ -> 0 trafien",
+     "grep \"Podaj numer zamowienia\" src/ -> ZwrotService.java:27",
+     "git status --short -> M src/main/java/pl/asf/zwroty/domena/ZwrotService.java (jedyny zmieniony plik)"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko ZwrotService.java; git diff -> jedna zmieniona linia (27)"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test -> Tests run: 10, Failures: 0, Errors: 0; testy.mjs -> status PASS, tests 10"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "kryt. 1-2: ZwrotService.java:26-27; kryt. 3: ZwrotController.java:37-40 (getMessage, bez zmian); kryt. 4-6: ZwrotService.java:29-32, 38-43 bez zmian; kryt. 7: grep -> 0; kryt. 8: mvnw test -> 10/10 PASS"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git status: brak zmian w pom.xml, brak nowych zaleznosci, brak sekretow w diffie"
+     }
+    ],
+    "uwagi": [
+     "Kryteria 1-3 (komunikat wyjatku i tresc odpowiedzi HTTP 400) potwierdzone przegladem kodu, nie testem: zadna asercja w src/test nie sprawdza nowego tekstu. Dopisanie asercji to decyzja testera.",
+     "Developer zglosil, ze zmiana byla juz w drzewie roboczym przed jego praca; zrodlo nieznane, warto sprawdzic przed commitem.",
+     "Tester i reviewer nie zostali jeszcze uruchomieni (kolejne stany). Nie commitowano."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T09:58:08.587Z",
+     "sesja": null,
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "OK",
+     "koniec": "2026-12-24T09:58:38.362Z",
+     "koszt": 0,
+     "sha_po": "e023dc43670dd4ce675976d251186a2aa3ad9c9b"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "5e1131f3e81c722f",
+    "plik": "../runtime/zwroty-backend/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 4126,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 12544,
+      "dowod": [
+       "Tests run: 10, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 7703,
+      "dowod": [
+       "Tests run: 3, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 4945,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 124,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ]
+     },
+     {
+      "id": "zakres",
+      "status": "POMINIETA",
+      "czas_ms": 24,
+      "dowod": [
+       "zmienione: 1 plikow",
+       "brak listy plikow z analizy (checkpoint): zakres niesprawdzony"
+      ]
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: POMINIETA"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0",
+     "mvnw test -> Tests run: 10, Failures: 0, Errors: 0 · exit 0",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 3, Failures: 0, Errors: 0 · exit 0",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=C:/D/KURS/workspace/orchestrator/guardians/checkstyle.xml -> exit 0",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 plikow"
+    ]
+   }
+  },
+  "testy": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T09:58:38.364Z",
+     "sesja": "9f7b39a9-ba5d-4ddd-a502-89f848d9e6e0",
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "odrzucony: self_review: brak punktu testy-uruchomione",
+     "limit_s": 420,
+     "koniec": "2026-12-24T09:59:39.363Z",
+     "koszt": 0.017686534999999996,
+     "tury": 2,
+     "model": {
+      "zadany": "haiku",
+      "effort_zadany": "low",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0177
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    },
+    {
+     "nr": 2,
+     "start": "2026-12-24T09:59:39.365Z",
+     "sesja": "b0812c5d-ff3f-415e-b358-6c7513381f91",
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "odrzucony: self_review: brak punktu dowod-per-kryterium; self_review: brak punktu testy-uruchomione; self_review: brak punktu bez-zmian-kodu",
+     "limit_s": 420,
+     "koniec": "2026-12-24T10:00:38.767Z",
+     "koszt": 0.01275763,
+     "tury": 3,
+     "model": {
+      "zadany": "haiku",
+      "effort_zadany": "low",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0128
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    }
+   ],
+   "raport_odrzucony": {
+    "status": "OK",
+    "kryteria_pass": 8,
+    "kryteria_fail": 0,
+    "testy": {
+     "tests": 10,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "./mvnw test -> Tests run: 10, Failures: 0, Errors: 0, BUILD SUCCESS",
+     "node .../testy.mjs C:/D/KURS/workspace/projects/zwroty-backend -> {\"tests\":10,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}",
+     "git status --short -> M src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+     "Grep \"Brak numeru zamowienia\" w src/ -> 0 trafien",
+     "tester a4453edc943e5dd02 -> kryteria 1-8: PASS (1,2,3,5,6 potwierdzone przegladem kodu, bez testu)"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzone",
+      "wynik": "OK",
+      "dowod": "Tester ocenil kryteria 1-8, wszystkie PASS; kryteria 1,2,3,5,6 na podstawie kodu (ZwrotService.java:26-43, ZwrotController.java:37-40)."
+     },
+     {
+      "punkt": "testy-uruchomione-skryptem",
+      "wynik": "OK",
+      "dowod": "testy.mjs -> status PASS, tests 10, failures 0, errors 0."
+     },
+     {
+      "punkt": "dowody-w-formacie-polecenie-wynik",
+      "wynik": "OK",
+      "dowod": "Lista dowodow w formacie polecenie -> wynik, powyzej."
+     },
+     {
+      "punkt": "brak-edycji-kodu",
+      "wynik": "OK",
+      "dowod": "Nie edytowano kodu; git status pokazuje tylko ZwrotService.java (zmiana developera)."
+     }
+    ],
+    "uwagi": [
+     "Brak testu pokrywajacego nowy komunikat (kryteria 1,2,3,5,6 potwierdzone przegladem kodu); dopisanie asercji to decyzja czlowieka.",
+     "Developer zglosil, ze zmiana byla juz w drzewie roboczym przed jego praca; zrodlo nieznane, sprawdzic przed commitem.",
+     "Nie commitowano, kod nie byl zmieniany w tym etapie."
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "tekst bez zmiany zachowania: „tresc komunikatu” w tresci zadania"
+ },
+ "zapis": "2026-12-24T10:00:38.769Z"
+}

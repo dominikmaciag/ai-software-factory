@@ -1,0 +1,52 @@
+$ node --test sdk/modele.test.mjs
+TAP version 13
+# Subtest: alias pasuje do pelnej nazwy modelu, ale nie do innej rodziny
+ok 1 - alias pasuje do pelnej nazwy modelu, ale nie do innej rodziny
+  ---
+  duration_ms: 1.9221
+  ...
+# Subtest: klasa ryzyka: numer zadania nie jest trescia
+ok 2 - klasa ryzyka: numer zadania nie jest trescia
+  ---
+  duration_ms: 0.6272
+  ...
+# Subtest: lista plikow z analizy moze klase tylko podniesc
+ok 3 - lista plikow z analizy moze klase tylko podniesc
+  ---
+  duration_ms: 0.9207
+  ...
+# Subtest: dobor: wiersz z tabeli albo blad
+ok 4 - dobor: wiersz z tabeli albo blad
+  ---
+  duration_ms: 0.397
+  ...
+# Subtest: kontrola: inny model, obnizony wysilek i obcy model w rachunku zatrzymuja
+ok 5 - kontrola: inny model, obnizony wysilek i obcy model w rachunku zatrzymuja
+  ---
+  duration_ms: 0.8222
+  ...
+# Subtest: tabela: model zapasowy, zly wysilek i niezgodna karta roli sa bledem
+ok 6 - tabela: model zapasowy, zly wysilek i niezgodna karta roli sa bledem
+  ---
+  duration_ms: 4.3288
+  ...
+# Subtest: obsluga: model spoza listy i poziom, ktorego model nie ma
+ok 7 - obsluga: model spoza listy i poziom, ktorego model nie ma
+  ---
+  duration_ms: 0.2758
+  ...
+# Subtest: silnik bierze tylko pary sprawdzone prawdziwa sesja
+ok 8 - silnik bierze tylko pary sprawdzone prawdziwa sesja
+  ---
+  duration_ms: 4.7695
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.8888
+exit 0

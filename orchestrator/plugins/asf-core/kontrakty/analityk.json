@@ -1,7 +1,7 @@
 {
   "_opis": "Kontrakt roli (E006, nasza konwencja): co rola dostaje (wejscie = wymagane sekcje briefu), co oddaje (wyjscie = wymagane linie raportu), model i narzedzia zgodne z .claude/agents/<rola>.md. Egzekwowane hookami kontrakt-wejscia.mjs (PreToolUse Agent) i kontrakt-wyjscia.mjs (SubagentStop); doctor sprawdza spojnosc z frontmatterem. Od 0.20.0 (E020, ADR 0020): samokontrola = lista self-review roli; w raporcie sekcja SELF-REVIEW: z linia \"- <id>: OK|NIE · <dowod>\" na punkt (hook samokontrola, SubagentStop); handoff do nastepnej roli tylko po OK (hook handoff).",
   "rola": "analityk",
-  "model": "haiku",
+  "model": "inherit",
   "narzedzia": [
     "Read",
     "Glob",

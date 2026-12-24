@@ -1,0 +1,51 @@
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-3",
+ "workflow": "zadanie",
+ "tresc": "Zmien tresc komunikatu bledu 'Brak numeru zamowienia' na 'Podaj numer zamowienia'",
+ "wersja": "0.23.0",
+ "start": "2026-12-24T10:05:31.609Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "analiza: rozbieznosc modelu: zadany wysilek low, sesja pracowala na medium (decyzja czlowieka)",
+ "stan_biezacy": "analiza",
+ "koszt_suma": 0.1331,
+ "stany": {
+  "analiza": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T10:05:31.612Z",
+     "sesja": "1dbbfec5-1f22-4001-b4f3-5fa9dc192a24",
+     "sha_przed": "e023dc43670dd4ce675976d251186a2aa3ad9c9b",
+     "wynik": "rozbieznosc modelu: zadany wysilek low, sesja pracowala na medium",
+     "limit_s": 420,
+     "koniec": "2026-12-24T10:06:14.643Z",
+     "koszt": 0.13314325999999999,
+     "tury": 0,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "low",
+      "model": "claude-sonnet-5-5",
+      "effort": "low, medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.1279,
+       "claude-haiku-5-5": 0.0052
+      },
+      "zgodne": false,
+      "powody": [
+       "zadany wysilek low, sesja pracowala na medium"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "tekst bez zmiany zachowania: „tresc komunikatu” w tresci zadania"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-24T10:06:14.645Z"
+}

@@ -39,6 +39,38 @@
 
 
 
+
+
+
+
+
+
+
+
+## [0.23.7] - 2026-12-24
+- Rachunek zadania odroznia prace w tle w limicie od kosztu modelu pomocniczego ponad limit
+
+## [0.23.6] - 2026-12-24
+- Review: kontrola modeli liczona dla kazdej sesji reviewera ta sama funkcja co po zwyklej sesji, model pomocniczy w limicie nie zatrzymuje zadania
+
+## [0.23.5] - 2026-12-24
+- Routing: model pomocniczy (funkcje w tle Claude Code) nazwany w tabeli z limitem kosztu na sesje; odmowa przed startem wypisuje role w osobnych liniach; ADR 0023 z wynikami serii prob
+
+## [0.23.4] - 2026-12-24
+- ADR 0023 opisuje sprawdzanie par zgodnie z kodem (wynik per para, kontrola przed startem zadania)
+
+## [0.23.3] - 2026-12-24
+- Silnik: przekroczony budzet (takze zgloszony jako blad procesu) zatrzymuje zadanie bez drugiej proby; ADR 0023 z wynikami prob
+
+## [0.23.2] - 2026-12-24
+- Silnik: wznowienie zadania uruchomionego z --model trzyma ten model (wczesniej po bramce przechodzilo na tabele)
+
+## [0.23.1] - 2026-12-24
+- Routing modeli po probach (E023): karty rol bez wlasnego modelu (o modelu decyduje tabela), najnizszy wiersz tabeli to sonnet/low, kontrola par przed startem zadania bez kosztu, --budzet stan=usd, --od-nowa zachowuje poprzedni przebieg, rachunek porownuje przebiegi
+
+## [0.23.0] - 2026-12-24
+- Routing modeli (E023, ADR 0023): routing/modele.json dobiera model, wysilek i budzet do klasy ryzyka i roli; asf modele (--sprawdz, --rachunek); silnik bierze tylko sprawdzone pary, porownuje model i wysilek po kazdej sesji i zatrzymuje zadanie przy rozbieznosci; bez modelu zapasowego
+
 ## [0.22.2] - 2026-12-22
 - spojnosc: --tylko-program bez pakietu SDK (E022)
 

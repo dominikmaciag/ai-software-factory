@@ -1,0 +1,3 @@
+$ node scripts/asf.mjs modele --check
+modele: tabela ok · role 4 · klasy 3 · pary model/wysilek 3 · modele pomocnicze 1 · bez modelu zapasowego
+exit 0

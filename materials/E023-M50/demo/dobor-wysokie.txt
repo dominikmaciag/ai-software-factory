@@ -1,0 +1,10 @@
+$ node scripts/asf.mjs modele ZWROTYB-2: Zwrot nie moze byc wiekszy niz 10000 zl
+modele: zadanie: ZWROTYB-2: Zwrot nie moze byc wiekszy niz 10000 zl
+modele: klasa ryzyka: WYSOKIE · pieniadze, dane albo bezpieczenstwo: „Zwrot” w tresci zadania
+  analityk   model sonnet  wysilek medium  budzet 2 USD
+  developer  model opus    wysilek high    budzet 6 USD
+  tester     model sonnet  wysilek medium  budzet 3 USD
+  reviewer   model opus    wysilek high    budzet 4 USD
+modele: model pomocniczy: haiku · funkcje w tle Claude Code · limit 0.005 USD na sesje
+modele: model zapasowy: brak (zadanie staje, gdy model nie odpowiada)
+exit 0
