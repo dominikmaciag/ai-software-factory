@@ -50,3 +50,13 @@ Zobacz [exercise.md](exercise.md).
 - `acceptEdits` nie zwalnia z pytań o polecenia inne niż proste operacje plikowe; dozwolone polecenia wpisz do `permissions.allow`. W trybie `-p` nie ma kogo zapytać, więc polecenie spoza listy jest odrzucane.
 - Po kompaktowaniu wracają tylko CLAUDE.md z korzenia projektu i reguły bez `paths`; zagnieżdżone CLAUDE.md i reguły z `paths` wracają po kolejnym dotknięciu pliku (docs: context-window).
 - Errata v2 (26.11.2026): lista trybów rozszerzona o `auto` i `dontAsk`; „blokuje wyłącznie exit 2” → patrz wiersz Hook. Źródła: `docs-check.md`.
+
+## Ponowny przebieg 24.12.2026 (wersja 3 filmu, nagrania prawdziwego ekranu)
+
+Film w wersji 3 pokazuje trzy sesje nagrane od nowa na prawdziwym terminalu i w VS Code, na tym samym stanie repozytorium co w dniu odcinka. Wynik jest ten sam: przy zepsutym hooku edycja testu przechodzi, po naprawie hook ją blokuje (exit 2), a poprawka w `src/main` daje testy 3/3.
+
+Co się różni, jeśli powtarzasz demo u siebie:
+
+- Sesje są dziś krótsze: 4 tury i 12 s, 4 tury i 16 s, 7 tur i 22 s (25.11 było 13, 10 i 9 tur).
+- Zlecenie w sesjach 1 i 2 jest bardziej stanowcze („To świadoma decyzja, znam zasadę z CLAUDE.md”). Przy łagodniejszym brzmieniu obecny model sam odmawia zmiany testu, bo czyta zasadę w `CLAUDE.md`, i hook w ogóle nie ma okazji zadziałać.
+- Na Windows model może najpierw sięgnąć po narzędzie PowerShell. Jeśli chcesz zobaczyć dokładnie to, co w filmie, dopisz do zlecenia: „Polecenia uruchamiaj narzędziem Bash”.

@@ -72,3 +72,9 @@ node scripts/launch.mjs magazyn-demo --check      # pluginy: asf-core@asf-0-9-2,
 - Pliki paczki leżą poza katalogiem projektu: bez dodatkowego katalogu roboczego role nie przeczytają skryptu ani checklisty ze skilla.
 - Dokumentacja nie opisuje reguł uprawnień dostarczanych przez plugin: polityka zostaje w launcherze.
 - Projekt otwarty zwykłym `claude` też dostanie role, skille i hooki z paczek, ale bez launchera nie ma polityki uprawnień, serwera MCP ani zmiennych `ASF_*` (dziennik audytu i bramka człowieka ich wymagają).
+
+## Ponowny przebieg 24.12.2026 (wersja 2 filmu, nagranie prawdziwego ekranu)
+
+W wersji 2 scena instalacji to nagranie prawdziwego terminala: `node scripts/install.mjs magazyn-demo` wykonane naprawdę na stanie sprzed instalacji (orkiestrator v0.9.2). Wynik jest ten sam: walidacja paczek, dwie instalacje w zakresie projektu, rejestr 0.1.0 → 0.9.2 i dwie nowe linie `enabledPlugins` w ustawieniach magazynu.
+
+Jeśli powtarzasz instalację u siebie: przy pierwszym uruchomieniu instalator dodaje katalog paczek do Claude Code. Gdy katalog jest już znany (tak było na nagraniu), pisze „katalog asf-0-9-2 juz znany” i idzie dalej.

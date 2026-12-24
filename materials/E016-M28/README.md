@@ -74,3 +74,16 @@ node scripts/asf.mjs rollback platnosci-demo
 ## Ćwiczenie
 
 Zapisz swój własny dzień pracy z agentami jako listę poleceń z godzinami. Jeśli któreś z nich to dziś „otwórz plik i popraw ręcznie”, to jest kandydat na następne podpolecenie Twojego CLI. Potem spróbuj `upgrade` na wersję, która coś psuje, i sprawdź, ile trwa powrót.
+
+## Ponowny przebieg 24.12.2026 (wersja 2 filmu, nagrania prawdziwego ekranu)
+
+Cały dzień został powtórzony od zera na tym samym stanie repozytoriów (orkiestrator 0.14.0 → 0.15.0 → 0.14.0). Film pokazuje ten przebieg. Wyniki są takie same jak 3.12, różnią się tylko liczby zależne od sesji:
+
+| Krok | 3.12 | 24.12 |
+|---|---|---|
+| PLAT-1, zespół czterech ról | 4 testy, 57 s + 124 s | 4 testy, 48 s + 134 s |
+| `asf audit platnosci-demo` | 33 ok, 2 błędy | 34 ok, 1 błąd |
+| PLAT-2 po `rollback` | 5 testów, 55 s + 118 s | 5 testów, 59 s + 127 s |
+| `asf status` | bramka poziomu 1 PASS | PASS, exit 0 |
+
+Zlecenie w kroku awarii nazywa narzędzie Bash wprost („Uruchom testy projektu narzędziem Bash…”), bo obecny Claude Code na Windows potrafi sięgnąć po narzędzie PowerShell.

@@ -70,3 +70,13 @@ node scripts/launch.mjs magazyn-demo -- -p "<zadanie>" --output-format stream-js
 - `deny Edit(./src/test/**)` obejmuje Edit/Write/MultiEdit i rozpoznane zapisy z Bash (`>`, `sed`, `tee`), ale nie skrypt w innym języku, który sam zapisuje plik.
 - Wersję samego Claude Code przypina `claude install <wersja>` razem z `DISABLE_AUTOUPDATER=1` (albo `DISABLE_UPDATES`); samo `install` nie wystarczy, bo auto-update ją podniesie.
 - Źródła: `docs-check.md`.
+
+## Ponowny przebieg 24.12.2026 (wersja 3 filmu, nagrania prawdziwego ekranu)
+
+Film w wersji 3 pokazuje wpis w rejestrze i obie sesje nagrane od nowa na prawdziwym terminalu i w VS Code, na stanie z tagu `E004`. Wynik jest ten sam: przy `latest` projekt dostaje bieżący orkiestrator 0.2.0, a po wpisaniu `'0.1.0'` launcher wyciąga tamtą wersję do `runtime/orchestrator/0.1.0` i sesja ma stempel 0.1.0.
+
+Co się różni, jeśli powtarzasz demo u siebie:
+
+- Gdy katalogu wersji jeszcze nie ma, launcher pisze na początku „wyciagnieto v0.1.0…”. Przy kolejnym uruchomieniu tej linii nie będzie.
+- Zlecenie ma dodatkowe zdanie o uruchamianiu poleceń narzędziem Bash i doprowadzeniu zadania do końca bez pytań.
+- Sesje trwały 24 s i 21 s (7 i 8 tur). Pierwszy krok jednej z nich to złożone polecenie odrzucone przez Claude Code; model od razu powtarza je jako dwa osobne.

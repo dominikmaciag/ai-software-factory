@@ -65,3 +65,15 @@ Zrzuty formularza z Chrome są w `demo/zrzuty/`. Dwóch niezgodności nikt nie p
 - Poprawki po review wpisał człowiek. Naprawa prowadzona przez fabrykę to temat E026.
 
 Źródła: [Large codebases](https://code.claude.com/docs/en/large-codebases), [Permissions](https://code.claude.com/docs/en/permissions), [Sub-agents](https://code.claude.com/docs/en/sub-agents).
+
+## Ponowny przebieg 24.12.2026 (wersja 2 filmu, nagranie prawdziwego ekranu)
+
+W wersji 2 linie „testy zielone w trzech projektach” na początku odcinka to nagranie prawdziwego terminala, na stanie z trzema podłożonymi niezgodnościami:
+
+```
+node scripts/asf.mjs gates zwroty-frontend --tylko testy    # tests 4, failures 0, errors 0
+node scripts/asf.mjs gates zwroty-backend --tylko testy     # Tests run: 7, Failures: 0, Errors: 0
+node scripts/asf.mjs gates zamowienia-demo --tylko testy    # Tests run: 12, Failures: 0, Errors: 0
+```
+
+Razem 23 testy zielone, a zwrot i tak ma w systemie zamówień inną kwotę. Opcja `--tylko testy` uruchamia samą bramkę testów; bez niej idą wszystkie bramki, tak jak w dniu odcinka.

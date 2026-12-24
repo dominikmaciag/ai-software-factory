@@ -70,3 +70,7 @@ node ../course/production/rendering/demo-to-scene.mjs <strumien.jsonl> <wynik.de
 - Opisy wszystkich skilli (także z pluginów) są w kontekście każdej tury: krótkie, konkretne, liczba pod kontrolą.
 - Preload (`skills:`) to pełna treść na starcie subagenta; wstępnie ładuj tylko skill główny roli.
 - Skill projektowy z `allowed-tools` działa też w `-p` w obcym repozytorium: przeglądaj skille jak kod.
+
+## Ponowny przebieg 24.12.2026 (wersja 2 filmu, nagranie prawdziwego ekranu)
+
+W wersji 2 scena „anatomia skilla” to nagranie prawdziwego VS Code i terminala na stanie z dnia odcinka: pliki `java-spring/SKILL.md`, `konwencje.md`, `testy-java/SKILL.md` i `scripts/testy.mjs`, a potem skrypt uruchomiony naprawdę. Log Mavena ma 42 linie, skrypt zwraca jedną: `{"tests":3,"failures":0,"errors":0,"skipped":0,"status":"PASS",…}`. Reszta odcinka bez zmian.

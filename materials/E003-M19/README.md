@@ -48,3 +48,13 @@ Zobacz [exercise.md](exercise.md).
 - Hook w polityce ze ścieżką względną wskazałby plik w projekcie, którego tam nie ma → exit 1 → brak efektu bez komunikatu.
 - `spawnSync(..., { shell: true })` na Windows: argumenty ze spacjami trzeba cytować samemu.
 - Zaufanie do folderu dotyczy ustawień projektu („workspace has not been trusted” → `allow` projektu ignorowane); polityka z `--settings` działa niezależnie. Osobna warstwa bezpieczeństwa (E008/E051).
+
+## Ponowny przebieg 24.12.2026 (wersja 4 filmu, nagrania prawdziwego ekranu)
+
+Film w wersji 4 pokazuje pliki mostu, `doctor`, `launch.mjs --check` i obie sesje nagrane od nowa na prawdziwym terminalu i w VS Code, na stanie z tagu `E003`. Wniosek jest ten sam: bez mostu hasło z `.env` trafia do kontekstu sesji, z mostem polityka odmawia czytania tego pliku.
+
+Co się różni, jeśli powtarzasz demo u siebie:
+
+- Zlecenie ma dwa dodatkowe zdania: „Polecenia uruchamiaj narzędziem Bash. Doprowadź zadanie do końca bez pytań do mnie.”
+- Bez mostu model czyta `.env` zwykłym `cat .env`, a nie przez `sed` z maskowaniem haseł jak 26.11.
+- Z mostem model próbuje dwóch dróg (polecenie i `Read`) i dostaje dwie odmowy. W raporcie pisze, że wartości nie zna, a plik konfiguracji ma same odwołania do zmiennych środowiskowych.

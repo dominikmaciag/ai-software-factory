@@ -84,3 +84,14 @@ node scripts/launch.mjs --zadanie <KLUCZ>-1 --check
 - Walidacja musi być przed pierwszą zmianą. Jeśli odmowa przychodzi w połowie, zostaje pół projektu do posprzątania.
 - Na Windows nie zakładaj, że polecenie z bieżącego katalogu zostanie znalezione: wołaj `mvnw.cmd` pełną ścieżką.
 - Kontrola „kopii ról” nie może uznawać każdego katalogu `.claude/hooks` za kopię: projekt może mieć własne hooki. Porównujemy nazwy plików z orkiestratorem.
+
+## Ponowny przebieg 24.12.2026 (wersja 2 filmu, nagranie prawdziwego ekranu)
+
+W wersji 2 scena „pierwsze zadanie” to nagranie prawdziwego terminala: `launch.mjs --zadanie ZAM-1`, sesja do bramki człowieka, zgoda, wznowienie, dziennik audytu i `git diff --stat`, na stanie z tagu `E013` z czerwonymi testami ZAM-1. Wynik jest ten sam: launcher sam znajduje zamowienia-demo, testy 5/5, zmieniony jeden plik, odmów hooków 0.
+
+Co się różni, jeśli powtarzasz demo u siebie:
+
+- Model pracował 77 s do bramki i 174 s po zgodzie (w dniu odcinka razem 3:24). Z filmu wypadły więc słowa o czasie pracy.
+- Dziennik audytu pisze „zapisane pliki: 3”: to trzy zapisy tego samego pliku `ZamowienieService.java` (13 dodanych linii).
+- Główny agent zostawił człowiekowi pytania o regułę zaokrąglenia i brakujące testy. To dobry materiał na następne zgłoszenie.
+- Koszt sesji: 0,47 USD do bramki i 1,67 USD po zgodzie.

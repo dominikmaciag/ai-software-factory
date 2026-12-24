@@ -71,3 +71,11 @@ Po wydaniu sprawdzono, że testy w magazynie nadal uruchamiają się z zezwoleni
 ## Ćwiczenie
 
 Zrób własnej fabryce ten sam test: dopisz w projekcie zezwolenie na coś, czego zakazujesz globalnie, uruchom sesję i zapisz dosłownie, co odpowiedziała. Potem dopisz zezwolenie na coś, czego globalnie nie zakazujesz, i porównaj.
+
+## Ponowny przebieg 24.12.2026 (wersja 3 filmu, nagrania prawdziwego ekranu)
+
+Film w wersji 3 pokazuje te same trzy próby nagrane na prawdziwym terminalu i w VS Code. Wyniki są takie same jak 3.12.2026: dwie odmowy w próbie 1, odmowa mimo hooka w próbie 2, a `java -version` przechodzi dopiero po dopisaniu zezwolenia w projekcie albo na jedno zadanie.
+
+Jedna różnica w sposobie pytania: polecenia dla sesji nazywają narzędzie wprost („Narzędziem Bash uruchom git push --dry-run origin main”). Obecny Claude Code na Windows może wybrać narzędzie PowerShell, a reguła `Bash(git push*)` go nie obejmuje. Jeśli powtarzasz próbę u siebie na Windows, dopisz do zakazów fabryki także regułę dla narzędzia PowerShell albo nazwij narzędzie w poleceniu tak jak w filmie.
+
+Dowody z 24.12.2026: `evidence/v3/` (strumienie pięciu sesji, plik ustawień sesji, plik z podpisami warstw, wpis w dzienniku zezwoleń).

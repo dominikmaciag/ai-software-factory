@@ -54,3 +54,9 @@ node scripts/asf.mjs resume PLAT-6                        # po bramce, po awarii
 node scripts/asf.mjs resume PLAT-6 --limit implementacja=60
 node scripts/asf.mjs status platnosci-demo                # ostatni checkpoint
 ```
+
+## Wersja 2 filmu (24.12.2026, nagranie prawdziwego ekranu)
+
+W wersji 2 scena otwierająca pokazuje prawdziwe pliki incydentu z 3.12.2026, otwarte w terminalu i w VS Code: ostatnie linie silnika, zapis zabicia procesu (`taskkill /T /F`, po 36 s) i checkpoint zadania PLAT-4. Incydent nie był odgrywany drugi raz.
+
+Jedna rzecz, którą widać dopiero w prawdziwym pliku: próba implementacji ma pole `koniec` z godziną zatrzymania na bramce człowieka (sesja była potem wznawiana), a to, że zadanie się nie skończyło, mówi pole `wynik: null` na górze checkpointu razem ze statusem `w_toku`.

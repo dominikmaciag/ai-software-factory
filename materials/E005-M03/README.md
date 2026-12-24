@@ -65,3 +65,13 @@ node scripts/launch.mjs sklep-demo -- -p --resume <session_id> "Zgoda udzielona,
 - `defer` działa tylko w `-p` i tylko dla jednego wywołania na turę.
 - Hook `SubagentStop` z `block` nie kończy subagenta, tylko podaje mu powód jako następną instrukcję; sprawdzaj `stop_hook_active`, żeby nie zapętlić.
 - Polecenia Bash z `${...}` lub wieloma operacjami (`; echo $?`) w `-p` dostają odmowę (`permission_denials`), model próbuje ponownie prostszym poleceniem; widać to w obu strumieniach.
+
+## Ponowny przebieg 24.12.2026 (wersja 2 filmu, nagrania prawdziwego ekranu)
+
+Film w wersji 2 pokazuje plik subagenta i obie sesje nagrane od nowa na prawdziwym terminalu i w VS Code, na stanie z tagu `E005`, na tym samym modelu co w dniu odcinka. Wynik jest ten sam: na orkiestratorze 0.2.0 jedna sesja robi wszystko sama, na 0.3.0 delegowanie do developera zatrzymuje się na bramce człowieka, a po zgodzie pracują developer i reviewer.
+
+Co się różni, jeśli powtarzasz demo u siebie:
+
+- Reviewer wydał 24.12 werdykt „DO POPRAWY” (26.11 było OK). Werdykt reviewera zależy od sesji; ważne jest to, że jest i ma dowód.
+- Koszt: 0,35 USD bez orkiestratora; 0,27 USD do bramki i 0,90 USD po zgodzie.
+- Obie sesje zaczynają od złożonego polecenia, które Claude Code odrzuca; model powtarza je jako osobne polecenia.

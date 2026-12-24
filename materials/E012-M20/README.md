@@ -76,3 +76,13 @@ node scripts/launch.mjs --zadanie MAG-7 --check   # routing + co zostanie urucho
 - Numer o nieznanym kluczu w zwykłym tekście (na przykład `UTF-8` albo `ISO-9001`) nie może blokować polecenia: strażnik pomija klucze, których rejestr nie zna.
 - Hook `UserPromptSubmit` nie obsługuje matcherów i uruchamia się przy każdym poleceniu: musi być szybki i bez sieci.
 - Reguły routingu trzymaj w jednym module. U nas używają go cztery miejsca: skrypt, launcher, serwer MCP i hook.
+
+## Ponowny przebieg 24.12.2026 (wersja 2 filmu, nagranie prawdziwego ekranu)
+
+W wersji 2 scena „zadanie po numerze” to nagranie prawdziwego terminala: `launch.mjs --zadanie MAG-7`, sesja do bramki człowieka, zgoda, wznowienie, dziennik audytu i `git diff --stat`, na stanie z tagu `E012`. Wynik jest ten sam: launcher sam znajduje magazyn-demo, testy 8/8, zmiana to 1 plik i 3 dodane linie, odmów hooków 0.
+
+Co się różni, jeśli powtarzasz demo u siebie:
+
+- Model pracował 46 s do bramki i 149 s po zgodzie (w dniu odcinka razem 2:49). Z filmu wypadły więc słowa o czasie pracy.
+- Reviewer próbował poleceń `git -C …`; zatrzymał je tryb uprawnień Claude Code, nie hook fabryki. Dlatego dziennik audytu pokazuje 0 odmów hooków, a w strumieniu sesji widać dwie linie ODMOWA.
+- Koszt sesji: 0,38 USD do bramki i 1,43 USD po zgodzie.

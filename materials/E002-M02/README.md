@@ -41,3 +41,13 @@ Wniosek: zepsuty `settings.json` wyłącza cały plik: znikają `allow`, `deny` 
 ## Ćwiczenie
 
 Zobacz [exercise.md](exercise.md).
+
+## Ponowny przebieg 24.12.2026 (wersja 5 filmu, nagrania prawdziwego ekranu)
+
+Film w wersji 5 pokazuje szkielet, `doctor` i obie sesje nagrane od nowa na prawdziwym terminalu i w VS Code, na stanie repozytorium z tagu `E002`. Wynik jest ten sam: przy zepsutym `settings.json` sesja startuje bez ustawień, a `doctor` pokazuje FAIL; na poprawnym pliku działa hook SessionStart i polityka.
+
+Co się różni, jeśli powtarzasz demo u siebie:
+
+- Zlecenie ma dopisek „Polecenia uruchamiaj narzędziem Bash, każde osobno.” Bez niego obecny model na Windows sięga po narzędzie PowerShell albo łączy polecenia w jedno.
+- Poza `node --check` zgody wymaga też złożone polecenie `node scripts/doctor.mjs; echo "exit=$?"`. Odrzuca je sam Claude Code jako polecenie wieloczłonowe.
+- Przy zepsutym `settings.json` przebieg `claude -p` nie wypisał 24.12 niczego na stderr. W filmie nie ma już zdania o komunikacie na stderr w demo; w części pojęciowej to zdanie zostało i nie udało się go dziś potwierdzić. Najpewniejszym sposobem wykrycia zepsutego pliku jest `node scripts/doctor.mjs`.

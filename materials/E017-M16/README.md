@@ -87,3 +87,21 @@ node scripts/asf.mjs run --sdk PLAT-3 --wznow
 ```
 
 Plik `demo/run4-weryfikacja-czlowieka.txt` pokazuje, co sprawdza człowiek po raporcie: stan repozytorium, diff i własne uruchomienie testów.
+
+## Ponowny przebieg 24.12.2026 (wersja 3 filmu: nagrania prawdziwego ekranu)
+
+Film w wersji 3 pokazuje nagrania prawdziwego terminala i VS Code z ponownego przebiegu 24.12.2026. Kod orkiestratora jest ten sam (tag `E017`, v0.16.0). Liczby różnią się od przebiegu z 3.12, bo sesje Claude są za każdym razem inne, a paczka SDK ma nowsze wydanie:
+
+| Krok | 3.12.2026 | 24.12.2026 (to, co widać w filmie) |
+|---|---|---|
+| `npm install @anthropic-ai/claude-agent-sdk` w pustym katalogu | `added 112 packages in 10s`, wersja `0.3.335` | `added 105 packages in 14s`, wersja `0.3.358`; ostrzeżenia `EBADENGINE` (zależność `@hono/node-server` woli Node ≥ 22.12, instalacja i tak kończy się poprawnie) |
+| `Test-Path Env:ANTHROPIC_API_KEY` | brak klucza | `False`; program działa na logowaniu Claude Code (`claude --version` → `2.1.332`) |
+| `node agent.mjs` | `success`, 0,48 USD | `Narzędzie: Read`, jedno zdanie, `success`, 0,4916 USD |
+| `asf run --sdk PLAT-3` (do bramki) | kod 3 | 4 tury, 52 s, 0,554 USD, kod 3 |
+| `asf run --sdk PLAT-3 --wznow` | 7 dowodów, 305 s, 2,48 USD | status `OK`, 1 zmieniony plik, testy 6/0/0, 5 dowodów, 126 s, razem 1,6557 USD, kod 0 |
+| raport bez dowodów (`--model haiku`) | odrzucony | dwa odrzucenia, `ODRZUCONY po 2 probach`, kod 4, 0,021 USD |
+| `git push --dry-run` w sesji wykonawcy | odmowa strażnika | odmowa strażnika, raport ze statusem `BLOKADA`, wpis `deny` w dzienniku audytu |
+
+Wykonawca fabryki (`orchestrator/sdk`) nadal używa przypiętej wersji SDK `0.3.335`; nowsza `0.3.358` jest tylko w katalogu nowicjusza zakładanym od zera.
+
+W raporcie PLAT-3 z 24.12 model dopisał w polu `uwagi`, że zgoda człowieka dotarła po pracy developera. Dziennik audytu pokazuje co innego: edycja developera nastąpiła po zgodzie, bramka zadziałała. Takie uwagi modelu warto sprawdzać w dzienniku, a nie przyjmować na słowo.
