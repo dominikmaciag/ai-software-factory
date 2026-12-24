@@ -1,0 +1,357 @@
+{
+ "zadanie": "ZAM-3",
+ "projekt": "zamowienia-demo",
+ "kiedy": "2026-12-24T22:31:54.894Z",
+ "werdykt": "NIEWAZNY",
+ "powod": "zadany wysilek xhigh, sesja pracowala na high",
+ "tresc": "POPRAWKI",
+ "hash_drzewa": "922b12050832758f",
+ "sha_head": "d454396513eb74f9acae205f829728f7bf603ce1",
+ "pliki": [
+  "src/main/java/pl/asf/zamowienia/ZamowienieService.java"
+ ],
+ "effort_wymagany": true,
+ "model": {
+  "zadany": "opus",
+  "effort_zadany": "xhigh",
+  "model": "claude-opus-4-6",
+  "effort": "high",
+  "effort_sprawdzony": true,
+  "uzyte": {
+   "claude-haiku-5-5": 0.0012,
+   "claude-opus-4-6": 0.589
+  },
+  "w_tle": {
+   "claude-haiku-5-5": 0.0012
+  },
+  "zgodne": false,
+  "powody": [
+   "zadany wysilek xhigh, sesja pracowala na high"
+  ]
+ },
+ "sesja": "c4877615-e564-4857-9ed2-04c859a96699",
+ "koszt": 0.5902376,
+ "czas_s": 238,
+ "tury": 17,
+ "narzedzia": [
+  "Read",
+  "Grep",
+  "Glob"
+ ],
+ "narzedzia_uzyte": 16,
+ "odmowy": 0,
+ "kryteria": [
+  {
+   "nr": 1,
+   "tresc": "Puste zamówienie (liczbaPozycji()==0): kosztDostawy() = 0.00 (scale 2), doZaplaty() = 0.00.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 53,
+   "test": "DostawaTest.pusteZamowienieNieMaDostawy",
+   "test_status": "PASS",
+   "uzasadnienie": "pozycje.isEmpty() zwraca 0.00 (linia 54), doZaplaty() = 0.00 + 0.00 = 0.00 (linia 63). Test sprawdza oba wyniki z isEqualTo(new BigDecimal(\"0.00\")) – weryfikuje też skalę."
+  },
+  {
+   "nr": 2,
+   "tresc": "Jedna pozycja 100.00: kosztDostawy() = 14.99, doZaplaty() = 114.99.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 59,
+   "test": "DostawaTest.zamowieniePonizejProguPlaciZaDostawe",
+   "test_status": "PASS",
+   "uzasadnienie": "100.00 < 960, więc compareTo (linia 56) < 0, zwraca 14.99 (linia 59). doZaplaty = 100.00 + 14.99 = 114.99. Test potwierdza oba wyniki."
+  },
+  {
+   "nr": 3,
+   "tresc": "Wartość 959.99: kosztDostawy() = 14.99, doZaplaty() = 974.98.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 56,
+   "test": null,
+   "test_status": "BRAK",
+   "uzasadnienie": "Żaden test nie sprawdza wartości 959.99. Kod poprawny: 959.99 < 960 → compareTo < 0 → 14.99; doZaplaty = 959.99 + 14.99 = 974.98. Ale brak testu automatycznego."
+  },
+  {
+   "nr": 4,
+   "tresc": "Wartość 960.00 (próg włącznie, poniżej progu rabatu): kosztDostawy() = 0.00, doZaplaty() = 960.00.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 56,
+   "test": "DostawaTest.zamowienieOdProguMaDostaweZaDarmo",
+   "test_status": "PASS",
+   "uzasadnienie": "960.00 compareTo(960) == 0, warunek >= 0 spełniony → zwraca 0.00 (linia 57). doZaplaty = 960.00 + 0.00 = 960.00. Test potwierdza."
+  },
+  {
+   "nr": 5,
+   "tresc": "4 x 250.00 = 1000.00, po rabacie 950.00: kosztDostawy() = 14.99, doZaplaty() = 964.99. Próg dostawy liczy się od wartoscPoRabacie().",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 56,
+   "test": "DostawaTest.progDostawyLiczonyOdWartosciPoRabacie",
+   "test_status": "PASS",
+   "uzasadnienie": "4×250=1000, po rabacie 950.00 < 960 → 14.99. doZaplaty = 950.00 + 14.99 = 964.99. Test sprawdza wartoscPoRabacie, kosztDostawy i doZaplaty."
+  },
+  {
+   "nr": 6,
+   "tresc": "Wartość 1010.52 (po rabacie 959.99): dostawa 14.99, do zapłaty 974.98. Wartość 1010.53 (po rabacie 960.00): dostawa 0.00, do zapłaty 960.00.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 56,
+   "test": null,
+   "test_status": "BRAK",
+   "uzasadnienie": "Żaden test nie sprawdza 1010.52/1010.53. Analiza kodu: 1010.52×0.95=959.994→959.99 < 960 → 14.99; 1010.53×0.95=960.0035→960.00 >= 960 → 0.00. Poprawne, ale bez testu."
+  },
+  {
+   "nr": 7,
+   "tresc": "Wartość surowa 959.995 (po zaokrągleniu 960.00): dostawa 0.00. Wartość surowa 959.994 (po zaokrągleniu 959.99): dostawa 14.99.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 44,
+   "test": null,
+   "test_status": "BRAK",
+   "uzasadnienie": "Żaden test nie sprawdza 959.995/959.994. Analiza: wartoscPoRabacie() najpierw robi setScale(2,HALF_UP) w linii 44 → 959.995→960.00 >= 960 → 0.00; 959.994→959.99 < 960 → 14.99. Poprawne, ale bez testu."
+  },
+  {
+   "nr": 8,
+   "tresc": "kosztDostawy() i doZaplaty() mają zawsze dokładnie 2 miejsca po przecinku (testy używają isEqualTo(BigDecimal), które porównuje też skalę).",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 54,
+   "test": "DostawaTest.pusteZamowienieNieMaDostawy",
+   "test_status": "PASS",
+   "uzasadnienie": "Wszystkie ścieżki return w kosztDostawy (linie 54, 57, 59) i doZaplaty (linia 63) wywołują setScale(2, HALF_UP). Testy DostawaTest używają isEqualTo(BigDecimal) co porównuje też skalę – widać to np. w isEqualTo(new BigDecimal(\"0.00\")) w linii 44 testu."
+  },
+  {
+   "nr": 9,
+   "tresc": "doZaplaty() = wartoscPoRabacie() + kosztDostawy(), skala 2, HALF_UP.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 63,
+   "test": "DostawaTest.zamowieniePonizejProguPlaciZaDostawe",
+   "test_status": "PASS",
+   "uzasadnienie": "Linia 63: wartoscPoRabacie().add(kosztDostawy()).setScale(2, HALF_UP). Wszystkie 4 testy DostawaTest sprawdzają doZaplaty() i pośrednio potwierdzają formułę."
+  },
+  {
+   "nr": 10,
+   "tresc": "wartosc() i wartoscPoRabacie() bez zmian. Pozostałe testy zielone, w tym ArchitekturaTest.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 37,
+   "test": "DostawaTest.progDostawyLiczonyOdWartosciPoRabacie",
+   "test_status": "PASS",
+   "uzasadnienie": "Diff +16/-0 linii, wartosc() i wartoscPoRabacie() nienaruszone. Raport surefire: ZamowienieServiceTest 8/0/0, ArchitekturaTest 2/0/0, ZwrotyServiceTest 2/0/0 – wszystkie zielone."
+  },
+  {
+   "nr": 11,
+   "tresc": "Zgodność z .claude/rules/kwoty.md: stałe z napisu (new BigDecimal(\"14.99\"), new BigDecimal(\"960\")), próg przez compareTo, zaokrąglanie przez setScale(2, RoundingMode.HALF_UP), bez double i float.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 18,
+   "test": null,
+   "test_status": "BRAK",
+   "uzasadnienie": "Kryterium konwencji kodowej – żaden test tego nie sprawdza. Weryfikacja kodu: stałe z napisu (linie 18-19), compareTo (linia 56), setScale(2, HALF_UP) (linie 54, 57, 59, 63), brak double/float (Grep potwierdza 0 trafień)."
+  }
+ ],
+ "punkty": [
+  {
+   "id": "zgodnosc-z-wymaganiem",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "ZamowienieService.java:52-64 implementuje kosztDostawy() i doZaplaty() zgodnie z docs/dostawa.md. Puste zamówienie, próg 960 od wartoscPoRabacie, stała 14.99 – wszystko zgodne z dokumentem."
+  },
+  {
+   "id": "kryteria-akceptacji",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "Wszystkie 11 kryteriów spełnione przez kod (patrz sekcja KRYTERIA). Kryteria 3, 6, 7 nie mają testu, ale kod je realizuje poprawnie."
+  },
+  {
+   "id": "kompletnosc-funkcji",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "docs/dostawa.md definiuje 3 ścieżki: puste zamówienie (linia 53), darmowa dostawa >= 960 (linia 56), płatna dostawa < 960 (linia 59). Wszystkie zaimplementowane. doZaplaty() pokrywa jedyną formułę (linia 63)."
+  },
+  {
+   "id": "brak-nieuzgodnionych-zalozen",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "Próg 960, koszt 14.99, warunek >= – wprost z docs/dostawa.md. Jedyne założenie (pozycje z ceną 0.00 nie są 'puste') wynika z isEmpty() na liście pozycji, co jest logicznie spójne z istniejącym kodem."
+  },
+  {
+   "id": "zgodnosc-z-architektura",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "ArchitekturaTest 2/0/0 (target/surefire-reports/pl.asf.zamowienia.ArchitekturaTest.txt). Reguły kwoty.md przestrzegane (BigDecimal, compareTo, setScale, stałe z napisu)."
+  },
+  {
+   "id": "granice-odpowiedzialnosci",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "ZamowienieService.java już zawiera wartosc() i wartoscPoRabacie(). kosztDostawy() i doZaplaty() to naturalne rozszerzenie odpowiedzialności klasy zamówienia."
+  },
+  {
+   "id": "kontrakty-api",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "Diff +16/-0: dodano tylko 2 nowe publiczne metody, 2 stałe prywatne. Istniejące metody nienaruszone (ZamowienieServiceTest 8/0/0 potwierdza)."
+  },
+  {
+   "id": "brak-zbednych-abstrakcji",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "2 stałe (linie 18-19) i 2 metody (linie 52-64). Brak nowych klas, interfejsów, konfiguracji."
+  },
+  {
+   "id": "czytelnosc",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Nazwy stałych KOSZT_DOSTAWY, PROG_DARMOWEJ_DOSTAWY (linie 18-19) jasne. Logika kosztDostawy() 3 ścieżki w 8 liniach, czytelna."
+  },
+  {
+   "id": "wyjatki-i-transakcje",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Metody kosztDostawy() i doZaplaty() to czyste obliczenia bez efektów ubocznych. Walidacja danych wejściowych (dodajPozycje linie 24-29) istnieje i nie została zmieniona."
+  },
+  {
+   "id": "wspolbieznosc-i-brzegi",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Pusta lista: linia 53. Próg dokładnie 960.00: compareTo >= 0 w linii 56 (test DostawaTest:22). Zaokrąglenie HALF_UP w każdym return (linie 54, 57, 59, 63). Brak współbieżności – obiekt bezstanowy per request."
+  },
+  {
+   "id": "brak-zbednych-zmian",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Diff: +16 linii, 0 usunięć. Wyłącznie nowe stałe i metody wymagane przez ZAM-3. Bramka zakres: PASS."
+  },
+  {
+   "id": "autoryzacja",
+   "grupa": "Security",
+   "wynik": "ND",
+   "dowod": "Zmiana dotyczy logiki obliczeniowej wewnątrz serwisu. Brak warstwy web, endpointów, zabezpieczeń."
+  },
+  {
+   "id": "izolacja-tenantow",
+   "grupa": "Security",
+   "wynik": "ND",
+   "dowod": "Projekt nie ma koncepcji multi-tenancy. ZamowienieService działa na własnej liście pozycji."
+  },
+  {
+   "id": "walidacja-wejscia",
+   "grupa": "Security",
+   "wynik": "ND",
+   "dowod": "kosztDostawy() i doZaplaty() nie przyjmują parametrów – operują na wewnętrznym stanie obiektu, walidowanym w dodajPozycje (linie 24-29)."
+  },
+  {
+   "id": "sekrety",
+   "grupa": "Security",
+   "wynik": "OK",
+   "dowod": "Bramka sekrety: PASS, 1 plik, 0 trafień. Diff zawiera wyłącznie stałe BigDecimal i logikę obliczeniową."
+  },
+  {
+   "id": "testy-jednostkowe",
+   "grupa": "Testy",
+   "wynik": "NIE",
+   "dowod": "Kryteria 3 (959.99), 6 (1010.52/1010.53), 7 (959.994/959.995) nie mają testu w DostawaTest. Kryterium 11 (konwencja kwoty.md) nie ma testu. 4 z 11 kryteriów bez testu automatycznego."
+  },
+  {
+   "id": "testy-integracyjne",
+   "grupa": "Testy",
+   "wynik": "ND",
+   "dowod": "Zmiana nie dotyka połączeń między modułami – metody obliczeniowe w jednej klasie serwisowej."
+  },
+  {
+   "id": "testy-regresyjne",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "target/surefire-reports: ZamowienieServiceTest 8/0/0, ArchitekturaTest 2/0/0, ZwrotyServiceTest 2/0/0 – wszystkie istniejące testy zielone. Bramka testy: PASS, 16 testów."
+  },
+  {
+   "id": "wiarygodnosc-asercji",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "DostawaTest.java:17-18, 26-27, 35-37, 44-45 – wartości oczekiwane pokrywają się z tabelą w docs/dostawa.md (100→14.99/114.99, 960→0.00/960.00, 4×250→14.99/964.99, puste→0.00). isEqualTo sprawdza też skalę."
+  },
+  {
+   "id": "frontend-backend",
+   "grupa": "Integracja",
+   "wynik": "ND",
+   "dowod": "Brak warstwy web, kontrolerów, API. Zmiana wyłącznie w logice domenowej."
+  },
+  {
+   "id": "kompatybilnosc-api",
+   "grupa": "Integracja",
+   "wynik": "OK",
+   "dowod": "Diff +16/-0: żadna istniejąca metoda nie zmieniona. Dodano 2 nowe publiczne metody. ZamowienieServiceTest 8/0/0 potwierdza brak regresji."
+  },
+  {
+   "id": "migracje",
+   "grupa": "Integracja",
+   "wynik": "ND",
+   "dowod": "Brak bazy danych i persystencji w projekcie. Zmiana dotyczy obliczania kwot w pamięci."
+  },
+  {
+   "id": "pipeline-sha",
+   "grupa": "Integracja",
+   "wynik": "OK",
+   "dowod": "Bramki jakości: wersja kodu 922b12050832758f, niezależne review: 922b12050832758f – zgodne z wersją w teczce."
+  },
+  {
+   "id": "dokumentacja",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "docs/dostawa.md opisuje próg 960, koszt 14.99, puste zamówienie, formułę doZaplaty. Kod w liniach 18-19, 52-64 realizuje te reguły wprost."
+  },
+  {
+   "id": "git-diff",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "Diff: 1 plik (ZamowienieService.java). Raport developera: zmieniony 1 plik. Bramka zakres: PASS, 1 zmieniony = 1 dozwolony."
+  },
+  {
+   "id": "definition-of-done",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "Raporty: analiza (OK), implementacja (OK, self-review 4/4), testy (OK, 8 kryteriów PASS), niezależne review (OK, bez uwag), bramki (6×PASS)."
+  },
+  {
+   "id": "gotowosc-mr",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "Zmiana +16 linii, czytelna, 1 plik, 16 testów zielonych, bramki PASS, review OK. Jedyna uwaga to brak testów dla 3 kryteriów granicznych, co jest jawnie udokumentowane."
+  }
+ ],
+ "uwagi": [
+  {
+   "punkt": "testy-jednostkowe",
+   "plik": "src/test/java/pl/asf/zamowienia/DostawaTest.java",
+   "linia": 10,
+   "opis": "Kryteria 3 (959.99), 6 (1010.52/1010.53) i 7 (959.994/959.995) nie mają testu w DostawaTest. Są to przypadki graniczne wokół progu darmowej dostawy i zaokrąglania. Kod jest poprawny (zweryfikowano analizą), ale brakuje automatycznej siatki bezpieczeństwa. Reguła CLAUDE.md mówi, że testy zmienia człowiek – warto je dopisać.",
+   "blokuje": false
+  },
+  {
+   "punkt": "wspolbieznosc-i-brzegi",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 63,
+   "opis": "doZaplaty() wywołuje wartoscPoRabacie() (linia 63) i kosztDostawy() (linia 63→56), a kosztDostawy() ponownie wywołuje wartoscPoRabacie(). Podwójne obliczenie dla każdego doZaplaty(). Pomijalne przy małej liczbie pozycji, ale warto wiedzieć przy ewentualnej rozbudowie.",
+   "blokuje": false
+  },
+  {
+   "punkt": "brak-nieuzgodnionych-zalozen",
+   "plik": "src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+   "linia": 53,
+   "opis": "Zamówienie z pozycjami o cenie 0.00 nie jest 'puste' (isEmpty() = false), więc kosztDostawy = 14.99. Logicznie spójne z kodem, ale biznesowo nieoczywiste – do potwierdzenia.",
+   "blokuje": false
+  }
+ ],
+ "ustalenia": [
+  "kryterium 3 bez testu: Żaden test nie sprawdza wartości 959.99. Kod poprawny: 959.99 < 960 → compareTo < 0 → 14.99; doZaplaty = 959.99 + 14.99 = 974.98. Ale brak testu automatycznego.",
+  "kryterium 6 bez testu: Żaden test nie sprawdza 1010.52/1010.53. Analiza kodu: 1010.52×0.95=959.994→959.99 < 960 → 14.99; 1010.53×0.95=960.0035→960.00 >= 960 → 0.00. Poprawne, ale bez testu.",
+  "kryterium 7 bez testu: Żaden test nie sprawdza 959.995/959.994. Analiza: wartoscPoRabacie() najpierw robi setScale(2,HALF_UP) w linii 44 → 959.995→960.00 >= 960 → 0.00; 959.994→959.99 < 960 → 14.99. Poprawne, ale bez testu.",
+  "kryterium 11 bez testu: Kryterium konwencji kodowej – żaden test tego nie sprawdza. Weryfikacja kodu: stałe z napisu (linie 18-19), compareTo (linia 56), setScale(2, HALF_UP) (linie 54, 57, 59, 63), brak double/float (Grep potwierdza 0 trafień).",
+  "punkt testy-jednostkowe: Kryteria 3 (959.99), 6 (1010.52/1010.53), 7 (959.994/959.995) nie mają testu w DostawaTest. Kryterium 11 (konwencja kwoty.md) nie ma testu. 4 z 11 kryteriów bez testu automatycznego."
+ ],
+ "braki": [],
+ "podsumowanie": "Implementacja kosztDostawy() i doZaplaty() jest poprawna, zgodna z docs/dostawa.md i zasadami kwoty.md; wszystkie 11 kryteriów spełnione kodem, 16 testów zielonych, bramki PASS, diff minimalny. Jedyny brak: kryteria graniczne 3, 6, 7 nie mają testu automatycznego (reguła projektu rezerwuje testy dla człowieka) – nie blokuje zatwierdzenia, ale warto je dopisać."
+}

@@ -47,6 +47,26 @@
 
 
 
+
+
+
+
+
+## [0.24.4] - 2026-12-24
+- master review: brak raportow testow na dysku (np. po sprzataniu target) to odmowa przed startem, bez kosztu
+
+## [0.24.3] - 2026-12-24
+- master review: powod werdyktu POPRAWKI to liczba i naglowki ustalen; ADR 0024 z wynikami pierwszego prawdziwego zadania
+
+## [0.24.2] - 2026-12-24
+- bramka zakres: z wpisu analityka licza sie same sciezki, wpis tylko-odczyt nie daje prawa do zmiany (przebieg ZAM-3)
+
+## [0.24.1] - 2026-12-24
+- workflow --stop-przed <stan>: zadanie czeka przed wskazanym stanem na czlowieka; asf master pomija streszczenie JSON silnika
+
+## [0.24.0] - 2026-12-24
+- master review: koncowy audyt glownego agenta na aktualnym diffie, wymaganiach i dowodach; wymagany wysilek xhigh sprawdzany przed startem i mierzony po sesji; werdykt liczy kod (ADR 0024)
+
 ## [0.23.7] - 2026-12-24
 - Rachunek zadania odroznia prace w tle w limicie od kosztu modelu pomocniczego ponad limit
 

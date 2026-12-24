@@ -1,0 +1,672 @@
+{
+ "projekt": "zamowienia-demo",
+ "zadanie": "ZAM-3",
+ "workflow": "zadanie",
+ "tresc": "ZAM-3: koszt dostawy i kwota do zaplaty wedlug docs/dostawa.md (metody kosztDostawy() i doZaplaty() w ZamowienieService). Testy wymagan sa w DostawaTest: sa czerwone do czasu implementacji, bo tych metod jeszcze nie ma.",
+ "wersja": "0.24.1",
+ "start": "2026-12-24T21:09:39.950Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "master: POPRAWKI: 5 ustalen blokujacych: kryterium 3 bez testu; kryterium 6 bez testu; kryterium 7 bez testu; kryterium 11 bez testu; punkt testy-jednostkowe",
+ "stan_biezacy": "master",
+ "koszt_suma": 2.647,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T21:09:39.959Z",
+     "sesja": "e7d7e4cb-7af4-4a0f-bdf4-2194b7de70e2",
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T21:10:46.095Z",
+     "koszt": 0.28786340000000005,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2879
+      },
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "zmiany": []
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature, ryzyko WYSOKIE (koszt dostawy i kwota do zapłaty to ceny i płatności). Stan: ANALIZA, bez implementacji i bez testów.",
+    "kryteria": [
+     "1. Puste zamówienie (liczbaPozycji()==0): kosztDostawy() = 0.00 (scale 2), doZaplaty() = 0.00.",
+     "2. Jedna pozycja 100.00: kosztDostawy() = 14.99, doZaplaty() = 114.99.",
+     "3. Wartość 959.99: kosztDostawy() = 14.99, doZaplaty() = 974.98.",
+     "4. Wartość 960.00 (próg włącznie, poniżej progu rabatu): kosztDostawy() = 0.00, doZaplaty() = 960.00.",
+     "5. 4 x 250.00 = 1000.00, po rabacie 950.00: kosztDostawy() = 14.99, doZaplaty() = 964.99. Próg dostawy liczy się od wartoscPoRabacie().",
+     "6. Wartość 1010.52 (po rabacie 959.99): dostawa 14.99, do zapłaty 974.98. Wartość 1010.53 (po rabacie 960.00): dostawa 0.00, do zapłaty 960.00.",
+     "7. Wartość surowa 959.995 (po zaokrągleniu 960.00): dostawa 0.00. Wartość surowa 959.994 (po zaokrągleniu 959.99): dostawa 14.99.",
+     "8. kosztDostawy() i doZaplaty() mają zawsze dokładnie 2 miejsca po przecinku (testy używają isEqualTo(BigDecimal), które porównuje też skalę).",
+     "9. doZaplaty() = wartoscPoRabacie() + kosztDostawy(), skala 2, HALF_UP.",
+     "10. wartosc() i wartoscPoRabacie() bez zmian. Pozostałe testy zielone, w tym ArchitekturaTest.",
+     "11. Zgodność z .claude/rules/kwoty.md: stałe z napisu (new BigDecimal(\"14.99\"), new BigDecimal(\"960\")), próg przez compareTo, zaokrąglanie przez setScale(2, RoundingMode.HALF_UP), bez double i float."
+    ],
+    "dowody": [
+     "Agent asf-profil-java:analityk -> raport z klasyfikacją, KRYTERIAMI, ZAŁOŻENIAMI, PLIKAMI i SELF-REVIEW (zakończony)",
+     "mcp stan_projektu -> wersja przypięta 0.24.1, równa bieżącej, tag istnieje",
+     "mcp dziennik_audytu (sesja: poprzednia) -> sesja 23223ece: 0 odmów, 0 zapisanych plików, brak uruchomień testów, więc nie ma wyniku testów w dzienniku",
+     "Grep \"kosztDostawy|doZaplaty\" src -> 8 trafień, wszystkie w DostawaTest.java, żadne w src/main. Metod brakuje w kodzie produkcyjnym, więc DostawaTest się nie kompiluje i jest czerwony",
+     "Glob 4 plików -> znaleziono docs/dostawa.md, docs/rabaty.md, ZamowienieService.java, DostawaTest.java",
+     "./mvnw test -> nie uruchomiono (analityk nie ma narzędzia do poleceń, a stan to ANALIZA)",
+     "git status -> nie wykonano, nie ma go w raporcie analityka"
+    ],
+    "zalozenia": [
+     "Puste zamówienie oznacza brak pozycji. Zamówienie z pozycjami o cenie 0.00 nie jest puste i płaci 14.99. Żaden test tego nie pokrywa, więc wymaga potwierdzenia przez biznes.",
+     "Koszt dostawy i próg to stałe w serwisie, tak jak PROG_RABATU, bez konfiguracji.",
+     "Sygnatury istniejących metod bez zmian. Nowe metody są bezparametrowe i zwracają BigDecimal.",
+     "Kryteria 3 i 6-9 nie mają testu w DostawaTest. Trzeba je dopisać (decyzja człowieka, bo testy zmienia człowiek) albo sprawdzić ręcznie."
+    ],
+    "pliki": [
+     "Do zmiany: src/main/java/pl/asf/zamowienia/ZamowienieService.java",
+     "Tylko odczyt: src/test/java/pl/asf/zamowienia/DostawaTest.java, docs/dostawa.md, docs/rabaty.md"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Każde kryterium ma wejście i wartość oczekiwaną. Kryteria 1, 2, 4, 5 odpowiadają testom w DostawaTest.java:12-46. Kryteria 3 i 6-9 mają konkretne wartości, ale nie ma na nie testu w DostawaTest."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "Przeliczone ręcznie, bez narzędzia: 959.99+14.99=974.98; 950.00+14.99=964.99; 1010.52x0.95=959.994 -> 959.99; 1010.53x0.95=960.0035 -> 960.00."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob zwrócił wszystkie 4 pliki: docs/dostawa.md, docs/rabaty.md, ZamowienieService.java, DostawaTest.java."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Trzy założenia w sekcji ZAŁOŻENIA. Najważniejsze dotyczy zamówienia z pozycjami o wartości 0 i wymaga decyzji biznesowej."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T21:10:46.186Z",
+     "sesja": "6648027a-0040-4fd5-8361-f0db8ecea9a7",
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-24T21:12:45.247Z",
+     "koszt": 0.5408132,
+     "tury": 3,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-opus-5-5": 0.5408
+      },
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "zmiany": [
+      "M src/main/java/pl/asf/zamowienia/ZamowienieService.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "6648027a-0040-4fd5-8361-f0db8ecea9a7",
+    "czas": "2026-12-24T21:11:20.507Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/zamowienia/ZamowienieService.java"
+    ],
+    "testy": {
+     "tests": 16,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "mcp checkpoint_workflow(zamowienia-demo, ZAM-3) -> stan implementacja; analiza zakończona, 11 kryteriów przepisanych w całości do briefu developera",
+     "Agent asf-profil-java:developer (brief: CEL, PLIKI, KRYTERIA, SPRAWDZENIE) -> raport z WYNIK TESTÓW, DOWÓD i SELF-REVIEW (4 punkty OK)",
+     "./mvnw test + skrypt testy-java (testy.mjs) -> {\"tests\":16,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}; DostawaTest 4/0/0, ZamowienieServiceTest 8/0/0, ArchitekturaTest 2/0/0, ZwrotyServiceTest 2/0/0",
+     "git status --short -> ' M src/main/java/pl/asf/zamowienia/ZamowienieService.java' (jedyny plik z PLIKI)",
+     "git diff -> +16 linii, 0 usuniętych: stałe KOSZT_DOSTAWY=new BigDecimal(\"14.99\") i PROG_DARMOWEJ_DOSTAWY=new BigDecimal(\"960\"), metody kosztDostawy() (puste zamówienie -> 0.00, wartoscPoRabacie().compareTo(próg)>=0 -> 0.00, inaczej 14.99) i doZaplaty() = wartoscPoRabacie()+kosztDostawy(), setScale(2, HALF_UP)"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> zmieniony tylko src/main/java/pl/asf/zamowienia/ZamowienieService.java, czyli jedyny plik z sekcji PLIKI"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test po ostatniej zmianie, potem testy-java testy.mjs -> {\"tests\":16,\"failures\":0,\"errors\":0,\"status\":\"PASS\"}, w tym DostawaTest 4/0/0 i ArchitekturaTest 2/0/0"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "Kryteria 1-5, 8 i 9 sprawdza DostawaTest (zielony). Puste zamówienie: pozycje.isEmpty() w ZamowienieService.java:53. Próg: compareTo(PROG_DARMOWEJ_DOSTAWY)>=0 na wartoscPoRabacie() w :56. Skala: setScale(2, HALF_UP) w :54-65. Kryterium 10: diff +16/-0. Kryterium 11: stałe tworzone z napisu w :18-19. Kryteria 6 i 7 sprawdzone tylko analizą kodu, testu na nie nie ma"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git status --short -> pom.xml i testy bez zmian; diff bez nowych importów, zależności i sekretów"
+     }
+    ],
+    "uwagi": [
+     "Zgoda człowieka odebrana. Sesja kontynuowała od delegacji do developera, bez zaczynania od nowa.",
+     "Klasyfikacja: feature, ryzyko WYSOKIE (koszt dostawy i kwota do zapłaty to ceny i płatności).",
+     "Kryteriów 3, 6 i 7 (959.99, 1010.52/1010.53, surowe 959.994/959.995) nie sprawdza żaden test w DostawaTest; zostały sprawdzone tylko analizą kodu. Dopisanie testów to decyzja człowieka.",
+     "Założenie analityka do potwierdzenia przez biznes: zamówienie z pozycjami o cenie 0.00 nie jest puste, więc płaci 14.99.",
+     "Nic nie zostało commitowane. Tester i reviewer nie zostali zlecani, bo to następne stany workflow."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T21:14:39.400Z",
+     "sesja": null,
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "OK",
+     "koniec": "2026-12-24T21:15:19.552Z",
+     "koszt": 0,
+     "sha_po": "d454396513eb74f9acae205f829728f7bf603ce1"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "922b12050832758f",
+    "plik": "../runtime/zamowienia-demo/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 6283,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 13867,
+      "dowod": [
+       "Tests run: 16, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 12813,
+      "dowod": [
+       "Tests run: 2, Failures: 0, Errors: 0 · exit 0"
+      ]
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 6563,
+      "dowod": [
+       "exit 0"
+      ]
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 171,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ]
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 38,
+      "dowod": [
+       "zmienione: 1 · dozwolone z analizy: 1",
+       "w zakresie: src/main/java/pl/asf/zamowienia/ZamowienieService.java"
+      ]
+     }
+    ]
+   },
+   "rozbieznosc": [
+    {
+     "twierdzenie": "raport implementacji: zmienione_pliki [\"src/main/java/pl/asf/zamowienia/ZamowienieService.java\"]",
+     "dowod": "bramka zakres: poza zakresem: src/main/java/pl/asf/zamowienia/ZamowienieService.java"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T21:12:45.433Z",
+     "sesja": null,
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "FAIL: zakres (zmienione: 1 · dozwolone z analizy: 2)",
+     "koniec": "2026-12-24T21:13:24.910Z",
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0",
+     "mvnw test -> Tests run: 16, Failures: 0, Errors: 0 · exit 0",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 2, Failures: 0, Errors: 0 · exit 0",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=C:/D/KURS/workspace/orchestrator/guardians/checkstyle.xml -> exit 0",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 · dozwolone z analizy: 1"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T21:15:19.557Z",
+     "sesja": "26ed6cb2-ceca-4f08-a1c9-af85e2de95b3",
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T21:16:13.187Z",
+     "koszt": 0.2579133,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2579
+      },
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "zmiany": [
+      "M src/main/java/pl/asf/zamowienia/ZamowienieService.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 8,
+    "kryteria_fail": 0,
+    "testy": {
+     "tests": 16,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "mcp checkpoint_workflow(zamowienia-demo, ZAM-3) -> 11 kryteriów z analizy, zmieniony plik ZamowienieService.java, bramki PASS",
+     "testy-java (testy.mjs) -> {\"tests\":16,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\"}; DostawaTest 4/0/0, ZamowienieServiceTest 8/0/0, ArchitekturaTest 2/0/0, ZwrotyServiceTest 2/0/0",
+     "./mvnw test -> Tests run: 16, Failures: 0, Errors: 0, BUILD SUCCESS",
+     "git status --short -> ' M src/main/java/pl/asf/zamowienia/ZamowienieService.java' (tylko plik developera; tester niczego nie edytował)",
+     "Kryteria 1, 2, 4, 5 -> PASS z testami DostawaTest; 8, 9, 10, 11 -> PASS (kod ZamowienieService.java:44-63, git diff tylko dodane linie)",
+     "Kryteria 3, 6, 7 -> BEZ TESTU w DostawaTest, ocena kodu PASS (nie liczone do 8 PASS)"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Każde kryterium ma dowód. Kryteria 1, 2, 4, 5 mają testy w DostawaTest.java (linie 41, 13, 22, 31). Kryteria 3, 6, 7 oceniono na kodzie i oznaczono jawnie jako BEZ TESTU. Kryteria 8-11 oparto na ZamowienieService.java:44-63 i git diff."
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "./mvnw test -> Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS. Skrypt testy.mjs -> status PASS, tests 16."
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short -> ' M src/main/java/pl/asf/zamowienia/ZamowienieService.java', czyli tylko praca developera. Tester niczego nie edytował."
+     }
+    ],
+    "uwagi": [
+     "Kryteria 3, 6 i 7 (959.99, 1010.52/1010.53, surowe 959.994/959.995) nie mają testu w DostawaTest. Tester ocenił je analizą kodu jako PASS, ale nie liczę ich do kryteria_pass. Dopisanie testów to decyzja człowieka.",
+     "Założenie analityka do potwierdzenia przez biznes: zamówienie z pozycjami o cenie 0.00 nie jest puste, więc płaci 14.99.",
+     "Poprzedni raport (BLOKADA) wysłałem przed zakończeniem pracy testera. Ten raport go zastępuje.",
+     "WERDYKT testera: OK. Nie wprowadzono żadnych zmian w kodzie. Reviewer to następny stan workflow."
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T21:16:13.463Z",
+     "sesja": null,
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "OK",
+     "koniec": "2026-12-24T21:16:37.132Z",
+     "koszt": 0.3654,
+     "sesje": [
+      "c96f56ce-085a-4daa-bdbe-434613b8fbfb",
+      "b9891f00-4b90-4ddc-9ff9-fc61a78f46c0",
+      "1c36533c-a3e3-44fd-ba15-4872b10e627d"
+     ],
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "modele": [
+       "claude-opus-5-5"
+      ],
+      "uzyte": {
+       "claude-opus-5-5": 0.3654
+      }
+     },
+     "sha_po": "d454396513eb74f9acae205f829728f7bf603ce1"
+    }
+   ],
+   "review": {
+    "zadanie": "ZAM-3",
+    "kiedy": "2026-12-24T21:16:37.128Z",
+    "werdykt": "OK",
+    "powod": null,
+    "hash_drzewa": "922b12050832758f",
+    "pliki": [
+     "src/main/java/pl/asf/zamowienia/ZamowienieService.java"
+    ],
+    "autorzy": [
+     "6648027a-0040-4fd5-8361-f0db8ecea9a7"
+    ],
+    "recenzje": [
+     {
+      "soczewka": "wymaganie",
+      "sesja": "c96f56ce-085a-4daa-bdbe-434613b8fbfb",
+      "koszt": 0.1239722,
+      "czas_s": 19,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-opus-5-5": 0.124
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Glob",
+       "Read",
+       "Read",
+       "Glob",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff, aktualny ZamowienieService.java (linie 1-65), DostawaTest, ArchitekturaTest i docs/dostawa.md."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Nie zgłaszam uwag. Każde kryterium przeliczyłem ręcznie na kodzie: K1 pusta lista -> L53-54 zwraca 0.00, a doZaplaty daje 0.00+0.00=0.00 (wartoscPoRabacie zwraca ZERO.setScale(2)). K2: 100.00 -> 14.99 i 114.99. K3: 959.99 -> 14.99 i 974.98. K4: 960.00 -> compareTo>=0 w L56, więc 0.00 i 960.00. K5: 4x250 -> po rabacie 950.00 -> 14.99 i 964.99. K6: 1010.52-50.526=959.994 -> 959.99, więc dostawa 14.99. 1010.53-50.5265=960.0035 -> 960.00, więc dostawa 0.00. K7: setScale w L44 daje 959.995->960.00 (0.00) oraz 959.994->959.99 (14.99). K8/K9: skala 2 w L54/57/59/63, a doZaplaty liczy wartoscPoRabacie()+kosztDostawy() z HALF_UP. K10: wartosc() i wartoscPoRabacie() bez zmian, klasa nadal kończy się na Service i nie ma zależności od web. K11: stałe z napisu w L18-19, próg przez compareTo, brak double i float."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Przeszedłem kryteria 1-11 po kolei i każde przypisałem do linii 18-19, 53-59 i 62-63. Nie znalazłem rozbieżności z wymaganiem."
+       }
+      ]
+     },
+     {
+      "soczewka": "granice",
+      "sesja": "b9891f00-4b90-4ddc-9ff9-fc61a78f46c0",
+      "koszt": 0.13104380000000002,
+      "czas_s": 23,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-opus-5-5": 0.131
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Glob",
+       "Read",
+       "Read",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff i plik ZamowienieService.java (linie 1-65), a także docs/dostawa.md, DostawaTest.java i ArchitekturaTest.java."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdzone przypadki: puste zamówienie daje kosztDostawy() 0.00 (linia 54) i doZaplaty() 0.00+0.00=0.00. Dla 100.00 dostawa wynosi 14.99, do zapłaty 114.99. Dla 959.99 compareTo(960)<0, więc 14.99 i 974.98. Dla 960.00 compareTo daje 0, warunek >=0, więc 0.00 i 960.00. Dla 4x250 po rabacie jest 950.00, więc 14.99 i 964.99. Dla 1010.52 rabat 50.526 daje 959.994, po zaokrągleniu 959.99, więc 14.99 i 974.98. Dla 1010.53 rabat 50.5265 daje 960.0035, po zaokrągleniu 960.00, więc 0.00 i 960.00. Wartość surowa 959.995 po setScale HALF_UP daje 960.00, więc 0.00. Wartość 959.994 daje 959.99, więc 14.99. Skala wyniku: ZERO.setScale(2) to 0.00, KOSZT_DOSTAWY ma skalę 2, suma jest zaokrąglana przez setScale(2, HALF_UP). Stałe utworzone z napisów, próg sprawdzany przez compareTo, w kodzie nie ma double ani float. Metody wartosc() i wartoscPoRabacie() są bez zmian."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Przypadki brzegowe: sprawdziłem równość z progiem (960 i 960.00 przez compareTo, więc skala nie ma wpływu), zaokrąglenie wartości surowej przed porównaniem, granicę rabatu 1000 w połączeniu z progiem dostawy, puste zamówienie i skalę zera. Zamówienie z pozycją o cenie 0.00 dostaje 14.99. To zgodne z kryterium 1, bo pustym zamówieniem jest tylko takie, w którym liczbaPozycji()==0. Ujemna cena i cena null są odrzucane już w dodajPozycje."
+       }
+      ]
+     },
+     {
+      "soczewka": "stan",
+      "sesja": "1c36533c-a3e3-44fd-ba15-4872b10e627d",
+      "koszt": 0.1103848,
+      "czas_s": 18,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-opus-5-5": 0.1104
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Glob",
+       "Read",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff, cały nowy plik ZamowienieService.java (linie 1-65), docs/dostawa.md i ArchitekturaTest.java."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Prześledziłem: puste zamówienie -> kosztDostawy()=0.00, doZaplaty()=0.00+0.00=0.00; 100.00 -> 14.99/114.99; 959.99 -> 14.99/974.98; 960.00 -> compareTo>=0 -> 0.00/960.00; 4x250 -> po rabacie 950.00 -> 14.99/964.99; 1010.53*0.95=960.0035 -> 960.00 -> 0.00; surowe 959.995 -> setScale -> 960.00 -> 0.00, a 959.994 -> 959.99 -> 14.99. Skala zawsze 2, bo wartoscPoRabacie() ma skalę 2 w obu gałęziach, a stałe przechodzą przez setScale(2)."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "kosztDostawy() i doZaplaty() tylko czytają listę pozycje: wywołują wartoscPoRabacie() i wartosc(), które działają na strumieniu bez modyfikacji. Nie przypisują pól, nie rzucają wyjątków i nie zmieniają stanu, który widzą dodajPozycje/liczbaPozycji/wartosc/wartoscPoRabacie. Stałe BigDecimal są niemutowalne, a setScale zwraca nowe obiekty. Nowe stałe static final nie ruszają PROG_RABATU ani STAWKA_RABATU. wartosc() i wartoscPoRabacie() są bez zmian (kryterium 10). Reguł ArchUnit nic nie narusza: brak zależności od pakietu web, nazwa klasy się nie zmieniła."
+       }
+      ]
+     }
+    ],
+    "walidacja": null,
+    "uwagi": [],
+    "problemy": [],
+    "odmowy": [],
+    "koszt": 0.3654,
+    "dziennik_autora": {
+     "wpisow": 32,
+     "pliki": [
+      "src/main/java/pl/asf/zamowienia/ZamowienieService.java"
+     ],
+     "poza_zmiana": [],
+     "bez_wpisu": []
+    }
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "uwagi": [],
+    "dowody": [
+     "hash drzewa -> 922b12050832758f"
+    ]
+   }
+  },
+  "master": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T22:33:28.300Z",
+     "sesja": "909e6701-00f1-4625-844a-55e09d862792",
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "POPRAWKI: 5 ustalen blokujacych: kryterium 3 bez testu; kryterium 6 bez testu; kryterium 7 bez testu; kryterium 11 bez testu; punkt testy-jednostkowe",
+     "koniec": "2026-12-24T22:36:02.451Z",
+     "koszt": 0.6047343000000001,
+     "tury": 15,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.001,
+       "claude-opus-5-5": 0.6037
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.001
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    }
+   ],
+   "master": {
+    "werdykt": "POPRAWKI",
+    "powod": "5 ustalen blokujacych: kryterium 3 bez testu; kryterium 6 bez testu; kryterium 7 bez testu; kryterium 11 bez testu; punkt testy-jednostkowe",
+    "tresc": "POPRAWKI",
+    "hash_drzewa": "922b12050832758f",
+    "kiedy": "2026-12-24T22:36:02.443Z",
+    "plik": "../runtime/zamowienia-demo/master/ZAM-3/protokol.md",
+    "ustalenia": [
+     "kryterium 3 bez testu: Żaden test nie sprawdza wartości 959.99, choć ten wiersz jest w tabeli docs/dostawa.md:24. Analiza kodu: 959.99.compareTo(960) < 0, więc 14.99 (:59); doZaplaty = 974.98.",
+     "kryterium 6 bez testu: Brak testu. Przeliczyłem kod ręcznie: 1010.52 - 50.5260 = 959.9940 -> 959.99 (:49) -> 14.99, do zapłaty 974.98. 1010.53 - 50.5265 = 960.0035 -> 960.00 -> 0.00, do zapłaty 960.00.",
+     "kryterium 7 bez testu: Brak testu dla dostawy. Kod: wartoscPoRabacie() zaokrągla w :44, więc 959.995 -> 960.00 -> 0.00, a 959.994 -> 959.99 -> 14.99. Samo zaokrąglanie w :44 sprawdza ZamowienieServiceTest.progRabatuLiczonyOdWartosciZaokraglonejDoGroszy, ale tylko przy progu rabatu, nie dostawy.",
+     "kryterium 11 bez testu: Żaden test tego nie sprawdza, bo ArchitekturaTest nie egzekwuje reguł z kwoty.md. Sprawdziłem w kodzie: stałe z napisu w :18-19, próg przez compareTo w :56, setScale(2, HALF_UP) w :54-63. Grep \"double|float\" w src zwraca 0 trafień.",
+     "punkt testy-jednostkowe: DostawaTest ma 4 testy, które pokrywają kryteria 1, 2, 4, 5 (oraz 8 i 9). Kryteria 3 (959.99), 6 (1010.52/1010.53), 7 (959.994/959.995) i 11 nie mają żadnego testu w target/surefire-reports."
+    ],
+    "braki": []
+   },
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T22:27:56.835Z",
+     "sesja": "c4877615-e564-4857-9ed2-04c859a96699",
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "NIEWAZNY: zadany wysilek xhigh, sesja pracowala na high",
+     "koniec": "2026-12-24T22:31:54.897Z",
+     "koszt": 0.5902376,
+     "tury": 17,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-4-6",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0012,
+       "claude-opus-4-6": 0.589
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0012
+      },
+      "zgodne": false,
+      "powody": [
+       "zadany wysilek xhigh, sesja pracowala na high"
+      ]
+     }
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-24T22:32:29.897Z",
+     "sesja": null,
+     "sha_przed": "d454396513eb74f9acae205f829728f7bf603ce1",
+     "wynik": "odmowa przed startem: wymagany wysilek xhigh: para opus/xhigh nie przeszla sprawdzenia: modelu opus nie ma na liscie tej sesji; zadany wysilek xhigh, sesja pracowala na high",
+     "koniec": "2026-12-24T22:32:30.048Z",
+     "koszt": 0
+    }
+   ]
+  }
+ },
+ "routing": {
+  "klasa": "wysokie",
+  "powod": "pieniadze, dane albo bezpieczenstwo: „kwot” w tresci zadania"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-24T22:36:02.455Z"
+}

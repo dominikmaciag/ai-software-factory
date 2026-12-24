@@ -28,13 +28,14 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   init <katalog> --profil P --jira K --gitlab G   podlacz nowe repozytorium (bootstrap, 5 krokow)
   register <katalog> --profil P --jira K --gitlab G   rejestracja i instalacja bez testow projektu
   select <identyfikator>                          ktory projekt (routing)
-  run [--sdk|--workflow] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca (Agent SDK); --workflow = silnik workflow z checkpointami
+  run [--sdk|--workflow] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca (Agent SDK); --workflow = silnik workflow z checkpointami (--stop-przed <stan>: zadanie czeka przed stanem na czlowieka)
   resume <identyfikator|projekt> [--limit stan=sek]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE)
   review <projekt> --wymaganie <plik> [--uwagi <plik>]   niezalezne review zmiany w drzewie roboczym: trzy slepe sesje i walidacja uwag testem (E021)
   spojnosc <trasa> [--tylko-program]                     te same dane w kilku projektach: porownanie kontraktow, review znaczenia i przebieg od formularza do odbiorcy (E022)
   modele "<zadanie>" | --sprawdz | --rachunek <projekt> <zadanie>   routing modeli: klasa ryzyka i tabela dla rol, sprawdzenie par model i wysilek prawdziwa sesja, rachunek z podzialem na modele (E023)
+  master <zadanie> [--pokaz] | --check               master review: koncowy audyt glownego agenta na aktualnym diffie, wymaganiach i dowodach; wymagany wysilek mierzony po sesji (E024)
   gates <projekt> [--zadanie X] [--tylko a,b]        bramki jakosci jako kod (kompilacja, testy, architektura, styl, sekrety, zakres)
-  status [projekt]                                stan fabryki (z bramka poziomu 1) albo projektu
+  status [projekt]                              stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
   upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
   rollback <projekt>                              powrot do poprzedniej wersji
@@ -67,6 +68,10 @@ switch (cmd) {
   case 'modele': { // E023 (ADR 0023): routing modeli
     if (!rest[0]) blad('modele "<zadanie>" [--pliki a,b] | --sprawdz [--para model/effort] | --rachunek <projekt> <zadanie> | --check');
     wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'modele.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
+  }
+  case 'master': { // E024 (ADR 0024): master review, koncowy audyt glownego agenta
+    if (!rest[0]) blad('master <zadanie> [--pokaz] | --check');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'master.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'gates': { // E019 (ADR 0018): bramki jakosci jako kod
     const [projekt, ...dalej] = rest; if (!projekt) blad('gates <projekt> [--zadanie X] [--tylko a,b]');

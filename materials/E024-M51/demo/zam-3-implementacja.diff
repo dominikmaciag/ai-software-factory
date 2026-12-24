@@ -1,0 +1,32 @@
+diff --git a/src/main/java/pl/asf/zamowienia/ZamowienieService.java b/src/main/java/pl/asf/zamowienia/ZamowienieService.java
+index 4e1183e..32eb9e0 100644
+--- a/src/main/java/pl/asf/zamowienia/ZamowienieService.java
++++ b/src/main/java/pl/asf/zamowienia/ZamowienieService.java
+@@ -15,6 +15,8 @@ public class ZamowienieService {
+ 
+ 	private static final BigDecimal PROG_RABATU = new BigDecimal("1000");
+ 	private static final BigDecimal STAWKA_RABATU = new BigDecimal("0.05");
++	private static final BigDecimal KOSZT_DOSTAWY = new BigDecimal("14.99");
++	private static final BigDecimal PROG_DARMOWEJ_DOSTAWY = new BigDecimal("960");
+ 
+ 	private final List<Pozycja> pozycje = new ArrayList<>();
+ 
+@@ -46,4 +48,18 @@ public class ZamowienieService {
+ 		BigDecimal rabat = wartosc.multiply(STAWKA_RABATU);
+ 		return wartosc.subtract(rabat).setScale(2, RoundingMode.HALF_UP);
+ 	}
++
++	public BigDecimal kosztDostawy() {
++		if (pozycje.isEmpty()) {
++			return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
++		}
++		if (wartoscPoRabacie().compareTo(PROG_DARMOWEJ_DOSTAWY) >= 0) {
++			return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
++		}
++		return KOSZT_DOSTAWY.setScale(2, RoundingMode.HALF_UP);
++	}
++
++	public BigDecimal doZaplaty() {
++		return wartoscPoRabacie().add(kosztDostawy()).setScale(2, RoundingMode.HALF_UP);
++	}
+ }

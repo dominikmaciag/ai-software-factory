@@ -297,6 +297,15 @@ if (existsSync(p('policies', 'project-base.json'))) {
   zle.length ? fail('routing modeli', zle.join(' · ')) : ok('routing modeli', `${(c.stdout ?? '').trim().replace(/^modele: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
+// 8o. master review (E024, ADR 0024): konfiguracja kompletna, audytor tylko do odczytu, wymagany wysilek bez obnizania, stan master-review ostatni w workflow zadanie, reguly pokryte testami
+{
+  const c = spawnSync(process.execPath, [p('sdk', 'master.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('sdk', 'master.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const st = JSON.parse(czytaj(path.join('workflows', 'zadanie.json'))).stany.at(-1); const zle = [];
+  if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (st?.typ !== 'master-review') zle.push('workflow zadanie nie konczy sie stanem master-review'); if (u.status !== 0) zle.push('sdk/master.test.mjs: testy czerwone');
+  if (/fallbackModel\s*:/.test(readFileSync(p('sdk', 'master.mjs'), 'utf8'))) zle.push('sdk/master.mjs ustawia fallbackModel');
+  zle.length ? fail('master review', zle.join(' · ')) : ok('master review', `${(c.stdout ?? '').trim().replace(/^master: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 // 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,

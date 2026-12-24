@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: konfiguracja: wymagany wysilek, tylko odczyt, bez modelu zapasowego
+ok 1 - konfiguracja: wymagany wysilek, tylko odczyt, bez modelu zapasowego
+  ---
+  duration_ms: 1.6458
+  ...
+# Subtest: przed startem: niezakonczony stan, inna wersja kodu, zmienna srodowiskowa i niesprawdzona para odmawiaja bez kosztu
+ok 2 - przed startem: niezakonczony stan, inna wersja kodu, zmienna srodowiskowa i niesprawdzona para odmawiaja bez kosztu
+  ---
+  duration_ms: 0.81
+  ...
+# Subtest: raport testow: status z pliku XML, a nie z opisu
+ok 3 - raport testow: status z pliku XML, a nie z opisu
+  ---
+  duration_ms: 0.3839
+  ...
+# Subtest: weryfikacja: pelny raport z istniejacymi miejscami i zielonymi testami nie ma brakow ani ustalen
+ok 4 - weryfikacja: pelny raport z istniejacymi miejscami i zielonymi testami nie ma brakow ani ustalen
+  ---
+  duration_ms: 3.263
+  ...
+# Subtest: weryfikacja: kryterium bez testu, kryterium niespelnione, czerwony test, punkt NIE i uwaga blokujaca sa ustaleniami
+ok 5 - weryfikacja: kryterium bez testu, kryterium niespelnione, czerwony test, punkt NIE i uwaga blokujaca sa ustaleniami
+  ---
+  duration_ms: 3.1727
+  ...
+# Subtest: weryfikacja: audyt, ktory powoluje sie na plik, linie albo test, ktorych nie ma, sie nie liczy
+ok 6 - weryfikacja: audyt, ktory powoluje sie na plik, linie albo test, ktorych nie ma, sie nie liczy
+  ---
+  duration_ms: 1.0436
+  ...
+# Subtest: werdykt: wysilek nizszy od wymaganego uniewaznia audyt, nawet gdy tresc jest pozytywna
+ok 7 - werdykt: wysilek nizszy od wymaganego uniewaznia audyt, nawet gdy tresc jest pozytywna
+  ---
+  duration_ms: 0.1612
+  ...
+# Subtest: werdykt: brak raportu i zmiana kodu w trakcie audytu uniewazniaja
+ok 8 - werdykt: brak raportu i zmiana kodu w trakcie audytu uniewazniaja
+  ---
+  duration_ms: 0.0815
+  ...
+# Subtest: teczka i protokol: komplet dla audytora i dla czlowieka
+ok 9 - teczka i protokol: komplet dla audytora i dla czlowieka
+  ---
+  duration_ms: 2.5324
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118.8958

@@ -19,6 +19,7 @@ Projekt Java i Spring Boot podłączony do AI Software Factory (profil `java-spr
 Dokumenty czytaj tylko wtedy, gdy zadanie ich dotyczy.
 
 - `docs/rabaty.md`: gdy zadanie dotyczy rabatów, progu rabatu albo zaokrąglania kwot zamówienia.
+- `docs/dostawa.md`: gdy zadanie dotyczy kosztu dostawy, progu darmowej dostawy albo kwoty do zapłaty.
 
 ## Skąd są role i skille
 

@@ -1,0 +1,17 @@
+# czysta kopia projects/zamowienia-demo z commita d454396
+$ ./mvnw.cmd -q test
+exit 1
+[ERROR] /C:/D/KURS/workspace/proby/kopia-cwiczenie-e024/zamowienia-demo/src/test/java/pl/asf/zamowienia/DostawaTest.java:[17,38] cannot find symbol
+[ERROR] /C:/D/KURS/workspace/proby/kopia-cwiczenie-e024/zamowienia-demo/src/test/java/pl/asf/zamowienia/DostawaTest.java:[18,38] cannot find symbol
+[ERROR] /C:/D/KURS/workspace/proby/kopia-cwiczenie-e024/zamowienia-demo/src/test/java/pl/asf/zamowienia/DostawaTest.java:[26,38] cannot find symbol
+[ERROR] /C:/D/KURS/workspace/proby/kopia-cwiczenie-e024/zamowienia-demo/src/test/java/pl/asf/zamowienia/DostawaTest.java:[27,38] cannot find symbol
+
+$ git apply zam-3-implementacja.diff
+exit 0
+
+$ ./mvnw.cmd -q test
+exit 0
+ name="pl.asf.zamowienia.ArchitekturaTest"  tests="2"  errors="0"  failures="0" 
+ name="pl.asf.zamowienia.DostawaTest"  tests="4"  errors="0"  failures="0" 
+ name="pl.asf.zamowienia.ZamowienieServiceTest"  tests="8"  errors="0"  failures="0" 
+ name="pl.asf.zamowienia.zwroty.ZwrotyServiceTest"  tests="2"  errors="0"  failures="0" 

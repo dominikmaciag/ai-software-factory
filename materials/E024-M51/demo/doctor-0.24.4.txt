@@ -1,0 +1,103 @@
+PASS VERSION  0.24.4
+PASS CLAUDE.md  52 linii
+PASS .claude/settings.json  poprawny JSON
+PASS hook SessionStart  scripts/doctor.mjs
+PASS hook PreToolUse  .claude/hooks/chron-wersje.mjs
+PASS rule dowody.md  zawsze ladowana
+PASS rule skrypty.md  paths: scripts/**, .claude/hooks/**
+PASS .mcp.json  1 serwerow
+PASS .gitignore  settings.local.json ignorowany
+PASS katalog .claude/hooks
+PASS katalog .claude/rules
+PASS katalog scripts
+PASS katalog registry
+PASS katalog docs/decisions
+PASS katalog policies
+PASS registry sklep-demo  ../projects/sklep-demo · java-spring · v0.15.1 (biezacy 0.24.4)
+PASS registry magazyn-demo  ../projects/magazyn-demo · java-spring · v0.15.1 (biezacy 0.24.4)
+PASS registry zamowienia-demo  ../projects/zamowienia-demo · java-spring · v0.24.1 (biezacy 0.24.4)
+PASS registry platnosci-demo  ../projects/platnosci-demo · java-spring · v0.21.1 (biezacy 0.24.4)
+PASS registry firstmate-backend  ../projects/firstmate-backend · java-spring · v0.19.0 (biezacy 0.24.4)
+PASS registry firstmate-frontend  ../projects/firstmate-frontend · angular · v0.19.0 (biezacy 0.24.4)
+PASS registry zwroty-backend  ../projects/zwroty-backend · java-spring · v0.23.7 (biezacy 0.24.4)
+PASS registry zwroty-frontend  ../projects/zwroty-frontend · angular · v0.21.2 (biezacy 0.24.4)
+PASS policies/project-base.json  7 allow · 5 deny · 21 hook
+PASS rejestr routing  8 projekty · klucze Jira: SKLEP, MAG, ZAM, PLAT, FIRSTMATEB, FIRSTMATEF, ZWROTYB, ZWROTYF · bez duplikatow
+PASS straznik zadania  hook UserPromptSubmit w polityce · scripts/route.mjs
+PASS szablon java-spring  templates/java-spring/CLAUDE.md
+PASS szablon angular  templates/angular/CLAUDE.md
+PASS podlaczenie sklep-demo  CLAUDE.md jest · 0 kopii rol, skilli i hookow
+PASS podlaczenie magazyn-demo  CLAUDE.md jest · 0 kopii rol, skilli i hookow
+PASS podlaczenie zamowienia-demo  CLAUDE.md jest · 0 kopii rol, skilli i hookow
+PASS podlaczenie platnosci-demo  CLAUDE.md jest · 0 kopii rol, skilli i hookow
+PASS podlaczenie firstmate-backend  CLAUDE.md jest · 0 kopii rol, skilli i hookow
+PASS podlaczenie firstmate-frontend  CLAUDE.md jest · 0 kopii rol, skilli i hookow
+PASS podlaczenie zwroty-backend  CLAUDE.md jest · 0 kopii rol, skilli i hookow
+PASS podlaczenie zwroty-frontend  CLAUDE.md jest · 0 kopii rol, skilli i hookow
+PASS izolacja sklep-demo  nad projektem nie ma plikow instrukcji
+PASS izolacja magazyn-demo  nad projektem nie ma plikow instrukcji
+PASS izolacja zamowienia-demo  nad projektem nie ma plikow instrukcji
+PASS izolacja platnosci-demo  nad projektem nie ma plikow instrukcji
+PASS izolacja firstmate-backend  nad projektem nie ma plikow instrukcji
+PASS izolacja firstmate-frontend  nad projektem nie ma plikow instrukcji
+PASS izolacja zwroty-backend  nad projektem nie ma plikow instrukcji
+PASS izolacja zwroty-frontend  nad projektem nie ma plikow instrukcji
+PASS dziennik instrukcji  hook zaladowane-instrukcje na InstructionsLoaded
+PASS warstwa profil java-spring  5 allow, bez deny i hookow
+PASS warstwa profil angular  10 allow, bez deny i hookow
+PASS warstwy sklep-demo  efektywne: allow 12 · deny 5 · projekt dopisuje 7
+PASS warstwy magazyn-demo  efektywne: allow 12 · deny 5 · projekt dopisuje 5
+PASS warstwy zamowienia-demo  efektywne: allow 12 · deny 5 · projekt dopisuje 0
+PASS warstwy platnosci-demo  efektywne: allow 12 · deny 5 · projekt dopisuje 0
+PASS warstwy firstmate-backend  efektywne: allow 12 · deny 5 · projekt dopisuje 0
+PASS warstwy firstmate-frontend  efektywne: allow 17 · deny 5 · projekt dopisuje 0
+PASS warstwy zwroty-backend  efektywne: allow 12 · deny 5 · projekt dopisuje 0
+PASS warstwy zwroty-frontend  efektywne: allow 17 · deny 5 · projekt dopisuje 0
+PASS asf  init · register · select · run · gates · status · audit · upgrade · rollback · new-product -> istniejace skrypty
+PASS sdk  SDK 0.3.335 · zainstalowane 0.3.335 · sesja() dostepna
+PASS workflow  proba-bramek.json: 2 stanow (implementacja -> bramki -> gotowe) ok · zadanie.json: 6 stanow (analiza -> implementacja -> bramki -> testy -> review -> master -> gotowe) ok
+PASS bramki  profil java-spring: kompilacja -> testy -> architektura -> styl -> sekrety -> zakres ok · profil angular: kompilacja -> testy -> styl -> sekrety -> zakres ok
+PASS bramki-hook  bramki-przed-review w polityce fabryki (PreToolUse Agent)
+PASS profil angular  szablon · asf-profil-angular: 4 role, skille angular, review-angular, testy-angular · kontrakty · bramki kompilacja -> testy -> styl -> sekrety -> zakres
+PASS profil java-spring  szablon · asf-profil-java: 4 role, skille java-spring, review-java, testy-java · kontrakty · bramki kompilacja -> testy -> architektura -> styl -> sekrety -> zakres
+PASS szablon produktu  templates/produkt: 14 plikow · pola {{NAZWA}} {{PRODUKT}} {{PAKIET}} {{KLASA}} {{PARA}} · scripts/new-product.mjs
+PASS self-review  samokontrola w 4 kontraktach · hooki samokontrola i handoff · self_review w 4 schematach
+PASS review  3 soczewki (wymaganie, granice, stan), narzedzia Read, Grep, Glob ok · testy regul 6 PASS
+PASS spojnosc  trasy zwroty ok · testy regul 8 PASS
+PASS routing modeli  tabela ok · role 4 · klasy 3 · pary model/wysilek 3 · modele pomocnicze 1 · bez modelu zapasowego · testy regul 8 PASS
+PASS master review  model opus · wysilek xhigh wymagany, bez obnizania · 28 punktow w 7 grupach · narzedzia Read, Grep, Glob · bez modelu zapasowego · testy regul 9 PASS
+PASS agent analityk  tools: Read, Glob, Grep, mcp__orkiestrator__*
+PASS agent angular/analityk  tools: Read, Glob, Grep, mcp__orkiestrator__*
+PASS agent angular/developer  tools: Read, Glob, Grep, Edit, Write, Bash
+PASS agent angular/reviewer  tools: Read, Glob, Grep, Bash, mcp__orkiestrator__*
+PASS agent angular/tester  tools: Read, Glob, Grep, Bash
+PASS agent developer  tools: Read, Glob, Grep, Edit, Write, Bash
+PASS agent reviewer  tools: Read, Glob, Grep, Bash, mcp__orkiestrator__*
+PASS agent tester  tools: Read, Glob, Grep, Bash
+PASS kontrakt analityk  model inherit · 4 narz. · wejscie ZADANIE/PLIKI · wyjscie 4 linii
+PASS kontrakt angular/analityk  model inherit · 4 narz. · wejscie ZADANIE/PLIKI · wyjscie 4 linii
+PASS kontrakt angular/developer  model inherit · 6 narz. · wejscie CEL/PLIKI/KRYTERIA/SPRAWDZENIE · wyjscie 4 linii
+PASS kontrakt angular/reviewer  model inherit · 5 narz. · wejscie CEL/PLIKI · wyjscie 4 linii
+PASS kontrakt angular/tester  model inherit · 4 narz. · wejscie KRYTERIA/PLIKI · wyjscie 3 linii
+PASS kontrakt developer  model inherit · 6 narz. · wejscie CEL/PLIKI/KRYTERIA/SPRAWDZENIE · wyjscie 4 linii
+PASS kontrakt reviewer  model inherit · 5 narz. · wejscie CEL/PLIKI · wyjscie 4 linii
+PASS kontrakt tester  model inherit · 4 narz. · wejscie KRYTERIA/PLIKI · wyjscie 3 linii
+PASS skill angular  opis 250 zn. · 10 linii
+PASS skill java-spring  opis 204 zn. · 11 linii
+PASS skill review-angular  opis 227 zn. · 10 linii
+PASS skill review-java  opis 200 zn. · 9 linii
+PASS skill testy-angular  opis 235 zn. · 12 linii · skrypty: scripts/testy.mjs
+PASS skill testy-java  opis 186 zn. · 12 linii · skrypty: scripts/testy.mjs
+PASS czarna skrzynka  audyt.mjs na 5 zdarzeniach obserwujacych
+PASS tor badawczy  hooki TaskCreated/TaskCompleted/TeammateIdle · zespol.md · zespol.mjs
+PASS mcp orkiestrator  stdio · mcp/orkiestrator/server.mjs · allow mcp__orkiestrator__* · hook wlasny-projekt
+PASS pluginy  plugins/ aktualne (wersja 0.24.4, katalog asf-0-24-4)
+PASS katalog pluginow  asf-0-24-4 · asf-core, asf-profil-java, asf-profil-angular · wersja 0.24.4
+PASS polityka a pluginy  allow Skill(asf-profil-java:testy-java) (warstwa profilu java-spring, E015)
+PASS walidacja asf-core  claude plugin validate --strict
+PASS walidacja asf-profil-angular  claude plugin validate --strict
+PASS walidacja asf-profil-java  claude plugin validate --strict
+PASS claude --version  2.1.332 >= 2.1.300
+PASS tag wersji  v0.24.4
+
+PASS 101 · WARN 0 · FAIL 0

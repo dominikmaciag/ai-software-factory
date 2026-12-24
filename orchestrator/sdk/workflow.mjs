@@ -2,7 +2,8 @@
 // budzetem, rollbackiem przez Git i wznowieniem przerwanego zadania. Definicja: workflows/<nazwa>.json. Kazdy stan = jedna sesja z kodu
 // (sdk/sesja.mjs) z wlasnym schematem raportu. Jedyna pamiec zadania to plik runtime/<projekt>/workflow/<zadanie>.json.
 // Uzycie:
-//   node sdk/workflow.mjs <identyfikator|projekt> "<zadanie>" [--workflow zadanie] [--model M] [--limit <stan>=<sek>]... [--od-nowa]
+//   node sdk/workflow.mjs <identyfikator|projekt> "<zadanie>" [--workflow zadanie] [--model M] [--limit <stan>=<sek>]... [--od-nowa] [--stop-przed <stan>]
+//     --stop-przed <stan> (0.24.1): zadanie staje przed wskazanym stanem i czeka na czlowieka (np. przed master review: dalej asf master <zadanie>); zapamietane w checkpoincie do pierwszego zatrzymania
 //   node sdk/workflow.mjs <identyfikator|projekt> --wznow [--odblokuj] [--rozstrzygnij U5=odrzucona]... [--limit <stan>=<sek>]...   (po bramce, po awarii; po ZATRZYMANE z --odblokuj = czlowiek zeruje licznik prob stanu)
 //   node sdk/workflow.mjs --check
 // Kody wyjscia: 0 GOTOWE (albo nic do zrobienia), 3 BRAMKA (czeka na zgode czlowieka), 4 ZATRZYMANE, 2 blad.
@@ -12,13 +13,14 @@ import { spawnSync } from 'node:child_process';
 import { przygotuj, sesja, git, podsumuj, root } from './sesja.mjs';
 import { czytajTabele, klasaRyzyka, podniesKlase, dobierz, kontrola, pomocniczy, zgodnyModel, sprawdzone, przedStartem, KLASY } from './modele.mjs';
 import { review, rozstrzygnij, dziennikAutora, hashDrzewa, sprawdzReview } from './review.mjs';
+import { czytajMaster, sprawdzMaster, przedStartemMaster, raportTestowProjektu, master } from './master.mjs';
 
 process.env.ASF_LOG_PREFIX = 'workflow';
 const info = (m) => console.error(`workflow: ${m}`);
 const blad = (m) => { info(m); process.exit(2); };
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet']);
+const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed']);
 const pozycyjne = args.filter((a, i) => !a.startsWith('--') && !wartosci.has(args[i - 1]));
 const wznow = args.includes('--wznow'), odNowa = args.includes('--od-nowa'), odblokuj = args.includes('--odblokuj');
 const limity = Object.fromEntries(args.flatMap((a, i) => (a === '--limit' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)]));
@@ -42,6 +44,8 @@ export function sprawdzDefinicje(def) {
     if (!s.id) { p.push('stan bez id'); continue; }
     if (ids.has(s.id)) p.push(`stan ${s.id} powtorzony`); ids.add(s.id);
     if (s.typ === 'bramki') { if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); continue; } // E019: stan bez sesji (runner bramek)
+    // E024 (ADR 0024): master review to ostatni stan; konfiguracja z review/master.json
+    if (s.typ === 'master-review') { if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); if (def.stany.at(-1) !== s) p.push(`${s.id}: master review musi byc ostatnim stanem`); try { p.push(...sprawdzMaster(czytajMaster()).map((x) => `${s.id}: ${x}`)); } catch (e) { p.push(`${s.id}: review/master.json: ${e.message}`); } continue; }
     // E021 (ADR 0021): autor zmiany nie ocenia wlasnej zmiany
     if (['review', 'review-niezalezne'].includes(s.typ ?? s.schemat) && def.stany.some((x) => x.schemat === 'implementacja' && x.rola === s.rola)) p.push(`${s.id}: SAMOAKCEPTACJA: rola ${s.rola} jest autorem zmiany`);
     if (s.typ === 'review-niezalezne') { if (!s.rola) p.push(`${s.id}: brak roli`); if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); p.push(...sprawdzReview().map((x) => `${s.id}: ${x}`)); continue; }
@@ -136,8 +140,11 @@ const model = opt('--model', (wznow ? cp.model_jawny : null) ?? process.env.ASF_
 const ROUTING = model ? null : czytajTabele();
 if (ROUTING && !cp.routing) { const wym = opt('--klasa'); if (wym && !KLASY.includes(wym)) blad(`--klasa: ${KLASY.join(' | ')}`); cp.routing = wym ? { klasa: wym, powod: 'klasa wymuszona przez czlowieka (--klasa)' } : klasaRyzyka(ROUTING, cp.tresc); }
 cp.model_jawny = model ?? null;
+{ const sp = opt('--stop-przed'); if (sp) { if (!def.stany.some((x) => x.id === sp)) blad(`--stop-przed: nie ma stanu ${sp} (${def.stany.map((x) => x.id).join(', ')})`); cp.stop_przed = sp; } }
 if (ROUTING) info(`routing modeli: klasa ryzyka ${cp.routing.klasa.toUpperCase()} · ${cp.routing.powod}`); else info(`routing modeli wylaczony: jawny model ${model}`);
 if (ROUTING && !wznow) { const braki = przedStartem(ROUTING, cp.routing.klasa, [...new Set(def.stany.map((x) => x.rola).filter(Boolean))]); if (braki.length) { info('ZATRZYMANE przed startem, bez kosztu:'); for (const b of braki) console.log(`  ${b}`); info('uruchom: node scripts/asf.mjs modele --sprawdz'); process.exit(4); } }
+// E024 (ADR 0024): wymagany wysilek master review sprawdzamy juz na starcie zadania, zeby nie placic za piec stanow, po ktorych audyt i tak nie ruszy
+if (!wznow && def.stany.some((x) => x.typ === 'master-review')) { const M = czytajMaster(); const b = M.effort_wymagany ? sprawdzone({ model: M.model, effort: M.effort }) : null; if (b) { info('ZATRZYMANE przed startem, bez kosztu:'); console.log(`  master review: ${b}`); info(`uruchom: node scripts/asf.mjs modele --sprawdz --para ${M.model}/${M.effort}`); process.exit(4); } }
 const dobor = (rola) => (ROUTING ? dobierz(ROUTING, rola, cp.routing.klasa) : null);
 // dane do szablonu promptu: TYLKO tresc zadania i adres checkpointu; raporty poprzednich stanow sesja pobiera narzedziem MCP checkpoint_workflow
 // (prompt z kryteriami zawierajacymi numery zamowien ZAM-1 blokowal straznik-zadania: ZAM to klucz Jira innego projektu; proba 3.12.2026)
@@ -153,6 +160,7 @@ async function main() {
     const s = (cp.stany[stan.id] ??= { status: 'nowy', proby: [] });
     if (s.status === 'zakonczony') { info(`${stan.id}: zakonczony (proba ${s.proby.length}, ${s.proby.at(-1)?.sha_po?.slice(0, 7) ?? ''}) -> pomijam`); continue; }
     cp.stan_biezacy = stan.id; const limitS = limity[stan.id] ?? stan.limit_s;
+    if (cp.stop_przed === stan.id) { delete cp.stop_przed; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: zadanie czeka przed tym stanem na czlowieka (--stop-przed); dalej: ${stan.typ === 'master-review' ? `asf master ${zadanieId}` : `asf resume ${cel}`}`; break; } // 0.24.1: czlowiek chce obejrzec stan zadania przed wskazanym stanem
     if (stan.typ === 'bramki') { // E019 (ADR 0018): stan bez sesji: runner bramek jakosci; slowo (raport roli) przeciwko dowodowi (bramka)
       const proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null }; s.proby.push(proba); s.status = 'w_toku'; zapisz(cp);
       info(`${stan.id}: uruchamiam bramki jakosci (guardians/bramki.mjs ${ctx.projekt} --zadanie ${zadanieId})`);
@@ -197,6 +205,21 @@ async function main() {
         proba.model = { zadany: zr.model, effort_zadany: zr.effort, model: modele.join(', '), effort: wys.join(', ') || null, modele, uzyte }; info(`${stan.id}: modele reviewerow: ${modele.filter((m) => zgodnyModel(zr.model, m) || !pomocniczy(ROUTING ?? {}, m)).join(', ') || '-'} (zadany ${zr.model}, wysilek ${zr.effort})`); const inne = !ROUTING ? [] : ses.flatMap((r) => kontrola(ROUTING, { model: zr.model }, { model: r.model }, { modelUsage: Object.fromEntries(Object.entries(r.uzyte ?? {}).map(([m, c]) => [m, { costUSD: c }])) }, []).powody); const innyW = wys.filter((x) => x !== zr.effort); if (ROUTING && (inne.length || innyW.length)) { stop(`rozbieznosc modelu w review: zadany ${zr.model}/${zr.effort}; ${[...inne, ...innyW.map((x) => `sesja pracowala na wysilku ${x}`)].join('; ')} (decyzja czlowieka)`); break; } }
       if (w.werdykt === 'OK') { przyjmij(w); continue; }
       stop(opisz(w)); break;
+    }
+    if (stan.typ === 'master-review') { // E024 (ADR 0024): koncowy audyt glownego agenta; wymagany wysilek mierzony hakiem, werdykt liczy kod
+      const stop = (powod) => { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powod}`; cp.koszt_suma = kosztSuma(); zapisz(cp); };
+      if (s.status === 'nieudany' && s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${s.proby.at(-1)?.wynik} (ponowny audyt: asf master ${zadanieId})`; break; }
+      const M = czytajMaster(); const stanyPrzed = def.stany.slice(0, def.stany.indexOf(stan));
+      const proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null }; s.proby.push(proba); s.status = 'w_toku'; zapisz(cp);
+      info(`${stan.id}: master review · model ${M.model} · wysilek ${M.effort}${M.effort_wymagany ? ' wymagany' : ''} · kontrola przed startem`);
+      const odmowy = przedStartemMaster({ def: M, cp, stanyPrzed, hash: hashDrzewa(ctx.projektDir), raportTestow: raportTestowProjektu(M, ctx.rejestr?.profile, ctx.projektDir) });
+      if (odmowy.length) { proba.koniec = teraz(); proba.koszt = 0; proba.wynik = `odmowa przed startem: ${odmowy.join('; ')}`; info(`${stan.id}: ODMOWA PRZED STARTEM, bez kosztu:`); for (const o of odmowy) console.error(`  ${o}`); stop(proba.wynik); break; }
+      let w; try { w = await master({ ctx, cp, def: M, stanyPrzed, zadanieId, tabela: ROUTING ?? czytajTabele(), log: (m) => info(`${stan.id}: ${m}`), onInit: (id) => { proba.sesja = id; zapisz(cp); } }); } catch (e) { proba.koniec = teraz(); proba.wynik = `blad: ${e.message}`; stop(proba.wynik); break; }
+      proba.koniec = teraz(); proba.koszt = w.koszt; proba.tury = w.tury; proba.sesja = w.sesja; proba.model = w.model; proba.wynik = w.werdykt === 'ZATWIERDZONE' ? 'OK' : `${w.werdykt}: ${w.powod}`;
+      s.master = { werdykt: w.werdykt, powod: w.powod, tresc: w.tresc, hash_drzewa: w.hash_drzewa, kiedy: w.kiedy, plik: w.plik, ustalenia: w.ustalenia, braki: w.braki };
+      if (w.werdykt !== 'ZATWIERDZONE') { stop(`${w.werdykt}: ${w.powod}`); break; }
+      proba.sha_po = proba.sha_przed; s.status = 'zakonczony'; s.raport = { status: 'OK', werdykt: w.werdykt, dowody: [`master review ${M.model}/${w.model.effort} -> ${w.werdykt}`, `hash drzewa -> ${w.hash_drzewa}`, `protokol -> ${w.plik}`] };
+      cp.master = { werdykt: w.werdykt, hash_drzewa: w.hash_drzewa, model: w.model.model, effort: w.model.effort, sesja: w.sesja, kiedy: w.kiedy }; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length} · zatwierdzona wersja kodu ${w.hash_drzewa}`); continue;
     }
     for (;;) {
       let proba, resume = null, prompt;

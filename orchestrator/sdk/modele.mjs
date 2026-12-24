@@ -93,6 +93,8 @@ if (ja) {
   if (args.includes('--sprawdz')) {
     const { query } = await import('@anthropic-ai/claude-agent-sdk'); const wyniki = []; let zle = 0, lista = null;
     const ip = args.indexOf('--para'); const doSprawdzenia = ip >= 0 ? [Object.fromEntries(String(args[ip + 1] ?? '').split('/').map((v, n) => [['model', 'effort'][n], v]))] : pary(def);
+    // E024 (ADR 0024): para master review (review/master.json) nie jest wierszem tabeli, ale tez musi byc sprawdzona prawdziwa sesja
+    if (ip < 0) try { const m = JSON.parse(readFileSync(path.join(root, 'review', 'master.json'), 'utf8')); if (m.model && m.effort && !doSprawdzenia.some((x) => x.model === m.model && x.effort === m.effort)) doSprawdzenia.push({ model: m.model, effort: m.effort }); } catch {}
     for (const p of doSprawdzenia) {
       let init = null, result = null, blad = null; const wysilki = new Set(); const start = Date.now();
       const q = query({ prompt: 'Odpowiedz jednym slowem: gotowe', options: { cwd: root, model: p.model, effort: p.effort, maxTurns: 1, allowedTools: [], settingSources: [], maxBudgetUsd: 0.5, hooks: { Stop: [{ hooks: [async (inp) => { if (inp?.effort?.level) wysilki.add(inp.effort.level); return {}; }] }] } } });

@@ -20,8 +20,8 @@ projects:
     jira: ZAM
     gitlab: asf/zamowienia-demo
     profile: java-spring
-    orchestrator_version: '0.15.1'
-    previous_version: '0.13.0'
+    orchestrator_version: '0.24.1'
+    previous_version: '0.24.0'
   platnosci-demo:
     path: ../projects/platnosci-demo
     jira: PLAT

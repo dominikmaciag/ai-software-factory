@@ -48,6 +48,13 @@
       "maks_prob": 1,
       "rollback": false,
       "opis": "E021 (ADR 0021): trzy rownolegle sesje tylko do odczytu w kopii projektu (review/review.json), brief z wymagania, kryteriow i diffa bez raportu autora; kazda uwaga dostaje test, a werdykt liczy kod. POPRAWKI i DO_CZLOWIEKA zatrzymuja zadanie; decyzja czlowieka: asf resume <zadanie> --rozstrzygnij U5=odrzucona"
+    },
+    {
+      "id": "master",
+      "typ": "master-review",
+      "maks_prob": 1,
+      "rollback": false,
+      "opis": "E024 (ADR 0024): koncowy audyt glownego agenta w jednej sesji tylko do odczytu (review/master.json): teczka z wymagania, kryteriow, aktualnego diffa i dowodow, wymagany poziom wysilku mierzony hakiem, werdykt liczy kod. NIEWAZNY i POPRAWKI zatrzymuja zadanie; ponowny audyt: asf master <zadanie>"
     }
   ]
 }

@@ -1,0 +1,31 @@
+# czysta kopia orchestrator/ z tagu v0.24.4, bez node_modules, bez modelu
+$ node scripts/asf.mjs master --check
+master: model opus · wysilek xhigh wymagany, bez obnizania · 28 punktow w 7 grupach · narzedzia Read, Grep, Glob · bez modelu zapasowego
+
+exit 0
+
+# po dopisaniu "Bash" do narzedzia w review/master.json
+$ node scripts/asf.mjs master --check
+master: audytor ma narzedzia spoza odczytu: Bash
+
+exit 1
+
+# po zmianie effort z xhigh na high w review/master.json
+not ok 1 - konfiguracja: wymagany wysilek, tylko odczyt, bez modelu zapasowego
+not ok 2 - przed startem: niezakonczony stan, inna wersja kodu, zmienna srodowiskowa i niesprawdzona para odmawiaja bez kosztu
+ok 3 - raport testow: status z pliku XML, a nie z opisu
+ok 4 - weryfikacja: pelny raport z istniejacymi miejscami i zielonymi testami nie ma brakow ani ustalen
+ok 5 - weryfikacja: kryterium bez testu, kryterium niespelnione, czerwony test, punkt NIE i uwaga blokujaca sa ustaleniami
+ok 6 - weryfikacja: audyt, ktory powoluje sie na plik, linie albo test, ktorych nie ma, sie nie liczy
+ok 7 - werdykt: wysilek nizszy od wymaganego uniewaznia audyt, nawet gdy tresc jest pozytywna
+ok 8 - werdykt: brak raportu i zmiana kodu w trakcie audytu uniewazniaja
+ok 9 - teczka i protokol: komplet dla audytora i dla czlowieka
+# tests 9
+# pass 7
+# fail 2
+
+# po cofnieciu zmian
+# tests 9
+# pass 9
+# fail 0
+exit 0
