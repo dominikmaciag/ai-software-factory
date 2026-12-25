@@ -1,11 +1,15 @@
 package pl.asf.magazyn;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
 public class StanMagazynowyService {
+
+	private static final int PROG_ZAMOWIENIA = 10;
 
 	private final Map<String, Integer> stany = new HashMap<>();
 
@@ -46,5 +50,13 @@ public class StanMagazynowyService {
 
 	public int stan(String sku) {
 		return stany.getOrDefault(sku, 0);
+	}
+
+	public List<String> doZamowienia() {
+		return stany.entrySet().stream()
+				.filter(wpis -> wpis.getValue() < PROG_ZAMOWIENIA)
+				.map(Map.Entry::getKey)
+				.sorted()
+				.collect(Collectors.toList());
 	}
 }

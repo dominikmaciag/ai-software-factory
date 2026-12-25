@@ -1,0 +1,8 @@
+﻿krok 1  odcisk drzewa                 dbefde787f7324f37b3b7855c06539fee4893a6f
+krok 2  po zmianie jednego znaku      26f27e413494030f4148530ba97ce5d600117158
+krok 2  po cofnieciu zmiany           dbefde787f7324f37b3b7855c06539fee4893a6f
+krok 3  odcisk przed commitem         b9f1897635ea319c284b61c2e9f77560374548e2
+krok 3  git rev-parse HEAD^{tree}     b9f1897635ea319c284b61c2e9f77560374548e2
+indeks repozytorium nietkniety przez liczenie: tak
+wynik: ZGODNE (zmiana daje inna wartosc, cofniecie te sama, drzewo commita rowne odciskowi)
+git version 2.35.1.windows.2, PowerShell 5.1.26100.10248

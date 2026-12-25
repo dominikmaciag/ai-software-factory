@@ -1,0 +1,21 @@
+{
+  "_opis": "Swiezosc akceptacji (E027, ADR 0027). kategorie: do ktorej z trzech wartosci odcisku wchodzi plik projektu (pierwsze dopasowanie: nieistotne, reguly, wymagania; plik bez kategorii to kod, czyli jego zmiana uniewaznia akceptacje). powrot: od ktorego miejsca workflow zadanie idzie ponownie po zmianie danej wartosci (poczatek = pierwszy stan, kontrole = pierwsza kontrola po implementacji). maks_uniewaznien: po tylu uniewaznieniach jednego zadania decyduje czlowiek. Projekt nie dopisuje wlasnych wyjatkow: lista nalezy do fabryki i wchodzi do odcisku konfiguracji (guardians/dowody.json).",
+  "kategorie": {
+    "java-spring": {
+      "nieistotne": ["README.md"],
+      "reguly": [".claude/**", "CLAUDE.md"],
+      "wymagania": ["src/test/**", "docs/**"]
+    },
+    "angular": {
+      "nieistotne": ["README.md"],
+      "reguly": [".claude/**", "CLAUDE.md"],
+      "wymagania": ["src/**/*.spec.ts", "docs/**"]
+    }
+  },
+  "powrot": {
+    "wymagania": "poczatek",
+    "kod": "kontrole",
+    "reguly": "kontrole"
+  },
+  "maks_uniewaznien": 5
+}

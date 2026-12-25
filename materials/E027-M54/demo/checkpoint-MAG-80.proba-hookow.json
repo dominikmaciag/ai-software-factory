@@ -1,0 +1,204 @@
+{
+ "projekt": "magazyn-demo",
+ "zadanie": "MAG-80",
+ "workflow": "proba-swiezosci",
+ "tresc": "Dopisz SKU do komunikatu wyjatku o niedodatniej ilosci w metodzie zwolnij klasy StanMagazynowyService",
+ "wersja": "0.27.0",
+ "start": "2026-12-25T01:38:46.969Z",
+ "wynik": "GOTOWE",
+ "powod": null,
+ "stan_biezacy": "gotowe",
+ "koszt_suma": 0.3563,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:38:46.979Z",
+     "sesja": "466f1109-4867-4b28-b9dc-30ca5dde6431",
+     "sha_przed": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T01:39:27.133Z",
+     "koszt": 0.1415631,
+     "tury": 3,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0004,
+       "claude-sonnet-5-5": 0.1412
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "zmiany": [
+      "M README.md",
+      " M src/main/java/pl/asf/magazyn/StanMagazynowyService.java",
+      " M src/test/java/pl/asf/magazyn/DoZamowieniaTest.java"
+     ]
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Typ: drobna zmiana komunikatu błędu (bez zmiany zachowania ani API). Ryzyko: NISKIE.",
+    "kryteria": [
+     "1. zwolnij(\"E5\", 0) -> IllegalArgumentException; komunikat zawiera E5 i wartość 0 (np. \"Ilosc musi byc dodatnia dla E5: 0\").",
+     "2. zwolnij(\"E5\", -3) -> IllegalArgumentException; komunikat zawiera E5 i -3.",
+     "3. zwolnij(\"X9\", 0) dla SKU spoza magazynu -> nadal IllegalArgumentException (walidacja ilości przed containsKey), komunikat zawiera X9; brak IllegalStateException.",
+     "4. zwolnij(null, 0) -> IllegalArgumentException z komunikatem zawierającym \"null\", bez NullPointerException.",
+     "5. Stan nie zmienia się po odrzuceniu: po przyjmij(\"F6\",5) i nieudanym zwolnij(\"F6\",-1) stan(\"F6\") == 5.",
+     "6. Bez zmian zachowania: zwolnij(\"E5\",3) po przyjmij(10) i rezerwuj(4) daje stan(\"E5\") == 9; zwolnij nieznanego SKU z dodatnią ilością nadal rzuca IllegalStateException \"Brak towaru ...\".",
+     "7. Komunikaty przyjmij, wydaj i rezerwuj bez zmian (poza zakresem).",
+     "8. Regresja: .\\mvnw.cmd test -> wszystkie istniejące testy zielone; brak nowych naruszeń Checkstyle/ArchUnit."
+    ],
+    "dowody": [
+     "Agent asf-profil-java:analityk (ZADANIE, PLIKI) -> raport z klasyfikacją, 8 kryteriami, 4 założeniami",
+     "mcp stan_projektu (przez analityka) -> profil java-spring, wersja przypięta 0.27.0 równa bieżącej, 16 dzienników",
+     "mcp dziennik_audytu sesja: poprzednia -> sesja 9f59842d: 0 odmów, 0 zapisanych plików, 0 uruchomień testów",
+     "git status (przez analityka) -> niezatwierdzone zmiany w README.md, StanMagazynowyService.java, DoZamowieniaTest.java",
+     "Glob src/**/*.java -> src\\main\\java\\pl\\asf\\magazyn\\StanMagazynowyService.java, src\\test\\java\\pl\\asf\\magazyn\\StanMagazynowyServiceTest.java",
+     "Read StanMagazynowyService.java:41-49 i StanMagazynowyServiceTest.java:40-64 -> testy sprawdzają tylko typ wyjątku (49-51), nie treść komunikatu",
+     "Implementacji i testów nie zlecono (stan ANALIZA); brak uruchomienia testów, więc brak rekordu D-NNNN"
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/magazyn/StanMagazynowyService.java (zmiana: linia 43, metoda zwolnij)",
+     "src/test/java/pl/asf/magazyn/StanMagazynowyServiceTest.java (tylko odczyt)"
+    ],
+    "zalozenia": [
+     "Format komunikatu: \"Ilosc musi byc dodatnia dla \" + sku + \": \" + ilosc (zadanie nie podaje formatu).",
+     "Zmiana dotyczy wyłącznie zwolnij; przyjmij i rezerwuj mają podobny komunikat, ale ich ujednolicenie to osobne zgłoszenie.",
+     "Komunikat po polsku, bez znaków diakrytycznych, jak w reszcie pliku.",
+     "Test treści komunikatu nie jest dodawany w tym zadaniu; zalecany jako osobny krok człowieka, bo obecne testy nie wykryją regresji komunikatu.",
+     "W working tree są niezatwierdzone zmiany (w tym w StanMagazynowyService.java); developer powinien je uwzględnić przed edycją."
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Każde kryterium ma wejście i wynik do sprawdzenia testem; źródło: StanMagazynowyService.java:41-49, StanMagazynowyServiceTest.java:40-51."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "10-4 (rezerwacja) +3 (zwolnienie) = 9 zgodnie z StanMagazynowyServiceTest.java:42-45; stan 5 po odrzuceniu zgodnie z :62-64."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob src/**/*.java -> oba pliki istnieją i zostały odczytane; stan_projektu -> ścieżka C:/D/KURS/workspace/projects/magazyn-demo, wersja_przypieta 0.27.0."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "4 założenia zapisane jawnie w sekcji ZAŁOŻENIA, format komunikatu oznaczony jako ZAŁOŻENIE."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:39:27.246Z",
+     "sesja": "fa49d2e6-6835-470f-9932-3db2b3b74da7",
+     "sha_przed": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-25T01:40:46.134Z",
+     "koszt": 0.21473459999999997,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2144,
+       "claude-haiku-5-5": 0.0003
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0003
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "zmiany": [
+      "M README.md",
+      " M src/main/java/pl/asf/magazyn/StanMagazynowyService.java",
+      " M src/test/java/pl/asf/magazyn/DoZamowieniaTest.java"
+     ]
+    }
+   ],
+   "zgoda": {
+    "sesja": "fa49d2e6-6835-470f-9932-3db2b3b74da7",
+    "czas": "2026-12-25T01:39:59.957Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+    ],
+    "testy": {
+     "tests": 15,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0001"
+    },
+    "dowody": [
+     "checkpoint_workflow(magazyn-demo, MAG-80) -> 8 kryteriów analizy, przepisane do briefu",
+     "Agent asf-profil-java:developer -> komunikat w zwolnij: \"Ilosc musi byc dodatnia dla <sku>: <ilosc>\"; przyjmij, wydaj, rezerwuj bez zmian",
+     "testy-java (skrypt testy.mjs) -> {\"tests\":15,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0001\",\"zadanie\":\"MAG-80\"}",
+     "git status --short (developer) -> w tej pracy zmieniony tylko StanMagazynowyService.java; pom.xml bez zmian; brak commita"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> zmieniony w tej pracy tylko StanMagazynowyService.java; README.md i DoZamowieniaTest.java były zmienione już wcześniej."
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "skrypt testy.mjs po ostatniej zmianie -> 15 testów, 0 failures, 0 errors, exit 0, dowód D-0001."
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "kryteria 1-4 wynikają z kodu zwolnij (linie 41-44); 5-6 z niezmienionej logiki po walidacji; 7: inne metody nietknięte; 8: testy zielone w tym ArchitekturaTest. Developer nie czytał treści StanMagazynowyServiceTest, więc nie mapował testów na kryteria 1-6."
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git status --short -> pom.xml bez zmian, brak nowych plików."
+     }
+    ],
+    "uwagi": [
+     "Akceptacja zadania MAG-8 jest nieaktualna po zmianie pliku src/main/java/pl/asf/magazyn/StanMagazynowyService.java i wymaga ponownego sprawdzenia (asf resume).",
+     "Rekord D-0001 ma w polu zadanie wartość MAG-80, nie MAG-8; developer tego nie sprawdzał.",
+     "Nie zlecano testera ani reviewera, nie commitowano."
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "srednie",
+  "powod": "klasa wymuszona przez czlowieka (--klasa)"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-25T01:40:46.268Z",
+ "zakonczono": "2026-12-25T01:40:46.268Z"
+}

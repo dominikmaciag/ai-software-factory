@@ -344,6 +344,25 @@ if (existsSync(p('policies', 'project-base.json'))) {
   zle.length ? fail('petla poprawek', zle.join(' · ')) : ok('petla poprawek', `${(c.stdout ?? '').trim().replace(/^petla: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
+// 8r. swiezosc akceptacji (E027, ADR 0027): reguly spojne z profilami i wchodza do odcisku konfiguracji, silnik zapisuje akceptacje z odciskiem i przy wznowieniu
+// zadania GOTOWE liczy odcisk z dysku (zdanie "nic do zrobienia" tylko po kontroli), fabryka nie naprawia cudzej zmiany, hooki podpiete w polityce, reguly pokryte testami
+{
+  const c = spawnSync(process.execPath, [p('sdk', 'swiezosc.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('sdk', 'swiezosc.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const zle = []; const silnik = czytaj(path.join('sdk', 'workflow.mjs')); const pol = JSON.parse(czytaj(path.join('policies', 'project-base.json'))); const hakiW = (zd) => JSON.stringify(pol.hooks?.[zd] ?? []);
+  if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (u.status !== 0) zle.push('sdk/swiezosc.test.mjs: testy czerwone');
+  if (!JSON.parse(czytaj(path.join('guardians', 'dowody.json'))).konfiguracja.includes('swiezosc/reguly.json')) zle.push('guardians/dowody.json: swiezosc/reguly.json poza lista konfiguracji');
+  if (!/zapiszAkceptacje\(cp, b\.teraz/.test(silnik)) zle.push('sdk/workflow.mjs: wynik GOTOWE nie zapisuje akceptacji z odciskiem');
+  if (!/cp\.wynik === 'GOTOWE' && oc\.stan === 'SWIEZA'/.test(silnik)) zle.push('sdk/workflow.mjs: wznowienie zadania GOTOWE nie sprawdza swiezosci');
+  if (/cp\.wynik === 'GOTOWE'\) \{ info\(`\$\{zadanieId\}: zadanie zakonczone/.test(silnik)) zle.push('sdk/workflow.mjs: "nic do zrobienia" bez kontroli swiezosci (luka sprzed 0.27.0)');
+  if (!/cudzaZmiana\(cp\)/.test(silnik)) zle.push('sdk/workflow.mjs: brak reguly "fabryka nie naprawia cudzej zmiany"');
+  if (!/swiezosc-po-zapisie\.mjs/.test(hakiW('PostToolUse'))) zle.push('polityka: hook swiezosc-po-zapisie nie jest podpiety pod PostToolUse'); if (!/swiezosc-przed-koncem\.mjs/.test(hakiW('Stop'))) zle.push('polityka: hook swiezosc-przed-koncem nie jest podpiety pod Stop');
+  for (const h of ['swiezosc-po-zapisie.mjs', 'swiezosc-przed-koncem.mjs']) { const t = existsSync(p('.claude', 'hooks', h)) ? czytaj(path.join('.claude', 'hooks', h)) : ''; if (!t) zle.push(`brak hooka ${h}`); else if (/process\.exit\(2\)/.test(t)) zle.push(`hook ${h}: kod wyjscia 2 (ten hook nie blokuje kodem wyjscia)`); }
+  if (!/stop_hook_active/.test(czytaj(path.join('.claude', 'hooks', 'swiezosc-przed-koncem.mjs')))) zle.push('hook swiezosc-przed-koncem nie sprawdza stop_hook_active');
+  if (!/swiezosc/.test(czytaj(path.join('mcp', 'orkiestrator', 'server.mjs')))) zle.push('serwer MCP: checkpoint_workflow bez pola swiezosc');
+  if (!/case 'zatwierdz'/.test(czytaj(path.join('scripts', 'asf.mjs')))) zle.push('asf: brak polecenia zatwierdz');
+  zle.length ? fail('swiezosc akceptacji', zle.join(' · ')) : ok('swiezosc akceptacji', `${(c.stdout ?? '').trim().replace(/^swiezosc: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 // 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,

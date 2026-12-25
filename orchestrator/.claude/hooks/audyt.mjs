@@ -5,6 +5,7 @@
 // jest podpiety osobno). Teammates in-process przychodza jak subagenci: agent_type = nazwa teammate'a, agent_id, teammate_name.
 // Kazde zdarzenie = jedna linia JSONL w ../runtime/<projekt>/audyt/<session_id>.jsonl. Exit zawsze 0.
 import { readFileSync, appendFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 
 const wejscie = JSON.parse(readFileSync(0, 'utf8') || '{}');
@@ -32,7 +33,11 @@ if (zd === 'PostToolUse' || zd === 'PostToolUseFailure') {
     const d = /"dowod":\s*"(D-\d{4})"/.exec(out + err); if (d) wpis.dowod = d[1]; // numer rekordu z linii JSON skryptu skilla testow
   }
   if (zd === 'PostToolUseFailure') wpis.blad = skroc(wejscie.error ?? wejscie.tool_response?.error ?? wejscie.tool_response);
-  else if (wejscie.tool_name === 'Edit' || wejscie.tool_name === 'Write' || wejscie.tool_name === 'MultiEdit') wpis.zmiana = 'plik zapisany';
+  else if (wejscie.tool_name === 'Edit' || wejscie.tool_name === 'Write' || wejscie.tool_name === 'MultiEdit') {
+    wpis.zmiana = 'plik zapisany';
+    // 0.27.2 (ADR 0027): skrot tresci po zapisie, niezalezny od znakow konca linii. Po nim sdk/swiezosc.mjs poznaje, czy plik na dysku to nadal ta tresc.
+    try { wpis.skrot = createHash('sha256').update(readFileSync(path.resolve(wejscie.cwd ?? '.', String(ti.file_path ?? '')), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 16); } catch {}
+  }
 }
 if (zd === 'SubagentStop') wpis.raport = skroc(wejscie.last_assistant_message).slice(0, 120);
 if (zd === 'SessionEnd') wpis.powod = wejscie.reason ?? null;

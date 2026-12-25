@@ -174,7 +174,9 @@ export function waliduj({ cp = null, rekordy = [], lancuch = [], drzewo = null, 
     const r = s.raport; if (s.status !== 'zakonczony' || !r?.testy || typeof r.testy !== 'object' || !('tests' in r.testy)) continue;
     const co = `${sid}: testy ${r.testy.tests}/${r.testy.failures}/${r.testy.errors} ${r.testy.status}`;
     if (!r.testy.dowod) { if (stary) W.push({ co, rekord: '-', status: 'SPRZED_DOWODOW', uwaga: 'raport sprzed rejestru dowodow' }); else wiersz(co, '-', [{ kod: 'BRAK_REKORDU', opis: 'raport bez numeru rekordu' }]); continue; }
-    wiersz(co, r.testy.dowod, sprawdzTwierdzenie(r.testy, byId.get(r.testy.dowod), { drzewo: (s.proby ?? []).at(-1)?.drzewo ?? null, wydanie, opisKonfig }));
+    // E027 (ADR 0027): po zmianie regul (asf upgrade) stan sprzed zmiany trzyma konfiguracje, przy ktorej przyjeto jego raport (s.konfiguracja); sprawdzenia ida juz wedlug nowej
+    const wydS = wydanie && s.konfiguracja?.odcisk ? { ...wydanie, wersja: s.konfiguracja.orkiestrator, odcisk: s.konfiguracja.odcisk } : wydanie;
+    wiersz(co, r.testy.dowod, sprawdzTwierdzenie(r.testy, byId.get(r.testy.dowod), { drzewo: (s.proby ?? []).at(-1)?.drzewo ?? null, wydanie: wydS, opisKonfig }));
     for (const k of r.kryteria ?? []) { // kryteria testera: test, polecenie albo ocena
       const o = ocenKryterium(k, r.testy.dowod, byId, testy); const ck = `kryterium ${k.nr} (${k.podstawa})`;
       W.push({ co: ck, rekord: o.rekord, status: o.status, uwaga: o.uwaga }); P.push(...o.problemy.map((x) => ({ kod: x.kod, opis: `${ck} · ${o.rekord}: ${x.opis}` })));

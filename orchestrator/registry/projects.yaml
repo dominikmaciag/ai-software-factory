@@ -13,8 +13,8 @@ projects:
     jira: MAG
     gitlab: asf/magazyn-demo
     profile: java-spring
-    orchestrator_version: '0.15.1'
-    previous_version: '0.13.0'
+    orchestrator_version: '0.27.0'
+    previous_version: '0.26.2'
   zamowienia-demo:
     path: ../projects/zamowienia-demo
     jira: ZAM

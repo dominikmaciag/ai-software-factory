@@ -11,6 +11,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { routuj } from '../../.claude/hooks/routing.mjs'; // E012: wspolny routing (ADR 0011)
+// E027 (ADR 0027): swiezosc akceptacji liczona przy kazdym odczycie checkpointu; brak modulu (kopia starszego wydania) nie moze zatrzymac serwera
+let zbadajSwiezosc = null; try { ({ zbadaj: zbadajSwiezosc } = await import('../../sdk/swiezosc.mjs')); } catch { /* wydanie sprzed 0.27.0 */ }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'); // kopia przypietej wersji (kod)
 // 0.8.1: serwer dziala z KOPII przypietej wersji (runtime/orchestrator/<wersja>/), wiec rejestr i katalog runtime bierze z zywego orkiestratora,
@@ -145,7 +147,15 @@ function wywolaj(nazwa, args) {
       const stany = Object.fromEntries(Object.entries(c.stany ?? {}).map(([k, v]) => [k, { status: v.status, proby: (v.proby ?? []).length, raport: v.status === 'zakonczony' ? v.raport ?? null : null }]));
       // 0.26.0 (E026, ADR 0026): otwarta runda poprawek: numer, limit i ZAMKNIETA lista pozycji dla developera (bez sciezek testow i bez raportow recenzentow)
       const R = (c.petla?.rundy ?? []).at(-1); const petla = R && R.wynik == null ? { runda: R.nr, dozwolone: c.petla.dozwolone, lista: (R.lista ?? []).map((x) => ({ id: x.id, zrodlo: x.z, plik: x.plik ?? null, linia: x.linia ?? null, kryterium: x.kryterium ?? null, opis: x.tytul ?? null, wywolanie: x.wywolanie ?? null, oczekiwane: x.oczekiwane ?? null, szczegoly: x.szczegoly ?? null, ma_test: Boolean(x.test) })) } : null;
-      return wynikNarzedzia({ projekt, zadanie: c.zadanie, workflow: c.workflow, tresc: c.tresc, wynik: c.wynik, stan_biezacy: c.stan_biezacy, koszt_suma: c.koszt_suma, ...(petla ? { petla } : {}), stany });
+      // 0.27.0 (E027, ADR 0027): slowo GOTOWE nie mowi, czy dotyczy tego, co lezy na dysku. Pole swiezosc jest liczone teraz (odcisk z dysku przeciwko akceptacji),
+      // a otwarte uniewaznienie mowi roli, co sie zmienilo i od ktorego stanu zadanie idzie ponownie.
+      let swiezosc = null; const wpis = czytajRejestr()[projekt];
+      if (zbadajSwiezosc && wpis?.path && (c.wynik === 'GOTOWE' || c.akceptacje?.length || c.uniewaznienia?.length)) { try {
+        const b = zbadajSwiezosc({ cp: c, dir: path.resolve(ZYWY_ROOT, wpis.path), profil: wpis.profile, wersja: wpis.orchestrator_version, runtime: path.join(RUNTIME_BASE, projekt), repo: ZYWY_ROOT });
+        const u = (c.uniewaznienia ?? []).at(-1);
+        swiezosc = { stan: b.ocena.stan, akceptacja: b.ocena.akceptacja?.nr ?? null, zmienione: b.ocena.zmienione, wraca_do: b.wraca, pliki: b.pliki.filter((p) => p.kategoria !== 'nieistotne').map((p) => ({ plik: p.plik, kategoria: p.kategoria })), ...(u && !u.wynik ? { uniewaznienie: { nr: u.nr, zmienione: u.zmienione, wraca_do: u.wraca_do, pliki: u.pliki, powod: u.powod ?? null } } : {}) };
+      } catch (e) { swiezosc = { stan: 'NIEZNANA', powod: skroc(e?.message ?? e, 80) }; } }
+      return wynikNarzedzia({ projekt, zadanie: c.zadanie, workflow: c.workflow, tresc: c.tresc, wynik: c.wynik, stan_biezacy: c.stan_biezacy, koszt_suma: c.koszt_suma, ...(swiezosc ? { swiezosc } : {}), ...(petla ? { petla } : {}), stany });
     } catch (e) { return wynikNarzedzia(null, `checkpoint nieczytelny: ${skroc(e?.message ?? e, 80)}`); }
   }
   if (nazwa === 'dziennik_audytu') {

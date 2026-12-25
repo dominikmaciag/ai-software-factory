@@ -58,6 +58,18 @@
 
 
 
+
+
+
+## [0.27.2] - 2026-12-25
+- Hook audyt zapisuje skrot tresci po zapisie pliku; ktoZapisal uznaje sesje za autora tylko przy zgodnym skrocie, wiec zmiana reka po sesji fabryki nie trafia do petli poprawek (blad z przebiegu MAG-8)
+
+## [0.27.1] - 2026-12-25
+- Proba swiezosci ma stan analiza (handoff wymaga self-review analityka); hook swiezosc-przed-koncem zawraca sesje raz takze po nowej turze; ADR 0027 uzupelniony o wynik proby MAG-80
+
+## [0.27.0] - 2026-12-25
+- Swiezosc akceptacji (E027, ADR 0027): akceptacja zapisuje odcisk kodu, wymagan i regul; asf resume zadania GOTOWE liczy odcisk z dysku i po zmianie wraca do wlasciwego stanu; asf swiezosc, asf zatwierdz, hooki swiezosc-po-zapisie i swiezosc-przed-koncem, doctor 8r
+
 ## [0.26.2] - 2026-12-25
 - silnik workflow: w terminalu streszczenie koncowe to jedna linia na stan, bo pelny JSON spychal z ekranu powod zatrzymania i raport eskalacji; w potoku, w pliku i z --json zostaje JSON (E026)
 

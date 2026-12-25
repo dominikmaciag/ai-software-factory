@@ -20,13 +20,14 @@ import { review, rozstrzygnij, dziennikAutora, hashDrzewa, sprawdzReview } from 
 import { czytajMaster, sprawdzMaster, przedStartemMaster, raportTestowProjektu, master } from './master.mjs';
 import { katalogDowodow, czytajDowody, listaTestow, mapaKonfiguracji, sprawdzTwierdzenie, ocenKryterium, odciskKodu, odciskKonfiguracji, odciskWydania, zDysku, czytajReguly, walidujZadanie, czystaKopia, bramkiWKopii, tabela, podsumowanie } from '../guardians/dowody.mjs';
 import { sprawdzPetle, decyzja, przygotujPetle, rundaOtwarta, ograniczRundy, otworzRunde, zamknijRunde, odblokujPetle, eskaluj, raportEskalacji, migawka, przywroc, przygotujTesty, dowodNaprawy, zapiszDowodNaprawy, zerujStany, indeksOd, indeksSprawdzen, doPowtorzenia, kosztPetli } from './petla.mjs';
+import { zbadaj, uniewaznij, zapiszAkceptacje, przywrocAkceptacje, cudzaZmiana } from './swiezosc.mjs';
 
 process.env.ASF_LOG_PREFIX = 'workflow';
 const info = (m) => console.error(`workflow: ${m}`);
 const blad = (m) => { info(m); process.exit(2); };
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed', '--rundy', '--tury']);
+const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed', '--rundy', '--tury', '--wymaganie']);
 const pozycyjne = args.filter((a, i) => !a.startsWith('--') && !wartosci.has(args[i - 1]));
 const wznow = args.includes('--wznow'), odNowa = args.includes('--od-nowa'), odblokuj = args.includes('--odblokuj');
 const limity = Object.fromEntries(args.flatMap((a, i) => (a === '--limit' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)]));
@@ -156,16 +157,21 @@ const plikCp = path.join(katCp, `${zadanieId}.json`);
 // E026: proba rozpoczeta w otwartej rundzie poprawek dostaje numer rundy (koszt petli liczy sie z tych prob; stany rundy sa zerowane przy jej otwarciu)
 const zapisz = (cp) => { const R = rundaOtwarta(cp); if (R && def.petla_poprawek) for (const id of doPowtorzenia(def, cp)) for (const p of cp.stany?.[id]?.proby ?? []) if (p && p.runda === undefined) p.runda = R.nr; cp.zapis = new Date().toISOString(); const tmp = plikCp + '.tmp'; writeFileSync(tmp, JSON.stringify(cp, null, 1) + '\n'); renameSync(tmp, plikCp); };
 const teraz = () => new Date().toISOString();
+let zmianaWymagania = false;
 let cp = existsSync(plikCp) ? JSON.parse(readFileSync(plikCp, 'utf8')) : null;
 if (wznow) {
   if (!cp) blad(`brak checkpointu do wznowienia: ${plikCp}`);
-  if (cp.wynik === 'GOTOWE') { info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); nic do zrobienia, zadnej sesji nie uruchamiam`); console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: 'GOTOWE', nic_do_zrobienia: true, koszt_suma: cp.koszt_suma }, null, 1)); process.exit(0); }
+  // E027 (ADR 0027): tresc zadania zmieniona przez czlowieka = nowa rewizja wymagan; poprzednia zostaje w checkpoincie, a swiezosc cofa zadanie do poczatku
+  if (opt('--wymaganie') !== undefined) { const nowa = String(opt('--wymaganie') ?? '').trim(); if (!nowa || nowa.startsWith('--')) blad('--wymaganie: podaj nowa tresc zadania w cudzyslowie'); if (nowa.replace(/\s+/g, ' ') !== String(cp.tresc).replace(/\s+/g, ' ').trim()) { cp.wymagania_rewizje = [...(cp.wymagania_rewizje ?? []), { tresc: cp.tresc, do: teraz() }]; cp.tresc = nowa; delete cp.routing; zmianaWymagania = true; info(`wymaganie: nowa tresc zadania zapisana (rewizja ${cp.wymagania_rewizje.length + 1}); poprzednia zostaje w checkpoincie`); } else info('wymaganie: tresc bez zmian'); }
+  // do 0.26.x silnik konczyl tutaj zdaniem "nic do zrobienia" bez patrzenia na dysk; od 0.27.0 zadanie z master review najpierw przechodzi kontrole swiezosci (nizej)
+  if (cp.wynik === 'GOTOWE' && !def.stany.some((x) => x.typ === 'master-review')) { info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); nic do zrobienia, zadnej sesji nie uruchamiam`); console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: 'GOTOWE', nic_do_zrobienia: true, koszt_suma: cp.koszt_suma }, null, 1)); process.exit(0); }
   info(`wznowienie ${zadanieId}: ostatni stan ${cp.stan_biezacy} (${cp.stany[cp.stan_biezacy]?.status ?? '?'}), wynik poprzedni ${cp.wynik ?? 'brak'}`);
   if (cp.wynik === 'ZATRZYMANE' && rundaOtwarta(cp) && odblokuj && cp.stan_biezacy === def.petla_poprawek?.od) info(`${cp.stan_biezacy}: runda ${rundaOtwarta(cp).nr} jest otwarta: --odblokuj zeruje licznik prob poprawki w tej samej rundzie`);
   if (cp.wynik === 'ZATRZYMANE') {
     const sz = cp.stany[cp.stan_biezacy];
     if (odblokuj && sz) { sz.proby_poprzednie = [...(sz.proby_poprzednie ?? []), ...sz.proby]; sz.proby = []; sz.status = 'nowy'; info(`${cp.stan_biezacy}: ODBLOKOWANY przez czlowieka (--odblokuj): licznik prob wyzerowany, historia ${sz.proby_poprzednie.length} prob zachowana`); }
     else info(`${cp.stan_biezacy}: zadanie ZATRZYMANE (${cp.powod}); bez --odblokuj licznik prob zostaje`);
+    const cu = odblokuj ? cudzaZmiana(cp) : null; if (cu) { cu.oddana_fabryce = teraz(); info(`swiezosc: zmiana spoza fabryki (${cu.kod_poza_fabryka.join(', ')}) oddana petli poprawek decyzja czlowieka (--odblokuj)`); } // E027: od tej chwili petla wolno ja naprawiac
   }
 } else {
   if (cp && !odNowa) blad(`${zadanieId} ma juz checkpoint (${cp.wynik ?? cp.stan_biezacy}); uzyj --wznow albo --od-nowa`);
@@ -200,7 +206,37 @@ const dowodyDla = () => (Z_DOWODAMI ? { rekordy: czytajDowody(KAT_DOW), drzewo: 
 // 0.19.0 (ADR 0019): {{paczka}} = plugin profilu projektu (asf-profil-java | asf-profil-angular), {{skill_testy}} = skill testow profilu; prompty workflow nie wymieniaja Javy wprost
 const PACZKI = { 'java-spring': ['asf-profil-java', 'testy-java'], angular: ['asf-profil-angular', 'testy-angular'] };
 const daneSzablonu = () => ({ zadanie: cp.tresc, projekt: ctx.projekt, zadanie_id: zadanieId, paczka: PACZKI[ctx.rejestr?.profile]?.[0] ?? 'asf-profil-java', skill_testy: PACZKI[ctx.rejestr?.profile]?.[1] ?? 'testy-java' });
-const kosztSuma = () => Number(Object.values(cp.stany).flatMap((s) => [...(s.proby_poprzednie ?? []), ...s.proby]).reduce((a, p) => a + (p.koszt ?? 0), 0).toFixed(4));
+const kosztSuma = () => Number(Object.values(cp.stany).flatMap((s) => [...(s.proby_poprzednie ?? []), ...s.proby]).reduce((a, p) => a + (p.koszt ?? 0), cp.koszt_dodatkowy ?? 0).toFixed(4)); // koszt_dodatkowy (E027): sesje wykonane po uniewaznieniu, zanim zadanie wrocilo do wczesniejszej akceptacji
+
+// ---------- swiezosc akceptacji (E027, ADR 0027): reguly w sdk/swiezosc.mjs, tutaj tylko dzialania na checkpoincie ----------
+// Akceptacja dotyczy odcisku (kod, wymagania, reguly), nie zadania. Przy wznowieniu silnik liczy odcisk z dysku: zgodny = nic do zrobienia,
+// inny = stany od kroku powrotu ida ponownie (zmiana wymagan: od analizy; zmiana kodu albo regul: od bramek). Wyniku nie trzymamy jako flagi.
+const MA_AKCEPTACJE = def.stany.some((x) => x.typ === 'master-review'); const katAkc = path.join(katCp, 'akceptacje');
+const kr8 = (x) => String(x ?? '-').slice(0, 8);
+const badanie = () => zbadaj({ cp, dir: ctx.projektDir, profil: PROFIL, wersja: ctx.wersja, runtime: ctx.runtime });
+if (wznow && MA_AKCEPTACJE && (cp.wynik === 'GOTOWE' || zmianaWymagania || (cp.uniewaznienia ?? []).some((u) => !u.wynik))) {
+  const b = badanie(); const oc = b.ocena; const a = oc.akceptacja; const jsonKoniec = (x) => console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: 'GOTOWE', nic_do_zrobienia: true, swiezosc: 'SWIEZA', akceptacja: a?.nr ?? null, koszt_suma: cp.koszt_suma, ...x }, null, 1));
+  if (cp.wynik === 'GOTOWE' && oc.stan === 'SWIEZA') { info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); akceptacja ${a.nr} jest swieza (kod ${kr8(b.teraz.kod)} · wymagania ${kr8(b.teraz.wymagania)} · reguly ${kr8(b.teraz.reguly)}); nic do zrobienia, zadnej sesji nie uruchamiam`); jsonKoniec({}); process.exit(0); }
+  const kopia = a ? path.join(katAkc, `${zadanieId}-${a.nr}.json`) : null;
+  if (cp.wynik !== 'GOTOWE' && oc.stan === 'SWIEZA' && existsSync(kopia)) { // dysk wrocil do zaakceptowanej wersji: akceptacja wraca bez zadnej sesji
+    const r = przywrocAkceptacje(cp, JSON.parse(readFileSync(kopia, 'utf8')), a); cp.koszt_suma = kosztSuma(); zapisz(cp);
+    info(`swiezosc: na dysku znow lezy wersja z akceptacji ${a.nr} (kod ${kr8(b.teraz.kod)} · wymagania ${kr8(b.teraz.wymagania)} · reguly ${kr8(b.teraz.reguly)}): zadanie wraca do GOTOWE bez zadnej sesji${r.dodatkowy ? ` · koszt sprawdzen po uniewaznieniu ${r.dodatkowy} USD zostaje w rachunku` : ''}`); jsonKoniec({ przywrocona: true }); process.exit(0);
+  }
+  if (oc.stan !== 'SWIEZA' && (cp.wynik === 'GOTOWE' || zmianaWymagania)) {
+    const bylo = cp.wynik; const R = rundaOtwarta(cp); if (R) zamknijRunde(cp, R, 'NIEUDANA', { hash: hashDrzewa(ctx.projektDir) });
+    const oc2 = bylo === 'GOTOWE' ? oc : { stan: 'NIEAKTUALNA', akceptacja: a, zmienione: ['wymagania'] }; // zadanie w toku ze zmieniona trescia: wszystko dla starego wymagania idzie od nowa
+    const u = uniewaznij(def, cp, oc2, { teraz: b.teraz, pliki: b.pliki, autorzy: b.autorzy, powod: zmianaWymagania ? 'tresc zadania zmieniona przez czlowieka (--wymaganie)' : b.powody.join('; ') || null, wersja: ctx.wersja });
+    info(`swiezosc: ${a ? `akceptacja ${a.nr}` : bylo === 'GOTOWE' ? 'akceptacja bez odcisku' : 'zadanie w toku'} · NIEAKTUALNA · zmienily sie: ${oc2.zmienione.join(', ')}`);
+    for (const p of u.pliki) info(`swiezosc:   ${p.kategoria.padEnd(10)} ${p.plik} · ${p.zapisal}`); for (const x of zmianaWymagania ? [u.powod] : b.powody) info(`swiezosc:   ${x}`);
+    if (u.wynik === 'LIMIT') { cp.koszt_suma = kosztSuma(); zapisz(cp); info(`ZATRZYMANE: ${cp.powod}`); process.exit(4); }
+    if (oc2.zmienione.includes('reguly') && WYDANIE && cp.konfiguracja) { // twierdzenia rol sprzed zmiany regul zostaja przy konfiguracji, przy ktorej je przyjeto; sprawdzenia ida juz wedlug nowej
+      for (const s of Object.values(cp.stany)) if (s.status === 'zakonczony' && s.raport?.testy?.dowod && !s.konfiguracja) s.konfiguracja = { ...cp.konfiguracja };
+      cp.wersja = ctx.wersja; cp.konfiguracja = { orkiestrator: WYDANIE.wersja, odcisk: WYDANIE.odcisk };
+    }
+    cp.koszt_suma = kosztSuma(); zapisz(cp);
+    info(`swiezosc: uniewaznienie ${u.nr} · zadanie wraca do stanu ${u.wraca_do}; wczesniejsze stany zostaja, zadna akceptacja nie jest kasowana`);
+  }
+}
 
 // ---------- petla poprawek (E026, ADR 0026): reguly w sdk/petla.mjs, tutaj tylko dzialania na dysku ----------
 const PETLA = def.petla_poprawek ?? null;
@@ -295,7 +331,7 @@ async function main() {
       if (!wynik) { proba.wynik = `blad runnera: ${(r.stderr ?? '').trim().slice(-200)}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${proba.wynik}`; zapisz(cp); break; }
       for (const b of wynik.bramki) info(`${stan.id}: ${b.status.padEnd(9)} ${b.id.padEnd(13)} ${(b.czas_ms / 1000).toFixed(1)} s · ${b.dowod[0] ?? ''}`);
       // slowo przeciwko dowodowi: co twierdzil raport implementacji, co mowi bramka
-      const rap = (rundaOtwarta(cp) && PETLA ? cp.stany[PETLA.od]?.raport : null) ?? cp.stany.implementacja?.raport ?? null; const bt = wynik.bramki.find((b) => b.id === 'testy'); const bz = wynik.bramki.find((b) => b.id === 'zakres'); // E026: w rundzie twierdzeniem jest raport poprawki
+      const rap = cudzaZmiana(cp) ? null : (rundaOtwarta(cp) && PETLA ? cp.stany[PETLA.od]?.raport : null) ?? cp.stany.implementacja?.raport ?? null; const bt = wynik.bramki.find((b) => b.id === 'testy'); const bz = wynik.bramki.find((b) => b.id === 'zakres'); // E026: w rundzie twierdzeniem jest raport poprawki
       const rozb = [];
       if (rap && bt && rap.testy?.status === 'PASS' && bt.status === 'FAIL') rozb.push({ twierdzenie: 'raport implementacji: testy PASS', dowod: `bramka testy: ${bt.dowod[0]}` });
       const srT = (rap?.self_review ?? []).find((x) => x.punkt === 'testy-uruchomione'); if (srT && srT.wynik === 'OK' && bt && bt.status === 'FAIL') rozb.push({ twierdzenie: `self-review developera: testy-uruchomione OK (${srT.dowod})`, dowod: `bramka testy: ${bt.dowod[0]}` });
@@ -439,19 +475,28 @@ async function main() {
     }
     if (cp.wynik === 'ZATRZYMANE') break;
   }
+  // E027 (ADR 0027): sprawdzenie nie przeszlo na zmianie kodu zapisanej poza sesja fabryki. Fabryka nie naprawia zmiany, ktorej nie zrobila: petla poprawek nie rusza, decyduje czlowiek.
+  const cudza = cp.wynik === 'ZATRZYMANE' && wyzw ? cudzaZmiana(cp) : null;
+  if (cudza) { cp.powod = `${cp.powod} · zmiana zapisana poza sesja fabryki (${cudza.kod_poza_fabryka.map((p) => p.split('/').pop()).join(', ')}): petla poprawek jej nie naprawia`; info(`swiezosc: ${wyzw} nie przeszly na zmianie zapisanej poza sesja fabryki: ${cudza.kod_poza_fabryka.join(', ')}`); info('swiezosc: fabryka nie naprawia zmiany, ktorej nie zrobila. Cofnij zmiane i wznow zadanie (akceptacja wroci bez sesji) albo oddaj ja petli poprawek: asf resume ' + cel + ' --odblokuj'); break; }
   if (cp.wynik === 'ZATRZYMANE' && wyzw && PETLA && poWyzwalaczu(wyzw)) continue; // runda otwarta: lista stanow od nowa
   break;
   }
   if (!cp.wynik) {
     const R = rundaOtwarta(cp); if (R) { zamknijRunde(cp, R, 'NAPRAWIONE', { hash: hashDrzewa(ctx.projektDir) }); info(`petla: runda ${R.nr} zamknieta: NAPRAWIONE · wszystkie sprawdzenia przeszly na wersji kodu ${R.hash_po} · koszt rundy ${R.koszt.toFixed(2)} USD`); }
     cp.wynik = 'GOTOWE'; cp.stan_biezacy = def.koniec; cp.zakonczono = teraz();
+    if (MA_AKCEPTACJE) { // E027 (ADR 0027): akceptacja = odcisk tego, co lezy na dysku w chwili zatwierdzenia; kopia checkpointu pozwala wrocic do niej bez sesji
+      const b = badanie(); const ms = def.stany.filter((x) => x.typ === 'master-review').map((x) => cp.stany[x.id]?.master).find(Boolean);
+      const a = zapiszAkceptacje(cp, b.teraz, { wersja: ctx.wersja, konfiguracja: b.projekt.konfiguracja, protokol: ms?.plik ?? null, werdykt: ms?.werdykt ?? null });
+      cp.koszt_suma = kosztSuma(); mkdirSync(katAkc, { recursive: true }); writeFileSync(path.join(katAkc, `${zadanieId}-${a.nr}.json`), JSON.stringify(cp, null, 1) + '\n');
+      info(`swiezosc: akceptacja ${a.nr} zapisana · kod ${a.odcisk.kod} · wymagania ${a.odcisk.wymagania} · reguly ${a.odcisk.reguly}`); info(`swiezosc: drzewo Git ${a.odcisk.drzewo} · zatwierdzenie: node scripts/asf.mjs zatwierdz ${zadanieId}`);
+    }
   }
   cp.koszt_suma = kosztSuma(); zapisz(cp);
   wypisz();
   info(`${cp.wynik}${cp.powod ? ': ' + cp.powod : ''} · koszt ${cp.koszt_suma} USD · checkpoint ${path.relative(root, plikCp).replace(/\\/g, '/')}`);
   process.exit(cp.wynik === 'GOTOWE' ? 0 : cp.wynik === 'ESKALACJA' ? 5 : 4);
 }
-const streszczenie = () => ({ projekt: cp.projekt, zadanie: cp.zadanie, workflow: cp.workflow, wynik: cp.wynik, stan_biezacy: cp.stan_biezacy, powod: cp.powod, koszt_suma: cp.koszt_suma, ...(cp.petla ? { petla: { runda: cp.petla.runda, dozwolone: cp.petla.dozwolone, wynik: cp.petla.wynik, koszt: kosztPetli(cp), eskalacja: cp.petla.eskalacja?.plik ?? null } } : {}), stany: Object.fromEntries(Object.entries(cp.stany).map(([k, v]) => [k, { status: v.status, proby: v.proby.length, ostatnia: v.proby.at(-1)?.wynik ?? null, sesja: v.proby.at(-1)?.sesja ?? null }])) });
+const streszczenie = () => ({ projekt: cp.projekt, zadanie: cp.zadanie, workflow: cp.workflow, wynik: cp.wynik, stan_biezacy: cp.stan_biezacy, powod: cp.powod, koszt_suma: cp.koszt_suma, ...(cp.akceptacje?.length || cp.uniewaznienia?.length ? { swiezosc: { akceptacje: cp.akceptacje?.length ?? 0, uniewaznienia: cp.uniewaznienia?.length ?? 0, ostatnia: cp.akceptacje?.at(-1) ? { nr: cp.akceptacje.at(-1).nr, kod: cp.akceptacje.at(-1).odcisk.kod, wymagania: cp.akceptacje.at(-1).odcisk.wymagania, reguly: cp.akceptacje.at(-1).odcisk.reguly } : null } } : {}), ...(cp.petla ? { petla: { runda: cp.petla.runda, dozwolone: cp.petla.dozwolone, wynik: cp.petla.wynik, koszt: kosztPetli(cp), eskalacja: cp.petla.eskalacja?.plik ?? null } } : {}), stany: Object.fromEntries(Object.entries(cp.stany).map(([k, v]) => [k, { status: v.status, proby: v.proby.length, ostatnia: v.proby.at(-1)?.wynik ?? null, sesja: v.proby.at(-1)?.sesja ?? null }])) });
 // Streszczenie na koniec przebiegu (0.26.2). W terminalu jedna linia na stan: pelny JSON spychal z ekranu powod zatrzymania i raport eskalacji.
 // W potoku, w pliku i z flaga --json: JSON jak dotad (czytaja go skrypty).
 function wypisz() {

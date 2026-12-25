@@ -1,0 +1,28 @@
+{
+  "nazwa": "proba-swiezosci",
+  "opis": "Proba do E027 (swiezosc akceptacji, ADR 0027): analiza i implementacja z delegacja do developera, bez sprawdzen i bez akceptacji. Sluzy do pokazania hookow swiezosc-po-zapisie i swiezosc-przed-koncem: sesja fabryki zapisuje plik w projekcie, w ktorym lezy inne zadanie zaakceptowane i jeszcze niezatwierdzone commitem. Analiza jest potrzebna, bo hook handoff (E020) dopuszcza delegacje do developera dopiero po self-review analityka. Zmiana zostaje w katalogu (rollback: false), sprzata ja czlowiek.",
+  "koniec": "gotowe",
+  "stany": [
+    {
+      "id": "analiza",
+      "rola": "analityk",
+      "maks_prob": 2,
+      "limit_s": 420,
+      "budzet_usd": 2,
+      "rollback": false,
+      "schemat": "analiza",
+      "prompt": "Stan workflow: ANALIZA (próba świeżości). Zadanie: {{zadanie}}. Zleć analitykowi (subagent {{paczka}}:analityk) analizę według procedury delegowania: klasyfikacja, kryteria akceptacji (ponumerowane), założenia, pliki do zmiany. Nie zlecaj implementacji ani testów w tym stanie. Na koniec oddaj raport według schematu: kryteria jako lista, dowody jako \"polecenie -> wynik\" (np. stan_projektu, git status, odczytane pliki). Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
+    },
+    {
+      "id": "implementacja",
+      "rola": "developer",
+      "bramka": true,
+      "maks_prob": 1,
+      "limit_s": 900,
+      "budzet_usd": 4,
+      "rollback": false,
+      "schemat": "implementacja",
+      "prompt": "Stan workflow: IMPLEMENTACJA (próba świeżości). Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}; pole stany.analiza.raport.kryteria) i przepisz je do briefu. Zleć developerowi (subagent {{paczka}}:developer) implementację według procedury delegowania (brief z CEL, PLIKI, KRYTERIA, SPRAWDZENIE). Nie zlecaj testera ani reviewera. Nie commituj. Na koniec oddaj raport według schematu: zmienione pliki, wynik testów i dowody jako \"polecenie -> wynik\". Pole testy przepisz z ostatniej linii JSON skryptu {{skill_testy}} uruchomionego po ostatniej zmianie kodu: liczby, status i pole dowod (numer rekordu D-NNNN). Jeśli developer albo ta sesja dostali informację o świeżości akceptacji innego zadania, przepisz ją dosłownie do pola uwagi i powtórz jednym zdaniem w odpowiedzi końcowej. Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
+    }
+  ]
+}

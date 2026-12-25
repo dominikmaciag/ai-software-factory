@@ -18,7 +18,7 @@
       "budzet_usd": 2,
       "rollback": false,
       "schemat": "analiza",
-      "prompt": "Stan workflow: ANALIZA. Zadanie: {{zadanie}}. Zleć analitykowi (subagent {{paczka}}:analityk) analizę według procedury delegowania: klasyfikacja, kryteria akceptacji (ponumerowane), założenia, pliki do zmiany. Nie zlecaj implementacji ani testów w tym stanie. Na koniec oddaj raport według schematu: kryteria jako lista, dowody jako \"polecenie -> wynik\" (np. stan_projektu, git status, odczytane pliki). Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
+      "prompt": "Stan workflow: ANALIZA. Zadanie: {{zadanie}}. Zleć analitykowi (subagent {{paczka}}:analityk) analizę według procedury delegowania: klasyfikacja, kryteria akceptacji (ponumerowane), założenia, pliki do zmiany. Nie zlecaj implementacji ani testów w tym stanie. Jeśli narzędzie MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}) zwraca pole swiezosc.uniewaznienie, to jest ponowna analiza po zmianie wymagań: analityk czyta wskazane tam pliki i liczy kryteria od nowa z ich aktualnej treści, a kod z poprzedniej akceptacji leży już w katalogu. Na koniec oddaj raport według schematu: kryteria jako lista, dowody jako \"polecenie -> wynik\" (np. stan_projektu, git status, odczytane pliki). Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
     },
     {
       "id": "implementacja",

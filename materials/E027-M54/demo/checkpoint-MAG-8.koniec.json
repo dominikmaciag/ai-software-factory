@@ -1,0 +1,1052 @@
+{
+ "projekt": "magazyn-demo",
+ "zadanie": "MAG-8",
+ "workflow": "zadanie",
+ "tresc": "Lista towarow do zamowienia (metoda public List<String> doZamowienia() w StanMagazynowyService, testy wymagania: DoZamowieniaTest): zwraca SKU towarow, ktorych stan jest nizszy niz 10 sztuk, w kolejnosci alfabetycznej; towar o stanie rownym 10 nie trafia na liste; towar o stanie 0 trafia na liste; gdy zaden towar nie jest ponizej progu, lista jest pusta. Kryteria akceptacji to dokladnie piec zachowan zapisanych w testach DoZamowieniaTest.",
+ "wersja": "0.27.0",
+ "start": "2026-12-25T00:58:58.016Z",
+ "wynik": "GOTOWE",
+ "powod": null,
+ "stan_biezacy": "gotowe",
+ "koszt_suma": 2.5365,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T00:59:04.696Z",
+     "sesja": "fe3c1d46-b9ca-4701-b610-b1a56d471318",
+     "sha_przed": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T00:59:45.592Z",
+     "koszt": 0.2320738,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2321
+      },
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "zmiany": [],
+     "drzewo": "0bcd24d0bed8",
+     "dowod": null
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature (jedna metoda odczytu doZamowienia() w StanMagazynowyService), ryzyko NISKIE. Metoda tylko czyta mapę stanów, a istniejące metody zostają bez zmian.",
+    "kryteria": [
+     "1. Przyjęto A1 w ilości 9 -> doZamowienia() zwraca dokładnie [\"A1\"] (test towarPonizejProguTrafiaNaListe).",
+     "2. Przyjęto B2 w ilości 10 -> doZamowienia() zwraca pustą listę, bo stan równy 10 nie trafia na listę (test towarOStanieRownymProgowiNieTrafiaNaListe).",
+     "3. Przyjęto C3 w ilości 5, A1 w ilości 3 i B2 w ilości 7 -> wynik to dokładnie [\"A1\",\"B2\",\"C3\"], alfabetycznie i niezależnie od kolejności przyjęcia (test listaJestAlfabetyczna).",
+     "4. Przyjęto D4 w ilości 4, potem wydano 4 (stan 0) -> wynik to dokładnie [\"D4\"], bo stan 0 trafia na listę (test towarOStanieZeroTrafiaNaListe).",
+     "5. Przyjęto E5 w ilości 10 i F6 w ilości 25 -> wynik to pusta lista (test brakTowarowPonizejProguDajePustaListe).",
+     "6. Ograniczenie wspólne dla kryteriów 1-5, a nie szóste zachowanie: sygnatura to public List<String> doZamowienia() w StanMagazynowyService. Klasa zachowuje @Service i nazwę kończącą się na Service. Nie powstaje zależność od pakietu ..web.., więc ArchitekturaTest zostaje zielony. Dotychczasowe testy StanMagazynowyServiceTest nie mogą się zepsuć."
+    ],
+    "dowody": [
+     "stan_projektu(magazyn-demo) -> wersja_przypieta 0.26.2, tag_istnieje true (raport analityka)",
+     "dziennik_audytu(magazyn-demo, poprzednia) -> odmowy 0, zapisane_pliki 0, uruchomienia_testow 1, wyniki_testow puste (raport analityka)",
+     "Glob src/**/*.java -> 5 plików, w tym DoZamowieniaTest.java",
+     "Read StanMagazynowyService.java -> brak doZamowienia. wydaj robi stany.put(sku, dostepne - ilosc) (linia 27), więc stan 0 zostaje w mapie (raport analityka)",
+     "Read DoZamowieniaTest.java -> 5 metod @Test (linie 12, 18, 24, 32, 39) (raport analityka)",
+     "git status -> drzewo czyste, ostatni commit MAG-8 ma czerwone testy od człowieka (raport analityka, według gitStatus)"
+    ],
+    "pliki": [
+     "Zmiana: src/main/java/pl/asf/magazyn/StanMagazynowyService.java (dodać doZamowienia() i prawdopodobnie importy List i stream)",
+     "Bez zmian, tylko do uruchomienia: src/test/java/pl/asf/magazyn/DoZamowieniaTest.java, StanMagazynowyServiceTest.java, ArchitekturaTest.java"
+    ],
+    "zalozenia": [
+     "Próg 10 jest stałą w kodzie, a warunek to stan < 10 (ściśle mniejszy). Zadanie nie podaje konfiguracji progu.",
+     "Porządek alfabetyczny to naturalny porządek String (compareTo), z rozróżnieniem wielkości liter. Testy używają tylko wielkich liter z cyframi.",
+     "SKU, którego nigdy nie przyjęto, nie występuje w mapie, więc nie trafia na listę. Stan 0 po wydaj zostaje w mapie, więc kryterium 4 jest spełnione.",
+     "Zwracana jest nowa lista (kopia), a jej modyfikacja nie wpływa na stan magazynu. Zadanie tego nie określa.",
+     "Metoda nie zmienia stanu. Nie ma wymagań dotyczących współbieżności, bo HashMap jest już niesynchronizowany.",
+     "W stanie ANALIZA nie zlecono implementacji ani testów. Kolejny krok to developer, po bramce człowieka."
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Każde z kryteriów 1-5 ma wejście, wynik oczekiwany i test w DoZamowieniaTest.java, linie 13-43. Kryterium 6 sprawdza ./mvnw test razem z ArchitekturaTest."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "5 @Test w DoZamowieniaTest.java (linie 12, 18, 24, 32, 39). Progi 9 i 10 oraz stany 0, 5, 3, 7 i 25 analityk przeliczył na nowo z linii 14, 20, 26-28, 34-35 i 41-42. Po przyjmij(D4,4) i wydaj(D4,4) stan to 4-4=0."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob src/**/*.java zwrócił wszystkie cztery wskazane pliki: StanMagazynowyService.java, DoZamowieniaTest.java, StanMagazynowyServiceTest.java i ArchitekturaTest.java."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Pięć założeń analityka jest w sekcji ZAŁOŻENIA: próg, porządek String, SKU nieznane, kopia listy i brak zmian stanu."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T00:59:46.037Z",
+     "sesja": "db1a59e3-fba2-4996-9255-45df134fcefc",
+     "sha_przed": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-25T01:00:37.178Z",
+     "koszt": 0.2565418,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2565
+      },
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "zmiany": [
+      "M src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+     ],
+     "drzewo": "8183c3f8b15f",
+     "dowod": "D-0002"
+    }
+   ],
+   "zgoda": {
+    "sesja": "db1a59e3-fba2-4996-9255-45df134fcefc",
+    "czas": "2026-12-25T01:00:06.828Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+    ],
+    "testy": {
+     "tests": 15,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0002"
+    },
+    "dowody": [
+     "checkpoint_workflow(magazyn-demo, MAG-8) -> kryteria analizy (5 zachowań + ograniczenie 6) pobrane i wklejone do briefu",
+     "Agent asf-profil-java:developer -> dodano doZamowienia() i stałą PROG_ZAMOWIENIA = 10 w StanMagazynowyService",
+     "testy-java (skrypt) -> {\"tests\":15,\"failures\":0,\"errors\":0,\"status\":\"PASS\",\"dowod\":\"D-0002\"}; DoZamowieniaTest 5/0/0, StanMagazynowyServiceTest 8/0/0, ArchitekturaTest 2/0/0",
+     "git status --short (raport developera) -> zmieniony tylko StanMagazynowyService.java, +12 linii, pom.xml bez zmian"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> zmieniony tylko src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "skrypt testy.mjs uruchomiony po ostatniej zmianie kodu -> D-0002, 15 testów, 0 failures, 0 errors, exit 0"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "Kryteria 1-5 pokrywa DoZamowieniaTest (5/0/0). Kryterium 6: sygnatura i @Service w StanMagazynowyService.java, ArchitekturaTest (2/0/0) i StanMagazynowyServiceTest (8/0/0) przechodzą."
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git diff --stat -> 1 plik, +12 linii; pom.xml bez zmian, importy tylko z java.util"
+     }
+    ],
+    "uwagi": [
+     "Nie zlecano testera ani reviewera (następne stany workflow). Nie commitowano.",
+     "Wynik testów i numer D-0002 pochodzą z raportu developera, nie uruchamiałem testów osobno."
+    ]
+   },
+   "konfiguracja": {
+    "orkiestrator": "0.26.2",
+    "odcisk": "d40b6489621ccc2c"
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:27:29.533Z",
+     "sesja": null,
+     "sha_przed": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "wynik": "OK",
+     "koniec": "2026-12-25T01:28:03.867Z",
+     "koszt": 0,
+     "sha_po": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:00:37.685Z",
+     "sesja": null,
+     "sha_przed": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "wynik": "OK",
+     "koniec": "2026-12-25T01:01:00.248Z",
+     "koszt": 0,
+     "sha_po": "77e9e8a879f5527651758482c4bf415b3c39167a"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "7076d7971565e9c1",
+    "drzewo": "46f5471ea037",
+    "konfiguracja": "71ac75450904feec",
+    "plik": "../runtime/magazyn-demo/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 5379,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0012"
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 11088,
+      "dowod": [
+       "Tests run: 15, Failures: 0, Errors: 0 · exit 0"
+      ],
+      "rekord": "D-0013"
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 9475,
+      "dowod": [
+       "Tests run: 2, Failures: 0, Errors: 0 · exit 0"
+      ],
+      "rekord": "D-0014"
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 7207,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0015"
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 214,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ],
+      "rekord": null
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 43,
+      "dowod": [
+       "zmienione: 1 · dozwolone z analizy: 1",
+       "w zakresie: src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+      ],
+      "rekord": null
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0 (D-0012)",
+     "mvnw test -> Tests run: 15, Failures: 0, Errors: 0 · exit 0 (D-0013)",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 2, Failures: 0, Errors: 0 · exit 0 (D-0014)",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=${GUARDIANS}/checkstyle.xml -> exit 0 (D-0015)",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 · dozwolone z analizy: 1"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:28:03.871Z",
+     "sesja": "cb776edc-f5a9-464c-bf6a-e234b95ad7df",
+     "sha_przed": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T01:28:47.346Z",
+     "koszt": 0.1652426,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.1648,
+       "claude-haiku-5-5": 0.0005
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0005
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "zmiany": [
+      "M src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+     ],
+     "drzewo": "46f5471ea037",
+     "dowod": "D-0016"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:01:00.250Z",
+     "sesja": "66d3821f-f797-412b-8a37-b3d5f1945e4f",
+     "sha_przed": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T01:01:36.865Z",
+     "koszt": 0.17468409999999998,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.1747
+      },
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "zmiany": [
+      "M src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+     ],
+     "drzewo": "8183c3f8b15f",
+     "dowod": "D-0007"
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 5,
+    "kryteria_fail": 0,
+    "kryteria": [
+     {
+      "nr": 1,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "DoZamowieniaTest#towarPonizejProguTrafiaNaListe"
+     },
+     {
+      "nr": 2,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "DoZamowieniaTest#towarOStanieRownymProgowiNieTrafiaNaListe"
+     },
+     {
+      "nr": 3,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "DoZamowieniaTest#listaJestAlfabetyczna"
+     },
+     {
+      "nr": 4,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "DoZamowieniaTest#towarOStanieZeroTrafiaNaListe"
+     },
+     {
+      "nr": 5,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "DoZamowieniaTest#brakTowarowPonizejProguDajePustaListe"
+     }
+    ],
+    "testy": {
+     "tests": 15,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0016"
+    },
+    "dowody": [
+     "checkpoint_workflow(magazyn-demo, MAG-8) -> kryteria 1-5 z analizy i zmieniony plik StanMagazynowyService.java",
+     "testy-java (testy.mjs) -> {\"tests\":15,\"failures\":0,\"errors\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0016\"}",
+     "git status --short -> zmieniony tylko src/main/java/pl/asf/magazyn/StanMagazynowyService.java (praca developera, tester niczego nie edytował)"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Każde z kryteriów 1-5 ma test z DoZamowieniaTest (klasa 5/0/0 w linii JSON, D-0016). Implementację sprawdzono w StanMagazynowyService.java:55-61."
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "node .../skills/testy-java/scripts/testy.mjs -> tests 15, failures 0, errors 0, exit 0, dowod D-0016"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short -> jedyna zmiana to StanMagazynowyService.java z pracy developera; tester niczego nie edytował"
+     }
+    ],
+    "uwagi": [
+     "Poprzednie wywołanie zwróciło BLOKADĘ, bo raport testera jeszcze nie dotarł. Ten raport je zastępuje.",
+     "Ograniczenie wspólne (kryterium 6 analityka: sygnatura, @Service, brak zależności od ..web.., istniejące testy zielone) ocenione z czytania kodu (StanMagazynowyService.java:9 i 55) jako PASS. Nie liczy się do pięciu kryteriów akceptacji.",
+     "Werdykt testera: OK."
+    ]
+   }
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:28:48.277Z",
+     "sesja": null,
+     "sha_przed": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "wynik": "OK",
+     "koniec": "2026-12-25T01:29:38.139Z",
+     "koszt": 0,
+     "sha_po": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "drzewo": "46f5471ea037"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:01:37.392Z",
+     "sesja": null,
+     "sha_przed": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "wynik": "OK",
+     "koniec": "2026-12-25T01:02:03.915Z",
+     "koszt": 0,
+     "sha_po": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "drzewo": "8183c3f8b15f"
+    }
+   ],
+   "dowody": {
+    "status": "WAZNE",
+    "drzewo": "46f5471ea037",
+    "hash_drzewa": "7076d7971565e9c1",
+    "konfiguracja": {
+     "wersja": "0.27.0",
+     "odcisk": "71ac75450904feec"
+    },
+    "rekordow": 20,
+    "liczniki": {
+     "potwierdzone": 15,
+     "ocena": 0,
+     "niewazne": 0,
+     "sprzed": 0
+    },
+    "wiersze": [
+     {
+      "co": "implementacja: testy 15/0/0 PASS",
+      "rekord": "D-0002",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "testy: testy 15/0/0 PASS",
+      "rekord": "D-0016",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "kryterium 1 (test)",
+      "rekord": "D-0016",
+      "status": "POTWIERDZONE",
+      "uwaga": "DoZamowieniaTest#towarPonizejProguTrafiaNaListe"
+     },
+     {
+      "co": "kryterium 2 (test)",
+      "rekord": "D-0016",
+      "status": "POTWIERDZONE",
+      "uwaga": "DoZamowieniaTest#towarOStanieRownymProgowiNieTrafiaNaListe"
+     },
+     {
+      "co": "kryterium 3 (test)",
+      "rekord": "D-0016",
+      "status": "POTWIERDZONE",
+      "uwaga": "DoZamowieniaTest#listaJestAlfabetyczna"
+     },
+     {
+      "co": "kryterium 4 (test)",
+      "rekord": "D-0016",
+      "status": "POTWIERDZONE",
+      "uwaga": "DoZamowieniaTest#towarOStanieZeroTrafiaNaListe"
+     },
+     {
+      "co": "kryterium 5 (test)",
+      "rekord": "D-0016",
+      "status": "POTWIERDZONE",
+      "uwaga": "DoZamowieniaTest#brakTowarowPonizejProguDajePustaListe"
+     },
+     {
+      "co": "bramka kompilacja",
+      "rekord": "D-0012",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka testy",
+      "rekord": "D-0016",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka architektura",
+      "rekord": "D-0014",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka styl",
+      "rekord": "D-0015",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia kompilacja",
+      "rekord": "D-0017",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia testy",
+      "rekord": "D-0018",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia architektura",
+      "rekord": "D-0019",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia styl",
+      "rekord": "D-0020",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     }
+    ],
+    "problemy": [],
+    "pominiete": []
+   },
+   "raport": {
+    "status": "OK",
+    "tabela": [
+     "POTWIERDZONE · implementacja: testy 15/0/0 PASS · D-0002",
+     "POTWIERDZONE · testy: testy 15/0/0 PASS · D-0016",
+     "POTWIERDZONE · kryterium 1 (test) · D-0016",
+     "POTWIERDZONE · kryterium 2 (test) · D-0016",
+     "POTWIERDZONE · kryterium 3 (test) · D-0016",
+     "POTWIERDZONE · kryterium 4 (test) · D-0016",
+     "POTWIERDZONE · kryterium 5 (test) · D-0016",
+     "POTWIERDZONE · bramka kompilacja · D-0012",
+     "POTWIERDZONE · bramka testy · D-0016",
+     "POTWIERDZONE · bramka architektura · D-0014",
+     "POTWIERDZONE · bramka styl · D-0015",
+     "POTWIERDZONE · czysta kopia kompilacja · D-0017",
+     "POTWIERDZONE · czysta kopia testy · D-0018",
+     "POTWIERDZONE · czysta kopia architektura · D-0019",
+     "POTWIERDZONE · czysta kopia styl · D-0020"
+    ],
+    "dowody": [
+     "asf dowody MAG-8 --sprawdz -> WAZNE · potwierdzone 15 · ocena 0 · niewazne 0",
+     "drzewo kodu -> 46f5471ea037",
+     "konfiguracja wydania 0.27.0 -> 71ac75450904feec"
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:29:38.396Z",
+     "sesja": null,
+     "sha_przed": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "wynik": "OK",
+     "koniec": "2026-12-25T01:29:49.076Z",
+     "koszt": 0.0409,
+     "sesje": [
+      "c891f4a9-aa21-4fa4-a6e3-67546cf7137a",
+      "a29bd643-88aa-4443-b8ff-fc3fa957b66d",
+      "1dba6458-0602-4114-bfc3-147ea38c1e73"
+     ],
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5, claude-haiku-5-5",
+      "effort": "medium",
+      "modele": [
+       "claude-sonnet-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.0009,
+       "claude-sonnet-5-5": 0.0399
+      }
+     },
+     "sha_po": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:02:04.076Z",
+     "sesja": null,
+     "sha_przed": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "wynik": "OK",
+     "koniec": "2026-12-25T01:02:12.844Z",
+     "koszt": 0.1117,
+     "sesje": [
+      "21829eca-8788-47a7-a327-536643294d26",
+      "ff4a4159-e7f4-40f9-a9f5-acfa0e00c864",
+      "75bffa2e-d551-462f-aa83-cede1de37dc5"
+     ],
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "modele": [
+       "claude-sonnet-5-5"
+      ],
+      "uzyte": {
+       "claude-sonnet-5-5": 0.1118
+      }
+     },
+     "sha_po": "77e9e8a879f5527651758482c4bf415b3c39167a"
+    }
+   ],
+   "review": {
+    "zadanie": "MAG-8",
+    "kiedy": "2026-12-25T01:29:49.072Z",
+    "werdykt": "OK",
+    "powod": null,
+    "hash_drzewa": "7076d7971565e9c1",
+    "pliki": [
+     "src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+    ],
+    "autorzy": [
+     "db1a59e3-fba2-4996-9255-45df134fcefc"
+    ],
+    "recenzje": [
+     {
+      "soczewka": "wymaganie",
+      "sesja": "c891f4a9-aa21-4fa4-a6e3-67546cf7137a",
+      "koszt": 0.013313299999999998,
+      "czas_s": 9,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.013
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytalem caly diff i pelny plik StanMagazynowyService.java (62 linie)."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Uwag nie ma. Sprawdzilem kryteria 1-5: A1=9 trafia na liste (linia 57, warunek < 10). B2=10 i E5=10 nie trafiaja. Sortowanie w linii 59 daje A1,B2,C3. D4 po wydaniu 4 zostaje w mapie ze stanem 0 (linia 31, put), wiec trafia na liste. Gdy nic nie jest ponizej progu, wynik to pusta lista."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Do kazdego kryterium znalazlem linie, ktora je spelnia. Sygnatura public List<String> doZamowienia() jest w linii 55, @Service jest zachowane, nie ma importu z pakietu web, a istniejace metody sa bez zmian."
+       }
+      ]
+     },
+     {
+      "soczewka": "granice",
+      "sesja": "a29bd643-88aa-4443-b8ff-fc3fa957b66d",
+      "koszt": 0.0131404,
+      "czas_s": 9,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.0128
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytalem caly StanMagazynowyService.java, jedyny zmieniony plik. Diff dodaje stala PROG_ZAMOWIENIA=10 i metode doZamowienia()."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdzilem kryteria 1-5: A1=9 trafia na liste, B2=10 nie trafia (filtr < 10), kolejnosc daje sorted(), D4 po wydaniu 4 ma stan 0 i trafia na liste, E5=10 i F6=25 daja pusta liste. Brak towarow daje pusta liste ze strumienia. Sygnatura, @Service i brak zaleznosci od ..web.. zgadzaja sie z kryterium 6."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Sprawdzilem wartosci rowne progowi (10), zero, brak danych i powtorzenia. Powtorzen nie ma, bo kluczami mapy sa SKU. Null jako SKU: HashMap dopuszcza taki klucz, a sorted() rzucilby wtedy NPE. Tego scenariusza nie ma w kryteriach, a przyjmij(null) nie jest zmiana z tego diffu, wiec nie zglaszam uwagi."
+       }
+      ]
+     },
+     {
+      "soczewka": "stan",
+      "sesja": "1dba6458-0602-4114-bfc3-147ea38c1e73",
+      "koszt": 0.014423699999999998,
+      "czas_s": 10,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.0141
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytalem caly diff i caly plik StanMagazynowyService.java (linie 1-62). Zmiana to import, stala PROG_ZAMOWIENIA i metoda doZamowienia()."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Nie zglaszam uwag, wiec nie ma uwag bez scenariusza. Sprawdzilem kryteria 1-5 na kodzie. A1=9 trafia na liste. B2=10 nie trafia, bo filtr ma warunek < 10. C3, A1 i B2 daja po sorted() wynik A1, B2, C3. D4 po wydaniu 4 ma stan 0 i zostaje w mapie, wiec trafia na liste. E5=10 i F6=25 daja liste pusta."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Metoda doZamowienia() tylko czyta mape stany przez entrySet().stream(). Nie wywoluje put, merge ani remove, wiec nie zmienia stanu obiektu. Nie rzuca wyjatkow na zadnej sciezce, ktora kryteria opisuja. Zwraca nowa liste z collect, a nie widok mapy, wiec wywolujacy nie zmieni stanow przez wynik. Metody przyjmij, wydaj, rezerwuj, zwolnij i stan sa bez zmian. Dochodzi tylko stala statyczna, ktora nie ma wplywu na ich dzialanie."
+       }
+      ]
+     }
+    ],
+    "walidacja": null,
+    "uwagi": [],
+    "problemy": [],
+    "odmowy": [],
+    "koszt": 0.0409,
+    "dziennik_autora": {
+     "wpisow": 28,
+     "pliki": [
+      "src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+     ],
+     "poza_zmiana": [],
+     "bez_wpisu": []
+    }
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "uwagi": [],
+    "dowody": [
+     "hash drzewa -> 7076d7971565e9c1"
+    ]
+   }
+  },
+  "master": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:29:49.136Z",
+     "sesja": "9f59842d-799a-468c-8e99-238e8e1977cf",
+     "sha_przed": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+     "wynik": "OK",
+     "koniec": "2026-12-25T01:31:54.320Z",
+     "koszt": 0.560418,
+     "tury": 21,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0009,
+       "claude-opus-5-5": 0.5595
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0009
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T01:02:12.878Z",
+     "sesja": "417d550b-fc8e-4c05-8586-818c88d70d82",
+     "sha_przed": "77e9e8a879f5527651758482c4bf415b3c39167a",
+     "wynik": "OK",
+     "koniec": "2026-12-25T01:04:24.398Z",
+     "koszt": 0.5783834,
+     "tury": 23,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-opus-5-5": 0.5784
+      },
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "77e9e8a879f5527651758482c4bf415b3c39167a"
+    }
+   ],
+   "master": {
+    "werdykt": "ZATWIERDZONE",
+    "powod": null,
+    "tresc": "ZATWIERDZONE",
+    "hash_drzewa": "7076d7971565e9c1",
+    "kiedy": "2026-12-25T01:31:54.309Z",
+    "plik": "../runtime/magazyn-demo/master/MAG-8/protokol.md",
+    "ustalenia": [],
+    "ustalenia_typ": [],
+    "braki": []
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "ZATWIERDZONE",
+    "dowody": [
+     "master review opus/xhigh -> ZATWIERDZONE",
+     "hash drzewa -> 7076d7971565e9c1",
+     "protokol -> ../runtime/magazyn-demo/master/MAG-8/protokol.md"
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "srednie",
+  "powod": "zadna regula nie pasuje, klasa domyslna"
+ },
+ "model_jawny": null,
+ "konfiguracja": {
+  "orkiestrator": "0.27.0",
+  "odcisk": "71ac75450904feec"
+ },
+ "punkt_startowy": {
+  "rekord": "D-0001",
+  "status": "FAIL",
+  "exit": 1,
+  "tests": 0,
+  "failures": 0,
+  "errors": 0,
+  "drzewo": "0bcd24d0bed8"
+ },
+ "zapis": "2026-12-25T01:59:26.052Z",
+ "master": {
+  "werdykt": "ZATWIERDZONE",
+  "hash_drzewa": "7076d7971565e9c1",
+  "model": "claude-opus-5-5",
+  "effort": "xhigh",
+  "sesja": "9f59842d-799a-468c-8e99-238e8e1977cf",
+  "kiedy": "2026-12-25T01:31:54.309Z"
+ },
+ "zakonczono": "2026-12-25T01:31:54.323Z",
+ "uniewaznienia": [
+  {
+   "nr": 1,
+   "kiedy": "2026-12-25T01:27:29.528Z",
+   "akceptacja": null,
+   "zmienione": [
+    "reguly"
+   ],
+   "wraca_do": "bramki",
+   "pliki": [],
+   "kod_poza_fabryka": [],
+   "odcisk": {
+    "drzewo": "46f5471ea037b62a2c5d43480d611bd5af0ad3ff",
+    "baza": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+    "kod": "07a26f8f403c97de",
+    "wymagania": "b665277d039e5d77",
+    "reguly": "83750da762aee009",
+    "kiedy": "2026-12-25T01:27:29.524Z"
+   },
+   "powod": "zadanie zatwierdzone na wydaniu 0.26.2 bez odcisku akceptacji; projekt jest na 0.27.0",
+   "wersja": "0.27.0",
+   "wynik": "ZAAKCEPTOWANE_PONOWNIE",
+   "akceptacja_po": 1
+  },
+  {
+   "nr": 2,
+   "kiedy": "2026-12-25T01:46:35.884Z",
+   "akceptacja": 1,
+   "zmienione": [
+    "kod"
+   ],
+   "wraca_do": "bramki",
+   "pliki": [
+    {
+     "plik": "src/main/java/pl/asf/magazyn/StanMagazynowyService.java",
+     "kategoria": "kod",
+     "zapisal": "sesja fa49d2e6 (developer)"
+    }
+   ],
+   "kod_poza_fabryka": [],
+   "odcisk": {
+    "drzewo": "1e49402b7ae27b4579090db26d7e6f3577c08c6c",
+    "baza": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+    "kod": "367f760d678a03fc",
+    "wymagania": "b665277d039e5d77",
+    "reguly": "83750da762aee009",
+    "kiedy": "2026-12-25T01:46:35.750Z"
+   },
+   "wersja": "0.27.0",
+   "wynik": "PRZYWROCONA",
+   "akceptacja_po": 1,
+   "kiedy_przywrocono": "2026-12-25T01:51:19.763Z"
+  },
+  {
+   "nr": 3,
+   "kiedy": "2026-12-25T01:58:06.921Z",
+   "akceptacja": 1,
+   "zmienione": [
+    "kod"
+   ],
+   "wraca_do": "bramki",
+   "pliki": [
+    {
+     "plik": "src/main/java/pl/asf/magazyn/StanMagazynowyService.java",
+     "kategoria": "kod",
+     "zapisal": "poza sesja fabryki"
+    }
+   ],
+   "kod_poza_fabryka": [
+    "src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+   ],
+   "odcisk": {
+    "drzewo": "1e49402b7ae27b4579090db26d7e6f3577c08c6c",
+    "baza": "97cef2f107887da38c7c363d742f39fe8a0cacbd",
+    "kod": "367f760d678a03fc",
+    "wymagania": "b665277d039e5d77",
+    "reguly": "83750da762aee009",
+    "kiedy": "2026-12-25T01:58:06.822Z"
+   },
+   "wersja": "0.27.0",
+   "wynik": "PRZYWROCONA",
+   "akceptacja_po": 1,
+   "kiedy_przywrocono": "2026-12-25T01:59:26.051Z"
+  }
+ ],
+ "akceptacje": [
+  {
+   "nr": 1,
+   "kiedy": "2026-12-25T01:31:55.729Z",
+   "odcisk": {
+    "drzewo": "46f5471ea037b62a2c5d43480d611bd5af0ad3ff",
+    "baza": "a1ffdb8a69d61d518f2852a79d5da2b179ea1ffd",
+    "kod": "07a26f8f403c97de",
+    "wymagania": "b665277d039e5d77",
+    "reguly": "83750da762aee009",
+    "kiedy": "2026-12-25T01:31:55.729Z"
+   },
+   "wersja": "0.27.0",
+   "konfiguracja": "71ac75450904feec",
+   "protokol": "../runtime/magazyn-demo/master/MAG-8/protokol.md",
+   "werdykt": "ZATWIERDZONE"
+  }
+ ],
+ "koszt_dodatkowy": 0.4166,
+ "zatwierdzenie": {
+  "commit": "97cef2f107887da38c7c363d742f39fe8a0cacbd",
+  "drzewo": "46f5471ea037b62a2c5d43480d611bd5af0ad3ff",
+  "akceptacja": 1,
+  "kiedy": "2026-12-25T01:51:33.195Z"
+ }
+}

@@ -8,6 +8,8 @@
 //   petla <zadanie> | --decyzja <checkpoint.json> | --check      petla poprawek: historia rund zadania, decyzja na kopii checkpointu bez sesji (E026)
 //   gates <projekt|zadanie> [--tylko a,b] [--filtr KlasaTest]    bramki jakosci jako kod (E019); kazda zostawia rekord dowodu (E025)
 //   dowody <zadanie> [--pokaz D-NNNN] [--sprawdz] [--commit]     rejestr dowodow zadania (E025)
+//   swiezosc <zadanie> | --check                                 czy akceptacja dotyczy tego, co lezy na dysku: kod, wymagania, reguly (E027)
+//   zatwierdz <zadanie> [-m "opis"]                              commit tylko dla wersji, ktora ma akceptacje (E027)
 //   status [projekt]                                             stan fabryki albo projektu; bez projektu: bramka poziomu 1
 //   audit <projekt> [sesja|ostatnia]                             dziennik sesji + zaladowane instrukcje
 //   upgrade <projekt> [--wersja X.Y.Z]                           przejscie na wydanie (domyslnie biezace); poprzednia wersja zapamietana
@@ -21,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { czytajRejestr, RE_JIRA, routuj } from '../.claude/hooks/routing.mjs';
 import { czytajWarstwy } from '../.claude/hooks/warstwy.mjs';
 import { instrukcjeNadProjektem } from '../.claude/hooks/izolacja.mjs';
+import { zbadaj, krotko } from '../sdk/swiezosc.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [cmd, ...rest] = process.argv.slice(2);
@@ -32,7 +35,7 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   register <katalog> --profil P --jira K --gitlab G   rejestracja i instalacja bez testow projektu
   select <identyfikator>                          ktory projekt (routing)
   run [--sdk|--workflow] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca (Agent SDK); --workflow = silnik workflow z checkpointami (--stop-przed <stan>: zadanie czeka przed stanem na czlowieka)
-  resume <identyfikator|projekt> [--limit stan=sek] [--odblokuj] [--rundy N] [--tury stan=N]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE); po werdykcie do poprawy otwiera runde poprawek; po ESKALACJI --odblokuj daje nowe rundy
+  resume <identyfikator|projekt> [--limit stan=sek] [--odblokuj] [--rundy N] [--tury stan=N] [--wymaganie "<tresc>"]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE); po werdykcie do poprawy otwiera runde poprawek; po ESKALACJI --odblokuj daje nowe rundy; zadanie zatwierdzone: kontrola swiezosci akceptacji, a po zmianie kodu, wymagan albo regul powrot do wlasciwego stanu (E027)
   petla <zadanie> | --decyzja <checkpoint.json> [--rundy N] | --check   petla poprawek: rundy, listy poprawek, dowody naprawy i eskalacje zadania; --decyzja: co zrobilaby petla, bez sesji i bez kosztu (E026)
   review <projekt> --wymaganie <plik> [--uwagi <plik>]   niezalezne review zmiany w drzewie roboczym: trzy slepe sesje i walidacja uwag testem (E021)
   spojnosc <trasa> [--tylko-program]                     te same dane w kilku projektach: porownanie kontraktow, review znaczenia i przebieg od formularza do odbiorcy (E022)
@@ -40,6 +43,8 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   master <zadanie> [--pokaz] | --check               master review: koncowy audyt glownego agenta na aktualnym diffie, wymaganiach i dowodach; wymagany wysilek mierzony po sesji (E024)
   gates <projekt|zadanie> [--zadanie X] [--tylko a,b] [--filtr KlasaTest]   bramki jakosci jako kod (kompilacja, testy, architektura, styl, sekrety, zakres); kazda zostawia rekord dowodu
   dowody <zadanie> [--pokaz D-NNNN] [--sprawdz] [--commit]   rejestr dowodow: rekordy z kodem wyjscia, zakresem, wersja kodu i konfiguracji; --sprawdz: czy sa wazne dla kodu w katalogu; --commit: czy commit zawiera to, co sprawdzono (E025)
+  swiezosc <zadanie> | --check                  czy akceptacja zadania dotyczy tego, co lezy na dysku: odcisk kodu, wymagan i regul z akceptacji obok policzonego teraz; kod wyjscia 0 swieza, 1 nieaktualna (E027)
+  zatwierdz <zadanie> [-m "opis"]               commit tylko dla wersji, ktora ma akceptacje; drzewo commita musi byc rowne drzewu sprawdzonemu (E027)
   status [projekt]                              stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
   upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
@@ -92,6 +97,14 @@ switch (cmd) {
     if (!rest[0]) blad('petla <zadanie> | --decyzja <checkpoint.json> [--rundy N] [--stan id] | --check');
     wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'petla.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
+  case 'swiezosc': { // E027 (ADR 0027): czy akceptacja zadania dotyczy tego, co lezy na dysku
+    if (!rest[0]) blad('swiezosc <zadanie> | --check');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'swiezosc.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
+  }
+  case 'zatwierdz': { // E027 (ADR 0027): commit tylko dla zaakceptowanej wersji
+    if (!rest[0] || rest[0].startsWith('-')) blad('zatwierdz <zadanie> [-m "opis"]');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'swiezosc.mjs'), ...rest, '--zatwierdz'], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
+  }
   case 'resume': { // E018 (ADR 0017): wznowienie zadania z checkpointu (po bramce, po awarii, po ZATRZYMANE; E026: po eskalacji petli z --odblokuj)
     const [cel, ...dalej] = rest; if (!cel) blad('resume <identyfikator|projekt> [--limit <stan>=<sek>] [--odblokuj] [--rundy N] [--tury <stan>=<N>]');
     wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'workflow.mjs'), cel, '--wznow', ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
@@ -143,7 +156,9 @@ function status(projekt) {
     else console.log('  ostatnia sesja: brak dziennika');
     const wdir = path.resolve(root, '..', 'runtime', id, 'workflow');
     const wcp = existsSync(wdir) ? readdirSync(wdir).filter((f) => f.endsWith('.json')).map((f) => ({ f, m: statSync(path.join(wdir, f)).mtimeMs })).sort((a, b) => b.m - a.m)[0] : null;
-    if (wcp) { try { const c = JSON.parse(readFileSync(path.join(wdir, wcp.f), 'utf8')); console.log(`  workflow: ${c.zadanie} · ${c.wynik ?? 'w toku'} · stan ${c.stan_biezacy ?? '-'} · ${Object.values(c.stany ?? {}).filter((s) => s.status === 'zakonczony').length}/${Object.keys(c.stany ?? {}).length} stanow zakonczonych · ${c.koszt_suma ?? 0} USD${c.petla ? ` · rundy poprawek ${c.petla.runda} z ${c.petla.dozwolone}` : ''}${c.powod ? ' · ' + c.powod : ''}`); } catch {} }
+    if (wcp) { try { const c = JSON.parse(readFileSync(path.join(wdir, wcp.f), 'utf8')); console.log(`  workflow: ${c.zadanie} · ${c.wynik ?? 'w toku'} · stan ${c.stan_biezacy ?? '-'} · ${Object.values(c.stany ?? {}).filter((s) => s.status === 'zakonczony').length}/${Object.keys(c.stany ?? {}).length} stanow zakonczonych · ${c.koszt_suma ?? 0} USD${c.petla ? ` · rundy poprawek ${c.petla.runda} z ${c.petla.dozwolone}` : ''}${c.powod ? ' · ' + c.powod : ''}`);
+      // E027 (ADR 0027): slowo GOTOWE z checkpointu nie mowi, czy dotyczy tego, co lezy na dysku; swiezosc jest liczona teraz, nie odczytywana
+      if (c.wynik === 'GOTOWE' || c.akceptacje?.length) console.log(`  swiezosc: ${krotko(zbadaj({ cp: c, dir, profil: w.profile, wersja: w.orchestrator_version, runtime: path.resolve(root, '..', 'runtime', id) }), c.zadanie)}`); } catch {} }
     const bp = path.resolve(root, '..', 'runtime', id, 'bootstrap.json');
     if (existsSync(bp)) { const b = JSON.parse(readFileSync(bp, 'utf8')); console.log(`  bootstrap: ${b.wynik} (${b.czas.slice(0, 16).replace('T', ' ')})`); }
     if (ww.ostrzezenia.length || nad.length) zle++;

@@ -112,6 +112,25 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/audyt.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/swiezosc-po-zapisie.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/swiezosc-przed-koncem.mjs\""
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [
