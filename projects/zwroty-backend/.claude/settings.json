@@ -3,8 +3,8 @@
     "allow": []
   },
   "enabledPlugins": {
-    "asf-core@asf-0-26-2": true,
-    "asf-profil-java@asf-0-26-2": true
+    "asf-core@asf-0-30-0": true,
+    "asf-profil-java@asf-0-30-0": true
   },
   "_opis": "Warstwa PROJEKTU (E015, ADR 0014): tylko dopisuje allow; zakazy fabryki i zezwolenia profilu java-spring przychodza z launchera. enabledPlugins dopisuje scripts/install.mjs (bootstrap, krok 4)."
 }

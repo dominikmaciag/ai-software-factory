@@ -132,7 +132,10 @@ export function sprawdzLancuch(kat) {
 }
 
 // ---------- walidacja ----------
-const normTest = (t) => { const x = String(t ?? '').trim().replace(/\(.*$/, '').replace(/^.*\s/, ''); const cz = x.split(/[.#]/).filter(Boolean); return cz.length >= 2 ? cz.slice(-2).join('#') : x; };
+// Surefire: "pl.asf.KlasaTest.metoda(args)" -> "KlasaTest#metoda". Karma: tytul testu to zdanie, czasem z dopowiedzeniem w nawiasie.
+// Runner (guardians/bramki.mjs) zapisuje nazwe testu ucieta na pierwszym nawiasie, wiec klucz liczymy z tej samej czesci: do nawiasu, bez spacji przed nim.
+// Do 0.30.0 spacja przed nawiasem zostawala na koncu i klucz tytulu "... formularza (ta sama czcionka)" byl pusty: test "nie byl na liscie wykonanych" (znalezione w E030).
+const normTest = (t) => { const x = String(t ?? '').trim().replace(/\s*\(.*$/, '').replace(/^.*\s/, ''); const cz = x.split(/[.#]/).filter(Boolean); return cz.length >= 2 ? cz.slice(-2).join('#') : x; };
 /** Twierdzenie roli "testy N/F/E STATUS, dowod D-NNNN" przeciwko rekordowi. Zwraca liste { kod, opis } (pusta = potwierdzone). */
 export function sprawdzTwierdzenie(t, rek, { drzewo = null, wydanie = null, opisKonfig = () => 'inna konfiguracja' } = {}) {
   if (!rek) return [{ kod: 'BRAK_REKORDU', opis: `rekordu ${t?.dowod ?? '(brak numeru)'} nie ma` }];

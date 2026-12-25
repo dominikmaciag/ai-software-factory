@@ -1,0 +1,16 @@
+<section id="historia">
+  <h2>Historia zwrotów</h2>
+  <label>Numer zamówienia <input id="historia-numer" #pole [value]="numer()" (input)="numer.set(pole.value)" /></label>
+  <button id="pokaz-zwroty" type="button" (click)="pokaz()">Pokaż zwroty</button>
+  <ul id="historia-lista">
+    @for (wiersz of wiersze(); track wiersz.id) {
+      <li class="zwrot"><span class="kwota">{{ wiersz.kwota }}</span> <span class="powod">{{ wiersz.powod }}</span></li>
+    }
+  </ul>
+  @if (suma(); as suma) {
+    <p id="historia-suma">Suma: {{ suma }}</p>
+  }
+  @if (komunikat()) {
+    <p id="historia-komunikat" role="status">{{ komunikat() }}</p>
+  }
+</section>

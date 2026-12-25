@@ -1,0 +1,332 @@
+{
+ "trasa": "zwroty-historia",
+ "kiedy": "2026-12-25T07:31:46.292Z",
+ "wynik": "ODEBRANE",
+ "warunki": [
+  {
+   "id": "polowy-ukonczone",
+   "wynik": "SPELNIONY",
+   "dowod": "zwroty-backend ZWROTYB-30 GOTOWE 12/12 · zwroty-frontend ZWROTYF-30 GOTOWE 12/12"
+  },
+  {
+   "id": "akceptacje-swieze",
+   "wynik": "SPELNIONY",
+   "dowod": "zwroty-backend ZWROTYB-30: akceptacja dotyczy drzewa 2080f9d5d8ea · zwroty-frontend ZWROTYF-30: akceptacja dotyczy drzewa 77ab41f8eb19"
+  },
+  {
+   "id": "kryteria-z-testem",
+   "wynik": "SPELNIONY",
+   "dowod": "6 z 6 kryteriow wymagania ma zielony test w rejestrze dowodow: zwroty-backend 6 (D-0004) · zwroty-frontend 6 (D-0022)"
+  },
+  {
+   "id": "kontrakt-wspolny",
+   "wynik": "SPELNIONY",
+   "dowod": "docs/api.md identyczny w 2 repozytoriach (skrot 2a269fd0)"
+  },
+  {
+   "id": "trasa-zgodna",
+   "wynik": "SPELNIONY",
+   "dowod": "spojnosc OK · przyklad doszedl bez zmian: odpowiedz {\"numerZamowienia\":\"ZAM-17\",\"kwota\":149.99,\"powod\":\"Za mały rozmiar\",\"pozycji\":2,\"suma\":1… · ekran {\"numerZamowienia\":\"ZAM-17\",\"kwota\":149.99,\"powod\":\"Za mały rozmiar\",\"pozycji\":2,\"suma\":1…"
+  },
+  {
+   "id": "trasa-na-tej-wersji",
+   "wynik": "SPELNIONY",
+   "dowod": "spojnosc policzona na tych samych wersjach: zwroty-backend 2080f9d5d8ea · zwroty-frontend 77ab41f8eb19"
+  }
+ ],
+ "spelnione": 6,
+ "wszystkie": 6,
+ "braki": [],
+ "odebrane": true,
+ "fakty": {
+  "trasa": "zwroty-historia",
+  "produkt": "zwroty",
+  "wersja": "0.30.0",
+  "wymaganie": {
+   "zadanie": "ZWROT-30",
+   "nazwa": "Historia zwrotów zamówienia",
+   "tresc": "Pracownik obsługi wpisuje numer zamówienia i widzi wszystkie zwroty tego zamówienia: kwotę i powód każdego oraz ich sumę. Backend oddaje historię pod adresem GET /api/zwroty?numerZamowienia=..., frontend pokazuje ją na ekranie pod formularzem zwrotu.",
+   "kryteria": [
+    "Po wpisaniu numeru zamówienia ekran pokazuje wszystkie zwroty tego zamówienia w kolejności zgłoszenia: kwotę i powód każdego.",
+    "Pod listą jest suma kwot. Liczy ją backend na typie dziesiętnym (149.99 + 20.00 = 169.99), ekran jej nie przelicza.",
+    "Kwoty i suma mają zawsze dwa miejsca po przecinku: 20.00 w odpowiedzi API, 20,00 zł na ekranie.",
+    "Zamówienie bez zwrotów: odpowiedź 200 z pustą listą i sumą 0.00, a ekran pokazuje komunikat „Brak zwrotów dla tego zamówienia”.",
+    "Numer pusty albo dłuższy niż 30 znaków: API odpowiada 400 z komunikatem, a ekran nie wysyła zapytania.",
+    "W historii jednego zamówienia nie ma zwrotów innego zamówienia."
+   ],
+   "kontrakt": "docs/api.md"
+  },
+  "zadania": [
+   {
+    "projekt": "zwroty-backend",
+    "zadanie": "ZWROTYB-30",
+    "jest": true,
+    "profil": "java-spring",
+    "wersja_projektu": "0.30.0",
+    "drzewo": "2080f9d5d8ea",
+    "wynik": "GOTOWE",
+    "workflow": "zadanie",
+    "wersja": "0.30.0",
+    "koszt": 2.5196,
+    "zakonczono": "2026-12-25T06:02:18.582Z",
+    "czas_min": 17,
+    "dod": {
+     "gotowe": true,
+     "spelnione": 12,
+     "wszystkie": 12,
+     "braki": []
+    },
+    "swiezosc": {
+     "stan": "SWIEZA",
+     "opis": "SWIEZA · akceptacja 1 dotyczy wersji na dysku (kod 8818e95e · wymagania fa76ed38 · reguly a947ac76)"
+    },
+    "commit": {
+     "sha": "214e62d",
+     "zmienione": 0,
+     "zawiera": true
+    },
+    "testy": {
+     "status": "PASS",
+     "rekord": "D-0004",
+     "liczby": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+     },
+     "drzewo": "2080f9d5d8ea",
+     "wykonane": 31,
+     "wymagania": [
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia",
+       "nr": 1
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium2SumujeKwotyDziesietnie",
+       "nr": 2
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium4PustaHistoriaToDwiescieIZero",
+       "nr": 4
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium6NieMieszaZamowien",
+       "nr": 6
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku",
+       "nr": 3
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem",
+       "nr": 5
+      }
+     ]
+    },
+    "kryteria": 9,
+    "review": {
+     "werdykt": "OK",
+     "recenzje": 3,
+     "autorzy": 1,
+     "wspolne": 0,
+     "uwagi": 0,
+     "hash": "083167bb31984c6f"
+    },
+    "master": {
+     "werdykt": "ZATWIERDZONE",
+     "effort": "xhigh",
+     "zmierzony": true,
+     "model": "claude-opus-5-5",
+     "hash": "083167bb31984c6f",
+     "protokol_hash": "083167bb31984c6f",
+     "punkty": 28
+    },
+    "hash_bramek": "083167bb31984c6f",
+    "petla": {
+     "rundy": 0,
+     "eskalacje": 0
+    },
+    "decyzje": {
+     "zgody": 1,
+     "silnik": 0,
+     "sprawy": 11
+    },
+    "odmowy_definicji": [
+     "11/12 (blokery-zamkniete)"
+    ]
+   },
+   {
+    "projekt": "zwroty-frontend",
+    "zadanie": "ZWROTYF-30",
+    "jest": true,
+    "profil": "angular",
+    "wersja_projektu": "0.30.0",
+    "drzewo": "77ab41f8eb19",
+    "wynik": "GOTOWE",
+    "workflow": "zadanie",
+    "wersja": "0.30.0",
+    "koszt": 8.4604,
+    "zakonczono": "2026-12-25T07:12:04.970Z",
+    "czas_min": 68,
+    "dod": {
+     "gotowe": true,
+     "spelnione": 12,
+     "wszystkie": 12,
+     "braki": []
+    },
+    "swiezosc": {
+     "stan": "SWIEZA",
+     "opis": "SWIEZA · akceptacja 1 dotyczy wersji na dysku (kod a3264713 · wymagania 764a5c29 · reguly d7a769e1)"
+    },
+    "commit": {
+     "sha": "e6289f2",
+     "zmienione": 0,
+     "zawiera": true
+    },
+    "testy": {
+     "status": "PASS",
+     "rekord": "D-0022",
+     "liczby": {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+     },
+     "drzewo": "77ab41f8eb19",
+     "wykonane": 18,
+     "wymagania": [
+      {
+       "status": "PASS",
+       "klasa": "HistoriaComponent",
+       "test": "kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą",
+       "nr": 3
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaComponent",
+       "test": "kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy",
+       "nr": 2
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaComponent",
+       "test": "kryterium 5: nie wysyła zapytania bez numeru ani z numerem dłuższym niż 30 znaków",
+       "nr": 5
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaComponent",
+       "test": "kryterium 4: pokazuje komunikat i zero, gdy zamówienie nie ma zwrotów",
+       "nr": 4
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaComponent",
+       "test": "kryterium 6: po zmianie numeru pokazuje tylko zwroty nowego zamówienia",
+       "nr": 6
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaComponent",
+       "test": "kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi",
+       "nr": 1
+      }
+     ]
+    },
+    "kryteria": 13,
+    "review": {
+     "werdykt": "OK",
+     "recenzje": 3,
+     "autorzy": 4,
+     "wspolne": 0,
+     "uwagi": 0,
+     "hash": "9628aa067cf4a7a2"
+    },
+    "master": {
+     "werdykt": "ZATWIERDZONE",
+     "effort": "xhigh",
+     "zmierzony": true,
+     "model": "claude-opus-5-5",
+     "hash": "9628aa067cf4a7a2",
+     "protokol_hash": "9628aa067cf4a7a2",
+     "punkty": 28
+    },
+    "hash_bramek": "9628aa067cf4a7a2",
+    "petla": {
+     "rundy": 2,
+     "eskalacje": 2
+    },
+    "decyzje": {
+     "zgody": 1,
+     "silnik": 7,
+     "sprawy": 25
+    },
+    "odmowy_definicji": [
+     "10/12 (kryteria-z-testem, blokery-zamkniete)",
+     "11/12 (blokery-zamkniete)"
+    ]
+   }
+  ],
+  "kontrakt": {
+   "plik": "docs/api.md",
+   "kopie": [
+    {
+     "projekt": "zwroty-backend",
+     "skrot": "2a269fd0b7333f46"
+    },
+    {
+     "projekt": "zwroty-frontend",
+     "skrot": "2a269fd0b7333f46"
+    }
+   ]
+  },
+  "spojnosc": {
+   "werdykt": "OK",
+   "powod": null,
+   "kiedy": "2026-12-25T07:16:26.722Z",
+   "drzewa": {
+    "zwroty-backend": "2080f9d5d8ea",
+    "zwroty-frontend": "77ab41f8eb19"
+   },
+   "uwagi": 0,
+   "koszt": 0.3944,
+   "przebiegi": 1,
+   "przyklad": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar",
+    "pozycji": 2,
+    "suma": 169.99
+   },
+   "cel": {
+    "odpowiedz": {
+     "numerZamowienia": "ZAM-17",
+     "kwota": 149.99,
+     "powod": "Za mały rozmiar",
+     "pozycji": 2,
+     "suma": 169.99
+    },
+    "ekran": {
+     "numerZamowienia": "ZAM-17",
+     "kwota": 149.99,
+     "powod": "Za mały rozmiar",
+     "pozycji": 2,
+     "suma": 169.99
+    }
+   },
+   "zrzut": "../runtime/zwroty/spojnosc/ZWROT-30/sonda-1/historia.png"
+  }
+ }
+}

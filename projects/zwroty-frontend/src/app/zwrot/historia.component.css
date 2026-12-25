@@ -1,0 +1,8 @@
+:host { display: block; }
+#historia { max-width: 30rem; margin: 3rem auto; display: grid; gap: 1rem; font-family: system-ui, sans-serif; }
+label { display: grid; gap: 0.3rem; }
+input, button { font: inherit; padding: 0.6rem; }
+#historia-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.zwrot { display: flex; gap: 1rem; }
+.kwota { min-width: 7rem; font-variant-numeric: tabular-nums; }
+#historia-suma, #historia-komunikat { margin: 0; }

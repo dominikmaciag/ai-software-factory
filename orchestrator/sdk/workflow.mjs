@@ -8,6 +8,8 @@
 //     --rundy N (0.26.0, E026): petla poprawek moze od tej chwili otworzyc najwyzej N kolejnych rund (tylko obniza limit z definicji; zostaje w checkpoincie)
 //     --tury <stan>=<N> (0.26.0): limit tur sesji stanu na to jedno uruchomienie (tylko obniza maks_tur z definicji)
 //     po ESKALACJI: --odblokuj daje petli nowe rundy (maks_rund z definicji), --rozstrzygnij rozstrzyga uwage bez testu
+//     --zalatwione P1[,P2] (0.30.0, E030): razem z --odblokuj po ESKALACJI; czlowiek zalatwil otwarta pozycje poza petla (np. dopisal test wymagania),
+//       pozycja schodzi z listy, a przy pustej liscie sprawdzenia ida od bramek bez sesji developera; decyzja z powodem zostaje w checkpoincie
 //   node sdk/workflow.mjs --check
 //   --json (0.26.2): streszczenie koncowe jako JSON takze w terminalu (w potoku i w pliku jest JSON-em zawsze)
 //   --powod "<tekst>" (0.28.0, E028): --odblokuj i --rozstrzygnij sa decyzjami czlowieka i wymagaja powodu; decyzja zostaje w checkpoincie (decyzje[])
@@ -24,7 +26,7 @@ import { czytajTabele, klasaRyzyka, podniesKlase, dobierz, kontrola, pomocniczy,
 import { review, rozstrzygnij, dziennikAutora, hashDrzewa, sprawdzReview } from './review.mjs';
 import { czytajMaster, sprawdzMaster, przedStartemMaster, raportTestowProjektu, master } from './master.mjs';
 import { katalogDowodow, czytajDowody, listaTestow, mapaKonfiguracji, sprawdzTwierdzenie, ocenKryterium, odciskKodu, odciskKonfiguracji, odciskWydania, zDysku, czytajReguly, walidujZadanie, czystaKopia, bramkiWKopii, tabela, podsumowanie } from '../guardians/dowody.mjs';
-import { sprawdzPetle, decyzja, przygotujPetle, rundaOtwarta, ograniczRundy, otworzRunde, zamknijRunde, odblokujPetle, eskaluj, raportEskalacji, migawka, przywroc, przygotujTesty, dowodNaprawy, zapiszDowodNaprawy, zerujStany, indeksOd, indeksSprawdzen, doPowtorzenia, kosztPetli } from './petla.mjs';
+import { zdejmijZalatwione, nazwaPozycji, sprawdzPetle, decyzja, przygotujPetle, rundaOtwarta, ograniczRundy, otworzRunde, zamknijRunde, odblokujPetle, eskaluj, raportEskalacji, migawka, przywroc, przygotujTesty, dowodNaprawy, zapiszDowodNaprawy, zerujStany, indeksOd, indeksSprawdzen, doPowtorzenia, kosztPetli } from './petla.mjs';
 import { zbadaj, uniewaznij, zapiszAkceptacje, przywrocAkceptacje, cudzaZmiana } from './swiezosc.mjs';
 import { czytajDefinicje, sprawdzDefinicje as sprawdzDod, ocenZadanie, werdykt, streszczenie as streszczenieDod, zapiszProtokol, linie as linieDod } from './dod.mjs';
 import { plikBlokerow, czytajZdarzenia, stanBlokerow, otworz, zdecyduj, otwarte, MIN_POWOD } from '../.claude/hooks/blokery.mjs';
@@ -34,13 +36,14 @@ const info = (m) => console.error(`workflow: ${m}`);
 const blad = (m) => { info(m); process.exit(2); };
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed', '--rundy', '--tury', '--wymaganie', '--powod']);
+const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed', '--rundy', '--tury', '--wymaganie', '--powod', '--zalatwione']);
 const pozycyjne = args.filter((a, i) => !a.startsWith('--') && !wartosci.has(args[i - 1]));
 const wznow = args.includes('--wznow'), odNowa = args.includes('--od-nowa'), odblokuj = args.includes('--odblokuj');
 const limity = Object.fromEntries(args.flatMap((a, i) => (a === '--limit' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)]));
 
 const budzety = Object.fromEntries(args.flatMap((a, i) => (a === '--budzet' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)])); // E023: budzet stanu na to jedno uruchomienie (--budzet analiza=0.5)
 const decyzje = Object.fromEntries(args.flatMap((a, i) => (a === '--rozstrzygnij' && args[i + 1] ? [args[i + 1].split('=')] : []))); // E021: decyzje czlowieka o uwagach bez testu
+const zalatwione = String(opt('--zalatwione') ?? '').split(',').map((x) => x.trim()).filter(Boolean); // E030: pozycje eskalacji zalatwione przez czlowieka poza petla
 const tury = Object.fromEntries(args.flatMap((a, i) => (a === '--tury' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)])); // E026: limit tur stanu na to jedno uruchomienie (--tury poprawka=1)
 
 // ---------- definicje i schematy ----------
@@ -87,7 +90,9 @@ const KRYTERIA = { type: 'array', description: 'E025: kazde kryterium akceptacji
 const SELF_REVIEW = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['punkt', 'wynik', 'dowod'], properties: { punkt: STR, wynik: { type: 'string', enum: ['OK', 'NIE'] }, dowod: STR } }, description: 'E020: punkty samokontroli roli z kontraktu (SELF-REVIEW: w raporcie roli), kazdy z dowodem' };
 export const SCHEMATY = {
   // E028 (ADR 0028): zalozenia sa polem wymaganym (lista moze byc pusta). Schemat wymusza obecnosc pola, nie jego prawdziwosc; kazda pozycja staje sie sprawa do decyzji czlowieka
-  analiza: { type: 'object', additionalProperties: false, required: ['status', 'kryteria', 'zalozenia', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, klasyfikacja: STR, kryteria: LISTA, zalozenia: { ...LISTA, description: 'wszystko, co analityk przyjal bez potwierdzenia w wymaganiu albo w kodzie, po jednym zdaniu na pozycje; pusta lista tylko wtedy, gdy niczego nie zalozyl. Kazda pozycje zamknie albo odrzuci czlowiek' }, pliki: LISTA, dowody: LISTA } },
+  // E030 (ADR 0030): klasyfikacja i pliki sa polami wymaganymi. W ZWROTYF-30 raport bez nich wpisal klasyfikacje i liste plikow miedzy kryteria (16 pozycji zamiast 14), a bramka zakresu zostala pominieta
+  analiza: { type: 'object', additionalProperties: false, required: ['status', 'klasyfikacja', 'kryteria', 'zalozenia', 'pliki', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, klasyfikacja: { type: 'string', description: 'rodzaj zmiany i ryzyko, jedno zdanie; nie wpisuj tego do pola kryteria' },
+    kryteria: { ...LISTA, description: 'wylacznie kryteria akceptacji: jedno sprawdzalne zachowanie na pozycje, z numerem. Bez klasyfikacji, bez listy plikow, bez naglowkow i podsumowan: kazda pozycje tej listy tester rozliczy testem' }, zalozenia: { ...LISTA, description: 'wszystko, co analityk przyjal bez potwierdzenia w wymaganiu albo w kodzie, po jednym zdaniu na pozycje; pusta lista tylko wtedy, gdy niczego nie zalozyl. Kazda pozycje zamknie albo odrzuci czlowiek' }, pliki: { ...LISTA, description: 'sciezki plikow do zmiany albo utworzenia wzgledem katalogu projektu, jedna sciezka na pozycje, bez komentarza; z tej listy bramka zakresu liczy dozwolony zakres zmiany' }, dowody: LISTA } },
   implementacja: { type: 'object', additionalProperties: false, required: ['status', 'zmienione_pliki', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, zmienione_pliki: LISTA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
   testy: { type: 'object', additionalProperties: false, required: ['status', 'kryteria_pass', 'kryteria_fail', 'kryteria', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, kryteria_pass: { type: 'integer' }, kryteria_fail: { type: 'integer' }, kryteria: KRYTERIA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
   review: { type: 'object', additionalProperties: false, required: ['status', 'werdykt', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, werdykt: { type: 'string', enum: ['OK', 'POPRAWKI'] }, uwagi: LISTA, dowody: LISTA } },
@@ -234,6 +239,7 @@ if (wznow) {
   // E028 (ADR 0028): odblokowanie stanu i rozstrzygniecie uwagi to decyzje czlowieka; bez powodu silnik ich nie przyjmuje, a powod zostaje w checkpoincie
   const powodCzl = String(opt('--powod') ?? '').replace(/\s+/g, ' ').trim();
   if ((odblokuj || Object.keys(decyzje).length) && (powodCzl.length < MIN_POWOD || powodCzl.startsWith('--'))) blad(`--odblokuj i --rozstrzygnij to decyzje czlowieka: podaj powod (--powod "<tekst>", co najmniej ${MIN_POWOD} znakow)`);
+  if (zalatwione.length && !(odblokuj && cp.wynik === 'ESKALACJA')) blad('--zalatwione dziala tylko razem z --odblokuj na zadaniu z wynikiem ESKALACJA (zdejmuje otwarta pozycje petli poprawek)');
   if (odblokuj) { cp.decyzje = [...(cp.decyzje ?? []), { co: 'odblokuj', stan: cp.stan_biezacy, wynik_przed: cp.wynik ?? null, powod: powodCzl, kiedy: teraz() }]; for (const s of otwarteSprawy().filter((x) => x.zrodlo === `stan:${cp.stan_biezacy}`)) zdecyduj(plikSpraw(), s.id, 'zamkniety', `odblokowanie stanu: ${powodCzl}`, { env: {} }); }
   for (const [u, d] of Object.entries(decyzje)) cp.decyzje = [...(cp.decyzje ?? []), { co: 'rozstrzygnij', uwaga: u, decyzja: d, powod: powodCzl, kiedy: teraz() }];
   // E027 (ADR 0027): tresc zadania zmieniona przez czlowieka = nowa rewizja wymagan; poprzednia zostaje w checkpoincie, a swiezosc cofa zadanie do poczatku
@@ -383,7 +389,10 @@ async function main() {
   let startPetli = null;
   if (wznow && cp.wynik === 'ESKALACJA') { // E026: po eskalacji petla czeka na czlowieka; samo wznowienie niczego nie uruchamia
     const e = cp.petla?.eskalacja ?? null;
-    if (odblokuj) { const o = odblokujPetle(def, cp); startPetli = { stan: e?.stan ?? cp.stan_biezacy, z0: { lista: (e?.otwarte ?? []).map(({ id, ...x }) => x), doCzlowieka: [] } }; info(`petla: ODBLOKOWANA przez czlowieka (--odblokuj): limit rund ${o.poprzednio} -> ${o.dozwolone}, budzet petli ${cp.petla.budzet_usd} USD, historia ${cp.petla.rundy.length} rund zachowana`); }
+    if (odblokuj) { const o = odblokujPetle(def, cp); const z = zdejmijZalatwione(cp, e?.otwarte ?? [], zalatwione);
+      if (z.nieznane.length) blad(`--zalatwione: wsrod otwartych pozycji eskalacji nie ma ${z.nieznane.join(', ')} (otwarte: ${(e?.otwarte ?? []).map((x) => nazwaPozycji(cp, x)).join(', ') || 'brak'})`);
+      if (z.zdjete.length) { cp.decyzje = [...(cp.decyzje ?? []), { co: 'zalatwione', pozycje: z.zdjete, powod: String(opt('--powod') ?? '').replace(/\s+/g, ' ').trim(), kiedy: teraz() }]; info(`petla: czlowiek zalatwil poza petla i zdjal z listy: ${z.zdjete.join(', ')} (--zalatwione)`); }
+      startPetli = { stan: e?.stan ?? cp.stan_biezacy, z0: { lista: z.lista.map(({ id, ...x }) => x), doCzlowieka: [] } }; info(`petla: ODBLOKOWANA przez czlowieka (--odblokuj): limit rund ${o.poprzednio} -> ${o.dozwolone}, budzet petli ${cp.petla.budzet_usd} USD, historia ${cp.petla.rundy.length} rund zachowana`); }
     else if (Object.keys(decyzje).length) { cp.petla.eskalacje = [...(cp.petla.eskalacje ?? []), e].filter(Boolean); cp.petla.eskalacja = null; cp.petla.wynik = null; info(`petla: decyzja czlowieka po eskalacji (--rozstrzygnij ${Object.entries(decyzje).map(([k, v]) => `${k}=${v}`).join(' ')})`); }
     else { info(`${zadanieId}: ESKALACJA (${cp.powod}); petla czeka na czlowieka i niczego nie uruchamia`); for (const l of e?.polecenia ?? []) console.error(`  ${l}`); wypisz(); process.exit(5); }
   }

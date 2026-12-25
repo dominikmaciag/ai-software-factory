@@ -1,0 +1,204 @@
+{
+ "trasa": "zwroty-historia",
+ "kiedy": "2026-12-25T06:03:00.796Z",
+ "wynik": "NIEODEBRANE",
+ "warunki": [
+  {
+   "id": "polowy-ukonczone",
+   "wynik": "NIESPELNIONY",
+   "dowod": "zwroty-frontend ZWROTYF-30: zadanie nie ma zapisu (nie zostalo uruchomione)",
+   "napraw": "uruchom zadanie ZWROTYF-30 w projekcie zwroty-frontend"
+  },
+  {
+   "id": "akceptacje-swieze",
+   "wynik": "NIESPELNIONY",
+   "dowod": "zwroty-frontend ZWROTYF-30: brak zadania",
+   "napraw": "najpierw ukoncz zadania"
+  },
+  {
+   "id": "kryteria-z-testem",
+   "wynik": "SPELNIONY",
+   "dowod": "6 z 6 kryteriow wymagania ma zielony test w rejestrze dowodow: zwroty-backend 6 (D-0004)"
+  },
+  {
+   "id": "kontrakt-wspolny",
+   "wynik": "SPELNIONY",
+   "dowod": "docs/api.md identyczny w 2 repozytoriach (skrot 2a269fd0)"
+  },
+  {
+   "id": "trasa-zgodna",
+   "wynik": "NIESPELNIONY",
+   "dowod": "nie ma wyniku spojnosci: dane nie przeszly jeszcze przez oba repozytoria",
+   "napraw": "node scripts/asf.mjs spojnosc zwroty-historia"
+  },
+  {
+   "id": "trasa-na-tej-wersji",
+   "wynik": "NIESPELNIONY",
+   "dowod": "nie ma wyniku spojnosci",
+   "napraw": "node scripts/asf.mjs spojnosc zwroty-historia"
+  }
+ ],
+ "spelnione": 2,
+ "wszystkie": 6,
+ "braki": [
+  "polowy-ukonczone",
+  "akceptacje-swieze",
+  "trasa-zgodna",
+  "trasa-na-tej-wersji"
+ ],
+ "odebrane": false,
+ "fakty": {
+  "trasa": "zwroty-historia",
+  "produkt": "zwroty",
+  "wersja": "0.30.0",
+  "wymaganie": {
+   "zadanie": "ZWROT-30",
+   "nazwa": "Historia zwrotów zamówienia",
+   "tresc": "Pracownik obsługi wpisuje numer zamówienia i widzi wszystkie zwroty tego zamówienia: kwotę i powód każdego oraz ich sumę. Backend oddaje historię pod adresem GET /api/zwroty?numerZamowienia=..., frontend pokazuje ją na ekranie pod formularzem zwrotu.",
+   "kryteria": [
+    "Po wpisaniu numeru zamówienia ekran pokazuje wszystkie zwroty tego zamówienia w kolejności zgłoszenia: kwotę i powód każdego.",
+    "Pod listą jest suma kwot. Liczy ją backend na typie dziesiętnym (149.99 + 20.00 = 169.99), ekran jej nie przelicza.",
+    "Kwoty i suma mają zawsze dwa miejsca po przecinku: 20.00 w odpowiedzi API, 20,00 zł na ekranie.",
+    "Zamówienie bez zwrotów: odpowiedź 200 z pustą listą i sumą 0.00, a ekran pokazuje komunikat „Brak zwrotów dla tego zamówienia”.",
+    "Numer pusty albo dłuższy niż 30 znaków: API odpowiada 400 z komunikatem, a ekran nie wysyła zapytania.",
+    "W historii jednego zamówienia nie ma zwrotów innego zamówienia."
+   ],
+   "kontrakt": "docs/api.md"
+  },
+  "zadania": [
+   {
+    "projekt": "zwroty-backend",
+    "zadanie": "ZWROTYB-30",
+    "jest": true,
+    "profil": "java-spring",
+    "wersja_projektu": "0.30.0",
+    "drzewo": "2080f9d5d8ea",
+    "wynik": "GOTOWE",
+    "workflow": "zadanie",
+    "wersja": "0.30.0",
+    "koszt": 2.5196,
+    "zakonczono": "2026-12-25T06:02:18.582Z",
+    "czas_min": 17,
+    "dod": {
+     "gotowe": true,
+     "spelnione": 12,
+     "wszystkie": 12,
+     "braki": []
+    },
+    "swiezosc": {
+     "stan": "SWIEZA",
+     "opis": "SWIEZA · akceptacja 1 dotyczy wersji na dysku (kod 8818e95e · wymagania fa76ed38 · reguly a947ac76)"
+    },
+    "commit": {
+     "sha": "cadef79",
+     "zmienione": 4,
+     "zawiera": false
+    },
+    "testy": {
+     "status": "PASS",
+     "rekord": "D-0004",
+     "liczby": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+     },
+     "drzewo": "2080f9d5d8ea",
+     "wykonane": 31,
+     "wymagania": [
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia",
+       "nr": 1
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium2SumujeKwotyDziesietnie",
+       "nr": 2
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium4PustaHistoriaToDwiescieIZero",
+       "nr": 4
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium6NieMieszaZamowien",
+       "nr": 6
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku",
+       "nr": 3
+      },
+      {
+       "status": "PASS",
+       "klasa": "HistoriaZwrotowApiTest",
+       "test": "kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem",
+       "nr": 5
+      }
+     ]
+    },
+    "kryteria": 9,
+    "review": {
+     "werdykt": "OK",
+     "recenzje": 3,
+     "autorzy": 1,
+     "wspolne": 0,
+     "uwagi": 0,
+     "hash": "083167bb31984c6f"
+    },
+    "master": {
+     "werdykt": "ZATWIERDZONE",
+     "effort": "xhigh",
+     "zmierzony": true,
+     "model": "claude-opus-5-5",
+     "hash": "083167bb31984c6f",
+     "protokol_hash": "083167bb31984c6f",
+     "punkty": 28
+    },
+    "hash_bramek": "083167bb31984c6f",
+    "petla": {
+     "rundy": 0,
+     "eskalacje": 0
+    },
+    "decyzje": {
+     "zgody": 1,
+     "silnik": 0,
+     "sprawy": 11
+    },
+    "odmowy_definicji": [
+     "11/12 (blokery-zamkniete)"
+    ]
+   },
+   {
+    "projekt": "zwroty-frontend",
+    "zadanie": "ZWROTYF-30",
+    "jest": false,
+    "profil": "angular",
+    "wersja_projektu": "0.30.0",
+    "drzewo": "9739d54f828f",
+    "brak": "zadanie nie ma zapisu (nie zostalo uruchomione)"
+   }
+  ],
+  "kontrakt": {
+   "plik": "docs/api.md",
+   "kopie": [
+    {
+     "projekt": "zwroty-backend",
+     "skrot": "2a269fd0b7333f46"
+    },
+    {
+     "projekt": "zwroty-frontend",
+     "skrot": "2a269fd0b7333f46"
+    }
+   ]
+  },
+  "spojnosc": null
+ }
+}

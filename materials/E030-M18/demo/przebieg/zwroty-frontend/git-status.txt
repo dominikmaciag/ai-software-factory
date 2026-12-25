@@ -1,0 +1,5 @@
+e6289f2 ZWROTYF-30: Widok historii zwrotow zamowienia wedlug docs/api
+ffb17fc Wymaganie: testy plusa w numerze i wygladu pola historii
+394a3d3 Orkiestrator 0.30.0
+75c86c9 Historia zwrotow: wymaganie po drugiej probie (zapytanie dopiero z przycisku, numer doslownie, widok w kolumnie formularza)
+cc1b59d Historia zwrotow: uzupelnienie wymagania po probie (komunikat 400, stary adres, dokladnosc kwot, decyzje w kontrakcie)

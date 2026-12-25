@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { czytajRejestr } from '../.claude/hooks/routing.mjs';
+import { odciskKodu } from '../guardians/dowody.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEF = JSON.parse(readFileSync(path.join(root, 'review', 'spojnosc.json'), 'utf8'));
@@ -21,12 +22,14 @@ const linia = (tekst, indeks) => tekst.slice(0, indeks).split('\n').length;
 
 // ---------- czytniki kontraktow: plik -> [{ pole, typ, dlugosc, plik, linia }] ----------
 const KLASA = [[/^(string|String|VARCHAR|CHARACTER VARYING|CHAR|TEXT|CLOB)\b/i, 'tekst'], [/^(number|BigDecimal|BigInteger|long|int|Long|Integer|double|Double|NUMERIC|DECIMAL|BIGINT|INTEGER|INT)\b/i, 'liczba'], [/^(boolean|Boolean|BOOL)/i, 'logiczne'], [/^(Date|LocalDate|Instant|OffsetDateTime|TIMESTAMP)/i, 'data']];
-export const klasaTypu = (t) => KLASA.find(([w]) => w.test(t.trim()))?.[1] ?? `inny:${t.trim()}`;
+/** E030: pole bedace lista (List<X> w Javie, X[] albo Array<X> w TypeScripcie) ma klase lista:<klasa elementu>, wiec List<PozycjaHistorii> i PozycjaHistorii[] to ten sam typ */
+const LISTA = [/^(?:List|Collection|Set|Iterable)<\s*(.+?)\s*>$/, /^(?:Readonly)?Array<\s*(.+?)\s*>$/, /^(?:readonly\s+)?(.+?)\[\]$/];
+export const klasaTypu = (t) => { const x = t.trim(); for (const w of LISTA) { const m = w.exec(x); if (m) return `lista:${klasaTypu(m[1])}`; } return KLASA.find(([w]) => w.test(x))?.[1] ?? `inny:${x}`; };
 export const CZYTNIKI = {
   'ts-interface'(tekst, { nazwa, plik, limity }) {
     const m = new RegExp(`interface\\s+${nazwa}\\s*\\{([\\s\\S]*?)\\n\\}`).exec(tekst); if (!m) throw new Error(`brak interfejsu ${nazwa} w ${plik}`);
     const stale = Object.fromEntries([...`${tekst}\n${limity ?? ''}`.matchAll(/const\s+(\w+)\s*=\s*(\d+)/g)].map((x) => [x[1], Number(x[2])]));
-    return [...m[1].matchAll(/^[ \t]*(\w+)\??:\s*([^;]+);/gm)].map((x) => {
+    return [...m[1].matchAll(/^[ \t]*(?:readonly\s+)?(\w+)\??:\s*([^;]+);/gm)].map((x) => {
       const lim = new RegExp(`\\b${x[1]}:[^\\n]*maxLength\\((\\w+)\\)`).exec(limity ?? '')?.[1];
       return { pole: x[1], typ: x[2], dlugosc: lim ? (Number(lim) || stale[lim] || null) : null, plik, linia: linia(tekst, m.index + m[0].indexOf(m[1]) + x.index + x[0].indexOf(x[1])) };
     });
@@ -90,7 +93,7 @@ export function statusZPrzebiegu(trasa, u, s) {
 }
 export const werdykt = (uwagi) => (uwagi.some((u) => u.status === 'POTWIERDZONA') ? 'POPRAWKI' : uwagi.some((u) => ['ZASLONIETA', 'DO_CZLOWIEKA'].includes(u.status)) ? 'DO_CZLOWIEKA' : 'OK');
 /** Roznice w przykladzie, ktorych nikt nie wskazal: zielony werdykt nie moze ich przemilczec */
-export const niewyjasnione = (trasa, s, uwagi) => (!s || s.awaria || !s.baza ? [] : trasa.cel.flatMap((c) => Object.keys(s.wejscie).filter((p) => !rowne(s.wejscie[p], s[c]?.[p]) && !uwagi.some((u) => u.status === 'POTWIERDZONA' && u.pole === p)).map((p) => ({ zrodlo: 'przebieg', rodzaj: 'roznica', pole: p, z: 'formularz', do: c, tytul: `${p} nie zgadza sie na przystanku ${c}, a nikt tego nie wskazal`, miejsca: [], status: 'POTWIERDZONA', dowod: `${JSON.stringify(s.wejscie[p])} -> ${JSON.stringify(s[c]?.[p] ?? null)}` }))));
+export const niewyjasnione = (trasa, s, uwagi) => (!s || s.awaria || !trasa.cel.some((c) => s[c]) ? [] : trasa.cel.flatMap((c) => Object.keys(s.wejscie).filter((p) => !rowne(s.wejscie[p], s[c]?.[p]) && !uwagi.some((u) => u.status === 'POTWIERDZONA' && u.pole === p)).map((p) => ({ zrodlo: 'przebieg', rodzaj: 'roznica', pole: p, z: 'formularz', do: c, tytul: `${p} nie zgadza sie na przystanku ${c}, a nikt tego nie wskazal`, miejsca: [], status: 'POTWIERDZONA', dowod: `${JSON.stringify(s.wejscie[p])} -> ${JSON.stringify(s[c]?.[p] ?? null)}` }))));
 
 // ---------- trasa ----------
 export function wczytajTrase(nazwa) {
@@ -114,7 +117,7 @@ const schemat = (trasa) => ({ type: 'object', additionalProperties: false, requi
     pole: { type: 'string', enum: Object.keys(trasa.przyklad) }, z: { type: 'string', enum: trasa.przystanki.map((p) => p.id) }, do: { type: 'string', enum: trasa.przystanki.map((p) => p.id) }, tytul: STR, nadawca_plik: STR, nadawca_linia: INT, odbiorca_plik: STR, odbiorca_linia: INT, kryterium: INT, przewidywane: STR,
     dane: { type: 'object', additionalProperties: false, required: Object.keys(trasa.przyklad), properties: Object.fromEntries(Object.entries(trasa.przyklad).map(([k, v]) => [k, { type: typeof v }])) } } } },
   self_review: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['punkt', 'wynik', 'dowod'], properties: { punkt: STR, wynik: { type: 'string', enum: ['OK', 'NIE'] }, dowod: STR } } } } });
-export const brief = ({ trasa, wymaganie, uwagi }) => `WYMAGANIE:\n${wymaganie.tresc}\n\nKRYTERIA:\n${wymaganie.kryteria.map((k, i) => `${i + 1}. ${k}`).join('\n')}\n\nTRASA (kolejne przystanki tych samych danych):\n${trasa.przystanki.map((p, i) => `${i + 1}. ${p.id}: ${p.projekt}/${p.plik} (${p.nazwa})`).join('\n')}\n\nPRZYKLADOWE DANE: ${JSON.stringify(trasa.przyklad)}\n\nNIEZGODNOSCI ZNALEZIONE JUZ PRZEZ PROGRAM (nie powtarzaj ich):\n${uwagi.map((u) => `- ${u.tytul}`).join('\n') || '- brak'}`;
+export const brief = ({ trasa, wymaganie, uwagi }) => `WYMAGANIE:\n${wymaganie.tresc}\n\nKRYTERIA:\n${wymaganie.kryteria.map((k, i) => `${i + 1}. ${k}`).join('\n')}\n\nTRASA (kolejne przystanki tych samych danych):\n${trasa.przystanki.map((p, i) => `${i + 1}. ${p.id}: ${p.projekt}/${p.plik} (${p.nazwa})`).join('\n')}\n\nPRZYKLADOWE DANE: ${JSON.stringify(trasa.przyklad)}${trasa.sonda_opis ? `\n\nCO ROBI SONDA Z DANYMI: ${trasa.sonda_opis}` : ''}\n\nNIEZGODNOSCI ZNALEZIONE JUZ PRZEZ PROGRAM (nie powtarzaj ich):\n${uwagi.map((u) => `- ${u.tytul}`).join('\n') || '- brak'}`;
 
 const gitSurowo = (dir, ...a) => String(spawnSync('git', a, { cwd: dir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).stdout ?? '');
 /** ten sam skrot co sdk/review.mjs i guardians/bramki.mjs: HEAD + status + diff */
@@ -125,6 +128,8 @@ export async function spojnosc(nazwa, { tylkoProgram = false, bezSondy = false, 
   const { trasa, wymaganie, projekty, kat } = wczytajTrase(nazwa); const zle = sprawdzTrase(trasa); if (zle.length) throw new Error(`trasa ${nazwa}: ${zle.join('; ')}`);
   const runtime = path.resolve(root, '..', 'runtime', trasa.produkt); const out = path.join(runtime, 'spojnosc', wymaganie.zadanie); rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
   const hashe = () => Object.fromEntries(Object.entries(projekty).map(([p, d]) => [p, hashDrzewa(d)])); const przed = hashe();
+  // E030 (ADR 0030): drzewo Gita kazdego projektu (to samo przed commitem i po nim, inaczej niz hash drzewa): odbior wymagania sprawdza, czy spojnosc liczono na wersji, ktora lezy na dysku
+  const drzewa = Object.fromEntries(Object.entries(projekty).map(([p, d]) => { try { return [p, odciskKodu(d).drzewo]; } catch { return [p, null]; } }));
   const kontrakty = Object.fromEntries(trasa.przystanki.map((p) => [p.id, kontrakt(p, projekty)])); for (const p of trasa.przystanki) log(`przystanek ${p.id.padEnd(10)} ${kontrakty[p.id].map((k) => `${k.pole}: ${k.typ}${k.dlugosc ? ` [${k.dlugosc}]` : ''}`).join(' · ')}`);
   const uwagi = porownaj(trasa, kontrakty); for (const u of uwagi) log(`${u.id} [program] ${u.rodzaj} · ${u.tytul} · ${u.miejsca.join(' | ')}`); if (!uwagi.length) log('program: brak niezgodnosci nazw, typow i dlugosci');
   let recenzja = null; const odmowy = [];
@@ -148,7 +153,7 @@ export async function spojnosc(nazwa, { tylkoProgram = false, bezSondy = false, 
       const klucz = JSON.stringify(wejscie); if (przyklad?.awaria) return przyklad; // bez przejscia przykladu nie ma na czym opierac dalszych prob
       if (puszczone.has(klucz)) return puszczone.get(klucz); const nr = puszczone.size + 1; const katalog = path.join(out, `sonda-${nr}`);
       const r = spawnSync(process.execPath, [path.join(kat, trasa.sonda), JSON.stringify({ projekty, wejscie, katalog, budowanie: nr === 1 })], { encoding: 'utf8', timeout: 400000, windowsHide: true }); let s; try { s = JSON.parse(r.stdout.trim().split('\n').at(-1)); } catch { s = { wejscie, awaria: (/^\w*Error: .*$/m.exec(r.stderr)?.[0] ?? (r.stderr || r.stdout || 'brak wyniku')).trim().replace(/\s+/g, ' ').slice(0, 300) }; }
-      rmSync(path.join(katalog, 'chrome'), { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); puszczone.set(klucz, s); przebiegi.push({ nr, ...s }); log(`sonda ${nr}: ${s.awaria ? 'AWARIA ' + s.awaria : ['baza', 'zdarzenie', 'zamowienia'].filter((p) => s[p]).map((p) => `${p} ${JSON.stringify(s[p])}`).join(' · ') || `HTTP ${s.api?.status} · ${s.blad ?? ''}`}`); return s; };
+      rmSync(path.join(katalog, 'chrome'), { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); puszczone.set(klucz, s); przebiegi.push({ nr, ...s }); log(`sonda ${nr}: ${s.awaria ? 'AWARIA ' + s.awaria : (trasa.pokaz ?? ['baza', 'zdarzenie', 'zamowienia']).filter((p) => s[p]).map((p) => `${p} ${JSON.stringify(s[p])}`).join(' · ') || `HTTP ${s.api?.status} · ${s.blad ?? ''}`}`); return s; };
     przyklad = sonda(trasa.przyklad);
     for (const u of uwagi.filter((x) => !x.status)) { const we = u.dane ?? (u.rodzaj === 'dlugosc' ? { ...trasa.przyklad, [u.pole]: `${trasa.przyklad[u.pole]}-`.repeat(Math.ceil(u.dlugosc / (trasa.przyklad[u.pole].length + 1))).slice(0, u.dlugosc - 1) + '1' } : trasa.przyklad); Object.assign(u, statusZPrzebiegu(trasa, u, sonda(we))); log(`${u.id}: ${u.status} · ${u.dowod}`); }
     niewyjasnione(trasa, przyklad, uwagi).forEach((u, i) => { uwagi.push({ id: `S${i + 1}`, ...u }); log(`S${i + 1} [przebieg] ${u.tytul} · ${u.dowod}`); });
@@ -156,13 +161,13 @@ export async function spojnosc(nazwa, { tylkoProgram = false, bezSondy = false, 
   const po = hashe(); let w = werdykt(uwagi), powod = null; const zmienione = Object.keys(przed).filter((p) => przed[p] !== po[p]);
   if (zmienione.length) { w = 'NIEWAZNE'; powod = `pliki zmienily sie w trakcie: ${zmienione.join(', ')}`; } else if (recenzja?.braki.length) { w = 'NIEWAZNE'; powod = `niepelna recenzja: ${recenzja.braki.join(', ')}`; }
   else if (przyklad?.awaria) { w = 'NIEWAZNE'; powod = 'sonda nie przeszla trasy'; } else if (w === 'OK' && (tylkoProgram || bezSondy)) { w = 'NIEPELNE'; powod = tylkoProgram ? 'bez reviewera' : 'bez sondy'; }
-  const wynik = { produkt: trasa.produkt, zadanie: wymaganie.zadanie, kiedy: new Date().toISOString(), werdykt: w, powod, hashe: przed, kontrakty, uwagi, recenzja, odmowy, przebiegi, koszt: Number((recenzja?.koszt ?? 0).toFixed(4)) };
+  const wynik = { trasa: nazwa, produkt: trasa.produkt, zadanie: wymaganie.zadanie, kiedy: new Date().toISOString(), werdykt: w, powod, hashe: przed, drzewa, kontrakty, uwagi, recenzja, odmowy, przebiegi, koszt: Number((recenzja?.koszt ?? 0).toFixed(4)) };
   writeFileSync(path.join(out, 'wynik.json'), JSON.stringify(wynik, null, 1) + '\n'); log(`WERDYKT (kod): ${w}${powod ? ' · ' + powod : ''} · ${['POTWIERDZONA', 'OBALONA', 'ZASLONIETA', 'DO_CZLOWIEKA'].map((s) => `${s} ${uwagi.filter((u) => u.status === s).length}`).join(', ')} · koszt ${wynik.koszt} USD`);
   return wynik;
 }
 export function sprawdzWszystkie() {
   const kat = path.join(root, 'trasy'); const p = []; const nazwy = existsSync(kat) ? readdirSync(kat) : [];
-  for (const n of nazwy) { try { const { trasa, projekty } = wczytajTrase(n); p.push(...sprawdzTrase(trasa).map((x) => `${n}: ${x}`)); for (const x of trasa.przystanki) if (existsSync(projekty[x.projekt])) kontrakt(x, projekty); } catch (e) { p.push(`${n}: ${e.message}`); } }
+  for (const n of nazwy) { try { const { trasa, projekty } = wczytajTrase(n); p.push(...sprawdzTrase(trasa).map((x) => `${n}: ${x}`)); for (const x of trasa.przystanki) if (existsSync(projekty[x.projekt])) { try { kontrakt(x, projekty); } catch (e) { if (!x.powstaje) throw e; } } } catch (e) { p.push(`${n}: ${e.message}`); } } // 0.30.0 (E030): przystanek z "powstaje": true to kontrakt, ktory dopiero napisze zadanie (trasa powstaje razem z wymaganiem, przed kodem); sama kontrola definicji go nie wymaga, przebieg spojnosci tak
   if ((DEF.samokontrola ?? []).length < 3 || !DEF.reviewer || !DEF.pytanie) p.push('review/spojnosc.json: brak promptu, pytania albo samokontroli');
   return { nazwy, problemy: p };
 }

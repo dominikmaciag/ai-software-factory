@@ -1,0 +1,76 @@
+$ node scripts/asf.mjs status
+asf status · orkiestrator 0.29.1 · doctor: PASS 109 · WARN 1 · FAIL 1
+  WARN warstwy sklep-demo  projekt zezwala "PowerShell(.\mvnw.cmd*)", ale fabryka zakazuje "PowerShell": odmowa wygrywa, zezwolenie nie zadziala
+  FAIL definicja ukonczenia  sdk/workflow.mjs: schemat analizy nie wymaga pola zalozenia
+
+sklep-demo: ../projects/sklep-demo · profil java-spring · wersja 0.15.1 (poprzednia 0.13.0) · jira SKLEP · gitlab asf/sklep-demo
+  warstwy: fabryka 7+4 · profil 5 · projekt 7+0
+  kontekst: CLAUDE.md 10 linii · izolacja ok
+  ostatnia sesja: 16c658a8-f16c-4d6c-95a0-4eaec4353ab5 · 2 zdarzen · odmowy 0 · zapisy 0 · role: brak
+
+magazyn-demo: ../projects/magazyn-demo · profil java-spring · wersja 0.28.0 (poprzednia 0.27.0) · jira MAG · gitlab asf/magazyn-demo
+  warstwy: fabryka 7+7 · profil 5 · projekt 5+0
+  kontekst: CLAUDE.md 26 linii · izolacja ok
+  ostatnia sesja: 478ba212-40d4-4ffb-aeda-b2b1c95a0a61 · 5 zdarzen · odmowy 0 · zapisy 0 · role: brak
+  workflow: MAG-9 · GOTOWE · stan gotowe · 7/7 stanow zakonczonych · 1.4528 USD
+  swiezosc: SWIEZA · akceptacja 1 dotyczy wersji na dysku (kod e3be0f56 · wymagania 5ab71797 · reguly 88fbcd51)
+  definicja: SPELNIONA · 12 z 12 warunkow · sprawy do decyzji 0
+
+zamowienia-demo: ../projects/zamowienia-demo · profil java-spring · wersja 0.24.1 (poprzednia 0.24.0) · jira ZAM · gitlab asf/zamowienia-demo
+  warstwy: fabryka 7+5 · profil 5 · projekt 0+0
+  kontekst: CLAUDE.md 27 linii · izolacja ok
+  ostatnia sesja: 909e6701-00f1-4625-844a-55e09d862792 · 14 zdarzen · odmowy 0 · zapisy 0 · role: brak
+  workflow: ZAM-3 · ZATRZYMANE · stan master · 5/6 stanow zakonczonych · 2.647 USD · master: POPRAWKI: 5 ustalen blokujacych: kryterium 3 bez testu; kryterium 6 bez testu; kryterium 7 bez testu; kryterium 11 bez testu; punkt testy-jednostkowe
+  bootstrap: PASS (2026-11-28 13:56)
+
+platnosci-demo: ../projects/platnosci-demo · profil java-spring · wersja 0.25.2 (poprzednia 0.25.1) · jira PLAT · gitlab asf/platnosci-demo
+  warstwy: fabryka 7+5 · profil 5 · projekt 0+0
+  kontekst: CLAUDE.md 24 linii · izolacja ok
+  ostatnia sesja: 1d69108c-bfe0-44e6-930a-e95ed9a0faf2 · 18 zdarzen · odmowy 0 · zapisy 0 · role: asf-profil-java:tester
+  workflow: PLAT-9 · ZATRZYMANE · stan review · 5/6 stanow zakonczonych · 1.0122 USD · review: zadanie czeka przed tym stanem na czlowieka (--stop-przed); dalej: asf resume PLAT-9
+  bootstrap: PASS (2026-12-03 08:27)
+
+firstmate-backend: ../projects/firstmate-backend · profil java-spring · wersja 0.19.0 · jira FIRSTMATEB · gitlab firstmate/firstmate-backend
+  warstwy: fabryka 7+5 · profil 5 · projekt 0+0
+  kontekst: CLAUDE.md 34 linii · izolacja ok
+  ostatnia sesja: brak dziennika
+  bootstrap: PASS (2026-12-04 13:10)
+
+firstmate-frontend: ../projects/firstmate-frontend · profil angular · wersja 0.19.0 · jira FIRSTMATEF · gitlab firstmate/firstmate-frontend
+  warstwy: fabryka 7+5 · profil 10 · projekt 0+0
+  kontekst: CLAUDE.md 33 linii · izolacja ok
+  ostatnia sesja: brak dziennika
+  bootstrap: PASS (2026-12-04 13:02)
+
+zwroty-backend: ../projects/zwroty-backend · profil java-spring · wersja 0.29.1 (poprzednia 0.26.2) · jira ZWROTYB · gitlab zwroty/zwroty-backend
+  warstwy: fabryka 7+8 · profil 5 · projekt 0+0
+  kontekst: CLAUDE.md 34 linii · izolacja ok
+  ostatnia sesja: a1a15bd7-9519-424b-a189-0b8c278adca2 · 24 zdarzen · odmowy 0 · zapisy 0 · role: brak
+  workflow: ZWROTYB-30 · GOTOWE · stan gotowe · 7/8 stanow zakonczonych · 5.5924 USD · rundy poprawek 2 z 4
+  swiezosc: SWIEZA · akceptacja 1 dotyczy wersji na dysku (kod 18deed4b · wymagania 78c3f6c0 · reguly 956de8e8)
+  definicja: SPELNIONA · 12 z 12 warunkow · sprawy do decyzji 0
+  bootstrap: PASS (2026-12-16 18:30)
+
+zwroty-frontend: ../projects/zwroty-frontend · profil angular · wersja 0.29.1 (poprzednia 0.21.2) · jira ZWROTYF · gitlab zwroty/zwroty-frontend
+  warstwy: fabryka 7+8 · profil 10 · projekt 0+0
+  kontekst: CLAUDE.md 35 linii · izolacja ok
+  ostatnia sesja: 1fa97f24-7d9e-4f74-bd52-e2baa59684ae · 8 zdarzen · odmowy 0 · zapisy 0 · role: brak
+  workflow: ZWROTYF-30 · w toku · stan testy · 3/4 stanow zakonczonych · 0.7812 USD
+  bootstrap: PASS (2026-12-16 18:30)
+
+poligon: ../projects/poligon · profil java-spring · wersja 0.29.1 (poprzednia 0.29.0) · jira POL · gitlab asf/poligon
+  warstwy: fabryka 7+8 · profil 5 · projekt 0+0
+  kontekst: CLAUDE.md 34 linii · izolacja ok
+  ostatnia sesja: d9cce73b-00f1-4f81-8279-35ae5e8da364 · 5 zdarzen · odmowy 1 · zapisy 0 · role: brak
+  workflow: POL-151 · ZATRZYMANE · stan implementacja · 0/1 stanow zakonczonych · 0.0248 USD · implementacja: status BLOKADA; self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow (decyzja czlowieka)
+  bootstrap: PASS (2026-12-25 03:21)
+
+BRAMKA POZIOMU 1 (plan kursu):
+  PASS dwa niezalezne repozytoria projektow · 9 projektow, osobne repozytoria: sklep-demo, magazyn-demo, zamowienia-demo, platnosci-demo, firstmate-backend, firstmate-frontend, zwroty-backend, zwroty-frontend, poligon
+  PASS launcher wybiera projekt i konfiguracje · launch --check: sklep-demo ok, magazyn-demo ok, zamowienia-demo ok, platnosci-demo ok, firstmate-backend ok, firstmate-frontend ok, zwroty-backend ok, zwroty-frontend ok, poligon ok · routing po numerze: 9 projektow z kluczem
+  PASS analityk, developer, reviewer i tester wykonuja lokalne zadanie · 4 role w paczce asf-profil-java · sesja z czterema rolami: platnosci-demo d16a2268-cd7f-4b27-ba21-c7b2e2beba2a
+  PASS podstawowe uprawnienia · fabryka: 8 deny (Read(./.env), Read(./.env.*), Bash(git push*), Edit(./src/test/**), Edit(./src/**/*.spec.ts), Bash(*blokery*--zamknij*), Bash(*blokery*--odrzuc*), PowerShell), 7 allow · odmowa z gory wygrywa (E015)
+  PASS self-review od pierwszej demonstracji · kontrakt reviewera: kontrakty/reviewer.json · procedura delegowania konczy sie reviewerem · hook kontrakt-wyjscia egzekwuje raport
+asf status: BRAMKA POZIOMU 1 PASS
+exit 0
+== KONIEC (exit 0) 06:18:27

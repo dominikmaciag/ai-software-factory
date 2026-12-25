@@ -1,6 +1,8 @@
 package pl.asf.zwroty.domena;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -51,5 +53,24 @@ public class ZwrotService {
 	public Zwrot znajdz(long id) {
 		return baza.sql("SELECT id, numer_zamowienia, kwota, powod FROM zwroty WHERE id = :id")
 				.param("id", id).query(Zwrot.class).single();
+	}
+
+	public List<Zwrot> historia(String numerZamowienia) {
+		if (numerZamowienia == null || numerZamowienia.isBlank()) {
+			throw new IllegalArgumentException("Brak numeru zamowienia");
+		}
+		if (numerZamowienia.length() > MAKS_DLUGOSC_NUMERU) {
+			throw new IllegalArgumentException("Numer zamowienia ma wiecej niz " + MAKS_DLUGOSC_NUMERU + " znakow");
+		}
+		return baza.sql("SELECT id, numer_zamowienia, kwota, powod FROM zwroty WHERE numer_zamowienia = :numer ORDER BY id ASC")
+				.param("numer", numerZamowienia).query(Zwrot.class).list().stream()
+				.map(zwrot -> new Zwrot(zwrot.id(), zwrot.numerZamowienia(), zwrot.kwota().setScale(GROSZE, RoundingMode.HALF_UP),
+						zwrot.powod() == null ? "" : zwrot.powod()))
+				.toList();
+	}
+
+	public BigDecimal suma(List<Zwrot> zwroty) {
+		return zwroty.stream().map(Zwrot::kwota).reduce(BigDecimal.ZERO, BigDecimal::add)
+				.setScale(GROSZE, RoundingMode.HALF_UP);
 	}
 }

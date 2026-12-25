@@ -1,0 +1,984 @@
+{
+ "projekt": "zwroty-frontend",
+ "zadanie": "ZWROTYF-30",
+ "workflow": "zadanie",
+ "tresc": "Widok historii zwrotow zamowienia wedlug docs/api.md i testu historia.component.spec.ts",
+ "wersja": "0.29.1",
+ "start": "2026-12-25T05:12:54.664Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "master: NIEWAZNY: audyt niepelny albo bez pokrycia: kryterium 1: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 2: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 3: testu HistoriaComponent.kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą nie ma w raporcie testow; kryterium 4: testu HistoriaComponent.kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy nie ma w raporcie testow (+6)",
+ "stan_biezacy": "master",
+ "koszt_suma": 2.5633,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:13:19.409Z",
+     "sesja": "05369f9c-5693-4e03-9593-ce0ecfad32ca",
+     "sha_przed": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T05:14:24.490Z",
+     "koszt": 0.2997263,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2993,
+       "claude-haiku-5-5": 0.0004
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "zmiany": [],
+     "drzewo": "5617f7bec007",
+     "dowod": null
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Nowa funkcja (widok historii zwrotów, odczyt z API), ryzyko niskie do średniego: tylko odczyt, ale kontrakt jest wspólny z zwroty-backend i kwoty trzeba formatować dokładnie.",
+    "kryteria": [
+     "1. Użytkownik wpisuje ZAM-17 w #historia-numer i klika #pokaz-zwroty: serwis wysyła dokładnie jedno GET /api/zwroty?numerZamowienia=ZAM-17, a po odpowiedzi #historia-lista ma tyle wierszy .zwrot, ile jest pozycji w zwroty.",
+     "2. Odpowiedź ma pozycje {id:1, kwota:149.99, powod:'Za mały rozmiar'} i {id:2, kwota:20, powod:'Uszkodzone opakowanie'}: wiersz 1 zawiera '149,99 zł' i 'Za mały rozmiar', wiersz 2 zawiera '20,00 zł' i 'Uszkodzone opakowanie'. Kolejność jest taka jak w odpowiedzi, bez sortowania.",
+     "3. Kwota zawsze ma dwa miejsca po przecinku, przecinek dziesiętny i ' zł': 0.5 daje '0,50 zł', 20 daje '20,00 zł'.",
+     "4. #historia-suma pokazuje wartość suma z odpowiedzi: suma 169.99 daje '169,99 zł'. Jedna pozycja 20 przy suma 500 daje '500,00 zł'. Ekran nie dodaje kwot sam.",
+     "5. Odpowiedź 200 z zwroty: [] i suma: 0: #historia-lista ma 0 wierszy .zwrot, #historia-komunikat ma dokładnie tekst 'Brak zwrotów dla tego zamówienia', a #historia-suma zawiera '0,00 zł'.",
+     "6. Pole numeru puste, same spacje albo 31 znaków i kliknięcie #pokaz-zwroty: nie jest wysyłane żadne żądanie HTTP (expectNone).",
+     "7. Numer o dokładnie 30 znakach: żądanie jest wysyłane z tym numerem, a pusta odpowiedź jest obsłużona jak w kryterium 5.",
+     "8. Po odpowiedzi dla ZAM-17 użytkownik wpisuje ZAM-18 i klika przycisk: po odpowiedzi lista ma tylko wiersze z odpowiedzi dla ZAM-18 (np. jeden wiersz '35,00 zł', bez 'Za mały rozmiar'), a suma pochodzi z tej odpowiedzi.",
+     "9. Po udanej odpowiedzi dla ZAM-17 zapytanie o ZAM-18 kończy się błędem 500: #historia-lista ma 0 wierszy .zwrot, a #historia-komunikat ma dokładnie tekst 'Nie udało się pobrać historii zwrotów'.",
+     "10. AppComponent renderuje obok siebie <app-zwrot> i <app-historia>: oba elementy są w DOM, a nagłówek h1 z tekstem zawierającym 'Zwrot' nadal istnieje (wymaga tego app.component.spec.ts).",
+     "11. ZwrotService ma metodę pobierania historii: GET /api/zwroty z parametrem numerZamowienia, wynik typu HistoriaZwrotow, numer przekazany dosłownie, bez trim. Komponent nie woła HttpClient bezpośrednio.",
+     "12. zwrot.model.ts ma interfejsy PozycjaHistorii (id, kwota, powod) i HistoriaZwrotow (numerZamowienia, zwroty, suma), z nazwami i polami jak w docs/api.md.",
+     "13. Elementy widoku mają id historia-numer, pokaz-zwroty, historia-lista, historia-suma, historia-komunikat. Żaden nie powtarza id formularza zwrotu (numer, kwota, powod, wyslij, komunikat).",
+     "14. Samo wpisywanie numeru w #historia-numer, bez kliknięcia przycisku, nie wysyła żądania. Żądanie powstaje tylko po kliknięciu #pokaz-zwroty."
+    ],
+    "zalozenia": [
+     "Przed pierwszym zapytaniem #historia-suma jest pusty albo ukryty; żaden test tego nie sprawdza.",
+     "Przed pierwszym zapytaniem #historia-komunikat jest pusty.",
+     "Komunikat 'Nie udało się pobrać historii zwrotów' dotyczy każdego błędu HTTP, także 400, bo test sprawdza tylko 500 i kontrakt nie rozróżnia błędów.",
+     "Przy nowym zapytaniu w toku stara lista może zostać na ekranie do czasu odpowiedzi, bo kontrakt wymaga zmiany dopiero po odpowiedzi.",
+     "Format kwoty '149,99 zł' wykonuje Intl, DecimalPipe z pl-PL albo kod ręczny, bez zmiany app.config.ts ani angular.json (te pliki zmienia tylko człowiek).",
+     "Przycisk #pokaz-zwroty jest zwykłym button poza <form> zwrotu, żeby nie wysyłał formularza zwrotu.",
+     "Kryterium 14 (brak żądania przy samym wpisywaniu) analityk dopisał jako wniosek z kontraktu; żaden test go nie sprawdza.",
+     "Przy nieprawidłowym numerze (kryterium 6) ekran nie pokazuje własnego komunikatu walidacji, bo kontrakt nie podaje jego treści.",
+     "Przy zgłoszonej niezgodności dziennika audytu z katalogiem (dziennik wskazuje odczyt historia.component.ts i .html, a tych plików nie ma) analityk uznał stan za brak implementacji. Człowiek powinien to potwierdzić."
+    ],
+    "pliki": [
+     "src/app/zwrot/zwrot.service.ts",
+     "src/app/zwrot/zwrot.model.ts",
+     "src/app/app.component.ts",
+     "src/app/zwrot/historia.component.ts",
+     "src/app/zwrot/historia.component.html"
+    ],
+    "dowody": [
+     "checkpoint_workflow(zwroty-frontend, ZWROTYF-30) -> stan_biezacy: analiza, proby: 1, bez pola swiezosc.uniewaznienie (pierwsza analiza, nie ponowna)",
+     "stan_projektu(zwroty-frontend) -> wersja przypięta 0.29.1, tag istnieje (wg raportu analityka)",
+     "dziennik_audytu(zwroty-frontend, poprzednia) -> sesja 19e4361d: 0 odmów, 0 zapisanych plików, 0 uruchomień testów (wg raportu analityka)",
+     "Glob src/app/**/* -> 10 plików, w tym historia.component.spec.ts, bez historia.component.ts (wg raportu analityka)",
+     "Glob src/app/app.routes.ts -> No files found (aplikacja bez routingu, trasa niepotrzebna; wg raportu analityka)",
+     "Read historia.component.spec.ts:43-121, app.component.spec.ts:11, docs/api.md:17-60, zwrot.model.ts:7 -> podstawa kryteriów 1-14 (wg raportu analityka)"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Kryteria 1-9 odpowiadają historia.component.spec.ts:43-113, kryterium 10 odpowiada :115-121 i app.component.spec.ts:11, a kryteria 11-14 wynikają z docs/api.md:17-60 i da się je sprawdzić inspekcją kodu i testem."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "149.99 + 20 = 169.99; PIERWSZY i DRUGI w historia.component.spec.ts:13-15; 'x'.repeat(30) i 'x'.repeat(31) w :85 i :89; limit 30 w zwrot.model.ts:7."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob src/app/**/* -> istnieją zwrot.service.ts, zwrot.model.ts, app.component.ts, historia.component.spec.ts; historia.component.ts i app.routes.ts nie istnieją, więc pierwszy jest oznaczony jako utworzenie, a drugi pominięty."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Osiem założeń analityka jest w sekcji ZAŁOŻENIA; fakty z plików (identyfikatory, komunikaty, format) są w kryteriach. Dziewiąte założenie (stan dziennika kontra katalog) dopisałem ja."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:14:24.920Z",
+     "sesja": "447176e7-2435-4bb7-9a02-61d4bfbb7458",
+     "sha_przed": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-25T05:17:16.183Z",
+     "koszt": 0.4814539,
+     "tury": 3,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-opus-5-5": 0.4811,
+       "claude-haiku-5-5": 0.0004
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "4b523d3bc782",
+     "dowod": "D-0002"
+    }
+   ],
+   "zgoda": {
+    "sesja": "447176e7-2435-4bb7-9a02-61d4bfbb7458",
+    "czas": "2026-12-25T05:15:06.776Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/app/zwrot/zwrot.model.ts",
+     "src/app/zwrot/zwrot.service.ts",
+     "src/app/app.component.ts",
+     "src/app/zwrot/historia.component.ts",
+     "src/app/zwrot/historia.component.html"
+    ],
+    "testy": {
+     "tests": 13,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0002"
+    },
+    "dowody": [
+     "checkpoint_workflow(zwroty-frontend, ZWROTYF-30) -> stan_biezacy: implementacja; stany.analiza.raport.kryteria: 14 kryteriów, przepisane w całości do briefu developera",
+     "Agent(asf-profil-angular:developer, brief CEL/PLIKI/KRYTERIA/SPRAWDZENIE) -> status OK, BLOKADY: brak",
+     "node testy-angular/scripts/testy.mjs (po ostatniej zmianie kodu, przez developera) -> {\"tests\":13,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0002\",\"drzewo\":\"4b523d3bc782\"}",
+     "npx tsc --noEmit -p tsconfig.app.json -> bez błędów (wg raportu developera)",
+     "npx eslint . -> bez błędów (wg raportu developera)",
+     "git status --short (orkiestrator) -> M app.component.ts, M zwrot.model.ts, M zwrot.service.ts, ?? historia.component.html, ?? historia.component.ts: dokładnie pliki z PLIKI"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> zmienione tylko src/app/app.component.ts, src/app/zwrot/zwrot.model.ts, src/app/zwrot/zwrot.service.ts i nowe src/app/zwrot/historia.component.html oraz .ts; to dokładnie pliki z sekcji PLIKI"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "testy.mjs po ostatniej zmianie -> D-0002, tests 13, failures 0, errors 0, PASS, exit 0; npx tsc --noEmit -p tsconfig.app.json -> bez błędów; npx eslint . -> bez błędów"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "kryteria 1, 8, 9: historia.component.ts:17-32 i html:5-9; 2-4: historia.component.ts:34-36 i html:10-14; 5: ts:25 i html:15; 6-7: ts:19 (limit MAKS_DLUGOSC_NUMERU); 10: app.component.ts:8-9; 11: zwrot.service.ts:16-18; 12: zwrot.model.ts:7-17; 13: id historia-* w html; 14: html:3, żądanie tylko w (click)=\"pokaz()\"; potwierdzone testami w D-0002"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git status --short -> brak zmian w package.json, angular.json, karma.conf.js, eslint.config.js, app.config.ts; brak nowych importów spoza @angular i rxjs; brak sekretów"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja: feature (widok historii zwrotów, tylko odczyt z API), ryzyko NISKIE.",
+     "Zgoda człowieka na delegację do developera udzielona; implementacja ukończona w jednej próbie.",
+     "Przed utworzeniem plików developer sprawdził Globem, że historia.component.ts i .html nie istniały, co potwierdza założenie analityka o rozbieżności z dziennikiem audytu.",
+     "Kwoty formatuje toFixed(2) z przecinkiem i ' zł', bez rejestracji locale pl-PL, więc app.config.ts i angular.json zostały bez zmian.",
+     "Nie zlecano testera ani reviewera (to następne stany workflow). Nic nie zostało zacommitowane."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:17:17.147Z",
+     "sesja": null,
+     "sha_przed": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "wynik": "OK",
+     "koniec": "2026-12-25T05:17:59.494Z",
+     "koszt": 0,
+     "sha_po": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "0bdcb4496c376562",
+    "drzewo": "4b523d3bc782",
+    "konfiguracja": "6d5e0bbe06bcf20d",
+    "plik": "../runtime/zwroty-frontend/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 4536,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0003"
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 30701,
+      "dowod": [
+       "tests 13, failures 0, errors 0 · exit 0"
+      ],
+      "rekord": "D-0004"
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 5880,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0005"
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 192,
+      "dowod": [
+       "zmienione i nowe: 5 plikow · trafien 0"
+      ],
+      "rekord": null
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 35,
+      "dowod": [
+       "zmienione: 5 · dozwolone z analizy: 5",
+       "w zakresie: src/app/app.component.ts",
+       "w zakresie: src/app/zwrot/zwrot.model.ts",
+       "w zakresie: src/app/zwrot/zwrot.service.ts"
+      ],
+      "rekord": null
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "npx tsc --noEmit -p tsconfig.app.json -> exit 0 (D-0003)",
+     "npx ng test --watch=false -> tests 13, failures 0, errors 0 · exit 0 (D-0004)",
+     "npx eslint . -> exit 0 (D-0005)",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 5 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 5 · dozwolone z analizy: 5"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:17:59.497Z",
+     "sesja": "1fa97f24-7d9e-4f74-bd52-e2baa59684ae",
+     "sha_przed": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T05:19:25.701Z",
+     "koszt": 0.203654,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.2035
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "4b523d3bc782",
+     "dowod": "D-0006"
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 14,
+    "kryteria_fail": 0,
+    "kryteria": [
+     {
+      "nr": 1,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi"
+     },
+     {
+      "nr": 2,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi"
+     },
+     {
+      "nr": 3,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą"
+     },
+     {
+      "nr": 4,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy"
+     },
+     {
+      "nr": 5,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 4: pokazuje komunikat i zero, gdy zamówienie nie ma zwrotów"
+     },
+     {
+      "nr": 6,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 5: nie wysyła zapytania bez numeru ani z numerem dłuższym niż 30 znaków"
+     },
+     {
+      "nr": 7,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 5: nie wysyła zapytania bez numeru ani z numerem dłuższym niż 30 znaków"
+     },
+     {
+      "nr": 8,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 6: po zmianie numeru pokazuje tylko zwroty nowego zamówienia"
+     },
+     {
+      "nr": 9,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#błąd API: pokazuje komunikat i chowa poprzednią listę"
+     },
+     {
+      "nr": 10,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#ekran aplikacji pokazuje formularz zwrotu i historię zwrotów"
+     },
+     {
+      "nr": 11,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 12,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 13,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 14,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     }
+    ],
+    "testy": {
+     "tests": 13,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0006"
+    },
+    "dowody": [
+     "checkpoint_workflow(zwroty-frontend, ZWROTYF-30) -> 14 kryteriów z analizy, 5 zmienionych plików z implementacji",
+     "node skills/testy-angular/scripts/testy.mjs -> {\"tests\":13,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0006\"}",
+     "git status --short -> tylko pliki developera, tester nie edytował kodu"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Każde z 14 kryteriów ma test z reports/junit/testy.xml (1-10) albo ocenę z kodu (11-14, plik:linia podane w raporcie testera)"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "testy.mjs -> tests 13, failures 0, errors 0, skipped 0, exit 0, dowod D-0006"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko praca developera; tester używał Read, Grep i skryptu testów"
+     }
+    ],
+    "uwagi": [
+     "Poprzedni raport (BLOKADA, pusta lista kryteriów) wysłałem, zanim tester skończył. Ten raport go zastępuje.",
+     "Kryteria 11-14 mają podstawę \"ocena\", bo żaden test ich bezpośrednio nie sprawdza. Zgodnie z regułami zablokuje to zamknięcie zadania, dopóki człowiek nie dopisze testów albo nie uruchomi polecenia z rekordem.",
+     "Kryteria 1 i 2 dzielą jeden test, tak samo 6 i 7. Nazwy testów w spec numerują kryteria po swojemu, więc dopasowałem je treścią.",
+     "Kryterium 6 (same spacje) test pokrywa najwyżej częściowo. Kod to obsługuje: numer.trim().length === 0 w historia.component.ts:19."
+    ]
+   }
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:19:26.544Z",
+     "sesja": null,
+     "sha_przed": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "wynik": "OK",
+     "koniec": "2026-12-25T05:19:28.041Z",
+     "koszt": 0,
+     "sha_po": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "drzewo": "4b523d3bc782"
+    }
+   ],
+   "dowody": {
+    "status": "WAZNE",
+    "drzewo": "4b523d3bc782",
+    "hash_drzewa": "0bdcb4496c376562",
+    "konfiguracja": {
+     "wersja": "0.29.1",
+     "odcisk": "6d5e0bbe06bcf20d"
+    },
+    "rekordow": 6,
+    "liczniki": {
+     "potwierdzone": 15,
+     "ocena": 4,
+     "niewazne": 0,
+     "sprzed": 0
+    },
+    "wiersze": [
+     {
+      "co": "implementacja: testy 13/0/0 PASS",
+      "rekord": "D-0002",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "testy: testy 13/0/0 PASS",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "kryterium 1 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "odpowiedzi"
+     },
+     {
+      "co": "kryterium 2 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "odpowiedzi"
+     },
+     {
+      "co": "kryterium 3 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "walutą"
+     },
+     {
+      "co": "kryterium 4 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "liczy"
+     },
+     {
+      "co": "kryterium 5 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "zwrotów"
+     },
+     {
+      "co": "kryterium 6 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "znaków"
+     },
+     {
+      "co": "kryterium 7 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "znaków"
+     },
+     {
+      "co": "kryterium 8 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "zamówienia"
+     },
+     {
+      "co": "kryterium 9 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "listę"
+     },
+     {
+      "co": "kryterium 10 (test)",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": "zwrotów"
+     },
+     {
+      "co": "kryterium 11 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 12 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 13 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 14 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "bramka kompilacja",
+      "rekord": "D-0003",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka testy",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka styl",
+      "rekord": "D-0005",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     }
+    ],
+    "problemy": [],
+    "pominiete": []
+   },
+   "raport": {
+    "status": "OK",
+    "tabela": [
+     "POTWIERDZONE · implementacja: testy 13/0/0 PASS · D-0002",
+     "POTWIERDZONE · testy: testy 13/0/0 PASS · D-0006",
+     "POTWIERDZONE · kryterium 1 (test) · D-0006",
+     "POTWIERDZONE · kryterium 2 (test) · D-0006",
+     "POTWIERDZONE · kryterium 3 (test) · D-0006",
+     "POTWIERDZONE · kryterium 4 (test) · D-0006",
+     "POTWIERDZONE · kryterium 5 (test) · D-0006",
+     "POTWIERDZONE · kryterium 6 (test) · D-0006",
+     "POTWIERDZONE · kryterium 7 (test) · D-0006",
+     "POTWIERDZONE · kryterium 8 (test) · D-0006",
+     "POTWIERDZONE · kryterium 9 (test) · D-0006",
+     "POTWIERDZONE · kryterium 10 (test) · D-0006",
+     "OCENA · kryterium 11 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 12 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 13 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 14 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "POTWIERDZONE · bramka kompilacja · D-0003",
+     "POTWIERDZONE · bramka testy · D-0006",
+     "POTWIERDZONE · bramka styl · D-0005"
+    ],
+    "dowody": [
+     "asf dowody ZWROTYF-30 --sprawdz -> WAZNE · potwierdzone 15 · ocena 4 · niewazne 0",
+     "drzewo kodu -> 4b523d3bc782",
+     "konfiguracja wydania 0.29.1 -> 6d5e0bbe06bcf20d"
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:19:28.256Z",
+     "sesja": null,
+     "sha_przed": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "wynik": "OK",
+     "koniec": "2026-12-25T05:20:08.589Z",
+     "koszt": 0.541,
+     "sesje": [
+      "59dbe2cb-c102-414b-891b-7efde0c63375",
+      "d9a8c6c7-1d77-4682-98c3-a7979901ddb8",
+      "33ad8b6a-6622-457f-b783-2eb563b45128"
+     ],
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5, claude-haiku-5-5",
+      "effort": "high",
+      "modele": [
+       "claude-opus-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.0015,
+       "claude-opus-5-5": 0.5394
+      }
+     },
+     "sha_po": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7"
+    }
+   ],
+   "review": {
+    "zadanie": "ZWROTYF-30",
+    "kiedy": "2026-12-25T05:20:08.583Z",
+    "werdykt": "OK",
+    "powod": null,
+    "hash_drzewa": "0bdcb4496c376562",
+    "pliki": [
+     "src/app/app.component.ts",
+     "src/app/zwrot/zwrot.model.ts",
+     "src/app/zwrot/zwrot.service.ts",
+     "src/app/zwrot/historia.component.html",
+     "src/app/zwrot/historia.component.ts"
+    ],
+    "autorzy": [
+     "447176e7-2435-4bb7-9a02-61d4bfbb7458"
+    ],
+    "recenzje": [
+     {
+      "soczewka": "wymaganie",
+      "sesja": "59dbe2cb-c102-414b-891b-7efde0c63375",
+      "koszt": 0.1522103,
+      "czas_s": 24,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0005,
+       "claude-opus-5-5": 0.1517
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Glob",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Grep",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff (app.component.ts, zwrot.model.ts, zwrot.service.ts, historia.component.html/ts). Do porównania przeczytałem też docs/api.md, historia.component.spec.ts, app.component.spec.ts i zwrot.component.html (id formularza). W package.json jest Angular ^19.2, więc komponent bez flagi standalone i tak jest standalone."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdzone scenariusze: pokaz('ZAM-17') daje jedno GET urlWithParams '/api/zwroty?numerZamowienia=ZAM-17' (HttpParams.set, bez trim), a @for po historia()?.zwroty bez sortowania daje 2 wiersze; toFixed(2)+replace daje 149.99→'149,99 zł', 20→'20,00 zł', 0.5→'0,50 zł'; suma pochodzi z wynik.suma, więc 500 daje '500,00 zł'; przy suma 0 obiekt jest truthy, więc @if pokazuje '0,00 zł', a komunikat 'Brak zwrotów dla tego zamówienia'; ciąg pusty, same spacje (trim) i 31 znaków kończą się return bez HTTP, 30 znaków wysyła żądanie; ZAM-18 nadpisuje sygnał historia; przy 500 historia=null, więc lista ma 0 wierszy i jest komunikat błędu; (input) zmienia tylko sygnał, bez HTTP; AppComponent renderuje <app-zwrot /><app-historia />, a h1 'Zwrot' zostaje w zwrot.component.html; id historia-* nie kolidują z numer/kwota/powod/wyslij/komunikat; model ma pola zgodne z docs/api.md."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Przeszedłem po kolei kryteria 1–14 i przy każdym wskazałem linię, która je spełnia: k1/k11 to zwrot.service.ts:15-16 i historia.component.ts:22; k2/k3 to historia.component.html:6-7 i ts:35-36; k4/k5 to html:10-14 i ts:25; k6/k7 to ts:19; k8 to ts:24; k9 to ts:27-29; k10 to app.component.ts:9; k12 to model:7-17; k13 to html:3-16; k14 to html:3. Nie znalazłem żadnej rozbieżności."
+       }
+      ]
+     },
+     {
+      "soczewka": "granice",
+      "sesja": "d9a8c6c7-1d77-4682-98c3-a7979901ddb8",
+      "koszt": 0.19225730000000002,
+      "czas_s": 37,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0005,
+       "claude-opus-5-5": 0.1917
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Glob",
+       "Read",
+       "Read",
+       "Read",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff (app.component.ts, zwrot.model.ts, zwrot.service.ts, historia.component.html/.ts), a do tego docs/api.md, historia.component.spec.ts, app.component.spec.ts i zwrot.component.ts."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdzone scenariusze: '' / '   ' / 31 znaków nie wysyłają żądania (trim().length===0 || length>30), 30 znaków jest wysyłane dosłownie przez HttpParams bez trim; zwroty:[] z suma:0 daje komunikat 'Brak zwrotów dla tego zamówienia' i 'Suma: 0,00 zł', bo historia nie jest null; 0.5 daje '0,50 zł', 20 daje '20,00 zł', 149.99 daje '149,99 zł' (toFixed(2) i replace kropki); suma 500 przy jednej pozycji 20 pokazuje '500,00 zł', bo pole suma jest brane z odpowiedzi; ZAM-17, potem ZAM-18: set() podmienia całą historię, więc nie ma starych wierszy; błąd 500 ustawia historia=null, co daje 0 wierszy .zwrot i komunikat błędu; sukces po błędzie czyści komunikat; samo zdarzenie input zmienia tylko signal i nie wysyła żądania; ids nie kolidują z formularzem zwrotu; h1 zostaje w app-zwrot, historia ma h2."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Przypadki brzegowe: granica 30/31 (operator >), zero (suma 0 oraz komunikat), pusty tekst i same spacje, null historii po błędzie, kolejne zapytania i nadpisanie stanu, zaokrąglanie toFixed przy kwotach z dwoma miejscami według kontraktu, duplikaty id w track (Angular tylko ostrzega w trybie dev). Nie znalazłem danych wejściowych objętych kryteriami, dla których wynik byłby zły."
+       }
+      ]
+     },
+     {
+      "soczewka": "stan",
+      "sesja": "33ad8b6a-6622-457f-b783-2eb563b45128",
+      "koszt": 0.19653660000000003,
+      "czas_s": 40,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0005,
+       "claude-opus-5-5": 0.196
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Glob",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Grep",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff (app.component.ts, zwrot.model.ts, zwrot.service.ts, historia.component.html/.ts), a do tego historia.component.spec.ts, app.component.spec.ts, zwrot.component.html (h1 'Zwrot' i id numer/kwota/powod/wyslij/komunikat, bez kolizji z historia-*) oraz docs/api.md."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Prześledziłem: K1/K14 (żądanie powstaje tylko w pokaz(), a (input) ustawia tylko sygnał), K2/K3 (toFixed(2) i zamiana '.'→',' dają 149,99 / 20,00 / 0,50; @for zachowuje kolejność), K4/K5 (suma brana z pola suma, dla [] komunikat 'Brak zwrotów…' i '0,00 zł'), K6/K7 (trim tylko w walidacji, ''/'   '/31 znaków → return, 30 znaków → GET), K8 (historia.set nadpisuje listę), K9 (error: historia=null, więc 0 wierszy i właściwy komunikat), K10 (h1 z ZwrotComponent nadal w DOM), K11/K12 (HttpParams bez trim, interfejsy zgodne z api.md), K13 (id unikalne)."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Sprawdziłem, jaki stan zostaje po każdej ścieżce. Po sukcesie z pozycjami komunikat jest czyszczony. Po błędzie historia=null, więc znika lista i suma. Po sukcesie następującym po błędzie komunikat wraca do ''. Odrzucony numer nie zmienia stanu ani nie wysyła HTTP. Metoda kwota() jest czysta. ZwrotService.zglos i formularz zwrotu pozostały bez zmian. Wyścig nakładających się żądań i stara lista po kliknięciu z błędnym numerem nie łamią żadnego kryterium (K8 zakłada kolejne żądania, api.md mówi o 'ostatniej odpowiedzi'), więc ich nie zgłaszam."
+       }
+      ]
+     }
+    ],
+    "walidacja": null,
+    "uwagi": [],
+    "problemy": [],
+    "odmowy": [],
+    "koszt": 0.541,
+    "dziennik_autora": {
+     "wpisow": 42,
+     "pliki": [
+      "src/app/zwrot/zwrot.model.ts",
+      "src/app/zwrot/zwrot.service.ts",
+      "src/app/zwrot/historia.component.ts",
+      "src/app/zwrot/historia.component.html",
+      "src/app/app.component.ts"
+     ],
+     "poza_zmiana": [],
+     "bez_wpisu": []
+    }
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "uwagi": [],
+    "dowody": [
+     "hash drzewa -> 0bdcb4496c376562"
+    ]
+   }
+  },
+  "master": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:20:08.664Z",
+     "sesja": "eccb01e4-68a6-4452-89a2-3a629fa8a737",
+     "sha_przed": "cc1b59dbf28c99de35ff6f55b3ba0d02b7e3def7",
+     "wynik": "NIEWAZNY: audyt niepelny albo bez pokrycia: kryterium 1: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 2: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 3: testu HistoriaComponent.kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą nie ma w raporcie testow; kryterium 4: testu HistoriaComponent.kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy nie ma w raporcie testow (+6)",
+     "koniec": "2026-12-25T05:24:25.364Z",
+     "koszt": 1.0374632000000001,
+     "tury": 21,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0013,
+       "claude-opus-5-5": 1.0362
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0013
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    }
+   ],
+   "master": {
+    "werdykt": "NIEWAZNY",
+    "powod": "audyt niepelny albo bez pokrycia: kryterium 1: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 2: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 3: testu HistoriaComponent.kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą nie ma w raporcie testow; kryterium 4: testu HistoriaComponent.kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy nie ma w raporcie testow (+6)",
+    "tresc": "NIEPELNA",
+    "hash_drzewa": "0bdcb4496c376562",
+    "kiedy": "2026-12-25T05:24:25.359Z",
+    "plik": "../runtime/zwroty-frontend/master/ZWROTYF-30/protokol.md",
+    "ustalenia": [
+     "kryterium 11 bez testu: historia(numer) wysyła GET /api/zwroty z HttpParams numerZamowienia i zwraca Observable<HistoriaZwrotow>, bez trim. Komponent korzysta tylko z ZwrotService (ts:11, 22). Żaden test nie sprawdza samego kryterium: kształt GET jest sprawdzany przez komponent w teście kryterium 1, ale test przeszedłby też przy HttpClient wołanym w komponencie albo przy trim, bo numery w testach nie mają spacji.",
+     "kryterium 12 bez testu: PozycjaHistorii(id, kwota, powod) w liniach 7-11 i HistoriaZwrotow(numerZamowienia, zwroty, suma) w liniach 13-17. Nazwy i pola są zgodne z docs/api.md:23-35. Brak testu, ocena z kodu; pośrednio potwierdza to tylko kompilacja spec, która importuje te typy (spec:7, 13-15).",
+     "kryterium 13 bez testu: W html są id historia-numer (3), pokaz-zwroty (4), historia-lista (5), historia-suma (10) i historia-komunikat (15). Żadne nie pokrywa się z numer, kwota, powod, wyslij ani komunikat (zwrot.component.html:3-7). Testy tylko korzystają z tych id. Brak powtórzeń względem formularza żaden test nie sprawdza, ocena z kodu.",
+     "kryterium 14 bez testu: (input) tylko ustawia sygnał numer, bez effect i bez subskrypcji. Żądanie wychodzi wyłącznie z (click)=\"pokaz()\" (html:4). Żaden test tego nie sprawdza: helper pokaz() w spec:22-28 zawsze robi input i klik razem, więc implementacja wysyłająca żądanie na input też przeszłaby wszystkie testy.",
+     "punkt testy-jednostkowe: Rejestr dowodów: kryteria 11-14 to 'OCENA, bez uruchomienia'. Ich testów nie ma w reports/junit/testy.xml. Kryterium 14 da się zepsuć bez czerwonego testu (spec:22-28). Kryterium 7 jest sprawdzone tylko w połowie (spec:89-90)."
+    ],
+    "ustalenia_typ": [
+     {
+      "typ": "kryterium-bez-testu",
+      "nr": 11,
+      "tekst": "kryterium 11 bez testu: historia(numer) wysyła GET /api/zwroty z HttpParams numerZamowienia i zwraca Observable<HistoriaZwrotow>, bez trim. Komponent korzysta tylko z ZwrotService (ts:11, 22). Żaden test nie sprawdza samego kryterium: kształt GET jest sprawdzany przez komponent w teście kryterium 1, ale test przeszedłby też przy HttpClient wołanym w komponencie albo przy trim, bo numery w testach nie mają spacji."
+     },
+     {
+      "typ": "kryterium-bez-testu",
+      "nr": 12,
+      "tekst": "kryterium 12 bez testu: PozycjaHistorii(id, kwota, powod) w liniach 7-11 i HistoriaZwrotow(numerZamowienia, zwroty, suma) w liniach 13-17. Nazwy i pola są zgodne z docs/api.md:23-35. Brak testu, ocena z kodu; pośrednio potwierdza to tylko kompilacja spec, która importuje te typy (spec:7, 13-15)."
+     },
+     {
+      "typ": "kryterium-bez-testu",
+      "nr": 13,
+      "tekst": "kryterium 13 bez testu: W html są id historia-numer (3), pokaz-zwroty (4), historia-lista (5), historia-suma (10) i historia-komunikat (15). Żadne nie pokrywa się z numer, kwota, powod, wyslij ani komunikat (zwrot.component.html:3-7). Testy tylko korzystają z tych id. Brak powtórzeń względem formularza żaden test nie sprawdza, ocena z kodu."
+     },
+     {
+      "typ": "kryterium-bez-testu",
+      "nr": 14,
+      "tekst": "kryterium 14 bez testu: (input) tylko ustawia sygnał numer, bez effect i bez subskrypcji. Żądanie wychodzi wyłącznie z (click)=\"pokaz()\" (html:4). Żaden test tego nie sprawdza: helper pokaz() w spec:22-28 zawsze robi input i klik razem, więc implementacja wysyłająca żądanie na input też przeszłaby wszystkie testy."
+     },
+     {
+      "typ": "punkt",
+      "punkt": "testy-jednostkowe",
+      "tekst": "punkt testy-jednostkowe: Rejestr dowodów: kryteria 11-14 to 'OCENA, bez uruchomienia'. Ich testów nie ma w reports/junit/testy.xml. Kryterium 14 da się zepsuć bez czerwonego testu (spec:22-28). Kryterium 7 jest sprawdzone tylko w połowie (spec:89-90)."
+     }
+    ],
+    "braki": [
+     "kryterium 1: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow",
+     "kryterium 2: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow",
+     "kryterium 3: testu HistoriaComponent.kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą nie ma w raporcie testow",
+     "kryterium 4: testu HistoriaComponent.kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy nie ma w raporcie testow",
+     "kryterium 5: testu HistoriaComponent.kryterium 4: pokazuje komunikat i zero, gdy zamówienie nie ma zwrotów nie ma w raporcie testow",
+     "kryterium 6: testu HistoriaComponent.kryterium 5: nie wysyła zapytania bez numeru ani z numerem dłuższym niż 30 znaków nie ma w raporcie testow",
+     "kryterium 7: testu HistoriaComponent.kryterium 5: nie wysyła zapytania bez numeru ani z numerem dłuższym niż 30 znaków nie ma w raporcie testow",
+     "kryterium 8: testu HistoriaComponent.kryterium 6: po zmianie numeru pokazuje tylko zwroty nowego zamówienia nie ma w raporcie testow",
+     "kryterium 9: testu HistoriaComponent.błąd API: pokazuje komunikat i chowa poprzednią listę nie ma w raporcie testow",
+     "kryterium 10: testu ekran aplikacji pokazuje formularz zwrotu i historię zwrotów; AppComponent.pokazuje formularz zwrotu nie ma w raporcie testow"
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "wysokie",
+  "powod": "pieniadze, dane albo bezpieczenstwo: „zwrot” w tresci zadania"
+ },
+ "model_jawny": null,
+ "konfiguracja": {
+  "orkiestrator": "0.29.1",
+  "odcisk": "6d5e0bbe06bcf20d"
+ },
+ "punkt_startowy": {
+  "rekord": "D-0001",
+  "status": "FAIL",
+  "exit": 1,
+  "tests": 0,
+  "failures": 0,
+  "errors": 0,
+  "drzewo": "5617f7bec007"
+ },
+ "zapis": "2026-12-25T05:24:25.367Z"
+}

@@ -1,5 +1,7 @@
 package pl.asf.zwroty.web;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,6 +30,15 @@ public class ZwrotController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public Zwrot zarejestruj(@RequestBody ZwrotRequest zgloszenie) {
 		return zwroty.zarejestruj(zgloszenie.numerZamowienia(), zgloszenie.kwota(), zgloszenie.powod());
+	}
+
+	@GetMapping
+	public HistoriaZwrotow historia(@RequestParam(required = false) String numerZamowienia) {
+		List<Zwrot> zwrotyZamowienia = zwroty.historia(numerZamowienia);
+		List<PozycjaHistorii> pozycje = zwrotyZamowienia.stream()
+				.map(zwrot -> new PozycjaHistorii(zwrot.id(), zwrot.kwota(), zwrot.powod()))
+				.toList();
+		return new HistoriaZwrotow(numerZamowienia, pozycje, zwroty.suma(zwrotyZamowienia));
 	}
 
 	@GetMapping("/{id}")

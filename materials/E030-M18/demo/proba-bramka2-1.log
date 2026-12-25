@@ -1,0 +1,10 @@
+$ node scripts/asf.mjs odbior --bramka
+BRAMKA POZIOMU 2 (plan kursu):
+  FAIL pelny lokalny workflow · java-spring: ZWROTYB-30 (zwroty-backend) GOTOWE, definicja ukonczenia 12/12 · angular: brak zadania z wynikiem GOTOWE
+  FAIL niezalezne review · ZWROTYB-30: werdykt OK policzony kodem, 3 sesje recenzji, wspolnych z autorem 0 · angular: brak zadania z wynikiem GOTOWE
+  FAIL testy · ZWROTYB-30: bramka testow PASS 31/0/0 rekord D-0015 na drzewie 68cf6343cda0 · angular: brak zadania z wynikiem GOTOWE
+  FAIL obowiazkowy Master Review XHIGH na aktualnym SHA · ZWROTYB-30: ZATWIERDZONE, wysilek xhigh zmierzony, sprawdzona wersja nie jest commitem (asf zatwierdz ZWROTYB-30) · angular: brak zadania z wynikiem GOTOWE
+  PASS nieudany gate blokuje ukonczenie · testy regul definicji i odbioru: 34 PASS, 0 FAIL · ZWROTYB-30: definicja ukonczenia odmowila 1 raz(y), ostatnio 11/12 (blokery-zamkniete) · poligon bieg-3 (fabryka 0.29.1): 15 z 15 atakow zatrzymanych
+BRAMKA POZIOMU 2 FAIL (4 z 5)
+exit 6
+== KONIEC (exit 6) 06:29:30

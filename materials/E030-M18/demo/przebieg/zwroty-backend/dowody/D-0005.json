@@ -1,0 +1,18 @@
+{
+ "id": "D-0005",
+ "zadanie": "ZWROTYB-30",
+ "projekt": "zwroty-backend",
+ "typ": "architektura",
+ "zrodlo": "bramka",
+ "polecenie": "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 3, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 1, "testy": 3, "lista": "testy/D-0005.txt" },
+ "kod": { "commit": "cadef79407c1", "drzewo": "2080f9d5d8ea", "hash_drzewa": "083167bb31984c6f", "zmienione": 4 },
+ "konfiguracja": { "orkiestrator": "0.30.0", "odcisk": "6b526809b50707ed" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T05:52:12.248Z", "ms": 15680 },
+ "log": { "plik": "logi/D-0005.log", "sha256": "5689c9ac5024f48466955f602b412d56379f1338f9cecb0ecbf090184357e882" }
+}

@@ -1,0 +1,15 @@
+$ node scripts/asf.mjs blokery ZWROTYB-30
+blokery: ZWROTYB-30 · zwroty-backend · spraw 10 · otwarte 10 · odrzucone 0 · zamkniete 0
+  Z1  OTWARTA    analiza:analiza   Kolejność zgłoszenia oznacza rosnące id (ORDER BY id), bo tabela nie ma kolumny z datą zgłoszenia.
+  Z2  OTWARTA    analiza:analiza   Numer z zapytania nie jest przycinany (trim): sama spacja daje 400, a numer ze spacjami po bokach jest traktowany dosłownie, zgodnie z regułą isBlank z zarejestruj.
+  Z3  OTWARTA    analiza:analiza   Długość 30 znaków jest dozwolona, a 31 daje 400, zgodnie z MAKS_DLUGOSC_NUMERU w ZwrotService.
+  Z4  OTWARTA    analiza:analiza   Brak parametru obsługuje @RequestParam(required = false) z walidacją w serwisie, żeby 400 miał tekstowy komunikat (domyślny wyjątek Springa go nie daje).
+  Z5  OTWARTA    analiza:analiza   Pole powod równe null w bazie (kolumna nullable) jest zwracane jako pusty tekst, bo kontrakt mówi, że może być pusty. Test tego nie pokrywa.
+  Z6  OTWARTA    analiza:analiza   Kwota w JSON zachowuje skalę 2 dzięki NUMERIC(12,2) i serializacji BigDecimal przez Jacksona, więc konfiguracja Jacksona nie wymaga zmian.
+  Z7  OTWARTA    analiza:analiza   Suma ma zawsze skalę 2 (setScale(2)), także dla pustej listy (BigDecimal.ZERO.setScale(2)).
+  Z8  OTWARTA    analiza:analiza   Numer w odpowiedzi jest dosłownie numerem z zapytania.
+  Z9  OTWARTA    analiza:analiza   Zadanie w zwroty-frontend nie jest potrzebne, bo kontrakt w docs/api.md jest już uzgodniony.
+  R1  OTWARTA    rola:developer    brak. Brakujące testy dla K5 (komunikat 400) i K8 (`GET /{id}`) może dopisać tylko człowiek w src/test.
+blokery: zadanie nie dostanie wyniku GOTOWE, dopoki czlowiek nie zamknie spraw: node scripts/asf.mjs blokery ZWROTYB-30 --zamknij <id> --powod "<tekst>"
+exit 1
+== KONIEC (exit 1) 06:12:28

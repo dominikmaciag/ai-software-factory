@@ -1,0 +1,18 @@
+{
+ "id": "D-0024",
+ "zadanie": "ZWROTYF-30",
+ "projekt": "zwroty-frontend",
+ "typ": "testy",
+ "zrodlo": "rola",
+ "polecenie": "npx ng test --watch=false",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 18, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 1, "testy": 18, "lista": "testy/D-0024.txt" },
+ "kod": { "commit": "ffb17fce4be9", "drzewo": "77ab41f8eb19", "hash_drzewa": "9628aa067cf4a7a2", "zmienione": 6 },
+ "konfiguracja": { "orkiestrator": "0.30.0", "odcisk": "09073b50a3ca66d4" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": null, "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T06:50:29.222Z", "ms": 35030 },
+ "log": { "plik": "logi/D-0024.log", "sha256": "f3c92fd381e866c34992ca80e79c6c63141d6895bea019188179847e7fe909d2" }
+}

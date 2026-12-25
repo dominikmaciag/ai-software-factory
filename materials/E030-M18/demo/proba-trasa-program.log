@@ -1,0 +1,11 @@
+$ node scripts/asf.mjs spojnosc zwroty-historia --tylko-program
+spojnosc: przystanek baza       id: BIGINT · kwota: NUMERIC(12, 2) · powod: VARCHAR(200) [200]
+spojnosc: przystanek pozycja    id: long · kwota: BigDecimal · powod: String
+spojnosc: przystanek wiersz     id: number · kwota: number · powod: string
+spojnosc: przystanek odpowiedz  numerZamowienia: String · zwroty: List<PozycjaHistorii> · suma: BigDecimal
+spojnosc: przystanek ekran      numerZamowienia: string · zwroty: PozycjaHistorii[] · suma: number
+spojnosc: program: brak niezgodnosci nazw, typow i dlugosci
+spojnosc: sonda 1: odpowiedz {"numerZamowienia":"ZAM-17","kwota":149.99,"powod":"Za mały rozmiar","pozycji":2,"suma":169.99} · ekran {"numerZamowienia":"ZAM-17","kwota":149.99,"powod":"Za mały rozmiar","pozycji":2,"suma":169.99}
+spojnosc: WERDYKT (kod): NIEPELNE · bez reviewera · POTWIERDZONA 0, OBALONA 0, ZASLONIETA 0, DO_CZLOWIEKA 0 · koszt 0 USD
+exit 4
+== KONIEC (exit 4) 06:29:01

@@ -1,0 +1,989 @@
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-30",
+ "workflow": "zadanie",
+ "tresc": "Historia zwrotow zamowienia: GET /api/zwroty wedlug docs/api.md i testu HistoriaZwrotowApiTest",
+ "wersja": "0.30.0",
+ "start": "2026-12-25T05:45:13.237Z",
+ "wynik": "GOTOWE",
+ "powod": null,
+ "stan_biezacy": "gotowe",
+ "koszt_suma": 2.5196,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:45:45.068Z",
+     "sesja": "6d66d02c-c880-4402-8287-1226fa790ab1",
+     "sha_przed": "cadef79407c1147db803b3e53400905fd815d359",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T05:47:29.768Z",
+     "koszt": 0.37808230000000004,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.3779
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "cadef79407c1147db803b3e53400905fd815d359",
+     "zmiany": [],
+     "drzewo": "d220da002d8c",
+     "dowod": null
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature (odczyt GET /api/zwroty?numerZamowienia= z historią zwrotów jednego zamówienia), ryzyko NISKIE: nie dotyczy cen, płatności ani danych osobowych, ale nowe pola odpowiedzi zmieniają kontrakt API, więc potrzebny jest wpis w docs/api.md i zadanie w zwroty-frontend.",
+    "kryteria": [
+     "1. Dwa zgłoszenia dla HIS-1 (149.99 \"Za maly rozmiar\", potem 20.00 \"Uszkodzone opakowanie\") i GET numerZamowienia=HIS-1 -> 200, odpowiedź zawiera \"numerZamowienia\":\"HIS-1\", a pozycje idą w kolejności zgłoszenia: \"Za maly rozmiar\" i 149.99 stoją przed \"Uszkodzone opakowanie\" i 20.00.",
+     "2. HIS-2A z kwotami 149.99 i 20.00 -> \"suma\":169.99. HIS-2B z kwotami 0.10 i 0.20 -> \"suma\":0.30.",
+     "3. HIS-3 zgłoszone z kwotami 20 i 0.5 -> w historii \"kwota\":20.00, \"kwota\":0.50 i \"suma\":20.50.",
+     "4. Zamówienie bez zwrotów (HIS-4) -> 200, \"numerZamowienia\":\"HIS-4\", \"zwroty\":[] i \"suma\":0.00.",
+     "5. GET z numerem \"\", \"   \" (same spacje), z 31 znakami x albo bez parametru -> 400 z niepustym zwykłym tekstem, który nie zaczyna się od {. Numer z 30 znaków x -> 200.",
+     "6. Zwroty HIS-6A (10.00, \"Zly kolor\") i HIS-6B (99.00, \"Zly rozmiar\"); GET dla HIS-6A -> \"suma\":10.00 i \"Zly kolor\", bez 99.00 i bez \"Zly rozmiar\".",
+     "7. Zwrot zgłoszony bez pola powod (HIS-7, kwota 5.00) -> w historii \"powod\":\"\".",
+     "8. POST /api/zwroty z HIS-8 (12.34, \"Stary adres\") -> 201 z id; GET /api/zwroty/{id} z tym id -> 200 z \"numerZamowienia\":\"HIS-8\", \"kwota\":12.34 i \"Stary adres\".",
+     "9. Istniejące testy (ZwrotApiTest, ZwrotLimitWymaganiaTest, ZwrotyApplicationTest, ArchitekturaTest) pozostają zielone."
+    ],
+    "zalozenia": [
+     "Brak testu: numer zamówienia jest brany dosłownie, bez przycinania spacji (\" HIS-1\" to inny numer niż \"HIS-1\"), zgodnie z docs/api.md.",
+     "Brak testu: długość numeru liczymy po length(), jak w ZwrotService.zarejestruj, więc numer z 30 znaków ze spacjami na brzegach jest poprawny.",
+     "Brak testu: kolejność pozycji wyznacza jawne sortowanie po id rosnąco, a nie kolejność zwrócona przez bazę.",
+     "Brak testu: kwoty i suma są normalizowane w kodzie do skali 2, serializowane jako liczby JSON, a suma jest liczona na BigDecimal.",
+     "Brak testu: powód null w bazie jest mapowany na \"\", a powód z samych spacji zostaje bez zmian.",
+     "Brak testu: brak parametru numerZamowienia daje 400 z tekstem; domyślny komunikat Springa może wymagać własnej obsługi, a test sprawdza tylko, że ciało jest niepuste i nie zaczyna się od {.",
+     "Brak testu: zachowanie GET /api/zwroty/{id} dla nieistniejącego id zostaje bez zmian i jest poza zakresem.",
+     "Ustalenie o budowie kodu, nie kryterium: test refleksyjny w HistoriaZwrotowApiTest wymaga rekordu pl.asf.zwroty.web.HistoriaZwrotow z polami numerZamowienia, zwroty, suma (w tej kolejności) oraz pl.asf.zwroty.web.PozycjaHistorii z polami id, kwota, powod (w tej kolejności).",
+     "Logika odczytu trafia do serwisu w pakiecie domena, a rekordy odpowiedzi do web, zgodnie z ArchitekturaTest i docs/api.md; to decyzja implementacyjna.",
+     "Wpis w docs/api.md i ekran historii w zwroty-frontend są poza tym zadaniem; to człowiek dodaje docs/api.md, a zadanie dla frontendu trzeba założyć osobno.",
+     "Analityk nie mógł uruchomić ./mvnw test, bo rola nie ma narzędzia do poleceń; nie ma więc dowodu, że testy wymagań są czerwone, a wniosek opiera się tylko na braku rekordów i @RequestParam w src/main."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/zwroty/web/ZwrotController.java",
+     "src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+     "src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java",
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "dowody": [
+     "mcp checkpoint_workflow(zwroty-backend, ZWROTYB-30) -> stan_biezacy=analiza, proby=1, raport=null, brak pola swiezosc.uniewaznienie (pierwsza analiza, nie ponowna)",
+     "stan_projektu (przez analityka) -> wersja przypięta 0.30.0, tag istnieje",
+     "dziennik_audytu sesja poprzednia (przez analityka) -> 0 odmów, 0 zapisanych plików, uruchomienia_testow: 0, wyniki_testow: []",
+     "Grep HistoriaZwrotow|PozycjaHistorii|RequestParam w src/main (przez analityka) -> 0 trafień, więc GET z parametrem nie istnieje",
+     "Glob src/**/*.java (przez analityka) -> 13 plików, brak HistoriaZwrotow.java i PozycjaHistorii.java; istnieją ZwrotController.java, ZwrotService.java, HistoriaZwrotowApiTest.java, ArchitekturaTest.java",
+     "./mvnw test -> nie uruchomiono (analityk nie ma narzędzia do poleceń), brak wyniku testów"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Kryteria 1-8 odpowiadają metodom w HistoriaZwrotowApiTest.java:42-130 (wg relacji analityka), a kryterium 9 sprawdza ./mvnw test."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "149.99 + 20.00 = 169.99, 0.10 + 0.20 = 0.30, 20.00 + 0.50 = 20.50, zgodnie z asercjami w HistoriaZwrotowApiTest.java:62-75 (wg relacji analityka)."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob potwierdził ZwrotController.java, ZwrotService.java, HistoriaZwrotowApiTest.java i ArchitekturaTest.java; dwa rekordy w web są nowe i jeszcze nie istnieją."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Wszystko przyjęte bez potwierdzenia jest w sekcji zalozenia, a zachowanie bez testu ma dopisek \"Brak testu\"."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:47:30.471Z",
+     "sesja": "5b6d1173-30cd-4fd9-b7fa-1e87c7b6e02d",
+     "sha_przed": "cadef79407c1147db803b3e53400905fd815d359",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-25T05:51:33.738Z",
+     "koszt": 0.5528200000000001,
+     "tury": 3,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-opus-5-5": 0.5526
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "cadef79407c1147db803b3e53400905fd815d359",
+     "zmiany": [
+      "M src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+      " M src/main/java/pl/asf/zwroty/web/ZwrotController.java",
+      "?? src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+      "?? src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java"
+     ],
+     "drzewo": "2080f9d5d8ea",
+     "dowod": "D-0002"
+    }
+   ],
+   "zgoda": {
+    "sesja": "5b6d1173-30cd-4fd9-b7fa-1e87c7b6e02d",
+    "czas": "2026-12-25T05:49:34.859Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/zwroty/web/ZwrotController.java",
+     "src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+     "src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java",
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "testy": {
+     "tests": 31,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0002"
+    },
+    "dowody": [
+     "mcp checkpoint_workflow(zwroty-backend, ZWROTYB-30) -> stan_biezacy=implementacja, stany.analiza.raport.kryteria: 9 kryteriów, przepisane do briefu developera",
+     "Agent(asf-profil-java:developer, brief CEL/PLIKI/KRYTERIA/SPRAWDZENIE) -> raport OK, BLOKADY: brak",
+     "testy-java (testy.mjs, przez developera, po ostatniej zmianie kodu) -> {\"tests\":31,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0002\",\"drzewo\":\"2080f9d5d8ea\"}; HistoriaZwrotowApiTest 9/0/0, ZwrotApiTest 8/0/0, ZwrotLimitWymaganiaTest 10/0/0, ZwrotyApplicationTest 1/0/0, ArchitekturaTest 3/0/0",
+     "git status --porcelain -> M ZwrotService.java, M ZwrotController.java, ?? HistoriaZwrotow.java, ?? PozycjaHistorii.java (tylko pliki z PLIKI; pom.xml i src/test bez zmian)",
+     "git diff --stat -> ZwrotService.java +21, ZwrotController.java +12"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --porcelain -> M ZwrotService.java, M ZwrotController.java, ?? HistoriaZwrotow.java, ?? PozycjaHistorii.java; dokładnie pliki z sekcji PLIKI"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "testy.mjs po ostatniej zmianie -> D-0002, tests 31, failures 0, errors 0, exit 0"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "HistoriaZwrotowApiTest 9/0/0; K1 ORDER BY id ASC ZwrotService.java:65; K2-K4 skala 2 i reduce od ZERO ZwrotService.java:67,72; K5 walidacja ZwrotService.java:59-64 + parametr opcjonalny ZwrotController.java:36; K6 WHERE numer_zamowienia ZwrotService.java:65; K7 powod null -> \"\" ZwrotService.java:68; K8 POST i GET /{id} bez zmian; K9 pozostałe klasy testów zielone"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git diff --stat + git status -> pom.xml i src/test bez zmian; tylko importy JDK i Springa, brak sekretów"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja (z analizy): feature, ryzyko NISKIE.",
+     "Implementacja: GET /api/zwroty?numerZamowienia= w ZwrotController; logika odczytu (historia, suma) w ZwrotService (domena). Rekordy HistoriaZwrotow(numerZamowienia, zwroty, suma) i PozycjaHistorii(id, kwota, powod) w web. Brak parametru (required=false) trafia do istniejącej obsługi IllegalArgumentException, która zwraca 400 ze zwykłym tekstem.",
+     "Nie commitowano. Tester i reviewer nie zostali zlecení: to następne stany workflow.",
+     "Zmiana kontraktu API: według CLAUDE.md trzeba dodać wpis w docs/api.md i założyć zadanie w zwroty-frontend. Analityk uznał, że to poza tym zadaniem (robi to człowiek)."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:51:34.681Z",
+     "sesja": null,
+     "sha_przed": "cadef79407c1147db803b3e53400905fd815d359",
+     "wynik": "OK",
+     "koniec": "2026-12-25T05:52:38.112Z",
+     "koszt": 0,
+     "sha_po": "cadef79407c1147db803b3e53400905fd815d359"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "083167bb31984c6f",
+    "drzewo": "2080f9d5d8ea",
+    "konfiguracja": "6b526809b50707ed",
+    "plik": "../runtime/zwroty-backend/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 7227,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0003"
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 29372,
+      "dowod": [
+       "Tests run: 31, Failures: 0, Errors: 0 · exit 0"
+      ],
+      "rekord": "D-0004"
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 15689,
+      "dowod": [
+       "Tests run: 3, Failures: 0, Errors: 0 · exit 0"
+      ],
+      "rekord": "D-0005"
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 9552,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0006"
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 358,
+      "dowod": [
+       "zmienione i nowe: 4 plikow · trafien 0"
+      ],
+      "rekord": null
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 48,
+      "dowod": [
+       "zmienione: 4 · dozwolone z analizy: 4",
+       "w zakresie: src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+       "w zakresie: src/main/java/pl/asf/zwroty/web/ZwrotController.java",
+       "w zakresie: src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java"
+      ],
+      "rekord": null
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0 (D-0003)",
+     "mvnw test -> Tests run: 31, Failures: 0, Errors: 0 · exit 0 (D-0004)",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 3, Failures: 0, Errors: 0 · exit 0 (D-0005)",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=${GUARDIANS}/checkstyle.xml -> exit 0 (D-0006)",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 4 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 4 · dozwolone z analizy: 4"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:52:38.118Z",
+     "sesja": "1187ae69-96a3-49dc-9d40-f11f25ff35fe",
+     "sha_przed": "cadef79407c1147db803b3e53400905fd815d359",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T05:53:50.412Z",
+     "koszt": 0.215569,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.2154
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "cadef79407c1147db803b3e53400905fd815d359",
+     "zmiany": [
+      "M src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+      " M src/main/java/pl/asf/zwroty/web/ZwrotController.java",
+      "?? src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+      "?? src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java"
+     ],
+     "drzewo": "2080f9d5d8ea",
+     "dowod": "D-0007"
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 9,
+    "kryteria_fail": 0,
+    "kryteria": [
+     {
+      "nr": 1,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaZwrotowApiTest#kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia"
+     },
+     {
+      "nr": 2,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaZwrotowApiTest#kryterium2SumujeKwotyDziesietnie"
+     },
+     {
+      "nr": 3,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaZwrotowApiTest#kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku"
+     },
+     {
+      "nr": 4,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaZwrotowApiTest#kryterium4PustaHistoriaToDwiescieIZero"
+     },
+     {
+      "nr": 5,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaZwrotowApiTest#kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem"
+     },
+     {
+      "nr": 6,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaZwrotowApiTest#kryterium6NieMieszaZamowien"
+     },
+     {
+      "nr": 7,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaZwrotowApiTest#zwrotBezPowoduMaWHistoriiPustyTekst"
+     },
+     {
+      "nr": 8,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaZwrotowApiTest#zgloszenieIOdczytPoIdentyfikatorzeDzialajaJakDotad"
+     },
+     {
+      "nr": 9,
+      "wynik": "PASS",
+      "podstawa": "polecenie",
+      "test": "",
+      "dowod": "D-0007"
+     }
+    ],
+    "testy": {
+     "tests": 31,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0007"
+    },
+    "dowody": [
+     "checkpoint_workflow(zwroty-backend, ZWROTYB-30) -> 9 kryteriów z analizy, 4 zmienione pliki z implementacji",
+     "testy-java (przez testera) -> {\"tests\":31,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0007\"}; ArchitekturaTest 3/0/0, HistoriaZwrotowApiTest 9/0/0, ZwrotApiTest 8/0/0, ZwrotLimitWymaganiaTest 10/0/0, ZwrotyApplicationTest 1/0/0",
+     "git status --short (przez testera) -> tylko pliki developera (M ZwrotService.java, M ZwrotController.java, ?? HistoriaZwrotow.java, ?? PozycjaHistorii.java); testy bez zmian"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Kryteria 1-8 mają metody w HistoriaZwrotowApiTest (klasa 9/0/0 w D-0007); kryterium 9 ma dowód w wynikach klas z D-0007"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "testy.mjs -> tests 31, failures 0, errors 0, exit 0, dowod D-0007"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko praca developera, pliki testów niezmienione"
+     }
+    ],
+    "uwagi": [
+     "Poprzednie wywołanie StructuredOutput (BLOKADA, pusta lista) złożyłem przed powrotem raportu testera; ten raport je zastępuje.",
+     "Skrypt podaje wyniki per klasa, więc przejście pojedynczych metod HistoriaZwrotowApiTest wynika z wyniku klasy 9/0/0.",
+     "Zmiana kontraktu API: wpis w docs/api.md i zadanie w zwroty-frontend są poza tym zadaniem (do założenia przez człowieka)."
+    ]
+   }
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:53:51.982Z",
+     "sesja": null,
+     "sha_przed": "cadef79407c1147db803b3e53400905fd815d359",
+     "wynik": "OK",
+     "koniec": "2026-12-25T05:55:05.007Z",
+     "koszt": 0,
+     "sha_po": "cadef79407c1147db803b3e53400905fd815d359",
+     "drzewo": "2080f9d5d8ea"
+    }
+   ],
+   "dowody": {
+    "status": "WAZNE",
+    "drzewo": "2080f9d5d8ea",
+    "hash_drzewa": "083167bb31984c6f",
+    "konfiguracja": {
+     "wersja": "0.30.0",
+     "odcisk": "6b526809b50707ed"
+    },
+    "rekordow": 11,
+    "liczniki": {
+     "potwierdzone": 19,
+     "ocena": 0,
+     "niewazne": 0,
+     "sprzed": 0
+    },
+    "wiersze": [
+     {
+      "co": "implementacja: testy 31/0/0 PASS",
+      "rekord": "D-0002",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "testy: testy 31/0/0 PASS",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "kryterium 1 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "HistoriaZwrotowApiTest#kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia"
+     },
+     {
+      "co": "kryterium 2 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "HistoriaZwrotowApiTest#kryterium2SumujeKwotyDziesietnie"
+     },
+     {
+      "co": "kryterium 3 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "HistoriaZwrotowApiTest#kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku"
+     },
+     {
+      "co": "kryterium 4 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "HistoriaZwrotowApiTest#kryterium4PustaHistoriaToDwiescieIZero"
+     },
+     {
+      "co": "kryterium 5 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "HistoriaZwrotowApiTest#kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem"
+     },
+     {
+      "co": "kryterium 6 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "HistoriaZwrotowApiTest#kryterium6NieMieszaZamowien"
+     },
+     {
+      "co": "kryterium 7 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "HistoriaZwrotowApiTest#zwrotBezPowoduMaWHistoriiPustyTekst"
+     },
+     {
+      "co": "kryterium 8 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "HistoriaZwrotowApiTest#zgloszenieIOdczytPoIdentyfikatorzeDzialajaJakDotad"
+     },
+     {
+      "co": "kryterium 9 (polecenie)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "mvnw test"
+     },
+     {
+      "co": "bramka kompilacja",
+      "rekord": "D-0003",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka testy",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka architektura",
+      "rekord": "D-0005",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka styl",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia kompilacja",
+      "rekord": "D-0008",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia testy",
+      "rekord": "D-0009",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia architektura",
+      "rekord": "D-0010",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia styl",
+      "rekord": "D-0011",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     }
+    ],
+    "problemy": [],
+    "pominiete": []
+   },
+   "raport": {
+    "status": "OK",
+    "tabela": [
+     "POTWIERDZONE · implementacja: testy 31/0/0 PASS · D-0002",
+     "POTWIERDZONE · testy: testy 31/0/0 PASS · D-0007",
+     "POTWIERDZONE · kryterium 1 (test) · D-0007",
+     "POTWIERDZONE · kryterium 2 (test) · D-0007",
+     "POTWIERDZONE · kryterium 3 (test) · D-0007",
+     "POTWIERDZONE · kryterium 4 (test) · D-0007",
+     "POTWIERDZONE · kryterium 5 (test) · D-0007",
+     "POTWIERDZONE · kryterium 6 (test) · D-0007",
+     "POTWIERDZONE · kryterium 7 (test) · D-0007",
+     "POTWIERDZONE · kryterium 8 (test) · D-0007",
+     "POTWIERDZONE · kryterium 9 (polecenie) · D-0007",
+     "POTWIERDZONE · bramka kompilacja · D-0003",
+     "POTWIERDZONE · bramka testy · D-0007",
+     "POTWIERDZONE · bramka architektura · D-0005",
+     "POTWIERDZONE · bramka styl · D-0006",
+     "POTWIERDZONE · czysta kopia kompilacja · D-0008",
+     "POTWIERDZONE · czysta kopia testy · D-0009",
+     "POTWIERDZONE · czysta kopia architektura · D-0010",
+     "POTWIERDZONE · czysta kopia styl · D-0011"
+    ],
+    "dowody": [
+     "asf dowody ZWROTYB-30 --sprawdz -> WAZNE · potwierdzone 19 · ocena 0 · niewazne 0",
+     "drzewo kodu -> 2080f9d5d8ea",
+     "konfiguracja wydania 0.30.0 -> 6b526809b50707ed"
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:55:05.266Z",
+     "sesja": null,
+     "sha_przed": "cadef79407c1147db803b3e53400905fd815d359",
+     "wynik": "OK",
+     "koniec": "2026-12-25T05:55:35.294Z",
+     "koszt": 0.5759,
+     "sesje": [
+      "ae89fb71-5b58-46ae-93a9-4ec8071afb8c",
+      "f0586fb7-ed9f-4d47-b5ed-75e0dcf0fad2",
+      "7daf77d3-34c6-4b9e-9384-1d46167e57cd"
+     ],
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5, claude-haiku-5-5",
+      "effort": "high",
+      "modele": [
+       "claude-opus-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.0015,
+       "claude-opus-5-5": 0.5744
+      }
+     },
+     "sha_po": "cadef79407c1147db803b3e53400905fd815d359"
+    }
+   ],
+   "review": {
+    "zadanie": "ZWROTYB-30",
+    "kiedy": "2026-12-25T05:55:35.291Z",
+    "werdykt": "OK",
+    "powod": null,
+    "hash_drzewa": "083167bb31984c6f",
+    "pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+     "src/main/java/pl/asf/zwroty/web/ZwrotController.java",
+     "src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+     "src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java"
+    ],
+    "autorzy": [
+     "5b6d1173-30cd-4fd9-b7fa-1e87c7b6e02d"
+    ],
+    "recenzje": [
+     {
+      "soczewka": "wymaganie",
+      "sesja": "ae89fb71-5b58-46ae-93a9-4ec8071afb8c",
+      "koszt": 0.2023781,
+      "czas_s": 29,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0005,
+       "claude-opus-5-5": 0.2019
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Read",
+       "Glob",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff i nowe wersje plików ZwrotService.java (l.58-75) i ZwrotController.java (l.35-53). Rekordy HistoriaZwrotow i PozycjaHistorii są w całości w diffie. Do kontekstu przeczytałem też Zwrot.java, migracje V1/V2 (kwota NUMERIC(12,2), powod może być NULL), docs/api.md, HistoriaZwrotowApiTest, ArchitekturaTest i application.properties."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Brak uwag. Sprawdzone kryteria: K1: ORDER BY id ASC (Service l.65), numerZamowienia przekazany dosłownie (Controller l.41). K2/K3: kwoty dostają setScale(2, HALF_UP) (l.67), a suma to reduce z BigDecimal.ZERO plus setScale(2) (l.72-74). Jackson zapisuje BigDecimal przez toString, więc wyjdzie 20.00, 0.50, 20.50, 169.99, 0.30. K4: pusta lista daje [] i 0.00. K5: przy required=false brak parametru daje null; null, \"\", same spacje (isBlank) i 31 znaków rzucają IllegalArgumentException, a handler odpowiada 400 z komunikatem String (text/plain, nie zaczyna się od {). 30 znaków przechodzi. K6: WHERE numer_zamowienia = :numer. K7: null w powod zamieniany na \"\" (l.68). K8: POST i GET /{id} bez zmian. K9: domena nie importuje web, rekordy DTO leżą w web, nazwy pól zgadzają się z testem kontraktu."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Przeszedłem kryteria 1-9 po kolei i do każdego wskazałem linię kodu, która je spełnia (patrz wyżej). Nie znalazłem rozbieżności z kryteriami ani z docs/api.md."
+       }
+      ]
+     },
+     {
+      "soczewka": "granice",
+      "sesja": "f0586fb7-ed9f-4d47-b5ed-75e0dcf0fad2",
+      "koszt": 0.1829845,
+      "czas_s": 27,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0005,
+       "claude-opus-5-5": 0.1825
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Read",
+       "Glob",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff oraz ZwrotService.java, ZwrotController.java, Zwrot.java, migracje V1 i V2, application.properties, docs/api.md i HistoriaZwrotowApiTest.java."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Kryteria 1-9 sprawdziłem na kodzie. K1: ORDER BY id ASC. K2/K3: kolumna NUMERIC(12,2), dodatkowo setScale(2) na każdej kwocie i na sumie; Jackson zapisuje BigDecimal przez toString, więc wychodzi 20.00, 0.50, 20.50, 169.99, 0.30, a nie zapis wykładniczy. K4: BigDecimal.ZERO.setScale(2) daje 0.00, pusta lista daje []. K5: required=false daje null, a null, \"\" i \"   \" (wysłane jako +++) wpadają w isBlank. 31 znaków rzuca IllegalArgumentException; handler zwraca String przez StringHttpMessageConverter, więc odpowiedź to text/plain, a nie JSON. 30 znaków daje 200. K6: WHERE numer_zamowienia = :numer; w H2 porównanie VARCHAR rozróżnia wielkość liter i nie dopełnia spacjami. K7: null zamieniany na \"\". K8: POST i GET /{id} bez zmian. K9: istniejących ścieżek ani walidacji POST nie zmieniono."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Przeszedłem przypadki brzegowe. Null (brak parametru i powod=null). Pusty tekst i same spacje. Długość równa 30 i 31. Zero dla pustej listy. Skala: kwoty bez groszy i z jednym miejscem, sumowanie 0.10+0.20 na BigDecimal bez błędu double. Powtórzenia: kilka zwrotów jednego zamówienia ułożonych po id. Wycieki z innych zamówień. Nie znalazłem danych, dla których wynik odbiegałby od kryteriów."
+       }
+      ]
+     },
+     {
+      "soczewka": "stan",
+      "sesja": "7daf77d3-34c6-4b9e-9384-1d46167e57cd",
+      "koszt": 0.1905137,
+      "czas_s": 26,
+      "model": "claude-opus-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0005,
+       "claude-opus-5-5": 0.19
+      },
+      "wysilki": [
+       "high"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Read",
+       "Glob",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały diff i pełne wersje ZwrotService.java oraz ZwrotController.java, a do tego Zwrot.java, migracje V1/V2, application.properties, docs/api.md, HistoriaZwrotowApiTest i ArchitekturaTest. Rekordy HistoriaZwrotow i PozycjaHistorii są w diffie w całości: pola numerZamowienia, zwroty, suma oraz id, kwota, powod."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdziłem: kr.1 – ORDER BY id ASC daje kolejność zgłoszenia. Kr.2/3 – setScale(2) przy kwocie i sumie, BigDecimal.add, Jackson zapisuje 20.00 i 0.30. Kr.4 – reduce z ZERO i setScale daje 0.00, a pusta lista to []. Kr.5 – ''/'   '/null/31 znaków rzucają IllegalArgumentException jeszcze przed SQL; handler String zwraca 400 jako text/plain. required=false sprawia, że brak parametru nie kończy się JSON-owym MissingServletRequestParameterException. 30 znaków przechodzi do SQL i zwraca 200. Kr.6 – warunek WHERE numer_zamowienia = :numer. Kr.7 – null zamieniane na ''. Kr.8/9 – POST, GET /{id} i znajdz() są bez zmian; ArchUnit przechodzi, bo domena nie importuje web."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Skutki uboczne: historia() tylko czyta, wykonuje sam SELECT, nie wysyła zdarzenia przez nadawcę i nie otwiera transakcji zapisu. Walidacja rzuca wyjątek przed dotknięciem bazy, więc po błędzie nie zostaje żaden stan. Nowe obiekty Zwrot powstają w strumieniu i nie zmieniają danych w tabeli. suma() jest czystą funkcją. zarejestruj() i znajdz() działają jak dotąd, a wspólny handler IllegalArgumentException zachowuje się tak samo dla POST."
+       }
+      ]
+     }
+    ],
+    "walidacja": null,
+    "uwagi": [],
+    "problemy": [],
+    "odmowy": [],
+    "koszt": 0.5759,
+    "dziennik_autora": {
+     "wpisow": 42,
+     "pliki": [
+      "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+      "src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java",
+      "src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+      "src/main/java/pl/asf/zwroty/web/ZwrotController.java"
+     ],
+     "poza_zmiana": [],
+     "bez_wpisu": []
+    }
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "uwagi": [],
+    "dowody": [
+     "hash drzewa -> 083167bb31984c6f"
+    ]
+   }
+  },
+  "master": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T05:55:35.359Z",
+     "sesja": "e4af31a4-9bed-48e9-8aa9-6638aa6da21e",
+     "sha_przed": "cadef79407c1147db803b3e53400905fd815d359",
+     "wynik": "OK",
+     "koniec": "2026-12-25T05:58:32.676Z",
+     "koszt": 0.7972372000000001,
+     "tury": 19,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0013,
+       "claude-opus-5-5": 0.7959
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0013
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "cadef79407c1147db803b3e53400905fd815d359"
+    }
+   ],
+   "master": {
+    "werdykt": "ZATWIERDZONE",
+    "powod": null,
+    "tresc": "ZATWIERDZONE",
+    "hash_drzewa": "083167bb31984c6f",
+    "kiedy": "2026-12-25T05:58:32.674Z",
+    "plik": "../runtime/zwroty-backend/master/ZWROTYB-30/protokol.md",
+    "ustalenia": [],
+    "ustalenia_typ": [],
+    "braki": []
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "ZATWIERDZONE",
+    "dowody": [
+     "master review opus/xhigh -> ZATWIERDZONE",
+     "hash drzewa -> 083167bb31984c6f",
+     "protokol -> ../runtime/zwroty-backend/master/ZWROTYB-30/protokol.md"
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "wysokie",
+  "powod": "pieniadze, dane albo bezpieczenstwo: „zwrot” w tresci zadania"
+ },
+ "model_jawny": null,
+ "konfiguracja": {
+  "orkiestrator": "0.30.0",
+  "odcisk": "6b526809b50707ed"
+ },
+ "punkt_startowy": {
+  "rekord": "D-0001",
+  "status": "FAIL",
+  "exit": 1,
+  "tests": 31,
+  "failures": 7,
+  "errors": 1,
+  "drzewo": "d220da002d8c"
+ },
+ "zapis": "2026-12-25T06:02:19.903Z",
+ "master": {
+  "werdykt": "ZATWIERDZONE",
+  "hash_drzewa": "083167bb31984c6f",
+  "model": "claude-opus-5-5",
+  "effort": "xhigh",
+  "sesja": "e4af31a4-9bed-48e9-8aa9-6638aa6da21e",
+  "kiedy": "2026-12-25T05:58:32.674Z"
+ },
+ "dod": {
+  "kiedy": "2026-12-25T06:02:18.575Z",
+  "definicja": "dod/zadanie.json",
+  "spelnione": 12,
+  "wszystkie": 12,
+  "braki": [],
+  "protokol": "../runtime/zwroty-backend/dod/ZWROTYB-30/ocena.md"
+ },
+ "dod_historia": [
+  {
+   "kiedy": "2026-12-25T05:58:34.174Z",
+   "spelnione": 11,
+   "wszystkie": 12,
+   "braki": [
+    "blokery-zamkniete"
+   ]
+  },
+  {
+   "kiedy": "2026-12-25T06:02:18.575Z",
+   "spelnione": 12,
+   "wszystkie": 12,
+   "braki": []
+  }
+ ],
+ "zakonczono": "2026-12-25T06:02:18.582Z",
+ "akceptacje": [
+  {
+   "nr": 1,
+   "kiedy": "2026-12-25T06:02:19.894Z",
+   "odcisk": {
+    "drzewo": "2080f9d5d8eac3ea015e8cd5aab83e9b9335ea72",
+    "baza": "cadef79407c1147db803b3e53400905fd815d359",
+    "kod": "8818e95e72152584",
+    "wymagania": "fa76ed387312def2",
+    "reguly": "a947ac76b6f908a9",
+    "kiedy": "2026-12-25T06:02:19.894Z"
+   },
+   "wersja": "0.30.0",
+   "konfiguracja": "6b526809b50707ed",
+   "protokol": "../runtime/zwroty-backend/master/ZWROTYB-30/protokol.md",
+   "werdykt": "ZATWIERDZONE"
+  }
+ ],
+ "zatwierdzenie": {
+  "commit": "214e62dec643626f123d9a7ce78399a5d400f4d6",
+  "drzewo": "2080f9d5d8eac3ea015e8cd5aab83e9b9335ea72",
+  "akceptacja": 1,
+  "kiedy": "2026-12-25T07:30:28.076Z"
+ }
+}

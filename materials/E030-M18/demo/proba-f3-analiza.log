@@ -1,0 +1,44 @@
+$ node scripts/asf.mjs run --workflow ZWROTYF-30 Widok historii zwrotow zamowienia wedlug docs/api.md i testu historia.component.spec.ts
+workflow: routing: ZWROTYF-30 -> zwroty-frontend (klucz Jira)
+workflow: routing modeli: klasa ryzyka WYSOKIE · pieniadze, dane albo bezpieczenstwo: „zwrot” w tresci zadania
+workflow: punkt startowy: testy przed zmiana (guardians/bramki.mjs zwroty-frontend --zadanie ZWROTYF-30 --tylko testy --zrodlo start)
+workflow: punkt startowy: D-0001 · exit 1 · FAIL · tests 0, failures 0, errors 0 · exit 1
+workflow: analiza: proba 1/2 · limit 420 s · budzet 2 USD · rola analityk · model sonnet · wysilek medium
+workflow: sesja 05369f9c-5693-4e03-9593-ce0ecfad32ca · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-angular:analityk · Analiza widoku historii zwrotów
+workflow: sesja 05369f9c-5693-4e03-9593-ce0ecfad32ca · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: analiza: success · tury 2 · 19 s · 0.300 USD · odmowy 0
+workflow: analiza: model claude-sonnet-5-5 · wysilek medium · rachunek claude-sonnet-5-5 0.2993 USD, claude-haiku-5-5 0.0004 USD
+workflow: analiza: PRZYJETY -> checkpoint 1
+workflow: analiza: zalozenia analityka: 9 · sprawy do decyzji czlowieka: Z1, Z2, Z3, Z4, Z5, Z6, Z7, Z8, Z9 (node scripts/asf.mjs blokery ZWROTYF-30)
+workflow: implementacja: proba 1/3 · limit 900 s · budzet 6 USD · rola developer · model opus · wysilek high
+workflow: sesja 447176e7-2435-4bb7-9a02-61d4bfbb7458 · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-angular:developer · Implementacja widoku historii zwrotów
+workflow: implementacja: success · tury 3 · 25 s · 0.103 USD · odmowy 0
+workflow: implementacja: model claude-opus-5-5 · wysilek high · rachunek claude-opus-5-5 0.1027 USD, claude-haiku-5-5 0.0004 USD
+workflow: BRAMKA: node scripts/zgoda.mjs zwroty-frontend 447176e7-2435-4bb7-9a02-61d4bfbb7458 · potem: asf resume ZWROTYF-30
+{
+ "projekt": "zwroty-frontend",
+ "zadanie": "ZWROTYF-30",
+ "workflow": "zadanie",
+ "wynik": "BRAMKA",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: delegacja do developer czeka na zgode czlowieka",
+ "koszt_suma": 0.4028,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "05369f9c-5693-4e03-9593-ce0ecfad32ca"
+  },
+  "implementacja": {
+   "status": "bramka",
+   "proby": 1,
+   "ostatnia": "bramka",
+   "sesja": "447176e7-2435-4bb7-9a02-61d4bfbb7458"
+  }
+ }
+}
+exit 3
+== KONIEC (exit 3) 06:14:52

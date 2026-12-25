@@ -1,0 +1,6 @@
+$ node scripts/asf.mjs blokery ZWROTYB-30 --zamknij Z9,R1 --powod Ekran powstaje osobnym zadaniem we frontendzie, a brakujace testy dopisalem sam
+blokery: ZWROTYB-30 · sprawa Z9 ZAMKNIETA · powod: Ekran powstaje osobnym zadaniem we frontendzie, a brakujace testy dopisalem sam
+blokery: ZWROTYB-30 · sprawa R1 ZAMKNIETA · powod: Ekran powstaje osobnym zadaniem we frontendzie, a brakujace testy dopisalem sam
+blokery: wszystkie sprawy zamkniete · ocena: node scripts/asf.mjs resume ZWROTYB-30
+exit 0
+== KONIEC (exit 0) 06:12:40

@@ -1,0 +1,20 @@
+$ node scripts/zgoda.mjs zwroty-backend e5e20b5c-ebec-4df5-ac37-eedac9756982
+Brief czekajacy na zgode (2026-12-25T04:42:55.602Z) · subagent: developer · Implementacja GET /api/zwroty historia
+---
+CEL: Zaimplementuj historię zwrotów zamówienia: GET /api/zwroty?numerZamowienia=... według docs/api.md i testu src/test/java/pl/asf/zwroty/.../HistoriaZwrotowApiTest.java (zadanie ZWROTYB-30). Nie edytuj testów ani pom.xml. Nie commituj. Przed pierwszą linią kodu użyj skilla asf-profil-java:java-spring; wynik testów podaj wyłącznie ze skilla asf-profil-java:testy-java (linia JSON z polem dowod D-NNNN), uruchomionego po ostatniej zmianie kodu.
+PLIKI: src/main/java/pl/asf/zwroty/web/ZwrotController.java (nowy @GetMapping z @RequestParam(required = false)); src/main/java/pl/asf/zwroty/domena/ZwrotService.java (metoda historii i sumowania); src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java (nowy rekord); src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java (nowy rekord). Do odczytu: docs/api.md, HistoriaZwrotowApiTest.java, ArchitekturaTest.java, src/main/resources/db/migration/V1__zwroty.sql.
+KRYTERIA:
+1. GET /api/zwroty?numerZamowienia=HIS-1 po zgłoszeniach 149.99 'Za maly rozmiar' i 20.00 'Uszkodzone opakowanie' -> 200. JSON zawiera "numerZamowienia":"HIS-1", "kwota":149.99 i "kwota":20.00. Pozycje są w kolejności zgłoszenia (rosnące id), 'Za maly rozmiar' przed 'Uszkodzone opakowanie'.
+2. Zwroty 149.99 i 20.00 -> "suma":169.99. Zwroty 0.10 i 0.20 -> "suma":0.30. Suma liczona na BigDecimal, nie double, zapisana z dwoma miejscami po przecinku.
+3. Kwoty pozycji i suma mają dokładnie dwa miejsca po przecinku (20.00, nie 20 ani 20.0). Backend sprawdza to tekstowo w testach z kryteriów 1 i 2. Format '149,99 zł' na ekranie należy do testu komponentu w zwroty-frontend (poza zakresem backendu).
+4. GET /api/zwroty?numerZamowienia=HIS-4 dla zamówienia bez zwrotów -> 200, treść zawiera "numerZamowienia":"HIS-4", "zwroty":[] i "suma":0.00. Nie ma 404.
+5. Walidacja parametru: pusty numerZamowienia -> 400. Same spacje (%20%20%20) -> 400. 31 znaków -> 400. Brak parametru -> 400. 30 znaków -> 200. Każde 400 ma tekstowy komunikat, zgodnie z docs/api.md.
+6. Filtrowanie po numer_zamowienia: HIS-6A (10.00, 'Zly kolor') i HIS-6B (99.00, 'Zly rozmiar'). Historia HIS-6A ma "suma":10.00 i 'Zly kolor', a nie zawiera '99.00' ani 'Zly rozmiar'.
+7. Kontrakt typów: w pl.asf.zwroty.web są rekordy HistoriaZwrotow(numerZamowienia, zwroty, suma) i PozycjaHistorii(id, kwota, powod), pola dokładnie w tej kolejności (test kontraktNazywaRekordyIPolaJakDokument).
+8. Regresja: POST /api/zwroty nadal zwraca 201 i 400 jak dotąd. GET /api/zwroty/{id} działa jak dotąd. Nowe GET bez segmentu ścieżki nie koliduje z /{id}. ZwrotApiTest i ZwrotLimitWymaganiaTest pozostają zielone.
+9. Architektura (ArchitekturaTest): odczyt historii (zapytanie, sumowanie) jest w ZwrotService w domena i nie zależy od web. Rekordy HistoriaZwrotow i PozycjaHistorii są w web. Kontroler mapuje wynik serwisu na rekordy. Walidacja numeru rzuca IllegalArgumentException, obsługiwaną przez istniejący @ExceptionHandler (400 z tekstem).
+ZAŁOŻENIA (z analizy): kolejność = ORDER BY id; numer nie jest przycinany (isBlank -> 400, numer dosłownie w odpowiedzi); 30 znaków OK, 31 -> 400 (MAKS_DLUGOSC_NUMERU); brak parametru: @RequestParam(required = false) + walidacja w serwisie; powod null -> pusty tekst; suma zawsze setScale(2), także BigDecimal.ZERO.setScale(2) dla pustej listy; konfiguracja Jacksona bez zmian.
+SPRAWDZENIE: uruchom skill asf-profil-java:testy-java po ostatniej zmianie kodu; wszystkie testy (w tym HistoriaZwrotowApiTest, ZwrotApiTest, ZwrotLimitWymaganiaTest, ArchitekturaTest) zielone. W raporcie: zmienione pliki, linia WYNIK TESTÓW z JSON skryptu (tests, failures, errors, status, dowod D-NNNN), linie DOWÓD: <polecenie> -> <wynik>, oraz sekcja SELF-REVIEW: z punktami z Twojego kontraktu (OK|NIE z dowodem).
+---
+zgoda: zapisano C:\D\KURS\workspace\runtime\zwroty-backend\zgody\e5e20b5c-ebec-4df5-ac37-eedac9756982.json
+wznow: node scripts/launch.mjs zwroty-backend -- -p --resume e5e20b5c-ebec-4df5-ac37-eedac9756982 ...

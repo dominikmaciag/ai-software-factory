@@ -1,0 +1,129 @@
+diff --git a/src/app/app.component.ts b/src/app/app.component.ts
+index 239b2e9..d2513d7 100644
+--- a/src/app/app.component.ts
++++ b/src/app/app.component.ts
+@@ -1,10 +1,11 @@
+ import { Component } from '@angular/core';
+ 
++import { HistoriaComponent } from './zwrot/historia.component';
+ import { ZwrotComponent } from './zwrot/zwrot.component';
+ 
+ @Component({
+   selector: 'app-root',
+-  imports: [ZwrotComponent],
+-  template: '<app-zwrot />',
++  imports: [ZwrotComponent, HistoriaComponent],
++  template: '<app-zwrot /><app-historia />',
+ })
+ export class AppComponent {}
+diff --git a/src/app/zwrot/historia.component.html b/src/app/zwrot/historia.component.html
+new file mode 100644
+index 0000000..8e58c2f
+--- /dev/null
++++ b/src/app/zwrot/historia.component.html
+@@ -0,0 +1,16 @@
++<section>
++  <h2>Historia zwrotów</h2>
++  <label>Numer zamówienia <input #pole id="historia-numer" [value]="numer()" (input)="numer.set(pole.value)" /></label>
++  <button id="pokaz-zwroty" type="button" (click)="pokaz()">Pokaż zwroty</button>
++  <ul id="historia-lista">
++    @for (zwrot of historia()?.zwroty ?? []; track zwrot.id) {
++      <li class="zwrot">{{ kwota(zwrot.kwota) }} {{ zwrot.powod }}</li>
++    }
++  </ul>
++  <p id="historia-suma">
++    @if (historia(); as wynik) {
++      Suma: {{ kwota(wynik.suma) }}
++    }
++  </p>
++  <p id="historia-komunikat" role="status">{{ komunikat() }}</p>
++</section>
+diff --git a/src/app/zwrot/historia.component.ts b/src/app/zwrot/historia.component.ts
+new file mode 100644
+index 0000000..517f5f8
+--- /dev/null
++++ b/src/app/zwrot/historia.component.ts
+@@ -0,0 +1,37 @@
++import { Component, inject, signal } from '@angular/core';
++
++import { HistoriaZwrotow, MAKS_DLUGOSC_NUMERU } from './zwrot.model';
++import { ZwrotService } from './zwrot.service';
++
++@Component({
++  selector: 'app-historia',
++  templateUrl: './historia.component.html',
++})
++export class HistoriaComponent {
++  private readonly zwroty = inject(ZwrotService);
++
++  readonly numer = signal('');
++  readonly historia = signal<HistoriaZwrotow | null>(null);
++  readonly komunikat = signal('');
++
++  pokaz(): void {
++    const numer = this.numer();
++    if (numer.trim().length === 0 || numer.length > MAKS_DLUGOSC_NUMERU) {
++      return;
++    }
++    this.zwroty.historia(numer).subscribe({
++      next: (historia) => {
++        this.historia.set(historia);
++        this.komunikat.set(historia.zwroty.length === 0 ? 'Brak zwrotów dla tego zamówienia' : '');
++      },
++      error: () => {
++        this.historia.set(null);
++        this.komunikat.set('Nie udało się pobrać historii zwrotów');
++      },
++    });
++  }
++
++  kwota(wartosc: number): string {
++    return `${wartosc.toFixed(2).replace('.', ',')} zł`;
++  }
++}
+diff --git a/src/app/zwrot/zwrot.model.ts b/src/app/zwrot/zwrot.model.ts
+index 82828f7..e8eed3a 100644
+--- a/src/app/zwrot/zwrot.model.ts
++++ b/src/app/zwrot/zwrot.model.ts
+@@ -4,5 +4,17 @@ export interface ZgloszenieZwrotu {
+   powod: string;
+ }
+ 
++export interface PozycjaHistorii {
++  id: number;
++  kwota: number;
++  powod: string;
++}
++
++export interface HistoriaZwrotow {
++  numerZamowienia: string;
++  zwroty: PozycjaHistorii[];
++  suma: number;
++}
++
+ export const MAKS_DLUGOSC_NUMERU = 30;
+ export const MAKS_DLUGOSC_POWODU = 200;
+diff --git a/src/app/zwrot/zwrot.service.ts b/src/app/zwrot/zwrot.service.ts
+index bcf21d3..fa60518 100644
+--- a/src/app/zwrot/zwrot.service.ts
++++ b/src/app/zwrot/zwrot.service.ts
+@@ -1,8 +1,8 @@
+-import { HttpClient } from '@angular/common/http';
++import { HttpClient, HttpParams } from '@angular/common/http';
+ import { Injectable, inject } from '@angular/core';
+ import { Observable } from 'rxjs';
+ 
+-import { ZgloszenieZwrotu } from './zwrot.model';
++import { HistoriaZwrotow, ZgloszenieZwrotu } from './zwrot.model';
+ 
+ @Injectable({ providedIn: 'root' })
+ export class ZwrotService {
+@@ -11,4 +11,8 @@ export class ZwrotService {
+   zglos(zgloszenie: ZgloszenieZwrotu): Observable<unknown> {
+     return this.http.post('/api/zwroty', zgloszenie);
+   }
++
++  historia(numerZamowienia: string): Observable<HistoriaZwrotow> {
++    return this.http.get<HistoriaZwrotow>('/api/zwroty', { params: new HttpParams().set('numerZamowienia', numerZamowienia) });
++  }
+ }

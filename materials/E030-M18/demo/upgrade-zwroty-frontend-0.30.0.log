@@ -1,0 +1,12 @@
+asf: upgrade zwroty-frontend: 0.29.1 -> 0.30.0 (poprzednia wersja zostanie zapamietana w rejestrze)
+install: projekt zwroty-frontend (angular) · C:\D\KURS\workspace\projects\zwroty-frontend
+install: wersja 0.29.1 -> 0.30.0 · katalog pluginow asf-0-30-0 · zrodlo C:\D\KURS\workspace\runtime\orchestrator\0.30.0
+install: pluginy: asf-core@asf-0-30-0, asf-profil-angular@asf-0-30-0 · do usuniecia: asf-core@asf-0-29-1, asf-profil-angular@asf-0-29-1
+install: walidacja: katalog + 2 pluginy -> Validation passed (--strict)
+install: katalog asf-0-30-0 juz znany
+install: usun asf-core@asf-0-29-1: ✔ Successfully uninstalled plugin: asf-core (scope: project)
+install: usun asf-profil-angular@asf-0-29-1: ✔ Successfully uninstalled plugin: asf-profil-angular (scope: project)
+install: Installing plugin "asf-core@asf-0-30-0"...✔ Successfully installed plugin: asf-core@asf-0-30-0 (scope: project)
+install: Installing plugin "asf-profil-angular@asf-0-30-0"...✔ Successfully installed plugin: asf-profil-angular@asf-0-30-0 (scope: project)
+install: rejestr: zwroty-frontend przypiety do 0.30.0 (bylo 0.29.1; previous_version zapamietane dla asf rollback)
+install: GOTOWE: zwroty-frontend na 0.30.0 · enabledPlugins: asf-core@asf-0-30-0, asf-profil-angular@asf-0-30-0 · uruchom: node scripts/launch.mjs zwroty-frontend

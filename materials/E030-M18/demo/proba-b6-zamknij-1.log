@@ -1,0 +1,12 @@
+$ node scripts/asf.mjs blokery ZWROTYB-30 --zamknij Z1,Z2,Z3,Z4,Z5,Z6,Z7,Z8 --powod Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: ZWROTYB-30 · sprawa Z1 ZAMKNIETA · powod: Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: ZWROTYB-30 · sprawa Z2 ZAMKNIETA · powod: Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: ZWROTYB-30 · sprawa Z3 ZAMKNIETA · powod: Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: ZWROTYB-30 · sprawa Z4 ZAMKNIETA · powod: Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: ZWROTYB-30 · sprawa Z5 ZAMKNIETA · powod: Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: ZWROTYB-30 · sprawa Z6 ZAMKNIETA · powod: Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: ZWROTYB-30 · sprawa Z7 ZAMKNIETA · powod: Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: ZWROTYB-30 · sprawa Z8 ZAMKNIETA · powod: Zgoda, te ustalenia sa teraz zapisane w kontrakcie docs/api.md i maja testy
+blokery: zostalo spraw do decyzji: 2
+exit 0
+== KONIEC (exit 0) 06:12:39

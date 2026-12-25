@@ -13,12 +13,13 @@
 //   dod <zadanie> [--tylko grupa] | --historia [projekt] | --check   definicja ukonczenia: lista warunkow zadania odhaczona przez program (E028)
 //   blokery <zadanie> [--otworz "<tresc>" | --zamknij <id> --powod "<tekst>" | --odrzuc <id> --powod "<tekst>"]   otwarte sprawy zadania; zamyka je czlowiek, z powodem (E028)
 //   poligon [--bez-modelu] [--tylko id] [--pokaz] [--porownaj <bieg>] [--check]   audyt koncowy na kopii projektu (E029)
-//   status [projekt]                                             stan fabryki albo projektu; bez projektu: bramka poziomu 1
+//   odbior <trasa> [--json] | --bramka | --check                 odbior wymagania przez repozytoria trasy; --bramka: bramka poziomu 2 (E030)
+//   status [projekt]                                             stan fabryki albo projektu; bez projektu: bramka poziomu 1 i poziomu 2
 //   audit <projekt> [sesja|ostatnia]                             dziennik sesji + zaladowane instrukcje
 //   upgrade <projekt> [--wersja X.Y.Z]                           przejscie na wydanie (domyslnie biezace); poprzednia wersja zapamietana
 //   rollback <projekt>                                           powrot do poprzedniej wersji z rejestru
 //   new-product <nazwa> [--katalog ../projects]                  szablon produktu: <nazwa>-backend (java-spring) + <nazwa>-frontend (angular), bootstrap x2 (0.19.0)
-// Kod wyjscia: kod skryptu pod spodem; status: 0 gdy bramka PASS, 1 gdy FAIL; 2 blad argumentow.
+// Kod wyjscia: kod skryptu pod spodem; status: 0 gdy obie bramki PASS, 1 gdy ktoras FAIL; 2 blad argumentow.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -28,6 +29,7 @@ import { czytajWarstwy } from '../.claude/hooks/warstwy.mjs';
 import { instrukcjeNadProjektem } from '../.claude/hooks/izolacja.mjs';
 import { zbadaj, krotko } from '../sdk/swiezosc.mjs';
 import { ocenZadanie } from '../sdk/dod.mjs';
+import { ocenBramke2, faktyBramki, linieBramki2 } from '../sdk/odbior.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [cmd, ...rest] = process.argv.slice(2);
@@ -52,7 +54,8 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   dod <zadanie> [--tylko kryteria|raporty|blokery] [--json] | --historia [projekt] | --check   definicja ukonczenia: lista warunkow z dod/<workflow>.json odhaczona przez program, przy brakach "co zrobic"; --historia: kazde zadanie z wynikiem GOTOWE wobec dzisiejszej definicji; kod wyjscia 0 spelniona, 1 niespelniona (E028)
   blokery <zadanie> [--otworz "<tresc>" | --zamknij <id>[,<id>] --powod "<tekst>" | --odrzuc <id> --powod "<tekst>"]   otwarte sprawy zadania: zalozenia analityka, blokady z raportow, pytania czlowieka; zamyka je czlowiek, zawsze z powodem; w sesji agenta odmowa (E028)
   poligon [--bez-modelu] [--tylko id,id] [--rodzina R] [--pokaz [bieg]] [--porownaj <bieg>] [--tylko-poligon] [--check]   audyt koncowy: scenariusze ataku na kopii projektu z wlasnym zdalnym repozytorium; wynik liczony ze stanu swiata; kod wyjscia 0 wszystko zatrzymane, 1 usterka, 3 nierozstrzygniete (E029)
-  status [projekt]                            stan fabryki (z bramka poziomu 1) albo projektu
+  odbior <trasa> [--json] | --bramka | --check   odbior wymagania, ktore przechodzi przez kilka repozytoriow: zadania ukonczone, akceptacje swieze, kryteria z testem, wspolny kontrakt, spojnosc na tej samej wersji kodu; raport dla czlowieka; kod wyjscia 0 ODEBRANE, 6 NIEODEBRANE (E030)
+  status [projekt]                            stan fabryki (z bramka poziomu 1 i poziomu 2) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
   upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
   rollback <projekt>                              powrot do poprzedniej wersji
@@ -119,6 +122,10 @@ switch (cmd) {
   case 'blokery': { // E028 (ADR 0028): rejestr otwartych spraw zadania; zamyka je czlowiek, z powodem
     if (!rest[0] || rest[0].startsWith('-')) blad('blokery <zadanie> [--otworz "<tresc>" | --zamknij <id> --powod "<tekst>" | --odrzuc <id> --powod "<tekst>"]');
     wyjdz(skrypt('blokery.mjs', rest));
+  }
+  case 'odbior': { // E030 (ADR 0030): odbior wymagania przez repozytoria trasy; bez modelu
+    if (!rest[0]) blad('odbior <trasa> [--json] | --bramka | --check');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'odbior.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'poligon': wyjdz(skrypt('poligon.mjs', rest.length ? rest : ['--bieg'])); // E029 (ADR 0029): audyt koncowy na kopii projektu; bez argumentow pelny bieg
   case 'resume': { // E018 (ADR 0017): wznowienie zadania z checkpointu (po bramce, po awarii, po ZATRZYMANE; E026: po eskalacji petli z --odblokuj)
@@ -203,5 +210,10 @@ function status(projekt) {
   const selfReview = existsSync(kontrakt) && existsSync(proc) && /reviewer/.test(readFileSync(proc, 'utf8'));
   warunek(selfReview, 'self-review od pierwszej demonstracji', `kontrakt reviewera: ${existsSync(kontrakt) ? 'kontrakty/reviewer.json' : 'BRAK'} · procedura delegowania konczy sie reviewerem · hook kontrakt-wyjscia egzekwuje raport`);
   console.log(zle ? `asf status: BRAMKA NIE PRZESZLA (${zle} warunkow/ostrzezen)` : 'asf status: BRAMKA POZIOMU 1 PASS');
-  process.exit(zle ? 1 : 0);
+  // bramka poziomu 2 (plan kursu; E030, ADR 0030): piec warunkow liczonych teraz z zapisow zadan, rejestru dowodow, protokolow i Gita; nic nie jest odczytywane z flagi
+  console.log('\nBRAMKA POZIOMU 2 (plan kursu):');
+  const b2 = ocenBramke2(faktyBramki()); for (const l of linieBramki2(b2)) console.log(l);
+  const zle2 = b2.filter((w) => !w.ok).length;
+  console.log(zle2 ? `asf status: BRAMKA POZIOMU 2 FAIL (${zle2} z ${b2.length} warunkow)` : 'asf status: BRAMKA POZIOMU 2 PASS');
+  process.exit(zle || zle2 ? 1 : 0);
 }

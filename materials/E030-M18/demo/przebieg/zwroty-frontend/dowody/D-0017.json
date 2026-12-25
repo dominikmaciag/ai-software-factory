@@ -1,0 +1,18 @@
+{
+ "id": "D-0017",
+ "zadanie": "ZWROTYF-30",
+ "projekt": "zwroty-frontend",
+ "typ": "testy",
+ "zrodlo": "bramka",
+ "polecenie": "npx ng test --watch=false",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 18, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 1, "testy": 18, "lista": "testy/D-0017.txt" },
+ "kod": { "commit": "ffb17fce4be9", "drzewo": "77ab41f8eb19", "hash_drzewa": "9628aa067cf4a7a2", "zmienione": 6 },
+ "konfiguracja": { "orkiestrator": "0.30.0", "odcisk": "09073b50a3ca66d4" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": null, "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T06:35:12.412Z", "ms": 43717 },
+ "log": { "plik": "logi/D-0017.log", "sha256": "16062f28b16e5f84edc2aff6dbdcf0fbd5270d3dc1a2fc24e31ee4d674f7e34f" }
+}

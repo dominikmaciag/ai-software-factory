@@ -1,0 +1,114 @@
+$ node scripts/asf.mjs resume ZWROTYB-30
+workflow: routing: ZWROTYB-30 -> zwroty-backend (klucz Jira)
+workflow: wznowienie ZWROTYB-30: ostatni stan master (zakonczony), wynik poprzedni NIEUKONCZONE
+workflow: routing modeli: klasa ryzyka WYSOKIE · pieniadze, dane albo bezpieczenstwo: „zwrot” w tresci zadania
+workflow: analiza: zakonczony (proba 1, 335adac) -> pomijam
+workflow: implementacja: zakonczony (proba 1, 335adac) -> pomijam
+workflow: bramki: zakonczony (proba 1, eec182b) -> pomijam
+workflow: testy: zakonczony (proba 1, eec182b) -> pomijam
+workflow: dowody: zakonczony (proba 1, eec182b) -> pomijam
+workflow: review: zakonczony (proba 1, eec182b) -> pomijam
+workflow: master: zakonczony (proba 1, eec182b) -> pomijam
+workflow: definicja ukonczenia: ZWROTYB-30 · zwroty-backend · dod/zadanie.json · 12 warunkow
+workflow:   kryteria SPELNIONY     kryteria-z-testem     9 z 9 kryteriow: test wykonany, rekord wazny; ocen z czytania kodu 0; macierz audytu 9 TAK
+workflow:   kryteria SPELNIONY     kryteria-policzone    analiza 9 · tester 9 PASS, 0 FAIL
+workflow:   raporty  SPELNIONY     raport-analiza        raport przyjety · zalozenia 9 · kryteria 9 · pliki 4 · self-review 4 OK
+workflow:   raporty  SPELNIONY     raport-implementacja  raport przyjety · zmienione_pliki 4 · testy 28/0/0 D-0002 · self-review 4 OK
+workflow:   raporty  SPELNIONY     raport-bramki         6 z 6 bramek PASS: kompilacja, testy, architektura, styl, sekrety, zakres
+workflow:   raporty  SPELNIONY     raport-testy          raport przyjety · kryteria 9 · testy 31/0/0 D-0018 · self-review 3 OK
+workflow:   raporty  SPELNIONY     raport-review         werdykt OK · recenzje 3 · uwagi 0
+workflow:   raporty  SPELNIONY     raport-master         ZATWIERDZONE · claude-opus-5-5 · wysilek xhigh zmierzony · punkty 28
+workflow:   raporty  SPELNIONY     dowody-wazne          WAZNE · potwierdzone 19 · ocena 0 · niewazne 0 · rekordow 22
+workflow:   raporty  SPELNIONY     jedna-wersja          bramki, dowody, review i master review: drzewo 68cf6343cda0 · na dysku to samo
+workflow:   blokery  SPELNIONY     blokery-zamkniete     10 spraw, kazda zamknieta decyzja czlowieka z powodem
+workflow:   blokery  SPELNIONY     decyzje-zapisane      zgoda na implementacje: 1 z plikiem · decyzje w checkpoincie: 3 · decyzje w rejestrze spraw: 10 · kazda z powodem
+workflow: definicja ukonczenia: SPELNIONA · 12 z 12
+workflow: swiezosc: akceptacja 1 zapisana · kod 18deed4b4fe45a53 · wymagania 78c3f6c0c74b20d6 · reguly 956de8e8a1eeb625
+workflow: swiezosc: drzewo Git 68cf6343cda0d8773dab2f30507d2cc3f646daa9 · zatwierdzenie: node scripts/asf.mjs zatwierdz ZWROTYB-30
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-30",
+ "workflow": "zadanie",
+ "wynik": "GOTOWE",
+ "stan_biezacy": "gotowe",
+ "powod": null,
+ "koszt_suma": 5.5924,
+ "dod": {
+  "kiedy": "2026-12-25T05:12:51.930Z",
+  "definicja": "dod/zadanie.json",
+  "spelnione": 12,
+  "wszystkie": 12,
+  "braki": [],
+  "protokol": "../runtime/zwroty-backend/dod/ZWROTYB-30/ocena.md"
+ },
+ "swiezosc": {
+  "akceptacje": 1,
+  "uniewaznienia": 0,
+  "ostatnia": {
+   "nr": 1,
+   "kod": "18deed4b4fe45a53",
+   "wymagania": "78c3f6c0c74b20d6",
+   "reguly": "956de8e8a1eeb625"
+  }
+ },
+ "petla": {
+  "runda": 2,
+  "dozwolone": 4,
+  "wynik": null,
+  "koszt": 0.9371,
+  "eskalacja": null
+ },
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "72adfd8f-9028-4b23-b3ad-b5e7ac3c7819"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "e5e20b5c-ebec-4df5-ac37-eedac9756982"
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "503f5501-2c0a-42a2-8a9d-1ac2b74ffa89"
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "master": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "a1a15bd7-9519-424b-a189-0b8c278adca2"
+  },
+  "poprawka": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: pozycja P1 sporna: Kryteria 5 i 8: kod je spełnia, a opis P1 jest nieaktualny wobec obecnych testów. K5: @RequestParam(required=false) w ZwrotController.java:36. Przy null, pustym tekście i samych spacjach serwis rzuca IllegalArgumentException (ZwrotService.java:68-69), przy ponad 30 znakach w ZwrotService.java:71-72. @ExceptionHandler zwraca 400 z tekstem (ZwrotController.java:49-53). Test komunikatu 400, także bez parametru, jest w HistoriaZwrotowApiTest.java:88-94 (linia 91: isNotBlank().doesNotStartWith(\"{\")). K8: @GetMapping bez segmentu (ZwrotController.java:35) i @GetMapping(\"/{id}\") (ZwrotController.java:44-47) się nie kolidują. Test GET /api/zwroty/{id} jest w HistoriaZwrotowApiTest.java:114-124 (linia 120), więc stwierdzenie, że grep daje 0 trafień, jest nieprawdziwe. Ewentualne dalsze luki w testach może uzupełnić tylko człowiek (CLAUDE.md: naprawiamy src/main, nie testy). Kodu nie zmieniono.",
+   "sesja": "1c4da802-f60e-4dcc-a614-3444cfb003fd"
+  }
+ }
+}
+workflow: GOTOWE · koszt 5.5924 USD · checkpoint ../runtime/zwroty-backend/workflow/ZWROTYB-30.json
+exit 0
+== KONIEC (exit 0) 06:12:53

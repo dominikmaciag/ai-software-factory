@@ -285,7 +285,18 @@ export function pokaz(cp, def = null) {
   }
   return L;
 }
-/** raport eskalacji (Markdown): powod, rundy, otwarte pozycje, stan drzewa, trzy ruchy czlowieka */
+/** nazwa otwartej pozycji eskalacji taka, jak w raporcie: numer z ostatniej rundy (P1) albo zrodlo, gdy pozycja nie weszla do rundy */
+export const nazwaPozycji = (cp, x) => cp?.petla?.rundy?.at(-1)?.lista?.find((y) => y.z === x.z)?.id ?? x.z;
+/**
+ * E030 (ADR 0030): czlowiek zalatwil otwarta pozycje poza petla (np. dopisal brakujacy test wymagania) i zdejmuje ja z listy.
+ * Czysta funkcja: { lista: pozycje, ktore zostaja, zdjete: nazwy zdjetych, nieznane: nazwy, ktorych nie ma wsrod otwartych }.
+ */
+export function zdejmijZalatwione(cp, otwarte, nazwy) {
+  const chce = [...new Set((nazwy ?? []).map((n) => String(n).trim()).filter(Boolean))]; const zdjete = [];
+  const lista = (otwarte ?? []).filter((x) => { const n = nazwaPozycji(cp, x); if (!chce.includes(n)) return true; zdjete.push(n); return false; });
+  return { lista, zdjete, nieznane: chce.filter((n) => !zdjete.includes(n)) };
+}
+/** raport eskalacji (Markdown): powod, rundy, otwarte pozycje, stan drzewa, ruchy czlowieka */
 export function raportEskalacji(cp, { def = null, diffStat = '', cel = cp.zadanie } = {}) {
   const P = cp.petla; const e = P.eskalacja; const od = def?.petla_poprawek?.od ?? 'poprawka'; const L = [];
   L.push(`# Eskalacja: ${cp.zadanie}`, '', `**Powód:** ${e.powod}.`, '', `Pętla poprawek zatrzymała się po rundzie ${e.runda} (limit ${P.dozwolone}) i oddaje sprawę człowiekowi. Katalog projektu zostaje taki, jaki jest po ostatniej rundzie.`, '', '## Rundy', '');
@@ -307,7 +318,8 @@ export function raportEskalacji(cp, { def = null, diffStat = '', cel = cp.zadani
   L.push('', '## Co możesz zrobić', '',
     `1. Dać pętli nowe rundy: \`node scripts/asf.mjs resume ${cel} --odblokuj\``,
     `2. Odrzucić uwagę własną decyzją (decyzja zostaje w checkpoincie): \`node scripts/asf.mjs resume ${cel} --rozstrzygnij U1=odrzucona\``,
-    `3. Poprawić ręcznie i uruchomić same sprawdzenia: popraw kod, potem \`node scripts/asf.mjs resume ${cel} --odblokuj\`. Pętla najpierw uruchomi testy otwartych pozycji; zielone odpadają z listy, a przy pustej liście sprawdzenia idą od bramek bez zużycia rundy.`, '');
+    `3. Poprawić ręcznie i uruchomić same sprawdzenia: popraw kod, potem \`node scripts/asf.mjs resume ${cel} --odblokuj\`. Pętla najpierw uruchomi testy otwartych pozycji; zielone odpadają z listy, a przy pustej liście sprawdzenia idą od bramek bez zużycia rundy.`,
+    `4. Pozycję bez testu załatwić samemu (na przykład dopisać brakujący test wymagania) i zdjąć ją z listy: \`node scripts/asf.mjs resume ${cel} --odblokuj --zalatwione P1 --powod "<co zrobiłeś>"\`. Sprawdzenia idą wtedy od bramek, a decyzja zostaje w checkpoincie.`, '');
   return L.join('\n');
 }
 

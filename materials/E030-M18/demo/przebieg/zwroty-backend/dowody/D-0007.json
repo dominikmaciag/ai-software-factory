@@ -1,0 +1,18 @@
+{
+ "id": "D-0007",
+ "zadanie": "ZWROTYB-30",
+ "projekt": "zwroty-backend",
+ "typ": "testy",
+ "zrodlo": "rola",
+ "polecenie": "mvnw test",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 31, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 5, "testy": 31, "lista": "testy/D-0007.txt" },
+ "kod": { "commit": "cadef79407c1", "drzewo": "2080f9d5d8ea", "hash_drzewa": "083167bb31984c6f", "zmienione": 4 },
+ "konfiguracja": { "orkiestrator": "0.30.0", "odcisk": "6b526809b50707ed" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T05:52:54.830Z", "ms": 25792 },
+ "log": { "plik": "logi/D-0007.log", "sha256": "5feeec38f9482a786d2f05a2ea2e9576087b7d83c2384ae3098e24a01bd7e662" }
+}

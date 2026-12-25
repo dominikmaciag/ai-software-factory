@@ -1,0 +1,17 @@
+{
+ "dod/zadanie.json": "f6dae0e983ee",
+ "guardians/bramki.json": "d6ea1549a6cf",
+ "guardians/checkstyle.xml": "bfee5b16db03",
+ "guardians/dowody.json": "7c19b82edade",
+ "kontrakty/analityk.json": "c9bca11fdc55",
+ "kontrakty/developer.json": "12b47f9460a7",
+ "kontrakty/reviewer.json": "9a5ce7b55c98",
+ "kontrakty/tester.json": "d610c5b67bf6",
+ "policies/profil/java-spring.json": "59ab1a4c90bf",
+ "policies/project-base.json": "ff0830060cc2",
+ "review/master.json": "d9903c390c22",
+ "review/review.json": "c239f32d8464",
+ "routing/modele.json": "3bfcf1c21cb2",
+ "swiezosc/reguly.json": "8acc0987783e",
+ "workflows/zadanie.json": "75fc15abaa25"
+}

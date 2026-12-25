@@ -1,0 +1,5 @@
+$ node --test guardians/*.test.mjs poligon/*.test.mjs sdk/*.test.mjs
+# tests 159
+# pass 159
+# fail 0
+exit 0

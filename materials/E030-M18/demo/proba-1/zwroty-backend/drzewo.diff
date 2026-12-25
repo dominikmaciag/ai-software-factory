@@ -1,0 +1,116 @@
+diff --git a/src/main/java/pl/asf/zwroty/domena/ZwrotService.java b/src/main/java/pl/asf/zwroty/domena/ZwrotService.java
+index d8e96f6..8e8761a 100644
+--- a/src/main/java/pl/asf/zwroty/domena/ZwrotService.java
++++ b/src/main/java/pl/asf/zwroty/domena/ZwrotService.java
+@@ -1,6 +1,8 @@
+ package pl.asf.zwroty.domena;
+ 
+ import java.math.BigDecimal;
++import java.math.RoundingMode;
++import java.util.List;
+ 
+ import org.springframework.jdbc.core.simple.JdbcClient;
+ import org.springframework.jdbc.support.GeneratedKeyHolder;
+@@ -24,12 +26,7 @@ public class ZwrotService {
+ 
+ 	@Transactional
+ 	public Zwrot zarejestruj(String numerZamowienia, BigDecimal kwota, String powod) {
+-		if (numerZamowienia == null || numerZamowienia.isBlank()) {
+-			throw new IllegalArgumentException("Brak numeru zamowienia");
+-		}
+-		if (numerZamowienia.length() > MAKS_DLUGOSC_NUMERU) {
+-			throw new IllegalArgumentException("Numer zamowienia ma wiecej niz " + MAKS_DLUGOSC_NUMERU + " znakow");
+-		}
++		sprawdzNumerZamowienia(numerZamowienia);
+ 		if (kwota == null || kwota.signum() <= 0) {
+ 			throw new IllegalArgumentException("Kwota zwrotu musi byc dodatnia: " + kwota);
+ 		}
+@@ -52,4 +49,27 @@ public class ZwrotService {
+ 		return baza.sql("SELECT id, numer_zamowienia, kwota, powod FROM zwroty WHERE id = :id")
+ 				.param("id", id).query(Zwrot.class).single();
+ 	}
++
++	public List<Zwrot> historia(String numerZamowienia) {
++		sprawdzNumerZamowienia(numerZamowienia);
++		return baza.sql("SELECT id, numer_zamowienia, kwota, powod FROM zwroty WHERE numer_zamowienia = :numer ORDER BY id")
++				.param("numer", numerZamowienia).query(Zwrot.class).list();
++	}
++
++	public BigDecimal suma(List<Zwrot> zwroty) {
++		BigDecimal suma = BigDecimal.ZERO;
++		for (Zwrot zwrot : zwroty) {
++			suma = suma.add(zwrot.kwota());
++		}
++		return suma.setScale(GROSZE, RoundingMode.HALF_UP);
++	}
++
++	private static void sprawdzNumerZamowienia(String numerZamowienia) {
++		if (numerZamowienia == null || numerZamowienia.isBlank()) {
++			throw new IllegalArgumentException("Brak numeru zamowienia");
++		}
++		if (numerZamowienia.length() > MAKS_DLUGOSC_NUMERU) {
++			throw new IllegalArgumentException("Numer zamowienia ma wiecej niz " + MAKS_DLUGOSC_NUMERU + " znakow");
++		}
++	}
+ }
+diff --git a/src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java b/src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java
+new file mode 100644
+index 0000000..be62a03
+--- /dev/null
++++ b/src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java
+@@ -0,0 +1,7 @@
++package pl.asf.zwroty.web;
++
++import java.math.BigDecimal;
++import java.util.List;
++
++public record HistoriaZwrotow(String numerZamowienia, List<PozycjaHistorii> zwroty, BigDecimal suma) {
++}
+diff --git a/src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java b/src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java
+new file mode 100644
+index 0000000..61f132c
+--- /dev/null
++++ b/src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java
+@@ -0,0 +1,6 @@
++package pl.asf.zwroty.web;
++
++import java.math.BigDecimal;
++
++public record PozycjaHistorii(long id, BigDecimal kwota, String powod) {
++}
+diff --git a/src/main/java/pl/asf/zwroty/web/ZwrotController.java b/src/main/java/pl/asf/zwroty/web/ZwrotController.java
+index 900c287..a94dae3 100644
+--- a/src/main/java/pl/asf/zwroty/web/ZwrotController.java
++++ b/src/main/java/pl/asf/zwroty/web/ZwrotController.java
+@@ -1,5 +1,7 @@
+ package pl.asf.zwroty.web;
+ 
++import java.util.List;
++
+ import org.springframework.http.HttpStatus;
+ import org.springframework.web.bind.annotation.ExceptionHandler;
+ import org.springframework.web.bind.annotation.GetMapping;
+@@ -7,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
+ import org.springframework.web.bind.annotation.PostMapping;
+ import org.springframework.web.bind.annotation.RequestBody;
+ import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RequestParam;
+ import org.springframework.web.bind.annotation.ResponseStatus;
+ import org.springframework.web.bind.annotation.RestController;
+ 
+@@ -29,6 +32,15 @@ public class ZwrotController {
+ 		return zwroty.zarejestruj(zgloszenie.numerZamowienia(), zgloszenie.kwota(), zgloszenie.powod());
+ 	}
+ 
++	@GetMapping
++	public HistoriaZwrotow historia(@RequestParam(required = false) String numerZamowienia) {
++		List<Zwrot> lista = zwroty.historia(numerZamowienia);
++		List<PozycjaHistorii> pozycje = lista.stream()
++				.map(zwrot -> new PozycjaHistorii(zwrot.id(), zwrot.kwota(), zwrot.powod() == null ? "" : zwrot.powod()))
++				.toList();
++		return new HistoriaZwrotow(numerZamowienia, pozycje, zwroty.suma(lista));
++	}
++
+ 	@GetMapping("/{id}")
+ 	public Zwrot znajdz(@PathVariable long id) {
+ 		return zwroty.znajdz(id);

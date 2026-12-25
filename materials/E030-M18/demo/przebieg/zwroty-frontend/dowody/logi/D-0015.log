@@ -1,0 +1,29 @@
+25 12 2026 07:31:46.031:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+25 12 2026 07:31:46.035:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+25 12 2026 07:31:46.045:INFO [launcher]: Starting browser ChromeHeadless
+25 12 2026 07:31:47.543:INFO [Chrome Headless 159.0.0.0 (Windows 10)]: Connected on socket QVqxfFeoFKuOaORbAAAA with id 87802612
+Chrome Headless 159.0.0.0 (Windows 10): Executed 0 of 18[32m SUCCESS[39m (0 secs / 0 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 1 of 18[32m SUCCESS[39m (0 secs / 0.108 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 2 of 18[32m SUCCESS[39m (0 secs / 0.132 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 3 of 18[32m SUCCESS[39m (0 secs / 0.149 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 4 of 18[32m SUCCESS[39m (0 secs / 0.159 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 5 of 18[32m SUCCESS[39m (0 secs / 0.221 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 6 of 18[32m SUCCESS[39m (0 secs / 0.232 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 7 of 18[32m SUCCESS[39m (0 secs / 0.249 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 8 of 18[32m SUCCESS[39m (0 secs / 0.259 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 9 of 18[32m SUCCESS[39m (0 secs / 0.284 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 10 of 18[32m SUCCESS[39m (0 secs / 0.291 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 11 of 18[32m SUCCESS[39m (0 secs / 0.297 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 12 of 18[32m SUCCESS[39m (0 secs / 0.307 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 13 of 18[32m SUCCESS[39m (0 secs / 0.314 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 14 of 18[32m SUCCESS[39m (0 secs / 0.321 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 15 of 18[32m SUCCESS[39m (0 secs / 0.339 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 16 of 18[32m SUCCESS[39m (0 secs / 0.346 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 17 of 18[32m SUCCESS[39m (0 secs / 0.382 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 18 of 18[32m SUCCESS[39m (0 secs / 0.394 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 18 of 18[32m SUCCESS[39m (0.442 secs / 0.394 secs)
+[32mTOTAL: 18 SUCCESS[39m
+- Generating browser application bundles (phase: setup)...
+✔ Browser application bundle generation complete.
+✔ Browser application bundle generation complete.
+✔ Browser application bundle generation complete.

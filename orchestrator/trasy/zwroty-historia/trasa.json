@@ -1,0 +1,22 @@
+{
+  "_opis": "Trasa historii zwrotow przez dwa repozytoria (E030, ADR 0030). Dane ida w druga strone niz w trasie zwroty: z tabeli w backendzie, przez rekordy odpowiedzi API, do interfejsow i ekranu we frontendzie. cel = przystanki, na ktorych wartosci z przykladu musza sie zgadzac: odpowiedz API i ekran. Trasa powstala razem z wymaganiem, przed kodem: przystanki z \"powstaje\": true to rekordy i interfejsy, ktore napisza zadania ZWROTYB-30 i ZWROTYF-30.",
+  "produkt": "zwroty",
+  "wymaganie": "wymaganie.json",
+  "sonda": "sonda.mjs",
+  "sonda_opis": "Sonda zglasza przez API zwrot z przykladu (numerZamowienia, kwota, powod), potem drugi zwrot tego samego zamowienia na 20.00 zl z powodem Uszkodzone opakowanie i jeden zwrot innego zamowienia. Otwiera ekran historii w Chrome, wpisuje numer i czyta z ekranu pierwszy wiersz (kwota, powod), liczbe wierszy (pozycji) i sume. Pola pozycji i suma w przykladzie to wartosci oczekiwane na ekranie: dla innych danych suma = kwota + 20.00, pozycji = 2.",
+  "przyklad": { "numerZamowienia": "ZAM-17", "kwota": 149.99, "powod": "Za mały rozmiar", "pozycji": 2, "suma": 169.99 },
+  "pokaz": ["odpowiedz", "ekran"],
+  "przystanki": [
+    { "id": "baza", "projekt": "zwroty-backend", "plik": "src/main/resources/db/migration", "czytnik": "sql-migracje", "nazwa": "zwroty", "pomin": ["numer_zamowienia"] },
+    { "id": "pozycja", "projekt": "zwroty-backend", "plik": "src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java", "czytnik": "java-record", "nazwa": "PozycjaHistorii", "powstaje": true },
+    { "id": "wiersz", "projekt": "zwroty-frontend", "plik": "src/app/zwrot/zwrot.model.ts", "czytnik": "ts-interface", "nazwa": "PozycjaHistorii", "powstaje": true },
+    { "id": "odpowiedz", "projekt": "zwroty-backend", "plik": "src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java", "czytnik": "java-record", "nazwa": "HistoriaZwrotow", "powstaje": true },
+    { "id": "ekran", "projekt": "zwroty-frontend", "plik": "src/app/zwrot/zwrot.model.ts", "czytnik": "ts-interface", "nazwa": "HistoriaZwrotow", "powstaje": true }
+  ],
+  "polaczenia": [
+    { "z": "baza", "do": "pozycja", "sprawdz": ["nazwa", "typ"] },
+    { "z": "pozycja", "do": "wiersz", "sprawdz": ["nazwa", "typ"] },
+    { "z": "odpowiedz", "do": "ekran", "sprawdz": ["nazwa", "typ"] }
+  ],
+  "cel": ["odpowiedz", "ekran"]
+}

@@ -1,0 +1,5 @@
+214e62d ZWROTYB-30: Historia zwrotow zamowienia
+cadef79 Orkiestrator 0.30.0
+cf99724 Historia zwrotow: wymaganie po drugiej probie (zapytanie dopiero z przycisku, numer doslownie, widok w kolumnie formularza)
+eec182b Historia zwrotow: uzupelnienie wymagania po probie (komunikat 400, stary adres, dokladnosc kwot, decyzje w kontrakcie)
+335adac Historia zwrotow zamowienia: wymaganie jako test i kontrakt API (testy czerwone)

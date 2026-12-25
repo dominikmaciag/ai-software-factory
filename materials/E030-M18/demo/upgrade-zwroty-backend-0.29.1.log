@@ -1,0 +1,12 @@
+asf: upgrade zwroty-backend: 0.26.2 -> 0.29.1 (poprzednia wersja zostanie zapamietana w rejestrze)
+install: projekt zwroty-backend (java-spring) · C:\D\KURS\workspace\projects\zwroty-backend
+install: wersja 0.26.2 -> 0.29.1 · katalog pluginow asf-0-29-1 · zrodlo C:\D\KURS\workspace\runtime\orchestrator\0.29.1
+install: pluginy: asf-core@asf-0-29-1, asf-profil-java@asf-0-29-1 · do usuniecia: asf-core@asf-0-26-2, asf-profil-java@asf-0-26-2
+install: walidacja: katalog + 2 pluginy -> Validation passed (--strict)
+install: katalog asf-0-29-1 juz znany
+install: usun asf-core@asf-0-26-2: ✔ Successfully uninstalled plugin: asf-core (scope: project)
+install: usun asf-profil-java@asf-0-26-2: ✔ Successfully uninstalled plugin: asf-profil-java (scope: project)
+install: Installing plugin "asf-core@asf-0-29-1"...✔ Successfully installed plugin: asf-core@asf-0-29-1 (scope: project)
+install: Installing plugin "asf-profil-java@asf-0-29-1"...✔ Successfully installed plugin: asf-profil-java@asf-0-29-1 (scope: project)
+install: rejestr: zwroty-backend przypiety do 0.29.1 (bylo 0.26.2; previous_version zapamietane dla asf rollback)
+install: GOTOWE: zwroty-backend na 0.29.1 · enabledPlugins: asf-core@asf-0-29-1, asf-profil-java@asf-0-29-1 · uruchom: node scripts/launch.mjs zwroty-backend

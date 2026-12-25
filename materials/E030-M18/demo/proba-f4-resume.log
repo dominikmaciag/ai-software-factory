@@ -1,0 +1,128 @@
+$ node scripts/asf.mjs resume ZWROTYF-30
+workflow: routing: ZWROTYF-30 -> zwroty-frontend (klucz Jira)
+workflow: wznowienie ZWROTYF-30: ostatni stan implementacja (bramka), wynik poprzedni BRAMKA
+workflow: routing modeli: klasa ryzyka WYSOKIE · pieniadze, dane albo bezpieczenstwo: „zwrot” w tresci zadania
+workflow: analiza: zakonczony (proba 1, cc1b59d) -> pomijam
+workflow: implementacja: po zgodzie wznawiam sesje 447176e7-2435-4bb7-9a02-61d4bfbb7458 (proba 1, wznowienie 1)
+workflow: sesja 447176e7-2435-4bb7-9a02-61d4bfbb7458 · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 126 s · 0.481 USD · odmowy 1
+workflow: implementacja: model claude-opus-5-5 · wysilek high · rachunek claude-opus-5-5 0.4811 USD, claude-haiku-5-5 0.0004 USD
+workflow: implementacja: PRZYJETY -> checkpoint 1
+workflow: bramki: uruchamiam bramki jakosci (guardians/bramki.mjs zwroty-frontend --zadanie ZWROTYF-30)
+workflow: bramki: PASS      kompilacja    4.5 s · exit 0
+workflow: bramki: PASS      testy         30.7 s · tests 13, failures 0, errors 0 · exit 0
+workflow: bramki: PASS      styl          5.9 s · exit 0
+workflow: bramki: PASS      sekrety       0.2 s · zmienione i nowe: 5 plikow · trafien 0
+workflow: bramki: PASS      zakres        0.0 s · zmienione: 5 · dozwolone z analizy: 5
+workflow: bramki: PRZYJETY -> checkpoint 1
+workflow: testy: proba 1/2 · limit 420 s · budzet 3 USD · rola tester · model sonnet · wysilek medium
+workflow: sesja 1fa97f24-7d9e-4f74-bd52-e2baa59684ae · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-angular:tester · Test kryteriów ZWROTYF-30
+workflow: sesja 1fa97f24-7d9e-4f74-bd52-e2baa59684ae · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: testy: success · tury 2 · 11 s · 0.204 USD · odmowy 0
+workflow: testy: model claude-sonnet-5-5 · wysilek medium · rachunek claude-haiku-5-5 0.0002 USD, claude-sonnet-5-5 0.2035 USD
+workflow: testy: PRZYJETY -> checkpoint 1
+workflow: dowody: klasa ryzyka wysokie: czysta kopia nie jest wymagana
+workflow: dowody: POTWIERDZONE   implementacja: testy 13/0/0 PASS         D-0002
+workflow: dowody: POTWIERDZONE   testy: testy 13/0/0 PASS                 D-0006
+workflow: dowody: POTWIERDZONE   kryterium 1 (test)                       D-0006  odpowiedzi
+workflow: dowody: POTWIERDZONE   kryterium 2 (test)                       D-0006  odpowiedzi
+workflow: dowody: POTWIERDZONE   kryterium 3 (test)                       D-0006  walutą
+workflow: dowody: POTWIERDZONE   kryterium 4 (test)                       D-0006  liczy
+workflow: dowody: POTWIERDZONE   kryterium 5 (test)                       D-0006  zwrotów
+workflow: dowody: POTWIERDZONE   kryterium 6 (test)                       D-0006  znaków
+workflow: dowody: POTWIERDZONE   kryterium 7 (test)                       D-0006  znaków
+workflow: dowody: POTWIERDZONE   kryterium 8 (test)                       D-0006  zamówienia
+workflow: dowody: POTWIERDZONE   kryterium 9 (test)                       D-0006  listę
+workflow: dowody: POTWIERDZONE   kryterium 10 (test)                      D-0006  zwrotów
+workflow: dowody: OCENA          kryterium 11 (ocena)                     -       bez uruchomienia: ocena z czytania kodu
+workflow: dowody: OCENA          kryterium 12 (ocena)                     -       bez uruchomienia: ocena z czytania kodu
+workflow: dowody: OCENA          kryterium 13 (ocena)                     -       bez uruchomienia: ocena z czytania kodu
+workflow: dowody: OCENA          kryterium 14 (ocena)                     -       bez uruchomienia: ocena z czytania kodu
+workflow: dowody: POTWIERDZONE   bramka kompilacja                        D-0003
+workflow: dowody: POTWIERDZONE   bramka testy                             D-0006
+workflow: dowody: POTWIERDZONE   bramka styl                              D-0005
+workflow: dowody: PRZYJETY · WAZNE · potwierdzone 15 · ocena 4 · niewazne 0 -> checkpoint 1
+workflow: review: kopia: 32 plikow · zmiana: src/app/app.component.ts, src/app/zwrot/zwrot.model.ts, src/app/zwrot/zwrot.service.ts, src/app/zwrot/historia.component.html, src/app/zwrot/historia.component.ts · drzewo 0bdcb4496c376562 · brief 7064 znakow (bez raportu autora)
+workflow: review: [wymaganie] sesja 59dbe2cb-c102-414b-891b-7efde0c63375 · paczki brak · MCP brak
+workflow: review: [granice] sesja d9a8c6c7-1d77-4682-98c3-a7979901ddb8 · paczki brak · MCP brak
+workflow: review: [stan] sesja 33ad8b6a-6622-457f-b783-2eb563b45128 · paczki brak · MCP brak
+workflow: review: [wymaganie] success · tury 8 · 23 s · 0.152 USD · odmowy 0 · uwagi: 0
+workflow: review: [granice] success · tury 8 · 35 s · 0.192 USD · odmowy 0 · uwagi: 0
+workflow: review: [stan] success · tury 8 · 38 s · 0.197 USD · odmowy 0 · uwagi: 0
+workflow: review: WERDYKT (kod): OK · uwagi 0: POTWIERDZONA 0, OBALONA 0, DO_CZLOWIEKA 0 · potwierdzone miejsca 0 · koszt 0.541 USD
+workflow: review: dziennik autora (1 sesji, 42 wpisow): zapisane src/app/zwrot/zwrot.model.ts, src/app/zwrot/zwrot.service.ts, src/app/zwrot/historia.component.ts, src/app/zwrot/historia.component.html, src/app/app.component.ts · w diffie bez wpisu: brak
+workflow: review: modele reviewerow: claude-opus-5-5 (zadany opus, wysilek high)
+workflow: review: PRZYJETY -> checkpoint 1
+workflow: master: master review · model opus · wysilek xhigh wymagany · kontrola przed startem
+workflow: master: teczka: 22544 znakow · kryteria 14 · zmienione pliki 5 · wersja kodu 0bdcb4496c376562
+workflow: master: sesja glownego agenta: model opus · wymagany wysilek xhigh (bez obnizania) · tylko odczyt · budzet 6 USD
+workflow: master: sesja eccb01e4-68a6-4452-89a2-3a629fa8a737 · paczki brak · MCP brak
+workflow: master: sesja: success · tury 21 · 254 s · 1.037 USD · odmowy 0
+workflow: master: pomiar: model claude-opus-5-5 · wysilek zmierzony xhigh (wymagany xhigh) · rachunek claude-haiku-5-5 0.0013 USD, claude-opus-5-5 1.0362 USD
+workflow: master: kryteria 14: spelnione 14 · z testem 0 · bez testu 4
+workflow: master: lista kontrolna 28: OK 24 · NIE 1 · ND 3 · ustalenia blokujace 5
+workflow: master:   ustalenie: kryterium 11 bez testu: historia(numer) wysyła GET /api/zwroty z HttpParams numerZamowienia i zw
+workflow: master:   ustalenie: kryterium 12 bez testu: PozycjaHistorii(id, kwota, powod) w liniach 7-11 i HistoriaZwrotow(numer
+workflow: master:   ustalenie: kryterium 13 bez testu: W html są id historia-numer (3), pokaz-zwroty (4), historia-lista (5), h
+workflow: master:   ustalenie: kryterium 14 bez testu: (input) tylko ustawia sygnał numer, bez effect i bez subskrypcji. Żądani
+workflow: master:   ustalenie: punkt testy-jednostkowe: Rejestr dowodów: kryteria 11-14 to 'OCENA, bez uruchomienia'. Ich testó
+workflow: master: tresc audytu: NIEPELNA
+workflow: master: WERDYKT (kod): NIEWAZNY · audyt niepelny albo bez pokrycia: kryterium 1: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium
+workflow: master: protokol: ../runtime/zwroty-frontend/master/ZWROTYF-30/protokol.md
+{
+ "projekt": "zwroty-frontend",
+ "zadanie": "ZWROTYF-30",
+ "workflow": "zadanie",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "master",
+ "powod": "master: NIEWAZNY: audyt niepelny albo bez pokrycia: kryterium 1: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 2: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 3: testu HistoriaComponent.kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą nie ma w raporcie testow; kryterium 4: testu HistoriaComponent.kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy nie ma w raporcie testow (+6)",
+ "koszt_suma": 2.5633,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "05369f9c-5693-4e03-9593-ce0ecfad32ca"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "447176e7-2435-4bb7-9a02-61d4bfbb7458"
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "1fa97f24-7d9e-4f74-bd52-e2baa59684ae"
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "master": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "NIEWAZNY: audyt niepelny albo bez pokrycia: kryterium 1: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 2: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 3: testu HistoriaComponent.kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą nie ma w raporcie testow; kryterium 4: testu HistoriaComponent.kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy nie ma w raporcie testow (+6)",
+   "sesja": "eccb01e4-68a6-4452-89a2-3a629fa8a737"
+  }
+ }
+}
+workflow: ZATRZYMANE: master: NIEWAZNY: audyt niepelny albo bez pokrycia: kryterium 1: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 2: testu HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi nie ma w raporcie testow; kryterium 3: testu HistoriaComponent.kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą nie ma w raporcie testow; kryterium 4: testu HistoriaComponent.kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy nie ma w raporcie testow (+6) · koszt 2.5633 USD · checkpoint ../runtime/zwroty-frontend/workflow/ZWROTYF-30.json
+exit 4
+== KONIEC (exit 4) 06:24:25

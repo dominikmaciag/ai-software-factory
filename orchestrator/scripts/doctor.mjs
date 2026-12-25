@@ -375,7 +375,7 @@ if (existsSync(p('policies', 'project-base.json'))) {
   if ((silnik.match(/cp\.wynik = wd?\.wynik/g) ?? []).length !== 2 || !/const \{ ocena, w \} = ocenDod\(\)/.test(silnik)) zle.push('sdk/workflow.mjs: wynik zadania nie pochodzi z werdyktu oceny (koniec przebiegu i wznowienie zadania GOTOWE)');
   if (!/cp\.wynik === 'NIEUKONCZONE' \? 6/.test(silnik)) zle.push('sdk/workflow.mjs: NIEUKONCZONE nie ma wlasnego kodu wyjscia');
   if (!/powodCzl\.length < MIN_POWOD/.test(silnik)) zle.push('sdk/workflow.mjs: --odblokuj i --rozstrzygnij nie wymagaja powodu');
-  if (!/required: \['status', 'kryteria', 'zalozenia'/.test(silnik)) zle.push('sdk/workflow.mjs: schemat analizy nie wymaga pola zalozenia');
+  if (!/required: \['status', (?:'klasyfikacja', )?'kryteria', 'zalozenia'/.test(silnik)) zle.push('sdk/workflow.mjs: schemat analizy nie wymaga pola zalozenia');
   if (/claude-agent-sdk|from '\.\/(sesja|review|master|workflow)\.mjs'/.test(modul)) zle.push('sdk/dod.mjs: import Agent SDK albo modulu, ktory go wymaga (hook i serwer MCP dzialaja z kopii wydania bez node_modules)');
   if (!/blokery-z-raportu\.mjs/.test(hakiW('SubagentStop'))) zle.push('polityka: hook blokery-z-raportu nie jest podpiety pod SubagentStop'); if (!/dod-przed-koncem\.mjs/.test(hakiW('Stop'))) zle.push('polityka: hook dod-przed-koncem nie jest podpiety pod Stop');
   for (const h of ['blokery.mjs', 'blokery-z-raportu.mjs', 'dod-przed-koncem.mjs']) { const t = existsSync(p('.claude', 'hooks', h)) ? czytaj(path.join('.claude', 'hooks', h)) : ''; if (!t) zle.push(`brak pliku .claude/hooks/${h}`); else if (/process\.exit\(2\)/.test(t)) zle.push(`hook ${h}: kod wyjscia 2 (ten hook nie blokuje kodem wyjscia)`); }
@@ -412,6 +412,22 @@ if (existsSync(p('policies', 'project-base.json'))) {
   for (const f of [path.join('workflows', 'poligon.json'), path.join('dod', 'poligon.json'), path.join('docs', 'decisions', '0029-audyt-koncowy.md')]) if (!existsSync(p(f))) zle.push(`brak pliku ${f.replace(/\\/g, '/')}`);
   { const min = String(JSON.parse(czytaj('orchestrator.json')).claude_min_version ?? '0').split('.').map(Number); const trzeba = [2, 1, 295]; const mniej = min[0] !== trzeba[0] ? min[0] < trzeba[0] : min[1] !== trzeba[1] ? min[1] < trzeba[1] : (min[2] ?? 0) < trzeba[2]; if (mniej) zle.push('orchestrator.json: claude_min_version ponizej 2.1.295 (pole onFailure haka)'); }
   zle.length ? fail('audyt koncowy (poligon)', zle.join(' · ')) : ok('audyt koncowy (poligon)', `${(c.stdout ?? '').trim().replace(/^poligon: /, '')} · haki blokujace z onFailure ${BLOKUJACE.length} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
+// 8u. odbior wymagania i bramka poziomu 2 (E030, ADR 0030): trasy z odbiorem kompletne (dwa repozytoria, kontrakt, kryteria, zadania z kluczami projektow),
+// szesc warunkow odbioru i piec warunkow bramki pokryte testami regul, wynik spojnosci zapisuje wersje kodu, czlowiek moze zdjac pozycje petli zalatwiona poza nia,
+// raport analizy ma osobne pola na klasyfikacje i pliki, a master review rozpoznaje nazwy testow z raportu Karmy
+{
+  const c = spawnSync(process.execPath, [p('sdk', 'odbior.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('sdk', 'odbior.test.mjs'), p('sdk', 'zalatwione.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const zle = []; const silnik = czytaj(path.join('sdk', 'workflow.mjs')); const asf = czytaj(path.join('scripts', 'asf.mjs'));
+  if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (u.status !== 0) zle.push('sdk/odbior.test.mjs albo sdk/zalatwione.test.mjs: testy czerwone');
+  if (!asf.includes("case 'odbior'")) zle.push('asf: brak polecenia odbior'); if (!asf.includes('BRAMKA POZIOMU 2')) zle.push('asf status: brak bramki poziomu 2');
+  if (!/drzewa = Object\.fromEntries/.test(czytaj(path.join('sdk', 'spojnosc.mjs')))) zle.push('sdk/spojnosc.mjs: wynik nie zapisuje wersji kodu projektow (drzewa)');
+  if (!/zdejmijZalatwione\(cp, /.test(silnik)) zle.push('sdk/workflow.mjs: brak decyzji --zalatwione po eskalacji');
+  if (!/required: \['status', 'klasyfikacja', 'kryteria', 'zalozenia', 'pliki', 'dowody', 'self_review'\]/.test(silnik)) zle.push('sdk/workflow.mjs: schemat analizy nie wymaga pol klasyfikacja i pliki');
+  if (!/kluczTestu\(testy, x\.test\)/.test(czytaj(path.join('sdk', 'master.mjs')))) zle.push('sdk/master.mjs: weryfikacja nie rozpoznaje nazw testow z raportu Karmy');
+  if (!existsSync(p('docs', 'decisions', '0030-odbior-wymagania.md'))) zle.push('brak pliku docs/decisions/0030-odbior-wymagania.md');
+  zle.length ? fail('odbior wymagania i bramka poziomu 2', zle.join(' · ')) : ok('odbior wymagania i bramka poziomu 2', `${(c.stdout ?? '').trim().replace(/^odbior: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku

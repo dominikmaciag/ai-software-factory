@@ -1,0 +1,8 @@
+ src/app/app.component.ts                 |  5 ++-
+ src/app/zwrot/historia.component.css     |  8 ++++
+ src/app/zwrot/historia.component.html    | 16 ++++++++
+ src/app/zwrot/historia.component.spec.ts | 22 +++++++++++
+ src/app/zwrot/historia.component.ts      | 65 ++++++++++++++++++++++++++++++++
+ src/app/zwrot/zwrot.model.ts             | 12 ++++++
+ src/app/zwrot/zwrot.service.ts           | 29 +++++++++++++-
+ 7 files changed, 153 insertions(+), 4 deletions(-)

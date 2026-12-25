@@ -1,0 +1,5 @@
+$ node scripts/asf.mjs gates zwroty-backend --tylko testy
+bramki: PASS      testy         31.8 s · D-0002 · Tests run: 31, Failures: 0, Errors: 0 · exit 0
+bramki: PASS · 1/1 PASS · drzewo 68cf6343 · konfiguracja f5376f9c · rekordy D-0002 · runtime/zwroty-backend/bramki/bez-zadania-2026-12-25T04-58-22-875Z.json
+exit 0
+== KONIEC (exit 0) 05:58:23

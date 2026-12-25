@@ -1,0 +1,11 @@
+07:00:27 backend po przebiegu: NIEUKONCZONE 11/12, sprawy otwarte
+07:14:19 frontend po review: ZATRZYMANE, uwaga U1 do czlowieka, kod 4
+07:25:21 frontend po rundzie 1: uwaga U1 przyjeta, poprawka, master POPRAWKI, ESKALACJA kod 5
+07:33:36 frontend po dopisaniu testow: runda 2, bramka zakresu 7 z 6, developer BLOKADA, ESKALACJA kod 5
+07:42:27 frontend po commicie wymagania: sprawdzenia od bramek, master ZATWIERDZONE, NIEUKONCZONE 10 z 12, kod 6
+07:55:06 frontend drugi przebieg po zmianie wymagania: tester 2 proby odrzucone (nazwa testu z nawiasem nie na liscie wykonanych), ZATRZYMANE kod 4
+08:03:00 frontend po niepelnej poprawce walidatora c246a41: tester znow odrzucony, ZATRZYMANE kod 4; poprawka pelna 504293b
+08:10:34 frontend drugi przebieg po poprawce walidatora 504293b: tester, dowody, review, master ZATWIERDZONE; NIEUKONCZONE 11 z 12 (sprawy Z15-Z23), kod 6
+08:13:00 frontend GOTOWE 12 z 12: 25 spraw zamknietych, akceptacja 1, koszt 8.4604 USD, kod 0
+08:18:21 spojnosc OK 0.39 USD kod 0; odbior ODEBRANE 6 z 6 kod 0; przed zatwierdzeniem
+08:35:37 po asf zatwierdz: backend 214e62d, frontend e6289f2; odbior ODEBRANE 6 z 6 z commitami; BRAMKA POZIOMU 2 PASS kod 0

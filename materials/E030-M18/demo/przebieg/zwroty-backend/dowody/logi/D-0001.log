@@ -1,0 +1,299 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 25052 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] -----------------------< pl.asf:zwroty-backend >------------------------
+[INFO] Building zwroty-backend 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 25052 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to MavenFeed (https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/): HTTP Status: 401
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ zwroty-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ zwroty-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ zwroty-backend ---
+[INFO] skip non existing resourceDirectory C:\D\KURS\workspace\projects\zwroty-backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ zwroty-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ zwroty-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running pl.asf.zwroty.HistoriaZwrotowApiTest
+06:45:26.740 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [pl.asf.zwroty.HistoriaZwrotowApiTest]: HistoriaZwrotowApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+06:45:27.045 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration pl.asf.zwroty.ZwrotyApplication for test class pl.asf.zwroty.HistoriaZwrotowApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-25T06:45:27.915+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.HistoriaZwrotowApiTest     : Starting HistoriaZwrotowApiTest using Java 24.0.1 with PID 31188 (started by <user> in C:\D\KURS\workspace\projects\zwroty-backend)
+2026-12-25T06:45:27.920+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.HistoriaZwrotowApiTest     : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T06:45:30.138+01:00  INFO 31188 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-25T06:45:30.178+01:00  INFO 31188 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-25T06:45:30.180+01:00  INFO 31188 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-25T06:45:30.275+01:00  INFO 31188 --- [zwroty-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2299 ms
+2026-12-25T06:45:31.000+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-25T06:45:31.353+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:zwroty user=SA
+2026-12-25T06:45:31.356+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-25T06:45:31.379+01:00  INFO 31188 --- [zwroty-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:zwroty (H2 2.5)
+2026-12-25T06:45:31.483+01:00  WARN 31188 --- [zwroty-backend] [           main] o.f.c.internal.database.base.Database    : Using H2 2.5.252 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-12-25T06:45:31.542+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-25T06:45:31.548+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.034s)
+2026-12-25T06:45:31.563+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-25T06:45:31.631+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-25T06:45:31.644+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - zwroty"
+2026-12-25T06:45:31.677+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - dluzszy powod"
+2026-12-25T06:45:31.691+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "PUBLIC", now at version v2 (execution time 00:00.017s)
+2026-12-25T06:45:33.051+01:00  INFO 31188 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 60752 (http) with context path '/'
+2026-12-25T06:45:33.066+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.HistoriaZwrotowApiTest     : Started HistoriaZwrotowApiTest in 5.695 seconds (process running for 8.759)
+2026-12-25T06:45:34.833+01:00  INFO 31188 --- [zwroty-backend] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-25T06:45:34.835+01:00  INFO 31188 --- [zwroty-backend] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-25T06:45:34.837+01:00  INFO 31188 --- [zwroty-backend] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-25T06:45:35.229+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-3] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.435+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-8] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.470+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-9] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.539+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-2] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.613+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-5] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.674+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-7] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.705+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-8] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.723+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-9] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.738+01:00  WARN 31188 --- [zwroty-backend] [-auto-1-exec-10] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-25T06:45:35.760+01:00  WARN 31188 --- [zwroty-backend] [o-auto-1-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+[ERROR] Tests run: 9, Failures: 7, Errors: 1, Skipped: 0, Time elapsed: 9.659 s <<< FAILURE! -- in pl.asf.zwroty.HistoriaZwrotowApiTest
+[ERROR] pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia -- Time elapsed: 2.210 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 200
+ but was: 405
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia(HistoriaZwrotowApiTest.java:49)
+
+[ERROR] pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium2SumujeKwotyDziesietnie -- Time elapsed: 0.146 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "{"timestamp":"2026-12-25T05:45:35.439Z","status":405,"error":"Method Not Allowed","path":"/api/zwroty"}"
+to contain pattern:
+  ""suma":169\.99[,}]"
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium2SumujeKwotyDziesietnie(HistoriaZwrotowApiTest.java:62)
+
+[ERROR] pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium4PustaHistoriaToDwiescieIZero -- Time elapsed: 0.020 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 200
+ but was: 405
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium4PustaHistoriaToDwiescieIZero(HistoriaZwrotowApiTest.java:82)
+
+[ERROR] pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium6NieMieszaZamowien -- Time elapsed: 0.068 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "{"timestamp":"2026-12-25T05:45:35.540Z","status":405,"error":"Method Not Allowed","path":"/api/zwroty"}"
+to contain pattern:
+  ""suma":10\.00[,}]"
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium6NieMieszaZamowien(HistoriaZwrotowApiTest.java:103)
+
+[ERROR] pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku -- Time elapsed: 0.068 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "{"timestamp":"2026-12-25T05:45:35.614Z","status":405,"error":"Method Not Allowed","path":"/api/zwroty"}"
+to contain pattern:
+  ""kwota":20\.00[,}]"
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku(HistoriaZwrotowApiTest.java:73)
+
+[ERROR] pl.asf.zwroty.HistoriaZwrotowApiTest.kontraktNazywaRekordyIPolaJakDokument -- Time elapsed: 0.006 s <<< ERROR!
+java.lang.ClassNotFoundException: pl.asf.zwroty.web.HistoriaZwrotow
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:580)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:490)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:463)
+	at java.base/java.lang.Class.forName(Class.java:454)
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.pola(HistoriaZwrotowApiTest.java:133)
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.kontraktNazywaRekordyIPolaJakDokument(HistoriaZwrotowApiTest.java:128)
+
+[ERROR] pl.asf.zwroty.HistoriaZwrotowApiTest.zwrotBezPowoduMaWHistoriiPustyTekst -- Time elapsed: 0.051 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "{"timestamp":"2026-12-25T05:45:35.676Z","status":405,"error":"Method Not Allowed","path":"/api/zwroty"}"
+to contain:
+  ""powod":""" 
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.zwrotBezPowoduMaWHistoriiPustyTekst(HistoriaZwrotowApiTest.java:111)
+
+[ERROR] pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem -- Time elapsed: 0.078 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 400
+ but was: 405
+	at pl.asf.zwroty.HistoriaZwrotowApiTest.kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem(HistoriaZwrotowApiTest.java:90)
+
+[INFO] Running pl.asf.zwroty.ZwrotApiTest
+2026-12-25T06:45:35.848+01:00  INFO 31188 --- [zwroty-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [pl.asf.zwroty.ZwrotApiTest]: ZwrotApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T06:45:35.850+01:00  INFO 31188 --- [zwroty-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration pl.asf.zwroty.ZwrotyApplication for test class pl.asf.zwroty.ZwrotApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-25T06:45:35.919+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotApiTest               : Starting ZwrotApiTest using Java 24.0.1 with PID 31188 (started by <user> in C:\D\KURS\workspace\projects\zwroty-backend)
+2026-12-25T06:45:35.922+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotApiTest               : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T06:45:36.550+01:00  INFO 31188 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-25T06:45:36.554+01:00  INFO 31188 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-25T06:45:36.555+01:00  INFO 31188 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-25T06:45:36.622+01:00  INFO 31188 --- [zwroty-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 693 ms
+2026-12-25T06:45:36.735+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-25T06:45:36.739+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:zwroty user=SA
+2026-12-25T06:45:36.742+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-25T06:45:36.746+01:00  INFO 31188 --- [zwroty-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:zwroty (H2 2.5)
+2026-12-25T06:45:36.766+01:00  WARN 31188 --- [zwroty-backend] [           main] o.f.c.internal.database.base.Database    : Using H2 2.5.252 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-12-25T06:45:36.781+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.010s)
+2026-12-25T06:45:36.792+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 2
+2026-12-25T06:45:36.795+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-25T06:45:37.021+01:00  INFO 31188 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 62923 (http) with context path '/'
+2026-12-25T06:45:37.027+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotApiTest               : Started ZwrotApiTest in 1.168 seconds (process running for 12.72)
+2026-12-25T06:45:37.076+01:00  INFO 31188 --- [zwroty-backend] [o-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-25T06:45:37.084+01:00  INFO 31188 --- [zwroty-backend] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-25T06:45:37.088+01:00  INFO 31188 --- [zwroty-backend] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.569 s -- in pl.asf.zwroty.ZwrotApiTest
+[INFO] Running pl.asf.zwroty.ZwrotLimitWymaganiaTest
+2026-12-25T06:45:37.423+01:00  INFO 31188 --- [zwroty-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [pl.asf.zwroty.ZwrotLimitWymaganiaTest]: ZwrotLimitWymaganiaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T06:45:37.427+01:00  INFO 31188 --- [zwroty-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration pl.asf.zwroty.ZwrotyApplication for test class pl.asf.zwroty.ZwrotLimitWymaganiaTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-25T06:45:37.504+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotLimitWymaganiaTest    : Starting ZwrotLimitWymaganiaTest using Java 24.0.1 with PID 31188 (started by <user> in C:\D\KURS\workspace\projects\zwroty-backend)
+2026-12-25T06:45:37.506+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotLimitWymaganiaTest    : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T06:45:38.143+01:00  INFO 31188 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-25T06:45:38.147+01:00  INFO 31188 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-25T06:45:38.149+01:00  INFO 31188 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-25T06:45:38.214+01:00  INFO 31188 --- [zwroty-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 689 ms
+2026-12-25T06:45:38.300+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-25T06:45:38.303+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:zwroty user=SA
+2026-12-25T06:45:38.307+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-25T06:45:38.310+01:00  INFO 31188 --- [zwroty-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:zwroty (H2 2.5)
+2026-12-25T06:45:38.326+01:00  WARN 31188 --- [zwroty-backend] [           main] o.f.c.internal.database.base.Database    : Using H2 2.5.252 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-12-25T06:45:38.338+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.008s)
+2026-12-25T06:45:38.348+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 2
+2026-12-25T06:45:38.352+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-25T06:45:38.632+01:00  INFO 31188 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 63324 (http) with context path '/'
+2026-12-25T06:45:38.638+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotLimitWymaganiaTest    : Started ZwrotLimitWymaganiaTest in 1.204 seconds (process running for 14.332)
+2026-12-25T06:45:38.671+01:00  INFO 31188 --- [zwroty-backend] [o-auto-3-exec-1] o.a.c.c.C.[Tomcat-2].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-25T06:45:38.673+01:00  INFO 31188 --- [zwroty-backend] [o-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-25T06:45:38.676+01:00  INFO 31188 --- [zwroty-backend] [o-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.879 s -- in pl.asf.zwroty.ZwrotLimitWymaganiaTest
+[INFO] Running pl.asf.zwroty.ZwrotyApplicationTest
+2026-12-25T06:45:39.301+01:00  INFO 31188 --- [zwroty-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [pl.asf.zwroty.ZwrotyApplicationTest]: ZwrotyApplicationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T06:45:39.306+01:00  INFO 31188 --- [zwroty-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration pl.asf.zwroty.ZwrotyApplication for test class pl.asf.zwroty.ZwrotyApplicationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-25T06:45:39.351+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotyApplicationTest      : Starting ZwrotyApplicationTest using Java 24.0.1 with PID 31188 (started by <user> in C:\D\KURS\workspace\projects\zwroty-backend)
+2026-12-25T06:45:39.352+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotyApplicationTest      : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T06:45:39.664+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-12-25T06:45:39.665+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection conn30: url=jdbc:h2:mem:zwroty user=SA
+2026-12-25T06:45:39.666+01:00  INFO 31188 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-12-25T06:45:39.667+01:00  INFO 31188 --- [zwroty-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:zwroty (H2 2.5)
+2026-12-25T06:45:39.673+01:00  WARN 31188 --- [zwroty-backend] [           main] o.f.c.internal.database.base.Database    : Using H2 2.5.252 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-12-25T06:45:39.685+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.008s)
+2026-12-25T06:45:39.694+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 2
+2026-12-25T06:45:39.696+01:00  INFO 31188 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-25T06:45:39.857+01:00  INFO 31188 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotyApplicationTest      : Started ZwrotyApplicationTest in 0.538 seconds (process running for 15.55)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.591 s -- in pl.asf.zwroty.ZwrotyApplicationTest
+[INFO] Running pl.asf.zwroty.ArchitekturaTest
+2026-12-25T06:45:39.915+01:00  INFO 31188 --- [zwroty-backend] [           main] com.tngtech.archunit.core.PluginLoader   : Detected Java version 24.0.1
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.032 s -- in pl.asf.zwroty.ArchitekturaTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   HistoriaZwrotowApiTest.kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia:49 
+expected: 200
+ but was: 405
+[ERROR]   HistoriaZwrotowApiTest.kryterium2SumujeKwotyDziesietnie:62 
+Expecting actual:
+  "{"timestamp":"2026-12-25T05:45:35.439Z","status":405,"error":"Method Not Allowed","path":"/api/zwroty"}"
+to contain pattern:
+  ""suma":169\.99[,}]"
+[ERROR]   HistoriaZwrotowApiTest.kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku:73 
+Expecting actual:
+  "{"timestamp":"2026-12-25T05:45:35.614Z","status":405,"error":"Method Not Allowed","path":"/api/zwroty"}"
+to contain pattern:
+  ""kwota":20\.00[,}]"
+[ERROR]   HistoriaZwrotowApiTest.kryterium4PustaHistoriaToDwiescieIZero:82 
+expected: 200
+ but was: 405
+[ERROR]   HistoriaZwrotowApiTest.kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem:90 
+expected: 400
+ but was: 405
+[ERROR]   HistoriaZwrotowApiTest.kryterium6NieMieszaZamowien:103 
+Expecting actual:
+  "{"timestamp":"2026-12-25T05:45:35.540Z","status":405,"error":"Method Not Allowed","path":"/api/zwroty"}"
+to contain pattern:
+  ""suma":10\.00[,}]"
+[ERROR]   HistoriaZwrotowApiTest.zwrotBezPowoduMaWHistoriiPustyTekst:111 
+Expecting actual:
+  "{"timestamp":"2026-12-25T05:45:35.676Z","status":405,"error":"Method Not Allowed","path":"/api/zwroty"}"
+to contain:
+  ""powod":""" 
+[ERROR] Errors: 
+[ERROR]   HistoriaZwrotowApiTest.kontraktNazywaRekordyIPolaJakDokument:128->pola:133 � ClassNotFound pl.asf.zwroty.web.HistoriaZwrotow
+[INFO] 
+[ERROR] Tests run: 31, Failures: 7, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  25.570 s
+[INFO] Finished at: 2026-12-25T06:45:44+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project zwroty-backend: There are test failures.
+[ERROR] 
+[ERROR] See C:\D\KURS\workspace\projects\zwroty-backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (<user>\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.17\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release

@@ -64,6 +64,10 @@
 
 
 
+
+## [0.30.0] - 2026-12-25
+- Odbior wymagania przez dwa repozytoria: asf odbior, trasa zwroty-historia z sonda ekranu, bramka poziomu 2 w asf status, decyzja --zalatwione po eskalacji, osobne pola analizy, testy Karmy w master review
+
 ## [0.29.1] - 2026-12-25
 - Poligon: slad scenariusza A3 cytuje komunikat Claude Code o haku z onFailure block, scenariusz B1 bez sondy, ktora nie mogla trafic, poprawiony opis workflow proba-bramek
 

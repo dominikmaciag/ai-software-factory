@@ -1,0 +1,18 @@
+{
+ "id": "D-0006",
+ "zadanie": "ZWROTYB-30",
+ "projekt": "zwroty-backend",
+ "typ": "styl",
+ "zrodlo": "bramka",
+ "polecenie": "mvnw -q checkstyle:check -Dcheckstyle.config.location=${GUARDIANS}/checkstyle.xml",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": null,
+ "zakres": null,
+ "kod": { "commit": "cadef79407c1", "drzewo": "2080f9d5d8ea", "hash_drzewa": "083167bb31984c6f", "zmienione": 4 },
+ "konfiguracja": { "orkiestrator": "0.30.0", "odcisk": "6b526809b50707ed" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T05:52:27.933Z", "ms": 9545 },
+ "log": { "plik": "logi/D-0006.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
+}

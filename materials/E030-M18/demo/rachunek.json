@@ -1,0 +1,146 @@
+{
+ "ZWROTYB-30": {
+  "wynik": "GOTOWE",
+  "koszt_suma": 2.5196,
+  "stany": {
+   "analiza": {
+    "proby": 1,
+    "koszt": 0.3781,
+    "czas_s": 105
+   },
+   "implementacja": {
+    "proby": 1,
+    "koszt": 0.5528,
+    "czas_s": 243
+   },
+   "bramki": {
+    "proby": 1,
+    "koszt": 0,
+    "czas_s": 63
+   },
+   "testy": {
+    "proby": 1,
+    "koszt": 0.2156,
+    "czas_s": 72
+   },
+   "dowody": {
+    "proby": 1,
+    "koszt": 0,
+    "czas_s": 73
+   },
+   "review": {
+    "proby": 1,
+    "koszt": 0.5759,
+    "czas_s": 30
+   },
+   "master": {
+    "proby": 1,
+    "koszt": 0.7972,
+    "czas_s": 177
+   }
+  },
+  "sesje": 5,
+  "czas_sesji_s": 763,
+  "suma_stanow": 2.5196,
+  "koszt_dodatkowy": 0,
+  "decyzje": [],
+  "rundy": [],
+  "rewizje_wymagan": 1,
+  "uniewaznienia": 0,
+  "akceptacje": 1,
+  "master": {
+   "werdykt": "ZATWIERDZONE"
+  }
+ },
+ "ZWROTYF-30": {
+  "wynik": "GOTOWE",
+  "koszt_suma": 8.4604,
+  "stany": {
+   "analiza": {
+    "proby": 2,
+    "koszt": 0.5527,
+    "czas_s": 144
+   },
+   "implementacja": {
+    "proby": 2,
+    "koszt": 1.0616,
+    "czas_s": 512
+   },
+   "bramki": {
+    "proby": 5,
+    "koszt": 0,
+    "czas_s": 238
+   },
+   "testy": {
+    "proby": 8,
+    "koszt": 1.5779,
+    "czas_s": 685
+   },
+   "dowody": {
+    "proby": 4,
+    "koszt": 0,
+    "czas_s": 7
+   },
+   "review": {
+    "proby": 4,
+    "koszt": 2.0323,
+    "czas_s": 144
+   },
+   "poprawka": {
+    "proby": 2,
+    "koszt": 1.017,
+    "czas_s": 275
+   },
+   "dowod-naprawy": {
+    "proby": 1,
+    "koszt": 0,
+    "czas_s": 0
+   },
+   "master": {
+    "proby": 3,
+    "koszt": 2.2188,
+    "czas_s": 559
+   }
+  },
+  "sesje": 21,
+  "czas_sesji_s": 2564,
+  "suma_stanow": 8.4603,
+  "koszt_dodatkowy": 0,
+  "decyzje": [
+   "rozstrzygnij U1=przyjeta",
+   "odblokuj master",
+   "zalatwione",
+   "odblokuj poprawka",
+   "zalatwione",
+   "odblokuj testy",
+   "odblokuj testy"
+  ],
+  "rundy": [
+   {
+    "nr": 1,
+    "wyzwalacz": {
+     "stan": "review",
+     "werdykt": "DO_CZLOWIEKA"
+    },
+    "wynik": "NOWE_UWAGI",
+    "koszt": 2.0821
+   },
+   {
+    "nr": 2,
+    "wyzwalacz": {
+     "stan": "bramki",
+     "werdykt": "FAIL"
+    },
+    "wynik": "NIEUDANA",
+    "koszt": 0.4228
+   }
+  ],
+  "rewizje_wymagan": 2,
+  "uniewaznienia": 1,
+  "akceptacje": 1,
+  "master": {
+   "werdykt": "ZATWIERDZONE"
+  }
+ },
+ "razem_usd": 10.98
+}

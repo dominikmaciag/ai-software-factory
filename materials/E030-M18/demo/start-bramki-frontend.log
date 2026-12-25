@@ -1,0 +1,9 @@
+$ node scripts/asf.mjs gates zwroty-frontend
+bramki: PASS      kompilacja    5.4 s · D-0001 · exit 0
+bramki: FAIL      testy         34.3 s · D-0002 · tests 0, failures 0, errors 0 · exit 1
+bramki: PASS      styl          9.5 s · D-0003 · exit 0
+bramki: PASS      sekrety       0.2 s · zmienione i nowe: 0 plikow · trafien 0
+bramki: POMINIETA zakres        0.0 s · zmienione: 0 plikow
+bramki: FAIL · 3/5 PASS · drzewo 3464a129 · konfiguracja 6d5e0bbe · rekordy D-0001..D-0003 · runtime/zwroty-frontend/bramki/bez-zadania-2026-12-25T04-40-25-790Z.json
+exit 1
+== KONIEC (exit 1) 05:40:26

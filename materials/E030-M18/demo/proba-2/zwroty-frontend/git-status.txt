@@ -1,0 +1,8 @@
+ M src/app/app.component.ts
+ M src/app/zwrot/zwrot.model.ts
+ M src/app/zwrot/zwrot.service.ts
+?? src/app/zwrot/historia.component.html
+?? src/app/zwrot/historia.component.ts
+cc1b59d Historia zwrotow: uzupelnienie wymagania po probie (komunikat 400, stary adres, dokladnosc kwot, decyzje w kontrakcie)
+8bad0b2 Historia zwrotow zamowienia: wymaganie jako test i kontrakt API (testy czerwone)
+d51a307 Orkiestrator 0.29.1

@@ -13,7 +13,7 @@ Frontend produktu **zwroty**: Angular (komponenty standalone, signals, strict Ty
 ## Układ kodu
 
 - `src/app/`: komponenty standalone per widok; stan lokalny w signals.
-- `src/app/api/`: serwisy `HttpClient` i modele `*.model.ts` odwzorowujące kontrakt API z `zwroty-backend`; komponenty nie wołają HTTP bezpośrednio.
+- `src/app/zwrot/`: widoki produktu zwrotów oraz ich serwis `HttpClient` (`zwrot.service.ts`) i model `zwrot.model.ts`, który odwzorowuje kontrakt API z `zwroty-backend`; komponenty nie wołają HTTP bezpośrednio.
 
 ## Zasady
 
@@ -26,6 +26,8 @@ Frontend produktu **zwroty**: Angular (komponenty standalone, signals, strict Ty
 ## Dokumentacja
 
 Dokumenty czytaj tylko wtedy, gdy zadanie ich dotyczy. Dopisuj je tutaj po jednym w linii: ścieżka pliku w odwróconych apostrofach, dwukropek i zdanie, kiedy go czytać.
+
+- `docs/api.md`: kontrakt API REST wspólny z `zwroty-backend` (ten sam plik w obu repozytoriach); czytaj przy każdej zmianie serwisu, modelu albo widoku, który pokazuje dane z API.
 
 ## Skąd są role i skille
 

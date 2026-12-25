@@ -1,0 +1,36 @@
+czysta kopia jak w repozytorium kursu (tag E030): orchestrator z commita 504293b, projects/zwroty-backend 214e62d, projects/zwroty-frontend e6289f2 (git archive), bez katalogu runtime, v20.12.2
+
+$ node --test sdk/odbior.test.mjs
+# tests 13
+# pass 13
+# fail 0
+exit 0
+
+$ node scripts/asf.mjs odbior --check
+odbior: trasy z odbiorem: zwroty-historia · warunkow odbioru 6 · warunkow bramki poziomu 2: 5 ok
+exit 0
+
+$ node scripts/asf.mjs odbior zwroty-historia
+odbior: Historia zwrotów zamówienia (ZWROT-30) · trasa zwroty-historia · zwroty-backend ZWROTYB-30 + zwroty-frontend ZWROTYF-30
+  NIESPELNIONY  polowy-ukonczone      zwroty-backend ZWROTYB-30: zadanie nie ma zapisu (nie zostalo uruchomione) · zwroty-frontend ZWROTYF-30: zadanie nie ma zapisu (nie zostalo uruchomione)
+  NIESPELNIONY  akceptacje-swieze     zwroty-backend ZWROTYB-30: brak zadania · zwroty-frontend ZWROTYF-30: brak zadania
+  NIESPELNIONY  kryteria-z-testem     kryteria wymagania bez wykonanego testu: 1, 2, 3, 4, 5, 6 (test wymagania ma w nazwie numer kryterium: kryterium<N>)
+  SPELNIONY     kontrakt-wspolny      docs/api.md identyczny w 2 repozytoriach (skrot 2a269fd0)
+  NIESPELNIONY  trasa-zgodna          nie ma wyniku spojnosci: dane nie przeszly jeszcze przez oba repozytoria
+  NIESPELNIONY  trasa-na-tej-wersji   nie ma wyniku spojnosci
+odbior: NIEODEBRANE · 1 z 6 warunkow · braki: polowy-ukonczone, akceptacje-swieze, kryteria-z-testem, trasa-zgodna, trasa-na-tej-wersji
+  co zrobic:
+    polowy-ukonczone: uruchom zadanie ZWROTYB-30 w projekcie zwroty-backend · uruchom zadanie ZWROTYF-30 w projekcie zwroty-frontend
+    akceptacje-swieze: najpierw ukoncz zadania
+    kryteria-z-testem: test wymagania pisze czlowiek: dopisz go i wznow zadanie (asf resume)
+    trasa-zgodna: node scripts/asf.mjs spojnosc zwroty-historia
+    trasa-na-tej-wersji: node scripts/asf.mjs spojnosc zwroty-historia
+odbior: raport ../runtime/zwroty/odbior/zwroty-historia/raport.md
+exit 6
+
+$ node --test --test-name-pattern="nawias" guardians/dowody.test.mjs
+ok 19 - walidacja: tytul testu Karmy z nawiasem jest na liscie wykonanych, a nawias argumentow Javy odpada
+# tests 20
+# pass 1
+# fail 0
+exit 0

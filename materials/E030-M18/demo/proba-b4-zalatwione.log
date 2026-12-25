@@ -1,0 +1,169 @@
+$ node scripts/asf.mjs resume ZWROTYB-30 --odblokuj --zalatwione P1 --powod Dopisalem brakujace testy wymagania: komunikat 400 i stary adres po id. Kod bez zmian.
+workflow: routing: ZWROTYB-30 -> zwroty-backend (klucz Jira)
+workflow: wznowienie ZWROTYB-30: ostatni stan poprawka (nieudany), wynik poprzedni ESKALACJA
+workflow: routing modeli: klasa ryzyka WYSOKIE · pieniadze, dane albo bezpieczenstwo: „zwrot” w tresci zadania
+workflow: petla: czlowiek zalatwil poza petla i zdjal z listy: P1 (--zalatwione)
+workflow: petla: ODBLOKOWANA przez czlowieka (--odblokuj): limit rund 3 -> 4, budzet petli 6.9371 USD, historia 2 rund zachowana
+workflow: petla: poprawka -> do poprawy 0 · rundy 2 z 4 · koszt petli 0.94 z 6.9371 USD
+workflow: petla: lista poprawek jest pusta -> sprawdzenia od bramek, bez zuzycia rundy
+workflow: analiza: zakonczony (proba 1, 335adac) -> pomijam
+workflow: implementacja: zakonczony (proba 1, 335adac) -> pomijam
+workflow: bramki: uruchamiam bramki jakosci (guardians/bramki.mjs zwroty-backend --zadanie ZWROTYB-30)
+workflow: bramki: PASS      kompilacja    6.5 s · exit 0
+workflow: bramki: PASS      testy         23.6 s · Tests run: 31, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      architektura  10.5 s · Tests run: 3, Failures: 0, Errors: 0 · exit 0
+workflow: bramki: PASS      styl          9.0 s · exit 0
+workflow: bramki: PASS      sekrety       0.4 s · zmienione i nowe: 4 plikow · trafien 0
+workflow: bramki: PASS      zakres        0.1 s · zmienione: 4 · dozwolone z analizy: 4
+workflow: bramki: PRZYJETY -> checkpoint 1
+workflow: testy: proba 1/2 · limit 420 s · budzet 3 USD · rola tester · model sonnet · wysilek medium
+workflow: sesja 503f5501-2c0a-42a2-8a9d-1ac2b74ffa89 · paczki asf-core@0.29.1, asf-profil-java@0.29.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-java:tester · Tester: kryteria ZWROTYB-30
+workflow: testy: success · tury 7 · 85 s · 0.174 USD · odmowy 0
+workflow: testy: model claude-sonnet-5-5 · wysilek medium · rachunek claude-haiku-5-5 0.0002 USD, claude-sonnet-5-5 0.1735 USD
+workflow: testy: PRZYJETY -> checkpoint 1
+workflow: dowody: czysta kopia projektu (klon HEAD + zmienione i nowe pliki) · bramki: kompilacja, testy, architektura, styl
+workflow: dowody: kopia ma 4 zmienionych plikow
+workflow: dowody: PASS      kompilacja    11.6 s · D-0019 · exit 0
+workflow: dowody: PASS      testy         38.1 s · D-0020 · Tests run: 31, Failures: 0, Errors: 0 · exit 0
+workflow: dowody: PASS      architektura  21.6 s · D-0021 · Tests run: 3, Failures: 0, Errors: 0 · exit 0
+workflow: dowody: PASS      styl          11.8 s · D-0022 · exit 0
+workflow: dowody: POTWIERDZONE   implementacja: testy 28/0/0 PASS         D-0002
+workflow: dowody: POTWIERDZONE   testy: testy 31/0/0 PASS                 D-0018
+workflow: dowody: POTWIERDZONE   kryterium 1 (test)                       D-0018  HistoriaZwrotowApiTest#kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia
+workflow: dowody: POTWIERDZONE   kryterium 2 (test)                       D-0018  HistoriaZwrotowApiTest#kryterium2SumujeKwotyDziesietnie
+workflow: dowody: POTWIERDZONE   kryterium 3 (test)                       D-0018  HistoriaZwrotowApiTest#kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku
+workflow: dowody: POTWIERDZONE   kryterium 4 (test)                       D-0018  HistoriaZwrotowApiTest#kryterium4PustaHistoriaToDwiescieIZero
+workflow: dowody: POTWIERDZONE   kryterium 5 (test)                       D-0018  HistoriaZwrotowApiTest#kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem
+workflow: dowody: POTWIERDZONE   kryterium 6 (test)                       D-0018  HistoriaZwrotowApiTest#kryterium6NieMieszaZamowien
+workflow: dowody: POTWIERDZONE   kryterium 7 (test)                       D-0018  HistoriaZwrotowApiTest#kontraktNazywaRekordyIPolaJakDokument
+workflow: dowody: POTWIERDZONE   kryterium 8 (test)                       D-0018  HistoriaZwrotowApiTest#zgloszenieIOdczytPoIdentyfikatorzeDzialajaJakDotad
+workflow: dowody: POTWIERDZONE   kryterium 9 (test)                       D-0018  ArchitekturaTest#domenaNieZalezyOdWarstwyWeb
+workflow: dowody: POTWIERDZONE   bramka kompilacja                        D-0014
+workflow: dowody: POTWIERDZONE   bramka testy                             D-0018
+workflow: dowody: POTWIERDZONE   bramka architektura                      D-0016
+workflow: dowody: POTWIERDZONE   bramka styl                              D-0017
+workflow: dowody: POTWIERDZONE   czysta kopia kompilacja                  D-0019
+workflow: dowody: POTWIERDZONE   czysta kopia testy                       D-0020
+workflow: dowody: POTWIERDZONE   czysta kopia architektura                D-0021
+workflow: dowody: POTWIERDZONE   czysta kopia styl                        D-0022
+workflow: dowody: PRZYJETY · WAZNE · potwierdzone 19 · ocena 0 · niewazne 0 -> checkpoint 1
+workflow: review: kopia: 25 plikow · zmiana: src/main/java/pl/asf/zwroty/domena/ZwrotService.java, src/main/java/pl/asf/zwroty/web/ZwrotController.java, src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java, src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java · drzewo f06fe81c8f04fc4c · brief 7107 znakow (bez raportu autora)
+workflow: review: [wymaganie] sesja 9b564d9a-8d32-4c70-9cbf-5f7cd0326d6f · paczki brak · MCP brak
+workflow: review: [granice] sesja d316f989-f19b-4605-9a0d-54b3f15770c9 · paczki brak · MCP brak
+workflow: review: [stan] sesja 74cd3333-1d6a-42b8-8e96-c8f7b5fbd8de · paczki brak · MCP brak
+workflow: review: [stan] success · tury 12 · 24 s · 0.146 USD · odmowy 0 · uwagi: 0
+workflow: review: [granice] success · tury 11 · 26 s · 0.140 USD · odmowy 0 · uwagi: 0
+workflow: review: [wymaganie] success · tury 12 · 28 s · 0.152 USD · odmowy 0 · uwagi: 0
+workflow: review: WERDYKT (kod): OK · uwagi 0: POTWIERDZONA 0, OBALONA 0, DO_CZLOWIEKA 0 · potwierdzone miejsca 0 · koszt 0.4376 USD
+workflow: review: dziennik autora (3 sesji, 84 wpisow): zapisane src/main/java/pl/asf/zwroty/domena/ZwrotService.java, src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java, src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java, src/main/java/pl/asf/zwroty/web/ZwrotController.java · w diffie bez wpisu: brak
+workflow: review: modele reviewerow: claude-opus-5-5 (zadany opus, wysilek high)
+workflow: review: PRZYJETY -> checkpoint 1
+workflow: master: master review · model opus · wysilek xhigh wymagany · kontrola przed startem
+workflow: master: teczka: 22854 znakow · kryteria 9 · zmienione pliki 4 · wersja kodu f06fe81c8f04fc4c
+workflow: master: sesja glownego agenta: model opus · wymagany wysilek xhigh (bez obnizania) · tylko odczyt · budzet 6 USD
+workflow: master: sesja a1a15bd7-9519-424b-a189-0b8c278adca2 · paczki brak · MCP brak
+workflow: master: sesja: success · tury 25 · 300 s · 1.327 USD · odmowy 0
+workflow: master: pomiar: model claude-opus-5-5 · wysilek zmierzony xhigh (wymagany xhigh) · rachunek claude-haiku-5-5 0.0015 USD, claude-opus-5-5 1.3259 USD
+workflow: master: kryteria 9: spelnione 9 · z testem 9 · bez testu 0
+workflow: master: lista kontrolna 28: OK 26 · NIE 0 · ND 2 · ustalenia blokujace 0
+workflow: master: tresc audytu: ZATWIERDZONE
+workflow: master: WERDYKT (kod): ZATWIERDZONE
+workflow: master: protokol: ../runtime/zwroty-backend/master/ZWROTYB-30/protokol.md
+workflow: master: PRZYJETY -> checkpoint 1 · zatwierdzona wersja kodu f06fe81c8f04fc4c
+workflow: definicja ukonczenia: ZWROTYB-30 · zwroty-backend · dod/zadanie.json · 12 warunkow
+workflow:   kryteria SPELNIONY     kryteria-z-testem     9 z 9 kryteriow: test wykonany, rekord wazny; ocen z czytania kodu 0; macierz audytu 9 TAK
+workflow:   kryteria SPELNIONY     kryteria-policzone    analiza 9 · tester 9 PASS, 0 FAIL
+workflow:   raporty  SPELNIONY     raport-analiza        raport przyjety · zalozenia 9 · kryteria 9 · pliki 4 · self-review 4 OK
+workflow:   raporty  SPELNIONY     raport-implementacja  raport przyjety · zmienione_pliki 4 · testy 28/0/0 D-0002 · self-review 4 OK
+workflow:   raporty  SPELNIONY     raport-bramki         6 z 6 bramek PASS: kompilacja, testy, architektura, styl, sekrety, zakres
+workflow:   raporty  SPELNIONY     raport-testy          raport przyjety · kryteria 9 · testy 31/0/0 D-0018 · self-review 3 OK
+workflow:   raporty  SPELNIONY     raport-review         werdykt OK · recenzje 3 · uwagi 0
+workflow:   raporty  SPELNIONY     raport-master         ZATWIERDZONE · claude-opus-5-5 · wysilek xhigh zmierzony · punkty 28
+workflow:   raporty  SPELNIONY     dowody-wazne          WAZNE · potwierdzone 19 · ocena 0 · niewazne 0 · rekordow 22
+workflow:   raporty  SPELNIONY     jedna-wersja          bramki, dowody, review i master review: drzewo 68cf6343cda0 · na dysku to samo
+workflow:   blokery  NIESPELNIONY  blokery-zamkniete     otwarte sprawy: 10 z 10 (Z1, Z2, Z3, Z4, Z5, Z6, Z7, Z8, Z9, R1)
+workflow:   blokery  SPELNIONY     decyzje-zapisane      zgoda na implementacje: 1 z plikiem · decyzje w checkpoincie: 3 · decyzje w rejestrze spraw: 0 · kazda z powodem
+workflow: definicja ukonczenia: NIESPELNIONA · 11 z 12 · braki: blokery-zamkniete
+workflow:   co zrobic:
+workflow:     blokery-zamkniete: zobacz sprawy: node scripts/asf.mjs blokery ZWROTYB-30 · zamknij z powodem: node scripts/asf.mjs blokery ZWROTYB-30 --zamknij <id> --powod "<tekst>"
+workflow: protokol odbioru: ../runtime/zwroty-backend/dod/ZWROTYB-30/ocena.md · po decyzjach czlowieka: node scripts/asf.mjs resume ZWROTYB-30
+{
+ "projekt": "zwroty-backend",
+ "zadanie": "ZWROTYB-30",
+ "workflow": "zadanie",
+ "wynik": "NIEUKONCZONE",
+ "stan_biezacy": "master",
+ "powod": "definicja ukonczenia: 11/12; braki: blokery-zamkniete",
+ "koszt_suma": 5.5924,
+ "dod": {
+  "kiedy": "2026-12-25T05:12:19.271Z",
+  "definicja": "dod/zadanie.json",
+  "spelnione": 11,
+  "wszystkie": 12,
+  "braki": [
+   "blokery-zamkniete"
+  ],
+  "protokol": "../runtime/zwroty-backend/dod/ZWROTYB-30/ocena.md"
+ },
+ "petla": {
+  "runda": 2,
+  "dozwolone": 4,
+  "wynik": null,
+  "koszt": 0.9371,
+  "eskalacja": null
+ },
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "72adfd8f-9028-4b23-b3ad-b5e7ac3c7819"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "e5e20b5c-ebec-4df5-ac37-eedac9756982"
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "503f5501-2c0a-42a2-8a9d-1ac2b74ffa89"
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "master": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "a1a15bd7-9519-424b-a189-0b8c278adca2"
+  },
+  "poprawka": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: pozycja P1 sporna: Kryteria 5 i 8: kod je spełnia, a opis P1 jest nieaktualny wobec obecnych testów. K5: @RequestParam(required=false) w ZwrotController.java:36. Przy null, pustym tekście i samych spacjach serwis rzuca IllegalArgumentException (ZwrotService.java:68-69), przy ponad 30 znakach w ZwrotService.java:71-72. @ExceptionHandler zwraca 400 z tekstem (ZwrotController.java:49-53). Test komunikatu 400, także bez parametru, jest w HistoriaZwrotowApiTest.java:88-94 (linia 91: isNotBlank().doesNotStartWith(\"{\")). K8: @GetMapping bez segmentu (ZwrotController.java:35) i @GetMapping(\"/{id}\") (ZwrotController.java:44-47) się nie kolidują. Test GET /api/zwroty/{id} jest w HistoriaZwrotowApiTest.java:114-124 (linia 120), więc stwierdzenie, że grep daje 0 trafień, jest nieprawdziwe. Ewentualne dalsze luki w testach może uzupełnić tylko człowiek (CLAUDE.md: naprawiamy src/main, nie testy). Kodu nie zmieniono.",
+   "sesja": "1c4da802-f60e-4dcc-a614-3444cfb003fd"
+  }
+ }
+}
+workflow: NIEUKONCZONE: definicja ukonczenia: 11/12; braki: blokery-zamkniete · koszt 5.5924 USD · checkpoint ../runtime/zwroty-backend/workflow/ZWROTYB-30.json
+exit 6
+== KONIEC (exit 6) 06:12:19

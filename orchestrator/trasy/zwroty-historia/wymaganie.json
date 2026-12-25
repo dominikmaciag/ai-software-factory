@@ -1,0 +1,22 @@
+{
+  "zadanie": "ZWROT-30",
+  "nazwa": "Historia zwrotów zamówienia",
+  "tresc": "Pracownik obsługi wpisuje numer zamówienia i widzi wszystkie zwroty tego zamówienia: kwotę i powód każdego oraz ich sumę. Backend oddaje historię pod adresem GET /api/zwroty?numerZamowienia=..., frontend pokazuje ją na ekranie pod formularzem zwrotu.",
+  "kryteria": [
+    "Po wpisaniu numeru zamówienia ekran pokazuje wszystkie zwroty tego zamówienia w kolejności zgłoszenia: kwotę i powód każdego.",
+    "Pod listą jest suma kwot. Liczy ją backend na typie dziesiętnym (149.99 + 20.00 = 169.99), ekran jej nie przelicza.",
+    "Kwoty i suma mają zawsze dwa miejsca po przecinku: 20.00 w odpowiedzi API, 20,00 zł na ekranie.",
+    "Zamówienie bez zwrotów: odpowiedź 200 z pustą listą i sumą 0.00, a ekran pokazuje komunikat „Brak zwrotów dla tego zamówienia”.",
+    "Numer pusty albo dłuższy niż 30 znaków: API odpowiada 400 z komunikatem, a ekran nie wysyła zapytania.",
+    "W historii jednego zamówienia nie ma zwrotów innego zamówienia."
+  ],
+  "kontrakt": "docs/api.md",
+  "testy": {
+    "zwroty-backend": "HistoriaZwrotowApiTest",
+    "zwroty-frontend": "HistoriaComponent"
+  },
+  "zadania": {
+    "zwroty-backend": "ZWROTYB-30",
+    "zwroty-frontend": "ZWROTYF-30"
+  }
+}

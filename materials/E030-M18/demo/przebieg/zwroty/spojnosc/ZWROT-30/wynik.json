@@ -1,0 +1,244 @@
+{
+ "trasa": "zwroty-historia",
+ "produkt": "zwroty",
+ "zadanie": "ZWROT-30",
+ "kiedy": "2026-12-25T07:16:26.722Z",
+ "werdykt": "OK",
+ "powod": null,
+ "hashe": {
+  "zwroty-backend": "083167bb31984c6f",
+  "zwroty-frontend": "9628aa067cf4a7a2"
+ },
+ "drzewa": {
+  "zwroty-backend": "2080f9d5d8ea",
+  "zwroty-frontend": "77ab41f8eb19"
+ },
+ "kontrakty": {
+  "baza": [
+   {
+    "pole": "id",
+    "typ": "BIGINT",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 2
+   },
+   {
+    "pole": "kwota",
+    "typ": "NUMERIC(12, 2)",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V1__zwroty.sql",
+    "linia": 4
+   },
+   {
+    "pole": "powod",
+    "typ": "VARCHAR(200)",
+    "dlugosc": 200,
+    "plik": "zwroty-backend/src/main/resources/db/migration/V2__dluzszy_powod.sql",
+    "linia": 1
+   }
+  ],
+  "pozycja": [
+   {
+    "pole": "id",
+    "typ": "long",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java",
+    "linia": 5
+   },
+   {
+    "pole": "kwota",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java",
+    "linia": 5
+   },
+   {
+    "pole": "powod",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java",
+    "linia": 5
+   }
+  ],
+  "wiersz": [
+   {
+    "pole": "id",
+    "typ": "number",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 8
+   },
+   {
+    "pole": "kwota",
+    "typ": "number",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 9
+   },
+   {
+    "pole": "powod",
+    "typ": "string",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 10
+   }
+  ],
+  "odpowiedz": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "String",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+    "linia": 6
+   },
+   {
+    "pole": "zwroty",
+    "typ": "List<PozycjaHistorii>",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+    "linia": 6
+   },
+   {
+    "pole": "suma",
+    "typ": "BigDecimal",
+    "dlugosc": null,
+    "plik": "zwroty-backend/src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+    "linia": 6
+   }
+  ],
+  "ekran": [
+   {
+    "pole": "numerZamowienia",
+    "typ": "string",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 14
+   },
+   {
+    "pole": "zwroty",
+    "typ": "PozycjaHistorii[]",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 15
+   },
+   {
+    "pole": "suma",
+    "typ": "number",
+    "dlugosc": null,
+    "plik": "zwroty-frontend/src/app/zwrot/zwrot.model.ts",
+    "linia": 16
+   }
+  ]
+ },
+ "uwagi": [],
+ "recenzja": {
+  "sesja": "a38e9fa4-bfed-41b1-8eaa-2b0291b2caab",
+  "koszt": 0.39438049999999997,
+  "czas_s": 38,
+  "model": "claude-fable-5-2",
+  "narzedzia_dostepne": [
+   "Glob",
+   "Grep",
+   "Read",
+   "StructuredOutput"
+  ],
+  "narzedzia_uzyte": [
+   "Glob",
+   "Glob",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "Read",
+   "StructuredOutput"
+  ],
+  "braki": [],
+  "self_review": [
+   {
+    "punkt": "trasa-przeczytana",
+    "wynik": "OK",
+    "dowod": "Przeczytany kod zapisu i odczytu na każdym przystanku. Baza: V1__zwroty.sql (NUMERIC(12,2), VARCHAR(30)), V2__dluzszy_powod.sql (powod 200). Zapis i odczyt: ZwrotService.java:45 (INSERT), :65-69 (SELECT z WHERE numer_zamowienia, ORDER BY id, setScale(2), powod null -> \"\"), :72-74 (suma na BigDecimal ze skalą 2). Pozycja i odpowiedź: ZwrotController.java:36-41, PozycjaHistorii.java:5, HistoriaZwrotow.java:6. Wiersz i ekran: zwrot.model.ts:7-17, zwrot.service.ts:36-37 (parametr kodowany encodeURIComponent), historia.component.ts:25-38, 44-48, 62-63, historia.component.html:6-14. Nie uruchamiałem kodu, to wynik samej lektury."
+   },
+   {
+    "punkt": "uwaga-ma-dwa-miejsca",
+    "wynik": "OK",
+    "dowod": "Lista pusta. Sprawdzone pary: kwota i suma (BigDecimal ze skalą 2 w JSON -> number w TS -> Intl pl-PL z 2 miejscami + \" zł\", ekran sumy nie przelicza); nazwy pól numerZamowienia/zwroty/suma/id/kwota/powod zgodne po obu stronach; powod null zamieniany na \"\" w ZwrotService.java:68, model TS oczekuje string; pusta lista: suma 0.00 daje \"0,00 zł\" i komunikat z historia.component.ts:37; walidacja numeru: pusty lub > 30 znaków po obu stronach (ZwrotService.java:59-63, historia.component.ts:46), długość liczona tak samo w Javie i JS; brak parametru daje 400 (required=false + isBlank); filtr po numerze dokładny, kolejność po id rosnąco."
+   },
+   {
+    "punkt": "dane-do-przebiegu",
+    "wynik": "OK",
+    "dowod": "Nie dotyczy, lista pusta. Dla danych sondy (ZAM-17, 149.99 + 20.00, obce zamówienie) z kodu wynika: pierwszy wiersz \"149,99 zł\" / \"Za mały rozmiar\", 2 wiersze, suma \"169,99 zł\"."
+   }
+  ]
+ },
+ "odmowy": [],
+ "przebiegi": [
+  {
+   "nr": 1,
+   "wejscie": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar",
+    "pozycji": 2,
+    "suma": 169.99
+   },
+   "zgloszenia": [
+    {
+     "numerZamowienia": "ZAM-17",
+     "kwota": 149.99,
+     "powod": "Za mały rozmiar",
+     "status": 201
+    },
+    {
+     "numerZamowienia": "ZAM-17",
+     "kwota": 20,
+     "powod": "Uszkodzone opakowanie",
+     "status": 201
+    },
+    {
+     "numerZamowienia": "ZAM-18",
+     "kwota": 59,
+     "powod": "Zły kolor",
+     "status": 201
+    }
+   ],
+   "api": {
+    "status": 200,
+    "zapytanie": "/api/zwroty?numerZamowienia=ZAM-17",
+    "odpowiedz": "{\"numerZamowienia\":\"ZAM-17\",\"zwroty\":[{\"id\":1,\"kwota\":149.99,\"powod\":\"Za mały rozmiar\"},{\"id\":2,\"kwota\":20.00,\"powod\":\"Uszkodzone opakowanie\"}],\"suma\":169.99}"
+   },
+   "odpowiedz": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar",
+    "pozycji": 2,
+    "suma": 169.99
+   },
+   "ekran": {
+    "numerZamowienia": "ZAM-17",
+    "kwota": 149.99,
+    "powod": "Za mały rozmiar",
+    "pozycji": 2,
+    "suma": 169.99
+   },
+   "widok": {
+    "wiersze": [
+     "149,99 złZa mały rozmiar",
+     "20,00 złUszkodzone opakowanie"
+    ],
+    "suma": "Suma: 169,99 zł",
+    "komunikat": "",
+    "zrzut": "historia.png"
+   }
+  }
+ ],
+ "koszt": 0.3944
+}

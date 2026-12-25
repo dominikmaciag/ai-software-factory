@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { czytajMaster, normTest, protokolMd, przedStartemMaster, schemat, sprawdzMaster, testyZRaportu, werdyktMaster, weryfikuj, zlozTeczke } from './master.mjs';
+import { czytajMaster, kluczTestu, normTest, protokolMd, przedStartemMaster, schemat, sprawdzMaster, testyZRaportu, werdyktMaster, weryfikuj, zlozTeczke } from './master.mjs';
 
 const def = czytajMaster();
 const dir = mkdtempSync(path.join(os.tmpdir(), 'asf-master-'));
@@ -40,6 +40,17 @@ test('raport testow: status z pliku XML, a nie z opisu', () => {
   assert.deepEqual([testy.get('SerwisTest.liczy'), testy.get('SerwisTest.odrzuca'), testy.get('SerwisTest.pomija'), testy.get('SerwisTest.brak')], ['PASS', 'FAIL', 'POMINIETY', undefined]);
   assert.equal(normTest('pl.asf.SerwisTest.liczy()'), 'SerwisTest.liczy'); assert.equal(normTest('SerwisTest#liczy'), 'SerwisTest.liczy'); assert.equal(normTest(''), '');
   assert.equal(testyZRaportu(path.join(dir, 'nie-ma')).size, 0);
+});
+test('raport testow Karmy (0.30.0): tytul testu to zdanie, nazwa zestawu powtorzona w tytule nie zmienia klucza', () => {
+  const kat = path.join(dir, 'karma'); mkdirSync(kat, { recursive: true });
+  writeFileSync(path.join(kat, 'testy.xml'), '<testsuite name="Chrome"><testcase name="HistoriaComponent kryterium 1: pyta API i pokazuje kwotę" classname="HistoriaComponent"/><testcase name="HistoriaComponent kryterium 4: pokazuje 0.00 dla pustej listy" classname="HistoriaComponent"><failure>x</failure></testcase></testsuite>');
+  const t = testyZRaportu(kat); assert.deepEqual([...t.keys()], ['HistoriaComponent.kryterium 1: pyta API i pokazuje kwotę', 'HistoriaComponent.kryterium 4: pokazuje 0.00 dla pustej listy']);
+  for (const zapis of ['HistoriaComponent.kryterium 1: pyta API i pokazuje kwotę', 'HistoriaComponent kryterium 1: pyta API i pokazuje kwotę', 'kryterium 1: pyta API i pokazuje kwotę', 'HistoriaComponent#kryterium 1: pyta API i pokazuje kwotę', 'HistoriaComponent.HistoriaComponent kryterium 1: pyta API i pokazuje kwotę']) assert.equal(t.get(kluczTestu(t, zapis)), 'PASS', zapis);
+  assert.equal(t.get(kluczTestu(t, 'HistoriaComponent.kryterium 4: pokazuje 0.00 dla pustej listy')), 'FAIL'); // kropka w tytule nie ucina nazwy
+  assert.equal(t.get(kluczTestu(t, 'HistoriaComponent.kryterium 9: nie ma takiego')), undefined); assert.equal(kluczTestu(t, ''), '');
+  assert.equal(kluczTestu(testy, 'pl.asf.SerwisTest.liczy()'), 'SerwisTest.liczy'); // Surefire bez zmian
+  const w = weryfikuj({ raport: raport({ kryteria: [{ nr: 1, spelnione: 'TAK', plik: 'src/Serwis.java', linia: 2, test: 'HistoriaComponent kryterium 1: pyta API i pokazuje kwotę', uzasadnienie: 'ok' }, { nr: 2, spelnione: 'TAK', plik: 'src/Serwis.java', linia: 2, test: 'kryterium 4: pokazuje 0.00 dla pustej listy', uzasadnienie: 'ok' }] }), def, kryteria, projektDir: dir, testy: t });
+  assert.deepEqual(w.braki, []); assert.deepEqual(w.wiersze.map((x) => x.test_status), ['PASS', 'FAIL']);
 });
 test('weryfikacja: pelny raport z istniejacymi miejscami i zielonymi testami nie ma brakow ani ustalen', () => {
   const w = weryfikuj({ raport: raport(), def, kryteria, projektDir: dir, testy }); assert.deepEqual([w.braki, w.ustalenia], [[], []]); assert.deepEqual(w.wiersze.map((x) => x.test_status), ['PASS', 'PASS']);

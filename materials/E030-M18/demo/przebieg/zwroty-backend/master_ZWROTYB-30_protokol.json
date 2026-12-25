@@ -1,0 +1,354 @@
+{
+ "zadanie": "ZWROTYB-30",
+ "projekt": "zwroty-backend",
+ "kiedy": "2026-12-25T05:58:32.674Z",
+ "werdykt": "ZATWIERDZONE",
+ "powod": null,
+ "tresc": "ZATWIERDZONE",
+ "hash_drzewa": "083167bb31984c6f",
+ "sha_head": "cadef79407c1147db803b3e53400905fd815d359",
+ "pliki": [
+  "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+  "src/main/java/pl/asf/zwroty/web/ZwrotController.java",
+  "src/main/java/pl/asf/zwroty/web/HistoriaZwrotow.java",
+  "src/main/java/pl/asf/zwroty/web/PozycjaHistorii.java"
+ ],
+ "effort_wymagany": true,
+ "model": {
+  "zadany": "opus",
+  "effort_zadany": "xhigh",
+  "model": "claude-opus-5-5",
+  "effort": "xhigh",
+  "effort_sprawdzony": true,
+  "uzyte": {
+   "claude-haiku-5-5": 0.0013,
+   "claude-opus-5-5": 0.7959
+  },
+  "w_tle": {
+   "claude-haiku-5-5": 0.0013
+  },
+  "zgodne": true,
+  "powody": []
+ },
+ "sesja": "e4af31a4-9bed-48e9-8aa9-6638aa6da21e",
+ "koszt": 0.7972372000000001,
+ "czas_s": 177,
+ "tury": 19,
+ "narzedzia": [
+  "Read",
+  "Grep",
+  "Glob"
+ ],
+ "narzedzia_uzyte": 18,
+ "odmowy": 0,
+ "kryteria": [
+  {
+   "nr": 1,
+   "tresc": "Dwa zgłoszenia dla HIS-1 (149.99 \"Za maly rozmiar\", potem 20.00 \"Uszkodzone opakowanie\") i GET numerZamowienia=HIS-1 -> 200, odpowiedź zawiera \"numerZamowienia\":\"HIS-1\", a pozycje idą w kolejności zgłoszenia: \"Za maly rozmiar\" i 149.99 stoją przed \"Uszkodzone opakowanie\" i 20.00.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 65,
+   "test": "HistoriaZwrotowApiTest.kryterium1ZwracaZwrotyZamowieniaWKolejnosciZgloszenia",
+   "test_status": "PASS",
+   "uzasadnienie": "Zapytanie ma WHERE numer_zamowienia = :numer i ORDER BY id ASC (kolejność zgłoszenia według docs/api.md:26). Numer wraca dosłownie z ZwrotController.java:41. Test w surefire przechodzi."
+  },
+  {
+   "nr": 2,
+   "tresc": "HIS-2A z kwotami 149.99 i 20.00 -> \"suma\":169.99. HIS-2B z kwotami 0.10 i 0.20 -> \"suma\":0.30.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 73,
+   "test": "HistoriaZwrotowApiTest.kryterium2SumujeKwotyDziesietnie",
+   "test_status": "PASS",
+   "uzasadnienie": "Suma to reduce na BigDecimal od ZERO, bez double, więc 0.10 + 0.20 = 0.30. Wynik dostaje setScale(2) (linia 74). Test sprawdza wzorcem z [,}] wartości 169.99 i 0.30. Przechodzi."
+  },
+  {
+   "nr": 3,
+   "tresc": "HIS-3 zgłoszone z kwotami 20 i 0.5 -> w historii \"kwota\":20.00, \"kwota\":0.50 i \"suma\":20.50.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 67,
+   "test": "HistoriaZwrotowApiTest.kryterium3KwotyISumaMajaDokladnieDwaMiejscaPoPrzecinku",
+   "test_status": "PASS",
+   "uzasadnienie": "Kwota pozycji dostaje setScale(GROSZE, HALF_UP), a suma setScale w linii 74. Jackson zapisuje BigDecimal ze skalą: 20.00, 0.50, 20.50. Test przechodzi."
+  },
+  {
+   "nr": 4,
+   "tresc": "Zamówienie bez zwrotów (HIS-4) -> 200, \"numerZamowienia\":\"HIS-4\", \"zwroty\":[] i \"suma\":0.00.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 73,
+   "test": "HistoriaZwrotowApiTest.kryterium4PustaHistoriaToDwiescieIZero",
+   "test_status": "PASS",
+   "uzasadnienie": "Dla pustej listy reduce zwraca ZERO, a setScale(2) daje 0.00. Kontroler (ZwrotController.java:36-41) zwraca 200 z pustą listą zwroty i numerem z zapytania. Nie ma ścieżki 404. Test przechodzi."
+  },
+  {
+   "nr": 5,
+   "tresc": "GET z numerem \"\", \"   \" (same spacje), z 31 znakami x albo bez parametru -> 400 z niepustym zwykłym tekstem, który nie zaczyna się od {. Numer z 30 znaków x -> 200.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 59,
+   "test": "HistoriaZwrotowApiTest.kryterium5OdrzucaPustyIZaDlugiNumerZKomunikatem",
+   "test_status": "PASS",
+   "uzasadnienie": "null i isBlank kończą się IllegalArgumentException (linia 59), a length() > 30 też (linia 62, więc 30 znaków przechodzi). Brak parametru daje null dzięki required=false (ZwrotController.java:36). Handler w ZwrotController.java:49-53 zwraca 400 ze zwykłym tekstem. Test przechodzi."
+  },
+  {
+   "nr": 6,
+   "tresc": "Zwroty HIS-6A (10.00, \"Zly kolor\") i HIS-6B (99.00, \"Zly rozmiar\"); GET dla HIS-6A -> \"suma\":10.00 i \"Zly kolor\", bez 99.00 i bez \"Zly rozmiar\".",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 65,
+   "test": "HistoriaZwrotowApiTest.kryterium6NieMieszaZamowien",
+   "test_status": "PASS",
+   "uzasadnienie": "Filtr WHERE numer_zamowienia = :numer jest sparametryzowany (linia 66), a suma liczy tylko odfiltrowaną listę (ZwrotController.java:41). Test przechodzi."
+  },
+  {
+   "nr": 7,
+   "tresc": "Zwrot zgłoszony bez pola powod (HIS-7, kwota 5.00) -> w historii \"powod\":\"\".",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 68,
+   "test": "HistoriaZwrotowApiTest.zwrotBezPowoduMaWHistoriiPustyTekst",
+   "test_status": "PASS",
+   "uzasadnienie": "Wyrażenie powod() == null ? \"\" : powod() mapuje NULL z bazy na pusty tekst. Test przechodzi."
+  },
+  {
+   "nr": 8,
+   "tresc": "POST /api/zwroty z HIS-8 (12.34, \"Stary adres\") -> 201 z id; GET /api/zwroty/{id} z tym id -> 200 z \"numerZamowienia\":\"HIS-8\", \"kwota\":12.34 i \"Stary adres\".",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/web/ZwrotController.java",
+   "linia": 31,
+   "test": "HistoriaZwrotowApiTest.zgloszenieIOdczytPoIdentyfikatorzeDzialajaJakDotad",
+   "test_status": "PASS",
+   "uzasadnienie": "POST (linie 29-33) i GET /{id} (linie 44-47) nie zmieniły się w diffie. Nowy @GetMapping bez ścieżki nie koliduje z /{id}. Test przechodzi."
+  },
+  {
+   "nr": 9,
+   "tresc": "Istniejące testy (ZwrotApiTest, ZwrotLimitWymaganiaTest, ZwrotyApplicationTest, ArchitekturaTest) pozostają zielone.",
+   "spelnione": "TAK",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 28,
+   "test": "ZwrotLimitWymaganiaTest.kryterium13LimitJestStalaSerwisuAKontrolerTylkoMapujeBlad",
+   "test_status": "PASS",
+   "uzasadnienie": "Kryterium sprawdza cały zestaw, a nie jedna metoda. W target/surefire-reports wszystkie cztery klasy są zielone: ZwrotApiTest 8/0/0, ZwrotLimitWymaganiaTest 10/0/0, ZwrotyApplicationTest 1/0/0, ArchitekturaTest 3/0/0. Wskazany test bezpośrednio pilnuje zmienionych klas: pola kontrolera i stałej MAKS_KWOTA. Metoda zarejestruj nie zmieniła się, a src/test nie ma w diffie."
+  }
+ ],
+ "punkty": [
+  {
+   "id": "zgodnosc-z-wymaganiem",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "ZwrotController.java:35-42 obsługuje GET /api/zwroty?numerZamowienia=, a ZwrotService.java:58-75 robi to, co opisuje docs/api.md:17-52; HistoriaZwrotowApiTest 9/0/0 w surefire."
+  },
+  {
+   "id": "kryteria-akceptacji",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "K1-K8: HistoriaZwrotowApiTest, każda metoda przechodzi (TEST-pl.asf.zwroty.HistoriaZwrotowApiTest.xml: tests=9, failures=0). K9: pozostałe 4 klasy zielone."
+  },
+  {
+   "id": "kompletnosc-funkcji",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "Obsłużone są wszystkie ścieżki z docs/api.md:19,50: brak parametru (ZwrotController.java:36), pusty numer i same spacje (ZwrotService.java:59), więcej niż 30 znaków (62), pusta historia to 200 i 0.00 (73-74), numer brany dosłownie (66)."
+  },
+  {
+   "id": "brak-nieuzgodnionych-zalozen",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "Każde założenie analityka (numer dosłownie, length(), ORDER BY id, skala 2, null na \"\") wynika z docs/api.md:19,26,27,34,35. Powód z samych spacji zostaje bez zmian, czemu dokument nie przeczy."
+  },
+  {
+   "id": "zgodnosc-z-architektura",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "ArchitekturaTest 3/0/0. ZwrotService.java:3-10 importuje tylko java.* i Spring JDBC/tx, bez zależności od web. Rekordy DTO leżą w pl.asf.zwroty.web, jak wymaga docs/api.md:3."
+  },
+  {
+   "id": "granice-odpowiedzialnosci",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "Odczyt i suma są w serwisie domeny (ZwrotService.java:58-75), a mapowanie na DTO w kontrolerze (ZwrotController.java:38-41). Drobna uwaga: mapowanie null na \"\" robi domena (ZwrotService.java:68)."
+  },
+  {
+   "id": "kontrakty-api",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "Istniejące sygnatury zarejestruj, znajdz i POST/GET /{id} się nie zmieniły. Doszły tylko ZwrotService.historia i suma oraz GET bez ścieżki, przewidziane przez wymaganie i docs/api.md:17."
+  },
+  {
+   "id": "brak-zbednych-abstrakcji",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "Doszły dwa rekordy wymagane kontraktem (HistoriaZwrotow.java:6, PozycjaHistorii.java:5; HistoriaZwrotowApiTest.kontraktNazywaRekordyIPolaJakDokument przechodzi), bez interfejsów i bez konfiguracji."
+  },
+  {
+   "id": "czytelnosc",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Kod używa stałych GROSZE i MAKS_DLUGOSC_NUMERU (ZwrotService.java:62,67,74) i nie ma martwego kodu. Bramka styl PASS. Drobne: walidacja numeru jest powielona (59-64 i 29-34)."
+  },
+  {
+   "id": "wyjatki-i-transakcje",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Błędny numer kończy się IllegalArgumentException z jasnym komunikatem (ZwrotService.java:60,63), który handler zamienia na 400 z tekstem (ZwrotController.java:49-53). Metoda tylko czyta, więc nie ma stanu do zepsucia."
+  },
+  {
+   "id": "wspolbieznosc-i-brzegi",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Brzegi działają: pusta lista daje 0.00 (ZwrotService.java:73-74), próg 30 i 31 rozstrzyga '>' w linii 62 (test 30x daje 200, 31x daje 400), suma 0.10 + 0.20 jest dokładna na BigDecimal, same spacje łapie isBlank. Metoda tylko czyta, więc współbieżność nie ma znaczenia."
+  },
+  {
+   "id": "brak-zbednych-zmian",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Diff obejmuje 4 pliki, wyłącznie nowy endpoint i rekordy. Nie ma refaktoryzacji istniejącego kodu."
+  },
+  {
+   "id": "autoryzacja",
+   "grupa": "Security",
+   "wynik": "OK",
+   "dowod": "pom.xml:22-59 nie ma spring-security, więc projekt nie ma warstwy uwierzytelniania do ominięcia. Nowy GET ma ten sam poziom dostępu co istniejący GET /{id} (ZwrotController.java:44)."
+  },
+  {
+   "id": "izolacja-tenantow",
+   "grupa": "Security",
+   "wynik": "OK",
+   "dowod": "Model nie ma tenantów. Dane zamówień się nie mieszają, bo zapytanie filtruje sparametryzowanym WHERE numer_zamowienia = :numer (ZwrotService.java:65-66); potwierdza to HistoriaZwrotowApiTest.kryterium6NieMieszaZamowien."
+  },
+  {
+   "id": "walidacja-wejscia",
+   "grupa": "Security",
+   "wynik": "OK",
+   "dowod": "Numer jest sprawdzany przed zapytaniem (ZwrotService.java:59-64), a zapytanie używa parametru :numer, więc nie ma ryzyka SQL injection (65-66)."
+  },
+  {
+   "id": "sekrety",
+   "grupa": "Security",
+   "wynik": "OK",
+   "dowod": "Bramka sekrety: PASS, 4 pliki, 0 trafień."
+  },
+  {
+   "id": "testy-jednostkowe",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "Każde z K1-K8 ma własną metodę w HistoriaZwrotowApiTest, a wszystkie przechodzą w surefire. To testy na poziomie API (@SpringBootTest), zgodnie z konwencją projektu. Czystych testów jednostkowych serwisu nie ma."
+  },
+  {
+   "id": "testy-integracyjne",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "HistoriaZwrotowApiTest.java:28 ma @SpringBootTest(RANDOM_PORT) z prawdziwym HTTP i H2, więc przechodzi przez cały łańcuch kontroler, serwis, baza. 9/0/0."
+  },
+  {
+   "id": "testy-regresyjne",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "surefire: ZwrotApiTest 8/0/0, ZwrotLimitWymaganiaTest 10/0/0, ZwrotyApplicationTest 1/0/0, ArchitekturaTest 3/0/0. Na liście zmienionych plików nie ma src/test."
+  },
+  {
+   "id": "wiarygodnosc-asercji",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "Asercje używają wartości z wymagania (169.99, 0.30, 20.50, 0.00), wzorców z [,}] i kolejności przez indexOf z dolną granicą 0 (HistoriaZwrotowApiTest.java:51-52,62-63,73-75). Słabość: setScale z ZwrotService.java:67 nie jest wymuszony testem."
+  },
+  {
+   "id": "frontend-backend",
+   "grupa": "Integracja",
+   "wynik": "OK",
+   "dowod": "Nazwy rekordów i pól są zgodne z docs/api.md:21-35, co pilnuje HistoriaZwrotowApiTest.kontraktNazywaRekordyIPolaJakDokument. Ekran frontendu to osobne zadanie (docs/api.md:54). W teczce nie ma dowodu, że zadanie założono."
+  },
+  {
+   "id": "kompatybilnosc-api",
+   "grupa": "Integracja",
+   "wynik": "OK",
+   "dowod": "POST i GET /{id} działają bez zmian (docs/api.md:52, test K8). Nowe zachowanie GET /api/zwroty, w tym 400 bez parametru, opisuje docs/api.md:17-50."
+  },
+  {
+   "id": "migracje",
+   "grupa": "Integracja",
+   "wynik": "ND",
+   "dowod": "Schemat się nie zmienia: diff nie dotyka db/migration, a historia czyta istniejącą tabelę zwroty (docs/api.md:52, V1__zwroty.sql)."
+  },
+  {
+   "id": "pipeline-sha",
+   "grupa": "Integracja",
+   "wynik": "OK",
+   "dowod": "Bramki i niezależne review dotyczą wersji 083167bb31984c6f, czyli tej z nagłówka teczki. Raporty surefire na dysku są zgodne z bramką (31/0/0)."
+  },
+  {
+   "id": "dokumentacja",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "docs/api.md:17-54 opisuje endpoint dokładnie tak, jak działa kod, a CLAUDE.md wskazuje ten plik. Raporty ról błędnie twierdzą, że wpis trzeba dopiero dodać."
+  },
+  {
+   "id": "git-diff",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "4 pliki z teczki = zmienione_pliki developera = pliki z analizy. Bramka zakres PASS (zmienione 4, dozwolone 4)."
+  },
+  {
+   "id": "definition-of-done",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "Są wszystkie wymagane elementy: raporty analizy, implementacji i testów z self_review, 6 bramek PASS, rejestr dowodów D-0002..D-0011 POTWIERDZONE, niezależne review OK."
+  },
+  {
+   "id": "gotowosc-mr",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "Zmiana jest mała (+21/+12 i 2 rekordy), kontrakt jest w docs/api.md, a testy wymagań przechodzą. W opisie MR warto wskazać zadanie frontendu."
+  }
+ ],
+ "uwagi": [
+  {
+   "punkt": "czytelnosc",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 59,
+   "opis": "Walidacja numeru zamówienia (linie 59-64) jest kopią linii 29-34 z zarejestruj. Warto wydzielić prywatną metodę, żeby reguły nie rozjechały się przy następnej zmianie limitu.",
+   "blokuje": false
+  },
+  {
+   "punkt": "granice-odpowiedzialnosci",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 68,
+   "opis": "Zamiana powod null na \"\" to wymóg DTO PozycjaHistorii (docs/api.md:35), a robi ją domena. W efekcie historia() i znajdz(id) zwracają dla tego samego id różne wartości powod (\"\" i null). Naturalne miejsce na to mapowanie to ZwrotController.java:39.",
+   "blokuje": false
+  },
+  {
+   "punkt": "wiarygodnosc-asercji",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 67,
+   "opis": "setScale na kwocie pozycji nie jest wymuszony testem. Kolumna kwota NUMERIC(12,2) (V1__zwroty.sql:4) i tak zwraca skalę 2, więc kryterium3 przeszłoby także bez tej linii. Nie ma tu błędu, ale zmiana typu kolumny nie zostałaby wykryta.",
+   "blokuje": false
+  },
+  {
+   "punkt": "testy-jednostkowe",
+   "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java",
+   "linia": 66,
+   "opis": "docs/api.md:19 wymaga brania numeru dosłownie, bez przycinania spacji. Kod to robi, ale żaden test tego nie sprawdza (np. ' HIS-1' ≠ 'HIS-1'). To zachowanie z kontraktu, a nie z kryteriów akceptacji.",
+   "blokuje": false
+  },
+  {
+   "punkt": "frontend-backend",
+   "plik": "docs/api.md",
+   "linia": 54,
+   "opis": "Wymaganie jest odebrane dopiero razem z ekranem w zwroty-frontend, a CLAUDE.md wymaga zadania w tym repozytorium. Raporty ról mówią tylko, że zadanie jest do założenia przez człowieka, a dowodu jego założenia nie ma. Nie blokuje zmiany backendu, ale blokuje odbiór wymagania.",
+   "blokuje": false
+  },
+  {
+   "punkt": "dokumentacja",
+   "plik": "docs/api.md",
+   "linia": 17,
+   "opis": "Raporty analityka i developera twierdzą, że wpis w docs/api.md trzeba dopiero dodać, a sekcja GET /api/zwroty już istnieje i zgadza się z kodem. Ta nieścisłość w raportach może wprowadzić w błąd czytelnika MR.",
+   "blokuje": false
+  }
+ ],
+ "ustalenia": [],
+ "ustalenia_typ": [],
+ "braki": [],
+ "podsumowanie": "Wszystkie 9 kryteriów jest spełnionych w kodzie i każde ma przechodzący test w target/surefire-reports (31/0/0), a kod zgadza się z docs/api.md i z regułami architektury. Uwagi nie blokują zatwierdzenia: dotyczą powielonej walidacji, mapowania null→\\\"\\\" w domenie, brakującego testu dla numeru braného dosłownie i niepotwierdzonego zadania we frontendzie."
+}

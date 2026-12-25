@@ -1,0 +1,382 @@
+{
+ "zadanie": "ZWROTYF-30",
+ "projekt": "zwroty-frontend",
+ "kiedy": "2026-12-25T07:09:29.041Z",
+ "werdykt": "ZATWIERDZONE",
+ "powod": null,
+ "tresc": "ZATWIERDZONE",
+ "hash_drzewa": "9628aa067cf4a7a2",
+ "sha_head": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+ "pliki": [
+  "src/app/app.component.ts",
+  "src/app/zwrot/zwrot.model.ts",
+  "src/app/zwrot/zwrot.service.ts",
+  "src/app/zwrot/historia.component.css",
+  "src/app/zwrot/historia.component.html",
+  "src/app/zwrot/historia.component.ts"
+ ],
+ "effort_wymagany": true,
+ "model": {
+  "zadany": "opus",
+  "effort_zadany": "xhigh",
+  "model": "claude-opus-5-5",
+  "effort": "xhigh",
+  "effort_sprawdzony": true,
+  "uzyte": {
+   "claude-haiku-5-5": 0.0014,
+   "claude-opus-5-5": 0.76
+  },
+  "w_tle": {
+   "claude-haiku-5-5": 0.0014
+  },
+  "zgodne": true,
+  "powody": []
+ },
+ "sesja": "87f1c54d-07b2-468b-b9ce-1bffc414536b",
+ "koszt": 0.7614505,
+ "czas_s": 206,
+ "tury": 24,
+ "narzedzia": [
+  "Read",
+  "Grep",
+  "Glob"
+ ],
+ "narzedzia_uzyte": 23,
+ "odmowy": 0,
+ "kryteria": [
+  {
+   "nr": 1,
+   "tresc": "Wpisanie `ZAM-17` i kliknięcie `pokaz-zwroty` wysyła jedno GET `/api/zwroty?numerZamowienia=ZAM-17`. `historia-lista` ma wiersze `.zwrot` w kolejności z odpowiedzi: wiersz 1 zawiera `149,99 zł` i `Za mały rozmiar`, wiersz 2 zawiera `20,00 zł` i `Uszkodzone opakowanie`.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 50,
+   "test": "HistoriaComponent.kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi",
+   "test_status": "PASS",
+   "uzasadnienie": "pokaz() wywołuje ZwrotService.historia (zwrot.service.ts:37: GET /api/zwroty z parametrem numerZamowienia). wiersze (ts:25-27) mapują listę bez sortowania, a html:6-7 renderuje li.zwrot z kwotą i powodem. Test sprawdza expectOne z dokładnym urlWithParams i kolejność wierszy."
+  },
+  {
+   "nr": 2,
+   "tresc": "Odpowiedź z `suma` 169,99 pokazuje w `historia-suma` `169,99 zł`. Odpowiedź z jedną pozycją 20 i `suma` 500 pokazuje `500,00 zł`, czyli widok pokazuje pole `suma` z odpowiedzi, a nie własną sumę.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 30,
+   "test": "HistoriaComponent.kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy",
+   "test_status": "PASS",
+   "uzasadnienie": "suma bierze historia.suma z odpowiedzi i nic nie sumuje (html:11). Test z jedną pozycją 20 i suma 500 oczekuje 500,00 zł."
+  },
+  {
+   "nr": 3,
+   "tresc": "Kwota 20 jest pokazana jako `20,00 zł`, kwota 0.5 jako `0,50 zł`, suma 20.5 jako `20,50 zł`.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 7,
+   "test": "HistoriaComponent.kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą",
+   "test_status": "PASS",
+   "uzasadnienie": "Intl pl-PL z min/max 2 miejscami po przecinku i dopisek ' zł' (ts:62-63) dają 20,00 zł, 0,50 zł i 20,50 zł."
+  },
+  {
+   "nr": 4,
+   "tresc": "Odpowiedź 200 z pustą listą i `suma` 0 daje brak wierszy, w `historia-komunikat` dokładnie tekst `Brak zwrotów dla tego zamówienia`, a w `historia-suma` `0,00 zł`.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 37,
+   "test": "HistoriaComponent.kryterium 4: pokazuje komunikat i zero, gdy zamówienie nie ma zwrotów",
+   "test_status": "PASS",
+   "uzasadnienie": "Pusta lista daje BRAK_ZWROTOW. Suma 0 jest formatowana do niepustego tekstu '0,00 zł', więc @if w html:10 ją pokazuje. Test sprawdza 0 wierszy, dokładny komunikat i 0,00 zł."
+  },
+  {
+   "nr": 5,
+   "tresc": "Przycisk przy numerze `\"\"`, `\"   \"` albo 31 znaków `x` nie wysyła żadnego zapytania HTTP. Przy numerze 30 znaków `x` zapytanie jest wysyłane.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 46,
+   "test": "HistoriaComponent.kryterium 5: nie wysyła zapytania bez numeru ani z numerem dłuższym niż 30 znaków",
+   "test_status": "PASS",
+   "uzasadnienie": "Warunek numer.trim()==='' || numer.length > MAKS_DLUGOSC_NUMERU (=30, model:19) odrzuca '', '   ' i 31 znaków, a 30 znaków przepuszcza. Test używa expectNone, a potem expectOne dla 30 znaków."
+  },
+  {
+   "nr": 6,
+   "tresc": "Po kolejnych zapytaniach `ZAM-17` i `ZAM-18` (odpowiedź z jedną pozycją 35) jest dokładnie 1 wiersz z `35,00 zł`, bez `Za mały rozmiar`.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 53,
+   "test": "HistoriaComponent.kryterium 6: po zmianie numeru pokazuje tylko zwroty nowego zamówienia",
+   "test_status": "PASS",
+   "uzasadnienie": "Nowa odpowiedź zastępuje cały stan historia. Poprzednia subskrypcja jest anulowana (ts:49). Test oczekuje 1 wiersza z 35,00 zł i bez 'Za mały rozmiar'."
+  },
+  {
+   "nr": 7,
+   "tresc": "Odpowiedź 500 na zapytanie po udanym poprzednim daje brak wierszy, a `historia-komunikat` ma dokładnie tekst `Nie udało się pobrać historii zwrotów`.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 56,
+   "test": "HistoriaComponent.błąd API: pokazuje komunikat i chowa poprzednią listę",
+   "test_status": "PASS",
+   "uzasadnienie": "W gałęzi error historia dostaje null (lista i suma znikają), a blad true. Wtedy komunikat ma BLAD_POBRANIA (ts:33-34). Test z 500 po udanym zapytaniu sprawdza 0 wierszy i dokładny tekst."
+  },
+  {
+   "nr": 8,
+   "tresc": "Samo wpisanie numeru w `historia-numer` bez kliknięcia przycisku nie wysyła żadnego zapytania HTTP.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.html",
+   "linia": 3,
+   "test": "HistoriaComponent.samo wpisanie numeru nie wysyła zapytania: pyta dopiero przycisk",
+   "test_status": "PASS",
+   "uzasadnienie": "Zdarzenie (input) tylko ustawia sygnał numer. Zapytanie idzie wyłącznie z (click)=pokaz() (html:4). Test po zdarzeniu input sprawdza expectNone."
+  },
+  {
+   "nr": 9,
+   "tresc": "Numer ` ZAM-17 ` (spacje na brzegach) idzie bez przycinania: po zdekodowaniu zapytanie ma `numerZamowienia= ZAM-17 `. Pusta lista w odpowiedzi daje komunikat `Brak zwrotów dla tego zamówienia`.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 50,
+   "test": "HistoriaComponent.numer ze spacjami na brzegach idzie do API dosłownie, bez przycinania",
+   "test_status": "PASS",
+   "uzasadnienie": "Do serwisu trafia surowy numer: trim służy tylko do walidacji w ts:46. encodeURIComponent koduje spacje jako %20. Test porównuje zdekodowany URL i sprawdza komunikat o braku zwrotów."
+  },
+  {
+   "nr": 10,
+   "tresc": "Numer `ZAM+17` daje adres zapytania dokładnie `/api/zwroty?numerZamowienia=ZAM%2B17`: plus jest zakodowany i nie staje się spacją.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/zwrot.service.ts",
+   "linia": 14,
+   "test": "HistoriaComponent.numer ze znakiem plus idzie do API dosłownie: plus jest zakodowany i nie zamienia się w spację",
+   "test_status": "PASS",
+   "uzasadnienie": "Własny HttpParameterCodec używa encodeURIComponent, więc '+' idzie jako %2B. Domyślny HttpUrlEncodingCodec zostawiłby '+'. Kodek jest użyty w service:37. Test sprawdza dokładny adres /api/zwroty?numerZamowienia=ZAM%2B17."
+  },
+  {
+   "nr": 11,
+   "tresc": "Strona aplikacji (`AppComponent`) zawiera `app-zwrot` oraz `app-historia`.",
+   "spelnione": "TAK",
+   "plik": "src/app/app.component.ts",
+   "linia": 9,
+   "test": "HistoriaComponent.ekran aplikacji pokazuje formularz zwrotu i historię zwrotów",
+   "test_status": "PASS",
+   "uzasadnienie": "Szablon '<app-zwrot /><app-historia />' i import HistoriaComponent (linia 8)."
+  },
+  {
+   "nr": 12,
+   "tresc": "Na stronie aplikacji element `#historia` ma to samo lewe położenie i tę samą szerokość (po zaokrągleniu do px) co `app-zwrot form`, oraz tę samą `font-family`.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.css",
+   "linia": 2,
+   "test": "HistoriaComponent.ekran aplikacji: historia leży w tej samej kolumnie i ma tę samą czcionkę co formularz",
+   "test_status": "PASS",
+   "uzasadnienie": "#historia ma max-width 30rem, margin 3rem auto i font-family system-ui, sans-serif, czyli to samo co form w zwrot.component.css:1. Test porównuje left, width i fontFamily."
+  },
+  {
+   "nr": 13,
+   "tresc": "Na stronie aplikacji `#historia-numer` ma te same `font-family`, `font-size` i `padding` co `#numer`, a `#pokaz-zwroty` ma je takie same jak `#wyslij`.",
+   "spelnione": "TAK",
+   "plik": "src/app/zwrot/historia.component.css",
+   "linia": 4,
+   "test": "HistoriaComponent.ekran aplikacji: pole numeru i przycisk historii wyglądają jak pole i przycisk formularza",
+   "test_status": "PASS",
+   "uzasadnienie": "Reguła 'input, button { font: inherit; padding: 0.6rem; }' jest taka sama jak w zwrot.component.css:3. Test porównuje fontFamily, fontSize i padding par #historia-numer/#numer oraz #pokaz-zwroty/#wyslij."
+  }
+ ],
+ "punkty": [
+  {
+   "id": "zgodnosc-z-wymaganiem",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "docs/api.md:56-62 (ekran historii) zgadza się z historia.component.ts:25-59 i html:1-16. Testy plusa i wyglądu są w historia.component.spec.ts:134-174 i przechodzą (testy.xml:11,13,19)."
+  },
+  {
+   "id": "kryteria-akceptacji",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "13/13 kryteriów ma realizację w kodzie (sekcja kryteria). reports/junit/testy.xml: tests=18, failures=0, errors=0."
+  },
+  {
+   "id": "kompletnosc-funkcji",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "Wszystkie ścieżki z docs/api.md:58 są w kodzie: tylko przycisk (html:4), pusty lub za długi numer (ts:46), dosłowny numer (ts:50), brak zwrotów (ts:37), błąd API (ts:55-57), tylko ostatnia odpowiedź (ts:49-53)."
+  },
+  {
+   "id": "brak-nieuzgodnionych-zalozen",
+   "grupa": "Biznes",
+   "wynik": "OK",
+   "dowod": "Decyzje spoza wymagania (h2 'Historia zwrotów', etykieta 'Suma:', znikanie sumy po błędzie, brak maxlength) analityk jawnie zapisał w założeniach i żadna nie przeczy docs/api.md:56-60. Założenie o separatorze tysięcy jest nieścisłe (patrz uwaga), ale nie wpływa na kryteria."
+  },
+  {
+   "id": "zgodnosc-z-architektura",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "Komponent standalone na signals (ts:12-38). HTTP woła tylko ZwrotService (ts:18,50), zgodnie z CLAUDE.md 'komponenty nie wołają HTTP bezpośrednio'. Interfejsy są w zwrot.model.ts:7-17 pod nazwami z docs/api.md:3,21,29. Style są w osobnym pliku historia.component.css (docs:60)."
+  },
+  {
+   "id": "granice-odpowiedzialnosci",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "Kodowanie i GET są w zwrot.service.ts:8-38, model w zwrot.model.ts:7-17, widok i formatowanie w src/app/zwrot/historia.component.*, a osadzenie w app.component.ts:9."
+  },
+  {
+   "id": "kontrakty-api",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "zglos() bez zmian (zwrot.service.ts:32-34). Dodane są tylko historia() (service:36-38) i nowe interfejsy (model:7-17) zgodne z docs/api.md:23-35. ZgloszenieZwrotu bez zmian (model:1-5)."
+  },
+  {
+   "id": "brak-zbednych-abstrakcji",
+   "grupa": "Architektura",
+   "wynik": "OK",
+   "dowod": "DoslownyKodekParametrow (service:8-26) jest potrzebny do kryterium 10, bo domyślny HttpUrlEncodingCodec nie koduje '+'. Klasa nie jest eksportowana, a instancja jest jedna (service:26). Nie ma nowych warstw ani konfiguracji."
+  },
+  {
+   "id": "czytelnosc",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Teksty i limity są w stałych BRAK_ZWROTOW i BLAD_POBRANIA (ts:9-10) oraz MAKS_DLUGOSC_NUMERU (ts:46). Format jest w stałej FORMAT_KWOTY (ts:7). Nie ma martwego kodu, a metody decode* wymaga interfejs HttpParameterCodec. ESLint: PASS."
+  },
+  {
+   "id": "wyjatki-i-transakcje",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Błąd HTTP ustawia spójny stan: historia null i blad true (ts:55-57). Sukces zeruje blad (ts:52). Frontend nie ma transakcji."
+  },
+  {
+   "id": "wspolbieznosc-i-brzegi",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Próg 30/31 jest w ts:46 i w teście kryterium 5. Suma 0 daje '0,00 zł' (ts:30), a niepusty tekst przechodzi przez @if w html:10. Pusta lista jest w ts:37. Wyścig odpowiedzi rozwiązuje unsubscribe poprzedniej subskrypcji (ts:49), a sprzątanie DestroyRef jest w ts:41."
+  },
+  {
+   "id": "brak-zbednych-zmian",
+   "grupa": "Kod",
+   "wynik": "OK",
+   "dowod": "Diff ma 6 plików i każdy jest potrzebny do zadania. Bramka zakres: PASS, zmienione 6, dozwolone z analizy 6. Plików *.spec.ts ani konfiguracji nie ruszano."
+  },
+  {
+   "id": "autoryzacja",
+   "grupa": "Security",
+   "wynik": "ND",
+   "dowod": "Frontend bez mechanizmów uwierzytelniania. Zmiana nie dodaje interceptorów ani nie zmienia app.config.ts, a autoryzacja należy do zwroty-backend."
+  },
+  {
+   "id": "izolacja-tenantow",
+   "grupa": "Security",
+   "wynik": "ND",
+   "dowod": "Projekt nie ma pojęcia tenanta. Widok pokazuje wyłącznie odpowiedź na jedno zapytanie i nie trzyma danych między użytkownikami."
+  },
+  {
+   "id": "walidacja-wejscia",
+   "grupa": "Security",
+   "wynik": "OK",
+   "dowod": "Numer jest sprawdzany przed wysłaniem (ts:46) i kodowany w pełni (service:14). Powód z API jest wstawiany interpolacją Angulara, która escapuje HTML (html:7), więc nie ma innerHTML."
+  },
+  {
+   "id": "sekrety",
+   "grupa": "Security",
+   "wynik": "OK",
+   "dowod": "Bramka sekrety: PASS, 6 plików, 0 trafień. W diffie nie ma kluczy ani adresów z danymi dostępowymi."
+  },
+  {
+   "id": "testy-jednostkowe",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "Każde z 13 kryteriów ma test HistoriaComponent w reports/junit/testy.xml:11-23 i wszystkie przechodzą (failures=0, errors=0)."
+  },
+  {
+   "id": "testy-integracyjne",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "Testy 11-13 renderują AppComponent z ZwrotComponent i HistoriaComponent (spec:144-174, testy.xml:11,18,19). Testy 1-10 przechodzą przez komponent, ZwrotService i HttpClient z HttpTestingController."
+  },
+  {
+   "id": "testy-regresyjne",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "Przechodzą: AppComponent 'pokazuje formularz zwrotu' (testy.xml:6) i 4 testy ZwrotComponent (testy.xml:7-10). Pliki app.component.spec.ts i zwrot.component.spec.ts nie są w diffie."
+  },
+  {
+   "id": "wiarygodnosc-asercji",
+   "grupa": "Testy",
+   "wynik": "OK",
+   "dowod": "Asercje używają literałów z wymagania: dokładny URL ZAM%2B17 (spec:137), suma 500 przy pozycji 20 (spec:60-61), dokładne komunikaty przez toBe (spec:78,112). Słabszy jest tylko test kryterium 8 (patrz uwaga)."
+  },
+  {
+   "id": "frontend-backend",
+   "grupa": "Integracja",
+   "wynik": "OK",
+   "dowod": "Adres i parametr są zgodne z docs/api.md:17, a pola HistoriaZwrotow i PozycjaHistorii z docs/api.md:23-35 (model:7-17). Gotowości zwroty-backend nie da się sprawdzić z tego repozytorium (docs:54)."
+  },
+  {
+   "id": "kompatybilnosc-api",
+   "grupa": "Integracja",
+   "wynik": "OK",
+   "dowod": "POST /api/zwroty przez zglos() bez zmian (service:32-34). Zmiany w modelu to wyłącznie nowe interfejsy (model:7-17)."
+  },
+  {
+   "id": "migracje",
+   "grupa": "Integracja",
+   "wynik": "ND",
+   "dowod": "Frontend nie ma danych trwałych, a docs/api.md:52 mówi 'Schemat bazy się nie zmienia'."
+  },
+  {
+   "id": "pipeline-sha",
+   "grupa": "Integracja",
+   "wynik": "OK",
+   "dowod": "Bramki jakości: 'wersja kodu 9628aa067cf4a7a2', czyli ten sam hash drzewa co w teczce. Niezależne review było na tej samej wersji. Rejestr dowodów podaje inny identyfikator drzewa kodu 77ab41f8eb19 (patrz uwaga)."
+  },
+  {
+   "id": "dokumentacja",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "docs/api.md:56-62 już opisuje ekran historii zgodnie z kodem: identyfikatory, komunikaty i wygląd. CLAUDE.md wskazuje docs/api.md. Nie trzeba nowych dokumentów."
+  },
+  {
+   "id": "git-diff",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "ZMIENIONE PLIKI (6) to te same pliki co zmienione_pliki developera i pliki z analizy. Bramka zakres: PASS 6/6."
+  },
+  {
+   "id": "definition-of-done",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "Self-review: analityk 4/4, developer 4/4, tester 3/3. Bramki: 5 × PASS. Testy: 18/0/0 (D-0028). Niezależne review: OK."
+  },
+  {
+   "id": "gotowosc-mr",
+   "grupa": "Dostarczenie",
+   "wynik": "OK",
+   "dowod": "Diff jest mały i ograniczony do zadania, kod zgadza się z docs/api.md, a testy są zielone. Zmiana jest jeszcze niezacommitowana (HEAD ffb17fc), zgodnie z workflow, w którym commit następuje po zatwierdzeniu."
+  }
+ ],
+ "uwagi": [
+  {
+   "punkt": "wiarygodnosc-asercji",
+   "plik": "src/app/zwrot/historia.component.spec.ts",
+   "linia": 121,
+   "opis": "Test kryterium 8 sprawdza tylko synchroniczny brak zapytania (bez fakeAsync i tick). Implementacja z debounce, która wysyła zapytanie po wpisaniu, też by go przeszła. Obecny kod jest poprawny (html:3 tylko ustawia sygnał), więc to jedynie słabość testu.",
+   "blokuje": false
+  },
+  {
+   "punkt": "brak-nieuzgodnionych-zalozen",
+   "plik": "src/app/zwrot/historia.component.ts",
+   "linia": 7,
+   "opis": "Założenie analityka, że kwoty powyżej 999,99 mają separator tysięcy ('1 234,50 zł'), jest nieścisłe. pl-PL w CLDR ma minimumGroupingDigits 2, więc wychodzi '1234,50 zł', a dopiero od 10 000 pojawia się separator (spacja twarda U+00A0). Nie dotyczy kryteriów i nie ma na to testu.",
+   "blokuje": false
+  },
+  {
+   "punkt": "pipeline-sha",
+   "plik": "reports/junit/testy.xml",
+   "linia": 2,
+   "opis": "Rejestr dowodów (D-0020, D-0028) podaje drzewo kodu 77ab41f8eb19, a bramki i teczka wersję 9628aa067cf4a7a2. To prawdopodobnie różne schematy hasha (12 i 16 znaków). Program przypisał D-0028 bramce testów dla 9628aa067cf4a7a2, a raporty ról mówią o braku edycji po D-0020. Narzędziami tylko do odczytu nie da się tego zestawić wprost.",
+   "blokuje": false
+  },
+  {
+   "punkt": "frontend-backend",
+   "plik": "docs/api.md",
+   "linia": 54,
+   "opis": "Wymaganie jest odebrane dopiero wtedy, gdy gotowe są obie połowy. Stanu GET /api/zwroty w zwroty-backend nie da się sprawdzić z tego repozytorium, więc zatwierdzenie dotyczy tylko połowy frontendowej.",
+   "blokuje": false
+  }
+ ],
+ "ustalenia": [],
+ "ustalenia_typ": [],
+ "braki": [],
+ "podsumowanie": "Wszystkie 13 kryteriów jest spełnionych w kodzie i każde ma przechodzący test w reports/junit/testy.xml (18/0/0, wcześniejsze testy AppComponent i ZwrotComponent też przechodzą), a widok trzyma się kontraktu docs/api.md i zasad CLAUDE.md. Żadna z czterech uwag nie blokuje: słaby test kryterium 8, nieścisłe założenie o separatorze tysięcy, inny identyfikator drzewa w rejestrze dowodów i niesprawdzalny stąd stan backendu."
+}

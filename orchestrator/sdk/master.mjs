@@ -68,10 +68,22 @@ export function testyZRaportu(kat) {
     const xml = readFileSync(path.join(kat, f), 'utf8');
     for (const t of xml.matchAll(/<testcase\b([^>]*?)(\/>|>([\s\S]*?)<\/testcase>)/g)) {
       const a = (k) => new RegExp(`\\b${k}="([^"]*)"`).exec(t[1])?.[1] ?? ''; const cialo = t[3] ?? '';
-      m.set(`${a('classname').split('.').pop()}.${a('name').replace(/\(.*$/, '')}`, /<(failure|error)\b/.test(cialo) ? 'FAIL' : /<skipped\b/.test(cialo) ? 'POMINIETY' : 'PASS');
+      // 0.30.0 (E030): reporter JUnit Karmy powtarza w nazwie testu nazwe zestawu ("HistoriaComponent kryterium 1: ..."); klucz ma ja raz, jak w Surefire
+      const klasa = a('classname').split('.').pop(); let nazwa = a('name').replace(/\(.*$/, '').trim(); if (klasa && nazwa.startsWith(`${klasa} `)) nazwa = nazwa.slice(klasa.length + 1);
+      m.set(`${klasa}.${nazwa}`, /<(failure|error)\b/.test(cialo) ? 'FAIL' : /<skipped\b/.test(cialo) ? 'POMINIETY' : 'PASS');
     }
   }
   return m;
+}
+/**
+ * Klucz testu w mapie z raportu (0.30.0, E030). Surefire: "Klasa.metoda", wystarcza normTest. Karma: tytul testu to zdanie ze spacjami, czasem z kropka,
+ * a audytor podaje "Zestaw.tytul", "Zestaw tytul" albo sam tytul. Bez tego kazdy audyt w profilu angular konczyl sie werdyktem NIEWAZNY.
+ */
+export function kluczTestu(testy, t) {
+  const n = normTest(t); if (!n || testy.has(n)) return n;
+  const s = String(t ?? '').trim().replace(/\(.*$/, '').trim(); const s2 = s.replace('#', '.'); if (testy.has(s2)) return s2;
+  for (const k of testy.keys()) { const i = k.indexOf('.'); const klasa = k.slice(0, i), tytul = k.slice(i + 1); if ([tytul, `${klasa} ${tytul}`, `${klasa}.${klasa} ${tytul}`, `${klasa}#${tytul}`].includes(s)) return k; }
+  return /\s/.test(s2) ? s2 : n;
 }
 /** katalog raportow testow profilu i liczba testow, ktore w nim sa (do kontroli przed startem) */
 export const raportTestowProjektu = (def, profil, projektDir) => { const kat = def.raporty_testow?.[profil ?? 'java-spring'] ?? 'target/surefire-reports'; return { kat, ile: testyZRaportu(path.join(projektDir, kat)).size }; };
@@ -101,7 +113,7 @@ export function weryfikuj({ raport, def, kryteria, projektDir, testy }) {
   for (let nr = 1; nr <= kryteria.length; nr++) {
     const k = (R.kryteria ?? []).filter((x) => x.nr === nr);
     if (k.length !== 1) { braki.push(`kryterium ${nr}: ${k.length ? 'powtorzone' : 'brak'} w raporcie`); continue; }
-    const x = k[0], test = normTest(x.test), st = test ? testy.get(test) ?? null : null;
+    const x = k[0], test = kluczTestu(testy, x.test), st = test ? testy.get(test) ?? null : null;
     wiersze.push({ nr, tresc: String(kryteria[nr - 1]).replace(/^\s*\d+[.)]\s*/, ''), spelnione: x.spelnione, plik: posix(x.plik), linia: x.linia, test: test || null, test_status: !test ? 'BRAK' : st ?? 'NIE_MA', uzasadnienie: x.uzasadnienie });
     if (x.spelnione === 'TAK') { const z = miejsce(x.plik, x.linia); if (z) braki.push(`kryterium ${nr}: ${z}`); }
     if (test && !st) braki.push(`kryterium ${nr}: testu ${test} nie ma w raporcie testow`);

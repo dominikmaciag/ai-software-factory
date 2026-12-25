@@ -1,0 +1,18 @@
+{
+ "id": "D-0008",
+ "zadanie": "ZWROTYF-30",
+ "projekt": "zwroty-frontend",
+ "typ": "kompilacja",
+ "zrodlo": "bramka",
+ "polecenie": "npx tsc --noEmit -p tsconfig.app.json",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": null,
+ "zakres": null,
+ "kod": { "commit": "394a3d3720ab", "drzewo": "3544dd48f5f6", "hash_drzewa": "2706de911b5fb856", "zmienione": 6 },
+ "konfiguracja": { "orkiestrator": "0.30.0", "odcisk": "09073b50a3ca66d4" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": null, "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T06:17:57.912Z", "ms": 4580 },
+ "log": { "plik": "logi/D-0008.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
+}

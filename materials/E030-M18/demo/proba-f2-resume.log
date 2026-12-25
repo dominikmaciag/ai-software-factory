@@ -1,0 +1,69 @@
+$ node scripts/asf.mjs resume ZWROTYF-30
+workflow: routing: ZWROTYF-30 -> zwroty-frontend (klucz Jira)
+workflow: wznowienie ZWROTYF-30: ostatni stan implementacja (bramka), wynik poprzedni BRAMKA
+workflow: routing modeli: klasa ryzyka WYSOKIE · pieniadze, dane albo bezpieczenstwo: „zwrot” w tresci zadania
+workflow: analiza: zakonczony (proba 1, cc1b59d) -> pomijam
+workflow: implementacja: po zgodzie wznawiam sesje c6d318b9-2a31-4ca9-9e23-a99e2e3c3004 (proba 1, wznowienie 1)
+workflow: sesja c6d318b9-2a31-4ca9-9e23-a99e2e3c3004 · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 111 s · 0.553 USD · odmowy 1
+workflow: implementacja: model claude-opus-5-5 · wysilek high · rachunek claude-opus-5-5 0.5531 USD, claude-haiku-5-5 0.0004 USD
+workflow: implementacja: PRZYJETY -> checkpoint 1
+workflow: bramki: uruchamiam bramki jakosci (guardians/bramki.mjs zwroty-frontend --zadanie ZWROTYF-30)
+workflow: bramki: PASS      kompilacja    2.9 s · exit 0
+workflow: bramki: PASS      testy         22.6 s · tests 13, failures 0, errors 0 · exit 0
+workflow: bramki: PASS      styl          7.6 s · exit 0
+workflow: bramki: PASS      sekrety       0.2 s · zmienione i nowe: 6 plikow · trafien 0
+workflow: bramki: POMINIETA zakres        0.0 s · zmienione: 6 plikow
+workflow: bramki: PRZYJETY -> checkpoint 1
+workflow: testy: proba 1/2 · limit 420 s · budzet 3 USD · rola tester · model sonnet · wysilek medium
+workflow: sesja 098514fa-252a-427a-adfe-0e906cb0be4c · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-angular:tester · Testy kryterium po kryterium ZWROTYF-30
+workflow: sesja 098514fa-252a-427a-adfe-0e906cb0be4c · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: testy: success · tury 2 · 12 s · 0.252 USD · odmowy 0
+workflow: testy: model claude-sonnet-5-5 · wysilek medium · rachunek claude-haiku-5-5 0.0002 USD, claude-sonnet-5-5 0.2523 USD
+workflow: testy: proba 1 NIEUDANA (odrzucony: kryteria: analiza podala 16, raport testera rozlicza 14 (kazde kryterium z analizy ma miec wlasny wiersz))
+workflow: testy: proba 2/2 · limit 420 s · budzet 3 USD · rola tester · model sonnet · wysilek medium
+workflow: sesja 19e4361d-80d7-4fc9-807e-4cd0f646ba10 · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: delegacja: asf-profil-angular:tester · Tester kryteriów ZWROTYF-30
+workflow: sesja 19e4361d-80d7-4fc9-807e-4cd0f646ba10 · paczki asf-core@0.29.1, asf-profil-angular@0.29.1 · MCP orkiestrator:connected
+workflow: testy: success · tury 4 · 13 s · 0.202 USD · odmowy 0
+workflow: testy: model claude-sonnet-5-5 · wysilek medium · rachunek claude-haiku-5-5 0.0002 USD, claude-sonnet-5-5 0.2015 USD
+workflow: testy: proba 2 NIEUDANA (odrzucony: kryteria: analiza podala 16, raport testera rozlicza 14 (kazde kryterium z analizy ma miec wlasny wiersz))
+{
+ "projekt": "zwroty-frontend",
+ "zadanie": "ZWROTYF-30",
+ "workflow": "zadanie",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "testy",
+ "powod": "testy: wyczerpane proby (2); ostatnia: odrzucony: kryteria: analiza podala 16, raport testera rozlicza 14 (kazde kryterium z analizy ma miec wlasny wiersz)",
+ "koszt_suma": 1.2487,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "a6bc6f66-ce3d-465f-91c3-a8befb0f836d"
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": "c6d318b9-2a31-4ca9-9e23-a99e2e3c3004"
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "testy": {
+   "status": "nieudany",
+   "proby": 2,
+   "ostatnia": "odrzucony: kryteria: analiza podala 16, raport testera rozlicza 14 (kazde kryterium z analizy ma miec wlasny wiersz)",
+   "sesja": "19e4361d-80d7-4fc9-807e-4cd0f646ba10"
+  }
+ }
+}
+workflow: ZATRZYMANE: testy: wyczerpane proby (2); ostatnia: odrzucony: kryteria: analiza podala 16, raport testera rozlicza 14 (kazde kryterium z analizy ma miec wlasny wiersz) · koszt 1.2487 USD · checkpoint ../runtime/zwroty-frontend/workflow/ZWROTYF-30.json
+exit 4
+== KONIEC (exit 4) 06:07:23

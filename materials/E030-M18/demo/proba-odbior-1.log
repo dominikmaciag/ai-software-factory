@@ -1,0 +1,16 @@
+$ node scripts/asf.mjs odbior zwroty-historia
+odbior: Historia zwrotów zamówienia (ZWROT-30) · trasa zwroty-historia · zwroty-backend ZWROTYB-30 + zwroty-frontend ZWROTYF-30
+  NIESPELNIONY  polowy-ukonczone      zwroty-frontend ZWROTYF-30: ZATRZYMANE, definicja ukonczenia 9/12 (braki: kryteria-z-testem, raport-master, blokery-zamkniete)
+  NIESPELNIONY  akceptacje-swieze     zwroty-frontend ZWROTYF-30: BRAK · zadanie nie ma akceptacji
+  SPELNIONY     kryteria-z-testem     6 z 6 kryteriow wymagania ma zielony test w rejestrze dowodow: zwroty-backend 6 (D-0015) · zwroty-frontend 6 (D-0004)
+  SPELNIONY     kontrakt-wspolny      docs/api.md identyczny w 2 repozytoriach (skrot c0bd13ad)
+  NIESPELNIONY  trasa-zgodna          spojnosc: NIEPELNE (bez reviewera) · uwagi 0
+  SPELNIONY     trasa-na-tej-wersji   spojnosc policzona na tych samych wersjach: zwroty-backend 68cf6343cda0 · zwroty-frontend 4b523d3bc782
+odbior: NIEODEBRANE · 3 z 6 warunkow · braki: polowy-ukonczone, akceptacje-swieze, trasa-zgodna
+  co zrobic:
+    polowy-ukonczone: node scripts/asf.mjs dod ZWROTYF-30
+    akceptacje-swieze: node scripts/asf.mjs resume ZWROTYF-30
+    trasa-zgodna: node scripts/asf.mjs spojnosc zwroty-historia
+odbior: raport ../runtime/zwroty/odbior/zwroty-historia/raport.md
+exit 6
+== KONIEC (exit 6) 06:29:18

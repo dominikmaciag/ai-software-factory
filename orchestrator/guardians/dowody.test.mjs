@@ -165,6 +165,19 @@ test('walidacja: raport testera z checkpointu: kryterium z testem, bez testu na 
   assert.deepEqual(kody(zle), ['ZAKRES', 'EXIT']);
 });
 
+test('walidacja: tytul testu Karmy z nawiasem jest na liscie wykonanych, a nawias argumentow Javy odpada', () => {
+  const r = komplet(); const stan = (kryteria) => ({ konfiguracja: {}, stany: { testy: { status: 'zakonczony', proby: [{ drzewo: 'T1' }], raport: { testy: { tests: 15, failures: 0, errors: 0, status: 'PASS', dowod: 'D-0002' }, kryteria } } } });
+  // tak zapisuje liste runner: nazwa ucieta na pierwszym nawiasie, ze spacja na koncu
+  const testy = () => ['PASS HistoriaComponent#HistoriaComponent ekran aplikacji: pole wyglada jak pole formularza ', 'PASS HistoriaComponent#HistoriaComponent kryterium 5 ', 'PASS ZestawienieCsvTest#liczy'];
+  const w = waliduj({ cp: stan([
+    { nr: 1, wynik: 'PASS', podstawa: 'test', test: 'HistoriaComponent#ekran aplikacji: pole wyglada jak pole formularza (ta sama czcionka i wciecia)' },
+    { nr: 2, wynik: 'PASS', podstawa: 'test', test: 'HistoriaComponent#kryterium 5 (granica) nie wysyla zapytania' },
+    { nr: 3, wynik: 'PASS', podstawa: 'test', test: 'pl.asf.ZestawienieCsvTest.liczy(int, String)' }]), rekordy: r, drzewo: 'T1', wydanie: WYD, reguly: REG, testy });
+  assert.equal(w.status, 'WAZNE'); assert.equal(w.liczniki.niewazne, 0);
+  const brak = waliduj({ cp: stan([{ nr: 1, wynik: 'PASS', podstawa: 'test', test: 'HistoriaComponent#ekran aplikacji: czegos takiego nie ma (wcale)' }, { nr: 2, wynik: 'PASS', podstawa: 'test', test: '(sam nawias)' }]), rekordy: r, drzewo: 'T1', wydanie: WYD, reguly: REG, testy });
+  assert.deepEqual(kody(brak), ['ZAKRES', 'ZAKRES']);
+});
+
 test('walidacja: checkpoint sprzed rejestru dowodow nie jest uniewazniany wstecz, nowy raport bez numeru jest', () => {
   const raport = { testy: { tests: 15, failures: 0, errors: 0, status: 'PASS' } }; const stany = { testy: { status: 'zakonczony', raport } };
   const stary = waliduj({ cp: { stany }, rekordy: [], reguly: REG }); assert.equal(stary.status, 'WAZNE'); assert.equal(stary.liczniki.sprzed, 1);

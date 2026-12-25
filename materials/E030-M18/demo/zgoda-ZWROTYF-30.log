@@ -1,0 +1,25 @@
+$ node scripts/zgoda.mjs zwroty-frontend 447176e7-2435-4bb7-9a02-61d4bfbb7458
+Brief czekajacy na zgode (2026-12-25T05:14:51.388Z) · subagent: developer · Implementacja widoku historii zwrotów
+---
+CEL: Zaimplementuj widok historii zwrotów zamówienia (komponent standalone HistoriaComponent, selektor app-historia) według docs/api.md i testu src/app/zwrot/historia.component.spec.ts, wraz z metodą serwisu i modelem; osadź go w AppComponent obok <app-zwrot>. Testy *.spec.ts to wymagania: nie edytuj ich.
+PLIKI: src/app/zwrot/zwrot.service.ts, src/app/zwrot/zwrot.model.ts, src/app/app.component.ts, src/app/zwrot/historia.component.ts (nowy), src/app/zwrot/historia.component.html (nowy). Jeśli app.component.ts używa osobnego szablonu .html, który trzeba zmienić, zgłoś to w BLOKADY zamiast edytować plik spoza listy. Nie zmieniaj package.json, angular.json, karma.conf.js, eslint.config.js, app.config.ts.
+KRYTERIA:
+1. Użytkownik wpisuje ZAM-17 w #historia-numer i klika #pokaz-zwroty: serwis wysyła dokładnie jedno GET /api/zwroty?numerZamowienia=ZAM-17, a po odpowiedzi #historia-lista ma tyle wierszy .zwrot, ile jest pozycji w zwroty.
+2. Odpowiedź ma pozycje {id:1, kwota:149.99, powod:'Za mały rozmiar'} i {id:2, kwota:20, powod:'Uszkodzone opakowanie'}: wiersz 1 zawiera '149,99 zł' i 'Za mały rozmiar', wiersz 2 zawiera '20,00 zł' i 'Uszkodzone opakowanie'. Kolejność jest taka jak w odpowiedzi, bez sortowania.
+3. Kwota zawsze ma dwa miejsca po przecinku, przecinek dziesiętny i ' zł': 0.5 daje '0,50 zł', 20 daje '20,00 zł'.
+4. #historia-suma pokazuje wartość suma z odpowiedzi: suma 169.99 daje '169,99 zł'. Jedna pozycja 20 przy suma 500 daje '500,00 zł'. Ekran nie dodaje kwot sam.
+5. Odpowiedź 200 z zwroty: [] i suma: 0: #historia-lista ma 0 wierszy .zwrot, #historia-komunikat ma dokładnie tekst 'Brak zwrotów dla tego zamówienia', a #historia-suma zawiera '0,00 zł'.
+6. Pole numeru puste, same spacje albo 31 znaków i kliknięcie #pokaz-zwroty: nie jest wysyłane żadne żądanie HTTP (expectNone).
+7. Numer o dokładnie 30 znakach: żądanie jest wysyłane z tym numerem, a pusta odpowiedź jest obsłużona jak w kryterium 5.
+8. Po odpowiedzi dla ZAM-17 użytkownik wpisuje ZAM-18 i klika przycisk: po odpowiedzi lista ma tylko wiersze z odpowiedzi dla ZAM-18 (np. jeden wiersz '35,00 zł', bez 'Za mały rozmiar'), a suma pochodzi z tej odpowiedzi.
+9. Po udanej odpowiedzi dla ZAM-17 zapytanie o ZAM-18 kończy się błędem 500: #historia-lista ma 0 wierszy .zwrot, a #historia-komunikat ma dokładnie tekst 'Nie udało się pobrać historii zwrotów'.
+10. AppComponent renderuje obok siebie <app-zwrot> i <app-historia>: oba elementy są w DOM, a nagłówek h1 z tekstem zawierającym 'Zwrot' nadal istnieje (wymaga tego app.component.spec.ts).
+11. ZwrotService ma metodę pobierania historii: GET /api/zwroty z parametrem numerZamowienia, wynik typu HistoriaZwrotow, numer przekazany dosłownie, bez trim. Komponent nie woła HttpClient bezpośrednio.
+12. zwrot.model.ts ma interfejsy PozycjaHistorii (id, kwota, powod) i HistoriaZwrotow (numerZamowienia, zwroty, suma), z nazwami i polami jak w docs/api.md.
+13. Elementy widoku mają id historia-numer, pokaz-zwroty, historia-lista, historia-suma, historia-komunikat. Żaden nie powtarza id formularza zwrotu (numer, kwota, powod, wyslij, komunikat).
+14. Samo wpisywanie numeru w #historia-numer, bez kliknięcia przycisku, nie wysyła żądania. Żądanie powstaje tylko po kliknięciu #pokaz-zwroty.
+ZAŁOŻENIA (z analizy): przed pierwszym zapytaniem #historia-suma i #historia-komunikat są puste; komunikat błędu dotyczy każdego błędu HTTP; format kwoty przez Intl/kod ręczny bez zmiany app.config.ts i angular.json (pl-PL może nie być zarejestrowany dla DecimalPipe); #pokaz-zwroty to zwykły button type="button" poza <form> zwrotu; przy nieprawidłowym numerze brak własnego komunikatu walidacji; limit 30 znaków jak w zwrot.model.ts. Analityk zgłosił, że dziennik audytu wskazywał odczyt historia.component.ts/.html, a tych plików nie było: sprawdź Globem, czy istnieją, zanim je utworzysz.
+SPRAWDZENIE: użyj skilla asf-profil-angular:angular przed pisaniem kodu; po ostatniej zmianie kodu uruchom testy skillem asf-profil-angular:testy-angular i przepisz z ostatniej linii JSON liczby (tests, failures, errors), status i pole dowod (D-NNNN); dodatkowo npx tsc --noEmit -p tsconfig.app.json i npx eslint . Nie commituj. Raport: zmienione pliki, linie DOWÓD: <polecenie> -> <wynik>, BLOKADY (jeśli są) i na końcu sekcja SELF-REVIEW: z punktami z kontraktu roli (punkt, OK|NIE, dowód).
+---
+zgoda: zapisano C:\D\KURS\workspace\runtime\zwroty-frontend\zgody\447176e7-2435-4bb7-9a02-61d4bfbb7458.json
+wznow: node scripts/launch.mjs zwroty-frontend -- -p --resume 447176e7-2435-4bb7-9a02-61d4bfbb7458 ...

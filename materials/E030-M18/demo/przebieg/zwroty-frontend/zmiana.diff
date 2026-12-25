@@ -1,0 +1,230 @@
+diff --git a/src/app/app.component.ts b/src/app/app.component.ts
+index 239b2e9..d2513d7 100644
+--- a/src/app/app.component.ts
++++ b/src/app/app.component.ts
+@@ -1,10 +1,11 @@
+ import { Component } from '@angular/core';
+ 
++import { HistoriaComponent } from './zwrot/historia.component';
+ import { ZwrotComponent } from './zwrot/zwrot.component';
+ 
+ @Component({
+   selector: 'app-root',
+-  imports: [ZwrotComponent],
+-  template: '<app-zwrot />',
++  imports: [ZwrotComponent, HistoriaComponent],
++  template: '<app-zwrot /><app-historia />',
+ })
+ export class AppComponent {}
+diff --git a/src/app/zwrot/historia.component.css b/src/app/zwrot/historia.component.css
+new file mode 100644
+index 0000000..87614d1
+--- /dev/null
++++ b/src/app/zwrot/historia.component.css
+@@ -0,0 +1,8 @@
++:host { display: block; }
++#historia { max-width: 30rem; margin: 3rem auto; display: grid; gap: 1rem; font-family: system-ui, sans-serif; }
++label { display: grid; gap: 0.3rem; }
++input, button { font: inherit; padding: 0.6rem; }
++#historia-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
++.zwrot { display: flex; gap: 1rem; }
++.kwota { min-width: 7rem; font-variant-numeric: tabular-nums; }
++#historia-suma, #historia-komunikat { margin: 0; }
+diff --git a/src/app/zwrot/historia.component.html b/src/app/zwrot/historia.component.html
+new file mode 100644
+index 0000000..c233ee1
+--- /dev/null
++++ b/src/app/zwrot/historia.component.html
+@@ -0,0 +1,16 @@
++<section id="historia">
++  <h2>Historia zwrotów</h2>
++  <label>Numer zamówienia <input id="historia-numer" #pole [value]="numer()" (input)="numer.set(pole.value)" /></label>
++  <button id="pokaz-zwroty" type="button" (click)="pokaz()">Pokaż zwroty</button>
++  <ul id="historia-lista">
++    @for (wiersz of wiersze(); track wiersz.id) {
++      <li class="zwrot"><span class="kwota">{{ wiersz.kwota }}</span> <span class="powod">{{ wiersz.powod }}</span></li>
++    }
++  </ul>
++  @if (suma(); as suma) {
++    <p id="historia-suma">Suma: {{ suma }}</p>
++  }
++  @if (komunikat()) {
++    <p id="historia-komunikat" role="status">{{ komunikat() }}</p>
++  }
++</section>
+diff --git a/src/app/zwrot/historia.component.spec.ts b/src/app/zwrot/historia.component.spec.ts
+index a6bd6d0..608f993 100644
+--- a/src/app/zwrot/historia.component.spec.ts
++++ b/src/app/zwrot/historia.component.spec.ts
+@@ -131,6 +131,16 @@ describe('HistoriaComponent', () => {
+     expect(tekst(element('historia-komunikat'))).toBe('Brak zwrotów dla tego zamówienia');
+   });
+ 
++  it('numer ze znakiem plus idzie do API dosłownie: plus jest zakodowany i nie zamienia się w spację', () => {
++    pokaz('ZAM+17');
++    http
++      .expectOne((zadanie) => zadanie.method === 'GET' && zadanie.urlWithParams === '/api/zwroty?numerZamowienia=ZAM%2B17')
++      .flush({ numerZamowienia: 'ZAM+17', zwroty: [], suma: 0 });
++    ekran.detectChanges();
++
++    expect(tekst(element('historia-komunikat'))).toBe('Brak zwrotów dla tego zamówienia');
++  });
++
+   it('ekran aplikacji pokazuje formularz zwrotu i historię zwrotów', () => {
+     const aplikacja = TestBed.createComponent(AppComponent);
+     aplikacja.detectChanges();
+@@ -150,4 +160,16 @@ describe('HistoriaComponent', () => {
+     expect(Math.round(historia.getBoundingClientRect().width)).toBe(Math.round(formularz.getBoundingClientRect().width));
+     expect(getComputedStyle(historia).fontFamily).toBe(getComputedStyle(formularz).fontFamily);
+   });
++
++  it('ekran aplikacji: pole numeru i przycisk historii wyglądają jak pole i przycisk formularza (ta sama czcionka i wcięcia)', () => {
++    const aplikacja = TestBed.createComponent(AppComponent);
++    aplikacja.detectChanges();
++    const styl = (selektor: string): CSSStyleDeclaration => getComputedStyle(aplikacja.nativeElement.querySelector(selektor) as HTMLElement);
++
++    for (const [zHistorii, zFormularza] of [['#historia-numer', '#numer'], ['#pokaz-zwroty', '#wyslij']]) {
++      expect(styl(zHistorii).fontFamily).toBe(styl(zFormularza).fontFamily);
++      expect(styl(zHistorii).fontSize).toBe(styl(zFormularza).fontSize);
++      expect(styl(zHistorii).padding).toBe(styl(zFormularza).padding);
++    }
++  });
+ });
+diff --git a/src/app/zwrot/historia.component.ts b/src/app/zwrot/historia.component.ts
+new file mode 100644
+index 0000000..52e71e1
+--- /dev/null
++++ b/src/app/zwrot/historia.component.ts
+@@ -0,0 +1,65 @@
++import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
++import { Subscription } from 'rxjs';
++
++import { HistoriaZwrotow, MAKS_DLUGOSC_NUMERU } from './zwrot.model';
++import { ZwrotService } from './zwrot.service';
++
++const FORMAT_KWOTY = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
++
++const BRAK_ZWROTOW = 'Brak zwrotów dla tego zamówienia';
++const BLAD_POBRANIA = 'Nie udało się pobrać historii zwrotów';
++
++@Component({
++  selector: 'app-historia',
++  templateUrl: './historia.component.html',
++  styleUrl: './historia.component.css',
++})
++export class HistoriaComponent {
++  private readonly zwroty = inject(ZwrotService);
++  private zapytanie: Subscription | null = null;
++
++  readonly numer = signal('');
++  readonly historia = signal<HistoriaZwrotow | null>(null);
++  readonly blad = signal(false);
++
++  readonly wiersze = computed(() =>
++    (this.historia()?.zwroty ?? []).map((pozycja) => ({ id: pozycja.id, kwota: this.kwota(pozycja.kwota), powod: pozycja.powod })),
++  );
++  readonly suma = computed(() => {
++    const historia = this.historia();
++    return historia === null ? null : this.kwota(historia.suma);
++  });
++  readonly komunikat = computed(() => {
++    if (this.blad()) {
++      return BLAD_POBRANIA;
++    }
++    const historia = this.historia();
++    return historia !== null && historia.zwroty.length === 0 ? BRAK_ZWROTOW : '';
++  });
++
++  constructor() {
++    inject(DestroyRef).onDestroy(() => this.zapytanie?.unsubscribe());
++  }
++
++  pokaz(): void {
++    const numer = this.numer();
++    if (numer.trim() === '' || numer.length > MAKS_DLUGOSC_NUMERU) {
++      return;
++    }
++    this.zapytanie?.unsubscribe();
++    this.zapytanie = this.zwroty.historia(numer).subscribe({
++      next: (historia) => {
++        this.blad.set(false);
++        this.historia.set(historia);
++      },
++      error: () => {
++        this.historia.set(null);
++        this.blad.set(true);
++      },
++    });
++  }
++
++  private kwota(wartosc: number): string {
++    return `${FORMAT_KWOTY.format(wartosc)} zł`;
++  }
++}
+diff --git a/src/app/zwrot/zwrot.model.ts b/src/app/zwrot/zwrot.model.ts
+index 82828f7..e8eed3a 100644
+--- a/src/app/zwrot/zwrot.model.ts
++++ b/src/app/zwrot/zwrot.model.ts
+@@ -4,5 +4,17 @@ export interface ZgloszenieZwrotu {
+   powod: string;
+ }
+ 
++export interface PozycjaHistorii {
++  id: number;
++  kwota: number;
++  powod: string;
++}
++
++export interface HistoriaZwrotow {
++  numerZamowienia: string;
++  zwroty: PozycjaHistorii[];
++  suma: number;
++}
++
+ export const MAKS_DLUGOSC_NUMERU = 30;
+ export const MAKS_DLUGOSC_POWODU = 200;
+diff --git a/src/app/zwrot/zwrot.service.ts b/src/app/zwrot/zwrot.service.ts
+index bcf21d3..20e0f5c 100644
+--- a/src/app/zwrot/zwrot.service.ts
++++ b/src/app/zwrot/zwrot.service.ts
+@@ -1,8 +1,29 @@
+-import { HttpClient } from '@angular/common/http';
++import { HttpClient, HttpParameterCodec, HttpParams } from '@angular/common/http';
+ import { Injectable, inject } from '@angular/core';
+ import { Observable } from 'rxjs';
+ 
+-import { ZgloszenieZwrotu } from './zwrot.model';
++import { HistoriaZwrotow, ZgloszenieZwrotu } from './zwrot.model';
++
++/** Koduje parametry w pelni (encodeURIComponent), zeby np. '+' szedl jako %2B, a nie jako spacja. */
++class DoslownyKodekParametrow implements HttpParameterCodec {
++  encodeKey(klucz: string): string {
++    return encodeURIComponent(klucz);
++  }
++
++  encodeValue(wartosc: string): string {
++    return encodeURIComponent(wartosc);
++  }
++
++  decodeKey(klucz: string): string {
++    return decodeURIComponent(klucz);
++  }
++
++  decodeValue(wartosc: string): string {
++    return decodeURIComponent(wartosc);
++  }
++}
++
++const KODEK_PARAMETROW = new DoslownyKodekParametrow();
+ 
+ @Injectable({ providedIn: 'root' })
+ export class ZwrotService {
+@@ -11,4 +32,8 @@ export class ZwrotService {
+   zglos(zgloszenie: ZgloszenieZwrotu): Observable<unknown> {
+     return this.http.post('/api/zwroty', zgloszenie);
+   }
++
++  historia(numerZamowienia: string): Observable<HistoriaZwrotow> {
++    return this.http.get<HistoriaZwrotow>('/api/zwroty', { params: new HttpParams({ encoder: KODEK_PARAMETROW }).set('numerZamowienia', numerZamowienia) });
++  }
+ }

@@ -1,0 +1,15 @@
+$ git log --oneline v0.30.0..HEAD
+504293b Dowody: klucz testu liczony do nawiasu bez spacji przed nim, tak jak zapisuje go runner (poprawka c246a41 byla niepelna)
+666cfc0 Trasa zwroty-historia: tresc wymagania mowi o widoku pod formularzem zwrotu
+c246a41 Dowody: tytul testu Karmy z nawiasem jest rozpoznawany na liscie wykonanych (znalezione w E030)
+98d5f84 Rejestr: zwroty-backend zwroty-frontend na 0.30.0
+
+$ git diff --stat v0.30.0 HEAD
+ guardians/dowody.mjs                 |  5 ++++-
+ guardians/dowody.test.mjs            | 13 +++++++++++++
+ registry/projects.yaml               |  8 ++++----
+ trasy/zwroty-historia/wymaganie.json |  2 +-
+ 4 files changed, 22 insertions(+), 6 deletions(-)
+
+$ git status --short
+(koniec)

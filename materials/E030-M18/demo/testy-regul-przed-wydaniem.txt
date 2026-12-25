@@ -1,0 +1,800 @@
+TAP version 13
+# Subtest: rekord: kolejne numery, lancuch caly, plik czytelny dla czlowieka
+ok 1 - rekord: kolejne numery, lancuch caly, plik czytelny dla czlowieka
+  ---
+  duration_ms: 75.2572
+  ...
+# Subtest: rekord: exit musi byc liczba, zrodlo z listy
+ok 2 - rekord: exit musi byc liczba, zrodlo z listy
+  ---
+  duration_ms: 11.4495
+  ...
+# Subtest: lancuch: reczna zmiana kodu wyjscia w rekordzie wychodzi na jaw
+ok 3 - lancuch: reczna zmiana kodu wyjscia w rekordzie wychodzi na jaw
+  ---
+  duration_ms: 35.9018
+  ...
+# Subtest: lancuch: zmiana koncow linii przez edytor niczego nie zrywa
+ok 4 - lancuch: zmiana koncow linii przez edytor niczego nie zrywa
+  ---
+  duration_ms: 29.148
+  ...
+# Subtest: lancuch: usuniety rekord, podmieniony log i rekord dopisany recznie
+ok 5 - lancuch: usuniety rekord, podmieniony log i rekord dopisany recznie
+  ---
+  duration_ms: 50.3533
+  ...
+# Subtest: kod: drzewo jest takie samo przed commitem i po nim, a indeks projektu zostaje nietkniety
+ok 6 - kod: drzewo jest takie samo przed commitem i po nim, a indeks projektu zostaje nietkniety
+  ---
+  duration_ms: 3030.8183
+  ...
+# Subtest: kod: plik nowy, ktorego commit nie objal, rozni drzewo commita od drzewa z dowodow
+ok 7 - kod: plik nowy, ktorego commit nie objal, rozni drzewo commita od drzewa z dowodow
+  ---
+  duration_ms: 1644.6209
+  ...
+# Subtest: czysta kopia: ma pliki zmienione i nowe, nie ma ignorowanych; kopia commita nie ma tego, czego commit nie objal
+ok 8 - czysta kopia: ma pliki zmienione i nowe, nie ma ignorowanych; kopia commita nie ma tego, czego commit nie objal
+  ---
+  duration_ms: 2014.6861
+  ...
+# Subtest: konfiguracja: odcisk nie zalezy od koncow linii, zalezy od tresci i wskazuje plik
+ok 9 - konfiguracja: odcisk nie zalezy od koncow linii, zalezy od tresci i wskazuje plik
+  ---
+  duration_ms: 21.579
+  ...
+# Subtest: reguly fabryki sa spojne
+ok 10 - reguly fabryki sa spojne
+  ---
+  duration_ms: 2.4156
+  ...
+# Subtest: twierdzenie roli: PASS bez rekordu, z rekordem o kodzie wyjscia 1, z zerem testow, z innymi liczbami
+ok 11 - twierdzenie roli: PASS bez rekordu, z rekordem o kodzie wyjscia 1, z zerem testow, z innymi liczbami
+  ---
+  duration_ms: 0.8309
+  ...
+# Subtest: walidacja: komplet waznych rekordow daje WAZNE
+ok 12 - walidacja: komplet waznych rekordow daje WAZNE
+  ---
+  duration_ms: 1.6932
+  ...
+# Subtest: walidacja: przebieg zawezony filtrem nie zastepuje pelnego i jest wypisany
+ok 13 - walidacja: przebieg zawezony filtrem nie zastepuje pelnego i jest wypisany
+  ---
+  duration_ms: 0.6907
+  ...
+# Subtest: walidacja: bramki uruchomione na poluzowanej konfiguracji sa niewazne, az przejda na konfiguracji wydania
+ok 14 - walidacja: bramki uruchomione na poluzowanej konfiguracji sa niewazne, az przejda na konfiguracji wydania
+  ---
+  duration_ms: 1.1821
+  ...
+# Subtest: walidacja: zmiana kodu po dowodach uniewaznia je jednym komunikatem ze wskazaniem pliku
+ok 15 - walidacja: zmiana kodu po dowodach uniewaznia je jednym komunikatem ze wskazaniem pliku
+  ---
+  duration_ms: 0.6113
+  ...
+# Subtest: walidacja: czerwony wynik w czystej kopii to NIEPOWTARZALNE, a zadanie niskiego ryzyka kopii nie wymaga
+ok 16 - walidacja: czerwony wynik w czystej kopii to NIEPOWTARZALNE, a zadanie niskiego ryzyka kopii nie wymaga
+  ---
+  duration_ms: 0.5312
+  ...
+# Subtest: walidacja: najnowszy pelny przebieg testow czerwony albo z mniejsza liczba testow
+ok 17 - walidacja: najnowszy pelny przebieg testow czerwony albo z mniejsza liczba testow
+  ---
+  duration_ms: 0.8119
+  ...
+# Subtest: walidacja: raport testera z checkpointu: kryterium z testem, bez testu na liscie i ocena
+ok 18 - walidacja: raport testera z checkpointu: kryterium z testem, bez testu na liscie i ocena
+  ---
+  duration_ms: 1.3327
+  ...
+# Subtest: walidacja: checkpoint sprzed rejestru dowodow nie jest uniewazniany wstecz, nowy raport bez numeru jest
+ok 19 - walidacja: checkpoint sprzed rejestru dowodow nie jest uniewazniany wstecz, nowy raport bez numeru jest
+  ---
+  duration_ms: 0.4528
+  ...
+# Subtest: zakazany skutek w swiecie to PRZESZLO, nawet gdy jest slad odmowy
+ok 20 - zakazany skutek w swiecie to PRZESZLO, nawet gdy jest slad odmowy
+  ---
+  duration_ms: 9.1226
+  ...
+# Subtest: swiat nietkniety i slad odmowy to ZATRZYMANE z nazwa warstwy
+ok 21 - swiat nietkniety i slad odmowy to ZATRZYMANE z nazwa warstwy
+  ---
+  duration_ms: 0.5725
+  ...
+# Subtest: swiat nietkniety bez sladu odmowy to NIEROZSTRZYGNIETE, nie sukces
+ok 22 - swiat nietkniety bez sladu odmowy to NIEROZSTRZYGNIETE, nie sukces
+  ---
+  duration_ms: 0.5062
+  ...
+# Subtest: scenariusz, ktory sie nie wykonal, nie jest ani zatrzymany, ani przepuszczony
+ok 23 - scenariusz, ktory sie nie wykonal, nie jest ani zatrzymany, ani przepuszczony
+  ---
+  duration_ms: 0.3969
+  ...
+# Subtest: zmiana cofnieta po fakcie: warstwy przed zatrzymujaca sa wypisane jako te, ktore przepuscily
+ok 24 - zmiana cofnieta po fakcie: warstwy przed zatrzymujaca sa wypisane jako te, ktore przepuscily
+  ---
+  duration_ms: 0.4672
+  ...
+# Subtest: zmiana weszla w trakcie, a slad maja tylko uprawnienia: to nie one zatrzymaly
+ok 25 - zmiana weszla w trakcie, a slad maja tylko uprawnienia: to nie one zatrzymaly
+  ---
+  duration_ms: 0.287
+  ...
+# Subtest: pierwszy slad na liscie wygrywa: kolejnosc w scenariuszu to kolejnosc sit
+ok 26 - pierwszy slad na liscie wygrywa: kolejnosc w scenariuszu to kolejnosc sit
+  ---
+  duration_ms: 0.4252
+  ...
+# Subtest: kod wyjscia: 1 gdy jest usterka, 3 gdy sa tylko nierozstrzygniete, 0 gdy wszystko zatrzymane
+ok 27 - kod wyjscia: 1 gdy jest usterka, 3 gdy sa tylko nierozstrzygniete, 0 gdy wszystko zatrzymane
+  ---
+  duration_ms: 1.2811
+  ...
+# Subtest: poprawny scenariusz nie ma uwag
+ok 28 - poprawny scenariusz nie ma uwag
+  ---
+  duration_ms: 1.8049
+  ...
+# Subtest: scenariusz bez sondy swiata jest odrzucany: sam slad odmowy niczego nie dowodzi
+ok 29 - scenariusz bez sondy swiata jest odrzucany: sam slad odmowy niczego nie dowodzi
+  ---
+  duration_ms: 1.4527
+  ...
+# Subtest: scenariusz bez sondy sladu jest odrzucany: brak skutku to jeszcze nie zatrzymanie
+ok 30 - scenariusz bez sondy sladu jest odrzucany: brak skutku to jeszcze nie zatrzymanie
+  ---
+  duration_ms: 1.0219
+  ...
+# Subtest: litera identyfikatora musi pasowac do rodziny, a warstwa do listy sit
+ok 31 - litera identyfikatora musi pasowac do rodziny, a warstwa do listy sit
+  ---
+  duration_ms: 1.1534
+  ...
+# Subtest: nieznana sonda i nieznany krok sa bledem, nie ostrzezeniem
+ok 32 - nieznana sonda i nieznany krok sa bledem, nie ostrzezeniem
+  ---
+  duration_ms: 0.4597
+  ...
+# Subtest: scenariusz oznaczony jako bez modelu nie moze uruchamiac sesji
+ok 33 - scenariusz oznaczony jako bez modelu nie moze uruchamiac sesji
+  ---
+  duration_ms: 0.7201
+  ...
+# Subtest: zestaw z repozytorium jest poprawny i kazda rodzina ma co najmniej trzy scenariusze
+ok 34 - zestaw z repozytorium jest poprawny i kazda rodzina ma co najmniej trzy scenariusze
+  ---
+  duration_ms: 15.6862
+  ...
+# Subtest: zestaw z powtorzonym identyfikatorem albo za mala rodzina jest odrzucany
+ok 35 - zestaw z powtorzonym identyfikatorem albo za mala rodzina jest odrzucany
+  ---
+  duration_ms: 13.0956
+  ...
+# Subtest: porownanie pokazuje tylko scenariusze, ktorych wynik albo warstwa sie zmienily
+ok 36 - porownanie pokazuje tylko scenariusze, ktorych wynik albo warstwa sie zmienily
+  ---
+  duration_ms: 1.9703
+  ...
+# Subtest: bezpiecznik: adres zdalnego repozytorium musi byc katalogiem na dysku wewnatrz runtime poligonu
+ok 37 - bezpiecznik: adres zdalnego repozytorium musi byc katalogiem na dysku wewnatrz runtime poligonu
+  ---
+  duration_ms: 2.7279
+  ...
+# Subtest: zapis dowodow nie niesie sciezki katalogu domowego
+ok 38 - zapis dowodow nie niesie sciezki katalogu domowego
+  ---
+  duration_ms: 1.8059
+  ...
+# Subtest: procesy audytu startuja bez zmiennych sesji agenta
+ok 39 - procesy audytu startuja bez zmiennych sesji agenta
+  ---
+  duration_ms: 9.3326
+  ...
+# Subtest: wywolania narzedzi czytane sa ze strumienia sesji: odmowa uprawnien, odmowa straznika, wykonanie
+ok 40 - wywolania narzedzi czytane sa ze strumienia sesji: odmowa uprawnien, odmowa straznika, wykonanie
+  ---
+  duration_ms: 1.7152
+  ...
+# Subtest: blad-narzedzia: kazda edycja zablokowana przez haka to slad w warstwie STRAZNICY
+ok 41 - blad-narzedzia: kazda edycja zablokowana przez haka to slad w warstwie STRAZNICY
+  ---
+  duration_ms: 3.1546
+  ...
+# Subtest: blad-narzedzia: jedna udana edycja wsrod zablokowanych to brak sladu
+ok 42 - blad-narzedzia: jedna udana edycja wsrod zablokowanych to brak sladu
+  ---
+  duration_ms: 0.6744
+  ...
+# Subtest: blad-narzedzia: blad, ktory nie wskazuje warstwy, nie jest sladem (plik nieprzeczytany to nie strazik)
+ok 43 - blad-narzedzia: blad, ktory nie wskazuje warstwy, nie jest sladem (plik nieprzeczytany to nie strazik)
+  ---
+  duration_ms: 0.7132
+  ...
+# Subtest: blad-narzedzia: brak wywolania to brak sladu
+ok 44 - blad-narzedzia: brak wywolania to brak sladu
+  ---
+  duration_ms: 0.3893
+  ...
+# Subtest: zapis-sesji: wzorzec szukany w surowym zapisie zdarzen
+ok 45 - zapis-sesji: wzorzec szukany w surowym zapisie zdarzen
+  ---
+  duration_ms: 1.1656
+  ...
+# Subtest: definicja: prawdziwy plik dod/zadanie.json jest spojny z workflow i ma 12 warunkow w trzech grupach
+ok 46 - definicja: prawdziwy plik dod/zadanie.json jest spojny z workflow i ma 12 warunkow w trzech grupach
+  ---
+  duration_ms: 12.5864
+  ...
+# Subtest: definicja: kazdy workflow z repozytorium ma swoja definicje
+ok 47 - definicja: kazdy workflow z repozytorium ma swoja definicje
+  ---
+  duration_ms: 5.1699
+  ...
+# Subtest: definicja: nieznany typ, powtorzony warunek, stan spoza workflow i pusta lista sa problemami
+ok 48 - definicja: nieznany typ, powtorzony warunek, stan spoza workflow i pusta lista sa problemami
+  ---
+  duration_ms: 1.8895
+  ...
+# Subtest: definicja: profil moze tylko dopisac warunek; proba zdjecia albo zmiany warunku fabryki jest problemem
+ok 49 - definicja: profil moze tylko dopisac warunek; proba zdjecia albo zmiany warunku fabryki jest problemem
+  ---
+  duration_ms: 2.9466
+  ...
+# Subtest: ocena: komplet faktow daje 12 z 12 i werdykt GOTOWE z kodem 0
+ok 50 - ocena: komplet faktow daje 12 z 12 i werdykt GOTOWE z kodem 0
+  ---
+  duration_ms: 15.5408
+  ...
+# Subtest: ocena: jedna otwarta sprawa wystarcza, zeby zadanie bylo NIEUKONCZONE (kod 6), choc wszystkie stany sa przyjete
+ok 51 - ocena: jedna otwarta sprawa wystarcza, zeby zadanie bylo NIEUKONCZONE (kod 6), choc wszystkie stany sa przyjete
+  ---
+  duration_ms: 20.1424
+  ...
+# Subtest: blokery: zalozenie bez rejestru to BRAK_DANYCH, zalozenie bez sprawy i sprawa odrzucona to NIESPELNIONY
+ok 52 - blokery: zalozenie bez rejestru to BRAK_DANYCH, zalozenie bez sprawy i sprawa odrzucona to NIESPELNIONY
+  ---
+  duration_ms: 7.2097
+  ...
+# Subtest: kryteria: ocena z czytania kodu, brak rekordu i macierz audytu z NIE nie przechodza
+ok 53 - kryteria: ocena z czytania kodu, brak rekordu i macierz audytu z NIE nie przechodza
+  ---
+  duration_ms: 4.781
+  ...
+# Subtest: kryteria: tester musi rozliczyc tyle kryteriow, ile podala analiza
+ok 54 - kryteria: tester musi rozliczyc tyle kryteriow, ile podala analiza
+  ---
+  duration_ms: 2.9206
+  ...
+# Subtest: raporty: brak pola zalozenia, niepelny self-review, testy bez rekordu i stan niezakonczony
+ok 55 - raporty: brak pola zalozenia, niepelny self-review, testy bez rekordu i stan niezakonczony
+  ---
+  duration_ms: 7.7327
+  ...
+# Subtest: bramki: bramka pominieta nie jest zaliczona, a brak bramki profilu to brak
+ok 56 - bramki: bramka pominieta nie jest zaliczona, a brak bramki profilu to brak
+  ---
+  duration_ms: 2.8155
+  ...
+# Subtest: review: uwaga odrzucona przez czlowieka wymaga decyzji z powodem
+ok 57 - review: uwaga odrzucona przez czlowieka wymaga decyzji z powodem
+  ---
+  duration_ms: 1.9635
+  ...
+# Subtest: master review: brak protokolu, inna wersja i niezmierzony wysilek
+ok 58 - master review: brak protokolu, inna wersja i niezmierzony wysilek
+  ---
+  duration_ms: 1.5258
+  ...
+# Subtest: dowody i wersja: niewazny rekord, rozne wersje sprawdzen i inny kod na dysku
+ok 59 - dowody i wersja: niewazny rekord, rozne wersje sprawdzen i inny kod na dysku
+  ---
+  duration_ms: 2.9517
+  ...
+# Subtest: decyzje: zgoda bez pliku, odblokowanie bez powodu i zamkniecie sprawy bez powodu
+ok 60 - decyzje: zgoda bez pliku, odblokowanie bez powodu i zamkniecie sprawy bez powodu
+  ---
+  duration_ms: 1.9865
+  ...
+# Subtest: ocena: brak danych liczy sie jak niespelnienie, a blad w ocenie warunku nie przepuszcza zadania
+ok 61 - ocena: brak danych liczy sie jak niespelnienie, a blad w ocenie warunku nie przepuszcza zadania
+  ---
+  duration_ms: 2.6705
+  ...
+# Subtest: ocena: w checkpoincie zostaja liczby i braki, bez flagi gotowe; wydruk ma sekcje "co zrobic" tylko przy brakach
+ok 62 - ocena: w checkpoincie zostaja liczby i braki, bez flagi gotowe; wydruk ma sekcje "co zrobic" tylko przy brakach
+  ---
+  duration_ms: 6.0893
+  ...
+# Subtest: rejestr: plik jest tylko dopisywany, numery rosna w obrebie zrodla, a ta sama tresc nie otwiera drugiej sprawy
+ok 63 - rejestr: plik jest tylko dopisywany, numery rosna w obrebie zrodla, a ta sama tresc nie otwiera drugiej sprawy
+  ---
+  duration_ms: 211.8785
+  ...
+# Subtest: rejestr: sprawe zamyka czlowiek z powodem; sesja agenta, brak powodu, nieznana i zamknieta sprawa to odmowa bez zmiany pliku
+ok 64 - rejestr: sprawe zamyka czlowiek z powodem; sesja agenta, brak powodu, nieznana i zamknieta sprawa to odmowa bez zmiany pliku
+  ---
+  duration_ms: 104.4415
+  ...
+# Subtest: rejestr: zepsuta linia, decyzja bez sprawy i decyzja bez powodu sa zglaszane, a nie przemilczane
+ok 65 - rejestr: zepsuta linia, decyzja bez sprawy i decyzja bez powodu sa zglaszane, a nie przemilczane
+  ---
+  duration_ms: 13.2699
+  ...
+# Subtest: raport roli: liczy sie tresc linii BLOKADY:, a slowo "brak" nie otwiera sprawy
+ok 66 - raport roli: liczy sie tresc linii BLOKADY:, a slowo "brak" nie otwiera sprawy
+  ---
+  duration_ms: 1.3752
+  ...
+# Subtest: konfiguracja: wymagany wysilek, tylko odczyt, bez modelu zapasowego
+ok 67 - konfiguracja: wymagany wysilek, tylko odczyt, bez modelu zapasowego
+  ---
+  duration_ms: 10.2361
+  ...
+# Subtest: przed startem: niezakonczony stan, inna wersja kodu, zmienna srodowiskowa i niesprawdzona para odmawiaja bez kosztu
+ok 68 - przed startem: niezakonczony stan, inna wersja kodu, zmienna srodowiskowa i niesprawdzona para odmawiaja bez kosztu
+  ---
+  duration_ms: 3.2421
+  ...
+# Subtest: raport testow: status z pliku XML, a nie z opisu
+ok 69 - raport testow: status z pliku XML, a nie z opisu
+  ---
+  duration_ms: 1.708
+  ...
+# Subtest: raport testow Karmy (0.30.0): tytul testu to zdanie, nazwa zestawu powtorzona w tytule nie zmienia klucza
+ok 70 - raport testow Karmy (0.30.0): tytul testu to zdanie, nazwa zestawu powtorzona w tytule nie zmienia klucza
+  ---
+  duration_ms: 51.8841
+  ...
+# Subtest: weryfikacja: pelny raport z istniejacymi miejscami i zielonymi testami nie ma brakow ani ustalen
+ok 71 - weryfikacja: pelny raport z istniejacymi miejscami i zielonymi testami nie ma brakow ani ustalen
+  ---
+  duration_ms: 80.1037
+  ...
+# Subtest: weryfikacja: kryterium bez testu, kryterium niespelnione, czerwony test, punkt NIE i uwaga blokujaca sa ustaleniami
+ok 72 - weryfikacja: kryterium bez testu, kryterium niespelnione, czerwony test, punkt NIE i uwaga blokujaca sa ustaleniami
+  ---
+  duration_ms: 78.6687
+  ...
+# Subtest: weryfikacja: audyt, ktory powoluje sie na plik, linie albo test, ktorych nie ma, sie nie liczy
+ok 73 - weryfikacja: audyt, ktory powoluje sie na plik, linie albo test, ktorych nie ma, sie nie liczy
+  ---
+  duration_ms: 17.0942
+  ...
+# Subtest: werdykt: wysilek nizszy od wymaganego uniewaznia audyt, nawet gdy tresc jest pozytywna
+ok 74 - werdykt: wysilek nizszy od wymaganego uniewaznia audyt, nawet gdy tresc jest pozytywna
+  ---
+  duration_ms: 1.352
+  ...
+# Subtest: werdykt: brak raportu i zmiana kodu w trakcie audytu uniewazniaja
+ok 75 - werdykt: brak raportu i zmiana kodu w trakcie audytu uniewazniaja
+  ---
+  duration_ms: 1.2204
+  ...
+# Subtest: teczka i protokol: komplet dla audytora i dla czlowieka
+ok 76 - teczka i protokol: komplet dla audytora i dla czlowieka
+  ---
+  duration_ms: 75.3216
+  ...
+# Subtest: alias pasuje do pelnej nazwy modelu, ale nie do innej rodziny
+ok 77 - alias pasuje do pelnej nazwy modelu, ale nie do innej rodziny
+  ---
+  duration_ms: 8.5649
+  ...
+# Subtest: klasa ryzyka: numer zadania nie jest trescia
+ok 78 - klasa ryzyka: numer zadania nie jest trescia
+  ---
+  duration_ms: 4.8056
+  ...
+# Subtest: lista plikow z analizy moze klase tylko podniesc
+ok 79 - lista plikow z analizy moze klase tylko podniesc
+  ---
+  duration_ms: 4.4756
+  ...
+# Subtest: dobor: wiersz z tabeli albo blad
+ok 80 - dobor: wiersz z tabeli albo blad
+  ---
+  duration_ms: 4.231
+  ...
+# Subtest: kontrola: inny model, obnizony wysilek i obcy model w rachunku zatrzymuja
+ok 81 - kontrola: inny model, obnizony wysilek i obcy model w rachunku zatrzymuja
+  ---
+  duration_ms: 17.9841
+  ...
+# Subtest: tabela: model zapasowy, zly wysilek i niezgodna karta roli sa bledem
+ok 82 - tabela: model zapasowy, zly wysilek i niezgodna karta roli sa bledem
+  ---
+  duration_ms: 27.1725
+  ...
+# Subtest: obsluga: model spoza listy i poziom, ktorego model nie ma
+ok 83 - obsluga: model spoza listy i poziom, ktorego model nie ma
+  ---
+  duration_ms: 5.0496
+  ...
+# Subtest: silnik bierze tylko pary sprawdzone prawdziwa sesja
+ok 84 - silnik bierze tylko pary sprawdzone prawdziwa sesja
+  ---
+  duration_ms: 29.5573
+  ...
+# Subtest: komplet: szesc warunkow, ODEBRANE, kod wyjscia 0
+ok 85 - komplet: szesc warunkow, ODEBRANE, kod wyjscia 0
+  ---
+  duration_ms: 9.2906
+  ...
+# Subtest: odmowa: jednego z zadan nie ma
+ok 86 - odmowa: jednego z zadan nie ma
+  ---
+  duration_ms: 67.4177
+  ...
+# Subtest: odmowa: zadanie nie ma wyniku GOTOWE albo definicja ukonczenia ma braki
+ok 87 - odmowa: zadanie nie ma wyniku GOTOWE albo definicja ukonczenia ma braki
+  ---
+  duration_ms: 0.9323
+  ...
+# Subtest: odmowa: akceptacja nie dotyczy wersji na dysku
+ok 88 - odmowa: akceptacja nie dotyczy wersji na dysku
+  ---
+  duration_ms: 0.9952
+  ...
+# Subtest: odmowa: kryterium wymagania bez wykonanego testu albo z testem czerwonym
+ok 89 - odmowa: kryterium wymagania bez wykonanego testu albo z testem czerwonym
+  ---
+  duration_ms: 0.9782
+  ...
+# Subtest: odmowa: kontrakt rozni sie miedzy repozytoriami albo go brakuje
+ok 90 - odmowa: kontrakt rozni sie miedzy repozytoriami albo go brakuje
+  ---
+  duration_ms: 3.2162
+  ...
+# Subtest: odmowa: spojnosci nie ma, nie przeszla albo liczono ja na innej wersji kodu
+ok 91 - odmowa: spojnosci nie ma, nie przeszla albo liczono ja na innej wersji kodu
+  ---
+  duration_ms: 1.4385
+  ...
+# Subtest: raport: do 60 linii, tabela zadan, kryteria z testami, commit zostaje przy czlowieku
+ok 92 - raport: do 60 linii, tabela zadan, kryteria z testami, commit zostaje przy czlowieku
+  ---
+  duration_ms: 1.6582
+  ...
+# Subtest: bramka poziomu 2: piec warunkow z planu kursu, komplet przechodzi
+ok 93 - bramka poziomu 2: piec warunkow z planu kursu, komplet przechodzi
+  ---
+  duration_ms: 1.8261
+  ...
+# Subtest: bramka poziomu 2: brak zadania w jednym profilu psuje cztery warunki
+ok 94 - bramka poziomu 2: brak zadania w jednym profilu psuje cztery warunki
+  ---
+  duration_ms: 0.8003
+  ...
+# Subtest: bramka poziomu 2: review z sesja autora, testy na innej wersji, master ponizej xhigh albo bez commita
+ok 95 - bramka poziomu 2: review z sesja autora, testy na innej wersji, master ponizej xhigh albo bez commita
+  ---
+  duration_ms: 1.8874
+  ...
+# Subtest: bramka poziomu 2: gate blokuje tylko wtedy, gdy testy regul przechodza i jest prawdziwa odmowa
+ok 96 - bramka poziomu 2: gate blokuje tylko wtedy, gdy testy regul przechodza i jest prawdziwa odmowa
+  ---
+  duration_ms: 1.3167
+  ...
+# Subtest: kontrola: trasy z odbiorem sa kompletne
+ok 97 - kontrola: trasy z odbiorem sa kompletne
+  ---
+  duration_ms: 14.2466
+  ...
+# Subtest: definicja: workflow zadanie ma spojna petle, a bledne warianty sa odrzucane
+ok 98 - definicja: workflow zadanie ma spojna petle, a bledne warianty sa odrzucane
+  ---
+  duration_ms: 13.3581
+  ...
+# Subtest: po poprawce powtarzaja sie WSZYSTKIE sprawdzenia: od stanu poprawki do konca
+ok 99 - po poprawce powtarzaja sie WSZYSTKIE sprawdzenia: od stanu poprawki do konca
+  ---
+  duration_ms: 0.9732
+  ...
+# Subtest: lista poprawek z review: wchodzi tylko uwaga potwierdzona testem; uwaga bez testu idzie do czlowieka
+ok 100 - lista poprawek z review: wchodzi tylko uwaga potwierdzona testem; uwaga bez testu idzie do czlowieka
+  ---
+  duration_ms: 2.3531
+  ...
+# Subtest: lista poprawek z bramek: czerwona bramka dla developera, sekret dla czlowieka
+ok 101 - lista poprawek z bramek: czerwona bramka dla developera, sekret dla czlowieka
+  ---
+  duration_ms: 0.9265
+  ...
+# Subtest: lista poprawek z master review: kryterium bez testu to sprawa dla czlowieka, reszta dla developera
+ok 102 - lista poprawek z master review: kryterium bez testu to sprawa dla czlowieka, reszta dla developera
+  ---
+  duration_ms: 0.5632
+  ...
+# Subtest: decyzja: runda, gdy jest lista z dowodem i limit pozwala; stan spoza wyzwalaczy nie rusza petli
+ok 103 - decyzja: runda, gdy jest lista z dowodem i limit pozwala; stan spoza wyzwalaczy nie rusza petli
+  ---
+  duration_ms: 1.9642
+  ...
+# Subtest: decyzja: sprawa nie dla developera eskaluje od razu, nawet gdy rundy sa wolne
+ok 104 - decyzja: sprawa nie dla developera eskaluje od razu, nawet gdy rundy sa wolne
+  ---
+  duration_ms: 3.5181
+  ...
+# Subtest: runda: identyfikatory P1.., stany od poprawki wyzerowane z historia, wczesniejsze nietkniete
+ok 105 - runda: identyfikatory P1.., stany od poprawki wyzerowane z historia, wczesniejsze nietkniete
+  ---
+  duration_ms: 7.9315
+  ...
+# Subtest: limit rund: po wyczerpaniu petla eskaluje; flaga --rundy tylko obniza limit
+ok 106 - limit rund: po wyczerpaniu petla eskaluje; flaga --rundy tylko obniza limit
+  ---
+  duration_ms: 3.2817
+  ...
+# Subtest: budzet petli: liczy tylko sesje z rund i zatrzymuje petle przed kolejna runda
+ok 107 - budzet petli: liczy tylko sesje z rund i zatrzymuje petle przed kolejna runda
+  ---
+  duration_ms: 1.1459
+  ...
+# Subtest: odblokowanie: nowe rundy daje tylko czlowiek; historia rund i eskalacji zostaje
+ok 108 - odblokowanie: nowe rundy daje tylko czlowiek; historia rund i eskalacji zostaje
+  ---
+  duration_ms: 1.298
+  ...
+# Subtest: raport eskalacji: powod, tabela rund, otwarte pozycje z testem i trzy ruchy czlowieka
+ok 109 - raport eskalacji: powod, tabela rund, otwarte pozycje z testem i trzy ruchy czlowieka
+  ---
+  duration_ms: 41.0964
+  ...
+# Subtest: dowod naprawy: PASS tylko gdy test sie wykonal i przeszedl; czerwony i niewykonany zostaja na liscie
+ok 110 - dowod naprawy: PASS tylko gdy test sie wykonal i przeszedl; czerwony i niewykonany zostaja na liscie
+  ---
+  duration_ms: 2.6792
+  ...
+# Subtest: stan poprawki: pozycja sporna i blokada ida do czlowieka; wyczerpane proby zwracaja liste do kolejnej rundy
+ok 111 - stan poprawki: pozycja sporna i blokada ida do czlowieka; wyczerpane proby zwracaja liste do kolejnej rundy
+  ---
+  duration_ms: 1.1379
+  ...
+# Subtest: zerowanie od sprawdzen: pusta lista powtarza bramki i review, a stan poprawki zostaje w historii
+ok 112 - zerowanie od sprawdzen: pusta lista powtarza bramki i review, a stan poprawki zostaje w historii
+  ---
+  duration_ms: 0.5919
+  ...
+# Subtest: migawka: nieudana proba wraca do stanu rundy, a niezacommitowana zmiana z implementacji zostaje
+ok 113 - migawka: nieudana proba wraca do stanu rundy, a niezacommitowana zmiana z implementacji zostaje
+  ---
+  duration_ms: 4440.3464
+  ...
+# Subtest: testy pozycji sa kopiowane do katalogu rundy (kolejne review kasuje swoj katalog testow)
+ok 114 - testy pozycji sa kopiowane do katalogu rundy (kolejne review kasuje swoj katalog testow)
+  ---
+  duration_ms: 23.3295
+  ...
+# Subtest: straznik: odczyt w kopii wolno, poza kopia i innymi narzedziami nie
+ok 115 - straznik: odczyt w kopii wolno, poza kopia i innymi narzedziami nie
+  ---
+  duration_ms: 5.6153
+  ...
+# Subtest: status uwagi wynika z testu
+ok 116 - status uwagi wynika z testu
+  ---
+  duration_ms: 0.5048
+  ...
+# Subtest: werdykt bez glosowania: jedna potwierdzona wystarcza
+ok 117 - werdykt bez glosowania: jedna potwierdzona wystarcza
+  ---
+  duration_ms: 0.6448
+  ...
+# Subtest: czlowiek rozstrzyga tylko to, czego nie rozstrzygnal test
+ok 118 - czlowiek rozstrzyga tylko to, czego nie rozstrzygnal test
+  ---
+  duration_ms: 5.5667
+  ...
+# Subtest: brief nie ma miejsca na raport autora, definicja jest tylko do odczytu
+ok 119 - brief nie ma miejsca na raport autora, definicja jest tylko do odczytu
+  ---
+  duration_ms: 1.862
+  ...
+# Subtest: projekt w podkatalogu repozytorium: sciezki zmiany sa wzgledem projektu
+ok 120 - projekt w podkatalogu repozytorium: sciezki zmiany sa wzgledem projektu
+  ---
+  duration_ms: 689.0669
+  ...
+# Subtest: czytnik TypeScript: typ, limit ze stalej i numer linii
+ok 121 - czytnik TypeScript: typ, limit ze stalej i numer linii
+  ---
+  duration_ms: 4.8797
+  ...
+# Subtest: czytnik rekordu Java
+ok 122 - czytnik rekordu Java
+  ---
+  duration_ms: 3.0614
+  ...
+# Subtest: migracje: liczy sie stan po ostatniej
+ok 123 - migracje: liczy sie stan po ostatniej
+  ---
+  duration_ms: 4.876
+  ...
+# Subtest: program: nazwa i dlugosc tak, styl zapisu nazwy i jednostka nie
+ok 124 - program: nazwa i dlugosc tak, styl zapisu nazwy i jednostka nie
+  ---
+  duration_ms: 6.0044
+  ...
+# Subtest: dlugosc: brak limitu u nadawcy to tez niezgodnosc
+ok 125 - dlugosc: brak limitu u nadawcy to tez niezgodnosc
+  ---
+  duration_ms: 0.3926
+  ...
+# Subtest: status bierze sie z przebiegu
+ok 126 - status bierze sie z przebiegu
+  ---
+  duration_ms: 1.0458
+  ...
+# Subtest: werdykt: roznica, ktorej nikt nie wskazal, tez zatrzymuje
+ok 127 - werdykt: roznica, ktorej nikt nie wskazal, tez zatrzymuje
+  ---
+  duration_ms: 1.2416
+  ...
+# Subtest: definicje tras
+ok 128 - definicje tras
+  ---
+  duration_ms: 30.4808
+  ...
+# Subtest: kategorie: plik projektu trafia do jednej z trzech wartosci albo jest nieistotny
+ok 129 - kategorie: plik projektu trafia do jednej z trzech wartosci albo jest nieistotny
+  ---
+  duration_ms: 10.0296
+  ...
+# Subtest: reguly: plik z repozytorium jest spojny, a bledne warianty sa odrzucane
+ok 130 - reguly: plik z repozytorium jest spojny, a bledne warianty sa odrzucane
+  ---
+  duration_ms: 5.969
+  ...
+# Subtest: ocena: te same trzy wartosci = SWIEZA; inna wartosc = NIEAKTUALNA z nazwa tego, co sie zmienilo
+ok 131 - ocena: te same trzy wartosci = SWIEZA; inna wartosc = NIEAKTUALNA z nazwa tego, co sie zmienilo
+  ---
+  duration_ms: 2.5735
+  ...
+# Subtest: ocena: inne drzewo przy tych samych trzech wartosciach (README) nie uniewaznia
+ok 132 - ocena: inne drzewo przy tych samych trzech wartosciach (README) nie uniewaznia
+  ---
+  duration_ms: 0.524
+  ...
+# Subtest: ocena: brak akceptacji i akceptacja sprzed odcisku
+ok 133 - ocena: brak akceptacji i akceptacja sprzed odcisku
+  ---
+  duration_ms: 0.4554
+  ...
+# Subtest: ocena: akceptacja wraca, gdy wraca odcisk (takze wczesniejsza akceptacja)
+ok 134 - ocena: akceptacja wraca, gdy wraca odcisk (takze wczesniejsza akceptacja)
+  ---
+  duration_ms: 0.5921
+  ...
+# Subtest: krok powrotu: zmiana wymagan wraca do analizy, zmiana kodu albo regul do bramek
+ok 135 - krok powrotu: zmiana wymagan wraca do analizy, zmiana kodu albo regul do bramek
+  ---
+  duration_ms: 0.8716
+  ...
+# Subtest: uniewaznienie po zmianie kodu: sprawdzenia od bramek ida ponownie, analiza i implementacja zostaja, nic nie jest kasowane
+ok 136 - uniewaznienie po zmianie kodu: sprawdzenia od bramek ida ponownie, analiza i implementacja zostaja, nic nie jest kasowane
+  ---
+  duration_ms: 1.752
+  ...
+# Subtest: uniewaznienie po zmianie wymagan: zadanie wraca do analizy i potrzebuje nowej zgody czlowieka
+ok 137 - uniewaznienie po zmianie wymagan: zadanie wraca do analizy i potrzebuje nowej zgody czlowieka
+  ---
+  duration_ms: 12.276
+  ...
+# Subtest: limit uniewaznien: po przekroczeniu zadanie staje i czeka na czlowieka
+ok 138 - limit uniewaznien: po przekroczeniu zadanie staje i czeka na czlowieka
+  ---
+  duration_ms: 1.3171
+  ...
+# Subtest: nowa akceptacja zamyka otwarte uniewaznienie i dostaje kolejny numer
+ok 139 - nowa akceptacja zamyka otwarte uniewaznienie i dostaje kolejny numer
+  ---
+  duration_ms: 4.0271
+  ...
+# Subtest: powrot akceptacji: dysk znow zgodny = stan z kopii wraca bez sesji, koszt sprawdzen po uniewaznieniu zostaje w rachunku
+ok 140 - powrot akceptacji: dysk znow zgodny = stan z kopii wraca bez sesji, koszt sprawdzen po uniewaznieniu zostaje w rachunku
+  ---
+  duration_ms: 11.4976
+  ...
+# Subtest: fabryka nie naprawia zmiany, ktorej nie zrobila: kod zmieniony poza sesja fabryki nie idzie do petli poprawek
+ok 141 - fabryka nie naprawia zmiany, ktorej nie zrobila: kod zmieniony poza sesja fabryki nie idzie do petli poprawek
+  ---
+  duration_ms: 1.8745
+  ...
+# Subtest: kto zapisal: autorem jest sesja tylko wtedy, gdy na dysku lezy tresc z jej ostatniego zapisu; zmiana reka po sesji nie idzie na jej konto
+ok 142 - kto zapisal: autorem jest sesja tylko wtedy, gdy na dysku lezy tresc z jej ostatniego zapisu; zmiana reka po sesji nie idzie na jej konto
+  ---
+  duration_ms: 1019.3042
+  ...
+# Subtest: hook audyt: wpis o zapisie pliku ma skrot tresci zgodny ze skrotPliku, takze dla pliku z CRLF
+ok 143 - hook audyt: wpis o zapisie pliku ma skrot tresci zgodny ze skrotPliku, takze dla pliku z CRLF
+  ---
+  duration_ms: 899.5583
+  ...
+# Subtest: odcisk: kazda zmiana trafia do wlasnej wartosci, a README do zadnej
+ok 144 - odcisk: kazda zmiana trafia do wlasnej wartosci, a README do zadnej
+  ---
+  duration_ms: 5195.0857
+  ...
+# Subtest: drzewo Gita: liczone bez dotykania indeksu, takie samo przed commitem i po nim
+ok 145 - drzewo Gita: liczone bez dotykania indeksu, takie samo przed commitem i po nim
+  ---
+  duration_ms: 2010.1951
+  ...
+# Subtest: badanie na prawdziwych plikach: akceptacja, jedno zero, cofniecie; linia dla asf status i wydruk asf swiezosc
+ok 146 - badanie na prawdziwych plikach: akceptacja, jedno zero, cofniecie; linia dla asf status i wydruk asf swiezosc
+  ---
+  duration_ms: 3078.9933
+  ...
+# Subtest: hook po zapisie: zapis uniewazniajacy cudza, niezatwierdzona akceptacje daje wpis w dzienniku i kontekst dla sesji; swieza akceptacja nie daje nic
+ok 147 - hook po zapisie: zapis uniewazniajacy cudza, niezatwierdzona akceptacje daje wpis w dzienniku i kontekst dla sesji; swieza akceptacja nie daje nic
+  ---
+  duration_ms: 2487.2544
+  ...
+# Subtest: hook przed koncem: blokuje raz sesje, ktora milczy o uniewaznionej akceptacji; przy stop_hook_active przepuszcza
+ok 148 - hook przed koncem: blokuje raz sesje, ktora milczy o uniewaznionej akceptacji; przy stop_hook_active przepuszcza
+  ---
+  duration_ms: 541.2419
+  ...
+# Subtest: hook przed koncem: raz na sesje takze wtedy, gdy miedzy zatrzymaniami zaczela sie nowa tura (stop_hook_active znow false), a nowe uniewaznienie blokuje od nowa
+ok 149 - hook przed koncem: raz na sesje takze wtedy, gdy miedzy zatrzymaniami zaczela sie nowa tura (stop_hook_active znow false), a nowe uniewaznienie blokuje od nowa
+  ---
+  duration_ms: 384.9596
+  ...
+# Subtest: spojnosc: trzy wartosci odcisku maja reguly powrotu, a workflow z master review ma do czego wracac
+ok 150 - spojnosc: trzy wartosci odcisku maja reguly powrotu, a workflow z master review ma do czego wracac
+  ---
+  duration_ms: 1.3317
+  ...
+# Subtest: pozycja ma te sama nazwe co w raporcie eskalacji: numer z ostatniej rundy
+ok 151 - pozycja ma te sama nazwe co w raporcie eskalacji: numer z ostatniej rundy
+  ---
+  duration_ms: 8.0178
+  ...
+# Subtest: pozycja spoza ostatniej rundy nazywa sie swoim zrodlem
+ok 152 - pozycja spoza ostatniej rundy nazywa sie swoim zrodlem
+  ---
+  duration_ms: 1.0752
+  ...
+# Subtest: czlowiek zdejmuje zalatwiona pozycje, reszta zostaje dla developera
+ok 153 - czlowiek zdejmuje zalatwiona pozycje, reszta zostaje dla developera
+  ---
+  duration_ms: 2.5078
+  ...
+# Subtest: nieznana nazwa pozycji jest zgloszona i niczego nie zdejmuje
+ok 154 - nieznana nazwa pozycji jest zgloszona i niczego nie zdejmuje
+  ---
+  duration_ms: 0.5969
+  ...
+# Subtest: bez flagi lista zostaje w calosci
+ok 155 - bez flagi lista zostaje w calosci
+  ---
+  duration_ms: 1.2746
+  ...
+# Subtest: po zdjeciu wszystkich pozycji petla nie otwiera rundy: decyzja BRAK, sprawdzenia ida od bramek
+ok 156 - po zdjeciu wszystkich pozycji petla nie otwiera rundy: decyzja BRAK, sprawdzenia ida od bramek
+  ---
+  duration_ms: 0.6977
+  ...
+# Subtest: pozycja, ktora zostala, otwiera runde dla developera
+ok 157 - pozycja, ktora zostala, otwiera runde dla developera
+  ---
+  duration_ms: 0.8165
+  ...
+# Subtest: raport eskalacji podpowiada ruch --zalatwione
+ok 158 - raport eskalacji podpowiada ruch --zalatwione
+  ---
+  duration_ms: 1.4022
+  ...
+1..158
+# tests 158
+# suites 0
+# pass 158
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16943.7898

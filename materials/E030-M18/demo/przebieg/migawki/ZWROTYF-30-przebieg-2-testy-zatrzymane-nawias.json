@@ -1,0 +1,1382 @@
+{
+ "projekt": "zwroty-frontend",
+ "zadanie": "ZWROTYF-30",
+ "workflow": "zadanie",
+ "tresc": "Widok historii zwrotow zamowienia wedlug docs/api.md i testu historia.component.spec.ts, z testami plusa w numerze i wygladu pola",
+ "wersja": "0.30.0",
+ "start": "2026-12-25T06:03:48.281Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "testy: wyczerpane proby (2); ostatnia: odrzucony: kryterium 13: ZAKRES: test HistoriaComponent#ekran aplikacji: pole numeru i przycisk historii wyglądają jak pole i przycisk formularza (ta sama czcionka i wcięcia) nie jest na liscie wykonanych",
+ "stan_biezacy": "testy",
+ "koszt_suma": 6.5651,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:44:01.494Z",
+     "sesja": "72664a02-232f-4329-b531-510be05726f8",
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T06:45:26.235Z",
+     "koszt": 0.3239603,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.3236,
+       "claude-haiku-5-5": 0.0004
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.css",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "77ab41f8eb19",
+     "dowod": null
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:04:15.498Z",
+     "sesja": "b0111549-447e-4f60-803c-954b860defe1",
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T06:05:14.615Z",
+     "koszt": 0.2287788,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.2286
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "zmiany": [],
+     "drzewo": "9739d54f828f",
+     "dowod": null
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature (widok historii zwrotów z danymi z API, plus wygląd pola), ryzyko niskie do średniego; bez danych osobowych, a numer zamówienia idzie w adresie zakodowany.",
+    "kryteria": [
+     "1. Wpisanie `ZAM-17` i kliknięcie `pokaz-zwroty` wysyła jedno GET `/api/zwroty?numerZamowienia=ZAM-17`. `historia-lista` ma wiersze `.zwrot` w kolejności z odpowiedzi: wiersz 1 zawiera `149,99 zł` i `Za mały rozmiar`, wiersz 2 zawiera `20,00 zł` i `Uszkodzone opakowanie`.",
+     "2. Odpowiedź z `suma` 169,99 pokazuje w `historia-suma` `169,99 zł`. Odpowiedź z jedną pozycją 20 i `suma` 500 pokazuje `500,00 zł`, czyli widok pokazuje pole `suma` z odpowiedzi, a nie własną sumę.",
+     "3. Kwota 20 jest pokazana jako `20,00 zł`, kwota 0.5 jako `0,50 zł`, suma 20.5 jako `20,50 zł`.",
+     "4. Odpowiedź 200 z pustą listą i `suma` 0 daje brak wierszy, w `historia-komunikat` dokładnie tekst `Brak zwrotów dla tego zamówienia`, a w `historia-suma` `0,00 zł`.",
+     "5. Przycisk przy numerze `\"\"`, `\"   \"` albo 31 znaków `x` nie wysyła żadnego zapytania HTTP. Przy numerze 30 znaków `x` zapytanie jest wysyłane.",
+     "6. Po kolejnych zapytaniach `ZAM-17` i `ZAM-18` (odpowiedź z jedną pozycją 35) jest dokładnie 1 wiersz z `35,00 zł`, bez `Za mały rozmiar`.",
+     "7. Odpowiedź 500 na zapytanie po udanym poprzednim daje brak wierszy, a `historia-komunikat` ma dokładnie tekst `Nie udało się pobrać historii zwrotów`.",
+     "8. Samo wpisanie numeru w `historia-numer` bez kliknięcia przycisku nie wysyła żadnego zapytania HTTP.",
+     "9. Numer ` ZAM-17 ` (spacje na brzegach) idzie bez przycinania: po zdekodowaniu zapytanie ma `numerZamowienia= ZAM-17 `. Pusta lista w odpowiedzi daje komunikat `Brak zwrotów dla tego zamówienia`.",
+     "10. Numer `ZAM+17` daje adres zapytania dokładnie `/api/zwroty?numerZamowienia=ZAM%2B17`: plus jest zakodowany i nie staje się spacją.",
+     "11. Strona aplikacji (`AppComponent`) zawiera `app-zwrot` oraz `app-historia`.",
+     "12. Na stronie aplikacji element `#historia` ma to samo lewe położenie i tę samą szerokość (po zaokrągleniu do px) co `app-zwrot form`, oraz tę samą `font-family`.",
+     "13. Na stronie aplikacji `#historia-numer` ma te same `font-family`, `font-size` i `padding` co `#numer`, a `#pokaz-zwroty` ma je takie same jak `#wyslij`."
+    ],
+    "zalozenia": [
+     "Nie ma testu: po odrzuconym zapytaniu (pusty albo za długi numer) poprzednia lista, suma i komunikat zostają bez zmian.",
+     "Nie ma testu: w trakcie ładowania nie ma wskaźnika, a nowe zapytanie anuluje poprzednie, więc na ekranie jest tylko ostatnia odpowiedź.",
+     "Nie ma testu: po błędzie znika też suma, nie tylko lista.",
+     "Nie ma testu: odpowiedź 400 pokazuje ten sam komunikat `Nie udało się pobrać historii zwrotów` co 500, bez treści z backendu.",
+     "Nie ma testu: pole numeru nie ma atrybutu `maxlength`, a za długi numer odrzuca przycisk.",
+     "Nie ma testu: klawisz Enter w polu numeru nie wysyła zapytania, bo pole nie leży w formularzu, a wysyła tylko przycisk.",
+     "Nie ma testu: kwoty powyżej 999,99 pokazują separator tysięcy z `Intl pl-PL` (np. `1 234,50 zł`).",
+     "Nie ma testu: nagłówek `Historia zwrotów` i etykieta `Suma:` to wybór developera, a nie wymaganie.",
+     "Wyniku testów z poprzedniej sesji nie znamy (dziennik audytu go nie zawiera), a testów nie uruchamiano. Ocena, że istniejący kod spełnia kryteria 1-13, wynika tylko z czytania."
+    ],
+    "pliki": [
+     "src/app/zwrot/historia.component.css",
+     "src/app/zwrot/historia.component.ts",
+     "src/app/zwrot/historia.component.html",
+     "src/app/zwrot/zwrot.service.ts",
+     "src/app/zwrot/zwrot.model.ts",
+     "src/app/app.component.ts"
+    ],
+    "dowody": [
+     "checkpoint_workflow(zwroty-frontend, ZWROTYF-30) -> stan_biezacy=analiza, swiezosc.uniewaznienie nr 1 (zmienione: wymagania, wraca_do: analiza, powód: treść zadania zmieniona przez człowieka)",
+     "stan_projektu(zwroty-frontend) -> profil angular, wersja przypięta 0.30.0, tag istnieje, wersja zgodna z bieżącą",
+     "dziennik_audytu(zwroty-frontend, poprzednia) -> sesja d577247f: 0 odmów, 0 zapisanych plików, 0 uruchomień testów, brak wyniku testów",
+     "git status --short -> M app.component.ts, M zwrot.model.ts, M zwrot.service.ts, ?? historia.component.{css,html,ts}",
+     "Agent asf-profil-angular:analityk -> raport przyjęty: 13 kryteriów, 9 założeń. Kod z poprzedniej akceptacji odpowiada kryteriom 1-10 i prawdopodobnie 11-13. Realnie może wymagać poprawki tylko historia.component.css (kryteria 12-13).",
+     "Odczytane przez analityka: docs/api.md, historia.component.spec.ts (linie 43-174), historia.component.{ts,html,css}, zwrot.model.ts, zwrot.service.ts, app.component.ts, zwrot.component.{css,html}. Pliki `app.component.spec.ts` i `zwrot.component.spec.ts` z briefu nie zostały przeczytane."
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Każde kryterium 1-13 odpowiada testowi w src/app/zwrot/historia.component.spec.ts (linie 43-174), z konkretnymi tekstami, adresami i formatami."
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "149,99+20=169,99 (spec:15), 20+0,5=20,5 daje `20,50` (spec:66), limit 30 vs 31 znaków (spec:85-89), limit 30 w zwrot.model.ts:19."
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Read zadziałał dla docs/api.md, historia.component.spec.ts, historia.component.{ts,html,css}, zwrot.model.ts, zwrot.service.ts, app.component.ts, zwrot.component.{css,html}. Grep po *.spec.ts w src/app znalazł `historia` tylko w historia.component.spec.ts. Plików app.component.spec.ts i zwrot.component.spec.ts nie czytano, więc nie ma ich w liście plików."
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Każde zachowanie bez pokrycia testem jest w założeniach z dopiskiem `nie ma testu`. Brak wyniku testów z poprzedniej sesji też jest tam zapisany."
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:45:26.939Z",
+     "sesja": "71ad0c53-2baf-4585-b694-2e2d87d492a4",
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "OK",
+     "limit_s": 900,
+     "migawka_przed": {
+      "katalog": "workflow/proby/ZWROTYF-30/implementacja-1",
+      "sha": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+      "drzewo": "77ab41f8eb19",
+      "pliki": [
+       "src/app/app.component.ts",
+       "src/app/zwrot/zwrot.model.ts",
+       "src/app/zwrot/zwrot.service.ts",
+       "src/app/zwrot/historia.component.css",
+       "src/app/zwrot/historia.component.html",
+       "src/app/zwrot/historia.component.ts"
+      ],
+      "usuniete": []
+     },
+     "koniec": "2026-12-25T06:49:19.601Z",
+     "koszt": 0.48427119999999996,
+     "tury": 3,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-opus-5-5": 0.4841
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.css",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "77ab41f8eb19",
+     "dowod": "D-0020"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:05:15.119Z",
+     "sesja": "cff95ec1-a746-47be-92b7-6c2475b46304",
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-25T06:09:54.652Z",
+     "koszt": 0.5773225000000001,
+     "tury": 3,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-opus-5-5": 0.577,
+       "claude-haiku-5-5": 0.0003
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0003
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.css",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "82e6abcdbcf7",
+     "dowod": "D-0002"
+    }
+   ],
+   "zgoda": {
+    "sesja": "71ad0c53-2baf-4585-b694-2e2d87d492a4",
+    "czas": "2026-12-25T06:47:29.365Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/app/app.component.ts",
+     "src/app/zwrot/zwrot.model.ts",
+     "src/app/zwrot/zwrot.service.ts",
+     "src/app/zwrot/historia.component.css",
+     "src/app/zwrot/historia.component.html",
+     "src/app/zwrot/historia.component.ts"
+    ],
+    "testy": {
+     "tests": 18,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0020"
+    },
+    "dowody": [
+     "checkpoint_workflow(zwroty-frontend, ZWROTYF-30) -> stan_biezacy=implementacja; analiza zakończona, w stany.analiza.raport.kryteria jest 13 kryteriów, przepisanych w całości do briefu developera",
+     "Agent asf-profil-angular:developer (brief z sekcjami CEL, PLIKI, KRYTERIA, SPRAWDZENIE) -> raport OK, brak blokad, SELF-REVIEW 4/4 OK",
+     "testy-angular (testy.mjs) -> {\"tests\":18,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0020\",\"zadanie\":\"ZWROTYF-30\",\"drzewo\":\"77ab41f8eb19\"}",
+     "npx tsc --noEmit -p tsconfig.app.json -> brak błędów",
+     "npx eslint . -> brak błędów i ostrzeżeń",
+     "git status --short -> M src/app/app.component.ts, M src/app/zwrot/zwrot.model.ts, M src/app/zwrot/zwrot.service.ts, ?? src/app/zwrot/historia.component.{css,html,ts}"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> M app.component.ts, M zwrot.model.ts, M zwrot.service.ts, ?? historia.component.{css,html,ts}. Wszystkie pliki są w PLIKI, w tej rundzie nic nie edytowano, *.spec.ts bez zmian"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "testy.mjs -> D-0020: tests 18, failures 0, errors 0, exit 0; po tym uruchomieniu kod się nie zmienił"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "Kryteria 1-11 sprawdza historia.component.spec.ts:43-150, kryteria 12-13 sprawdza spec:152-174, wszystko zielone w D-0020. Kod: kodowanie + jako %2B w zwrot.service.ts:8-24,37; walidacja i brak przycinania w historia.component.ts:44-48; suma z odpowiedzi w historia.component.ts:28-31; komunikaty w historia.component.ts:32-38; css w historia.component.css:2,4; app.component.ts:9"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git status --short -> package.json, angular.json, karma.conf.js i eslint.config.js bez zmian; brak nowych zależności i sekretów"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja: feature, ryzyko NISKIE.",
+     "W tej rundzie developer niczego nie edytował. Kod z poprzedniej iteracji spełnia kryteria 1-13 i przechodzi testy (D-0020). W zmienione_pliki są niezacommitowane zmiany zadania w drzewie roboczym, zgodne z listą PLIKI z analizy.",
+     "Analiza przewidywała, że do poprawy jest historia.component.css (kryteria 12-13). Nie trzeba było go poprawiać, bo testy wyglądu przechodzą.",
+     "Zgoda człowieka udzielona, delegacja wykonana. Nic nie commitowano. Tester i reviewer to następne stany workflow, nie były zlecane."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:49:20.700Z",
+     "sesja": null,
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "OK",
+     "koniec": "2026-12-25T06:50:07.057Z",
+     "koszt": 0,
+     "sha_po": "ffb17fce4be9cd68d6028cc5f015176a54c809d1"
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:09:55.674Z",
+     "sesja": null,
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "koniec": "2026-12-25T06:10:30.733Z",
+     "koszt": 0,
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8"
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:17:57.116Z",
+     "sesja": null,
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "runda": 1,
+     "koniec": "2026-12-25T06:18:41.321Z",
+     "koszt": 0,
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8"
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:29:18.239Z",
+     "sesja": null,
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "FAIL: zakres (zmienione: 7 · dozwolone z analizy: 6)",
+     "koniec": "2026-12-25T06:30:05.931Z",
+     "koszt": 0
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:35:03.901Z",
+     "sesja": null,
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "OK",
+     "koniec": "2026-12-25T06:36:08.329Z",
+     "koszt": 0,
+     "sha_po": "ffb17fce4be9cd68d6028cc5f015176a54c809d1"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "9628aa067cf4a7a2",
+    "drzewo": "77ab41f8eb19",
+    "konfiguracja": "09073b50a3ca66d4",
+    "plik": "../runtime/zwroty-frontend/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 4200,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0021"
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 32732,
+      "dowod": [
+       "tests 18, failures 0, errors 0 · exit 0"
+      ],
+      "rekord": "D-0022"
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 7916,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0023"
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 238,
+      "dowod": [
+       "zmienione i nowe: 6 plikow · trafien 0"
+      ],
+      "rekord": null
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 50,
+      "dowod": [
+       "zmienione: 6 · dozwolone z analizy: 6",
+       "w zakresie: src/app/app.component.ts",
+       "w zakresie: src/app/zwrot/zwrot.model.ts",
+       "w zakresie: src/app/zwrot/zwrot.service.ts"
+      ],
+      "rekord": null
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "npx tsc --noEmit -p tsconfig.app.json -> exit 0 (D-0021)",
+     "npx ng test --watch=false -> tests 18, failures 0, errors 0 · exit 0 (D-0022)",
+     "npx eslint . -> exit 0 (D-0023)",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 6 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 6 · dozwolone z analizy: 6"
+    ]
+   }
+  },
+  "testy": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:50:07.074Z",
+     "sesja": "505e53b2-35c8-4cfe-94a5-a3841f59cafb",
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "odrzucony: kryterium 13: ZAKRES: test HistoriaComponent#ekran aplikacji: pole numeru i przycisk historii wyglądają jak pole i przycisk formularza (ta sama czcionka i wcięcia) nie jest na liscie wykonanych",
+     "limit_s": 420,
+     "koniec": "2026-12-25T06:51:34.139Z",
+     "koszt": 0.23228560000000004,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2319,
+       "claude-haiku-5-5": 0.0004
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    },
+    {
+     "nr": 2,
+     "start": "2026-12-25T06:51:34.774Z",
+     "sesja": "e2c99bee-2492-4dc0-9f84-9663f758e855",
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "odrzucony: kryterium 13: ZAKRES: test HistoriaComponent#ekran aplikacji: pole numeru i przycisk historii wyglądają jak pole i przycisk formularza (ta sama czcionka i wcięcia) nie jest na liscie wykonanych",
+     "limit_s": 420,
+     "koniec": "2026-12-25T06:53:01.055Z",
+     "koszt": 0.149706,
+     "tury": 5,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.1495
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    }
+   ],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:10:30.737Z",
+     "sesja": "e4ae8fd0-c329-47fd-a8de-3de7eb3cad1f",
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T06:11:41.771Z",
+     "koszt": 0.209338,
+     "tury": 5,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.2091
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.css",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "82e6abcdbcf7",
+     "dowod": "D-0006"
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:18:41.326Z",
+     "sesja": "ce9fbcc8-526b-48dd-a7f1-245ad6d94233",
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "limit_s": 420,
+     "runda": 1,
+     "koniec": "2026-12-25T06:20:07.751Z",
+     "koszt": 0.2314827,
+     "tury": 4,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2311,
+       "claude-haiku-5-5": 0.0004
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.css",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "3544dd48f5f6",
+     "dowod": "D-0011"
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:36:08.334Z",
+     "sesja": "0315a49f-3728-4502-b589-53324d6fe3e0",
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T06:37:33.036Z",
+     "koszt": 0.19211450000000002,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.1919
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.css",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "77ab41f8eb19",
+     "dowod": "D-0019"
+    }
+   ],
+   "raport_odrzucony": {
+    "status": "OK",
+    "kryteria_pass": 13,
+    "kryteria_fail": 0,
+    "kryteria": [
+     {
+      "nr": 1,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi"
+     },
+     {
+      "nr": 2,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy"
+     },
+     {
+      "nr": 3,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą"
+     },
+     {
+      "nr": 4,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 4: pokazuje komunikat i zero, gdy zamówienie nie ma zwrotów"
+     },
+     {
+      "nr": 5,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 5: nie wysyła zapytania bez numeru ani z numerem dłuższym niż 30 znaków"
+     },
+     {
+      "nr": 6,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#kryterium 6: po zmianie numeru pokazuje tylko zwroty nowego zamówienia"
+     },
+     {
+      "nr": 7,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#błąd API: pokazuje komunikat i chowa poprzednią listę"
+     },
+     {
+      "nr": 8,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#samo wpisanie numeru nie wysyła zapytania: pyta dopiero przycisk"
+     },
+     {
+      "nr": 9,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#numer ze spacjami na brzegach idzie do API dosłownie, bez przycinania"
+     },
+     {
+      "nr": 10,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#numer ze znakiem plus idzie do API dosłownie: plus jest zakodowany i nie zamienia się w spację"
+     },
+     {
+      "nr": 11,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#ekran aplikacji pokazuje formularz zwrotu i historię zwrotów"
+     },
+     {
+      "nr": 12,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#ekran aplikacji: historia leży w tej samej kolumnie i ma tę samą czcionkę co formularz"
+     },
+     {
+      "nr": 13,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "HistoriaComponent#ekran aplikacji: pole numeru i przycisk historii wyglądają jak pole i przycisk formularza (ta sama czcionka i wcięcia)"
+     }
+    ],
+    "testy": {
+     "tests": 18,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0025"
+    },
+    "dowody": [
+     "checkpoint_workflow(zwroty-frontend, ZWROTYF-30) -> stan_biezacy=testy; 13 kryteriów z analizy, 6 zmienionych plików z implementacji",
+     "Agent asf-profil-angular:tester -> 13 kryteriów PASS, werdykt OK",
+     "testy-angular (testy.mjs) -> {\"tests\":18,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0025\",\"zadanie\":\"ZWROTYF-30\",\"drzewo\":\"77ab41f8eb19\"}",
+     "git status --short po testach -> te same pliki co przed testami (3 zmienione, 3 nowe), nic nie edytowano"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Każde z kryteriów 1-13 ma test z reports/junit/testy.xml (linie 11-23) bez failure; nazwy pełne z uruchomienia D-0025."
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "testy.mjs -> tests 18, failures 0, errors 0, skipped 0, status PASS, exit 0, dowod D-0025"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short po testach pokazuje te same pliki co migawka początkowa; nic nie edytowano"
+     }
+    ],
+    "uwagi": [
+     "Kryteria 12-13 (wygląd) oparte na teście; tester nie porównywał CSS formularza ręcznie.",
+     "Kryterium 5: tester nie potwierdził, że test zawiera przypadek dokładnie 30 znaków; granicę potwierdza kod (length > MAKS_DLUGOSC_NUMERU)."
+    ]
+   }
+  },
+  "dowody": {
+   "status": "nowy",
+   "proby": [],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:11:42.739Z",
+     "sesja": null,
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "koniec": "2026-12-25T06:11:44.370Z",
+     "koszt": 0,
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "drzewo": "82e6abcdbcf7"
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:20:09.010Z",
+     "sesja": null,
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "runda": 1,
+     "koniec": "2026-12-25T06:20:10.851Z",
+     "koszt": 0,
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "drzewo": "3544dd48f5f6"
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:37:34.468Z",
+     "sesja": null,
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "OK",
+     "koniec": "2026-12-25T06:37:36.501Z",
+     "koszt": 0,
+     "sha_po": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "drzewo": "77ab41f8eb19"
+    }
+   ]
+  },
+  "review": {
+   "status": "nowy",
+   "proby": [],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:11:44.630Z",
+     "sesja": null,
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "DO_CZLOWIEKA: U1 DO_CZLOWIEKA Numer zamówienia ze znakiem '+' nie trafia do API w niezmienionej postaci, bo HttpParams zostawia '+' niezakodowany",
+     "koniec": "2026-12-25T06:12:28.658Z",
+     "koszt": 0.5567,
+     "sesje": [
+      "45984d3d-08bc-4252-a73c-f94f4f947086",
+      "656f454e-e16f-4eb3-9f41-81b62a24b58a",
+      "86283923-4b5d-4aa7-89ca-99cb77cbe82e"
+     ],
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5, claude-haiku-5-5",
+      "effort": "high",
+      "modele": [
+       "claude-opus-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.0018,
+       "claude-opus-5-5": 0.555
+      }
+     }
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:20:11.097Z",
+     "sesja": null,
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "runda": 1,
+     "koniec": "2026-12-25T06:20:42.178Z",
+     "koszt": 0.5095,
+     "sesje": [
+      "d940ec35-9469-4bb4-b90f-db4372e9d674",
+      "ca52de3c-d1ee-4382-abe1-9f7286fbb31a",
+      "cb39fea1-c53a-4b37-b7e5-786a80e7f1ee"
+     ],
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5, claude-haiku-5-5",
+      "effort": "high",
+      "modele": [
+       "claude-opus-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.0022,
+       "claude-opus-5-5": 0.5073
+      }
+     },
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8"
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:37:36.964Z",
+     "sesja": null,
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "OK",
+     "koniec": "2026-12-25T06:38:09.352Z",
+     "koszt": 0.3953,
+     "sesje": [
+      "98c3462f-e8df-4111-9fcf-58ba69cdafc8",
+      "4af64447-bb5a-4803-ab50-99794fe581c3",
+      "3905737d-b7ae-4b28-8c06-d6905bbf1e00"
+     ],
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5, claude-haiku-5-5",
+      "effort": "high",
+      "modele": [
+       "claude-opus-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.0021,
+       "claude-opus-5-5": 0.3933
+      }
+     },
+     "sha_po": "ffb17fce4be9cd68d6028cc5f015176a54c809d1"
+    }
+   ]
+  },
+  "poprawka": {
+   "status": "nowy",
+   "proby": [],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:15:43.866Z",
+     "sesja": "72efc00e-6eaf-441b-9898-f110499ff56e",
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "limit_s": 900,
+     "limit_tur": 30,
+     "migawka_przed": {
+      "katalog": "workflow/proby/ZWROTYF-30/poprawka-1",
+      "sha": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+      "drzewo": "82e6abcdbcf7",
+      "pliki": [
+       "src/app/app.component.ts",
+       "src/app/zwrot/zwrot.model.ts",
+       "src/app/zwrot/zwrot.service.ts",
+       "src/app/zwrot/historia.component.css",
+       "src/app/zwrot/historia.component.html",
+       "src/app/zwrot/historia.component.ts"
+      ],
+      "usuniete": []
+     },
+     "runda": 1,
+     "koniec": "2026-12-25T06:17:56.053Z",
+     "koszt": 0.5942099999999999,
+     "tury": 6,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-opus-5-5": 0.5938,
+       "claude-haiku-5-5": 0.0004
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "zmiany": [
+      "M src/app/app.component.ts",
+      " M src/app/zwrot/zwrot.model.ts",
+      " M src/app/zwrot/zwrot.service.ts",
+      "?? src/app/zwrot/historia.component.css",
+      "?? src/app/zwrot/historia.component.html",
+      "?? src/app/zwrot/historia.component.ts"
+     ],
+     "drzewo": "3544dd48f5f6",
+     "dowod": "D-0007"
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:30:07.048Z",
+     "sesja": "25438638-85be-4edc-bddd-9913f423a047",
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "odrzucony: status BLOKADA; self_review: zakres-briefu = NIE; pozycja P1 sporna: P1 da się zamknąć tylko przez cofnięcie albo edycję src/app/zwrot/historia.component.spec.ts: git diff HEAD pokazuje tam +22 linie, czyli dwa nowe testy. Zasada repo z CLAUDE.md brzmi „Testy *.spec.ts opisują wymagania. Naprawiamy kod, nie testy”, a developer nie edytuje spec. Pierwszy nowy test (plus w numerze kodowany jako %2B) doprecyzowuje kryteria 1 i 7. Drugi (ta sama czcionka i wcięcia pola i przycisku) jest testem kryterium 12, które analiza opisała jako bez testu. Dziennik audytu poprzedniej sesji nie ma zapisu tego pliku przez żadną rolę, więc zmianę wprowadził ktoś spoza ról. Decyzja należy do człowieka: zatwierdzić wymaganie albo poszerzyć zakres o spec, albo cofnąć zmianę.",
+     "limit_s": 900,
+     "limit_tur": 30,
+     "migawka_przed": {
+      "katalog": "workflow/proby/ZWROTYF-30/poprawka-1",
+      "sha": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+      "drzewo": "77ab41f8eb19",
+      "pliki": [
+       "src/app/app.component.ts",
+       "src/app/zwrot/historia.component.spec.ts",
+       "src/app/zwrot/zwrot.model.ts",
+       "src/app/zwrot/zwrot.service.ts",
+       "src/app/zwrot/historia.component.css",
+       "src/app/zwrot/historia.component.html",
+       "src/app/zwrot/historia.component.ts"
+      ],
+      "usuniete": []
+     },
+     "runda": 2,
+     "koniec": "2026-12-25T06:32:29.553Z",
+     "koszt": 0.42280500000000004,
+     "tury": 9,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0004,
+       "claude-opus-5-5": 0.4224
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "rollback": [
+      "sesja niczego nie zmienila",
+      "drzewo jak w migawce rundy 2 (77ab41f8)"
+     ]
+    }
+   ]
+  },
+  "dowod-naprawy": {
+   "status": "nowy",
+   "proby": [],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:17:57.057Z",
+     "sesja": null,
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "OK",
+     "runda": 1,
+     "koniec": "2026-12-25T06:17:57.113Z",
+     "koszt": 0,
+     "sha_po": "394a3d3720abfcdecf3982437eb2bf064f41dbb8"
+    }
+   ]
+  },
+  "master": {
+   "status": "nowy",
+   "proby": [],
+   "proby_poprzednie": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:20:42.284Z",
+     "sesja": "d9f076aa-beee-4e3c-bcf9-d2c3821fbae8",
+     "sha_przed": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "wynik": "POPRAWKI: 2 ustalenia blokujace: kryterium 12 bez testu; punkt testy-jednostkowe",
+     "runda": 1,
+     "koniec": "2026-12-25T06:23:34.928Z",
+     "koszt": 0.7469125,
+     "tury": 21,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0016,
+       "claude-opus-5-5": 0.7453
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0016
+      },
+      "zgodne": true,
+      "powody": []
+     }
+    },
+    {
+     "nr": 1,
+     "start": "2026-12-25T06:38:09.420Z",
+     "sesja": "d577247f-3fdc-4590-b9ff-4d4853b59476",
+     "sha_przed": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+     "wynik": "OK",
+     "koniec": "2026-12-25T06:41:08.511Z",
+     "koszt": 0.7103992,
+     "tury": 19,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0014,
+       "claude-opus-5-5": 0.709
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0014
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "ffb17fce4be9cd68d6028cc5f015176a54c809d1"
+    }
+   ]
+  }
+ },
+ "model_jawny": null,
+ "konfiguracja": {
+  "orkiestrator": "0.30.0",
+  "odcisk": "09073b50a3ca66d4"
+ },
+ "punkt_startowy": {
+  "rekord": "D-0001",
+  "status": "FAIL",
+  "exit": 1,
+  "tests": 0,
+  "failures": 0,
+  "errors": 0,
+  "drzewo": "9739d54f828f"
+ },
+ "zapis": "2026-12-25T06:53:01.542Z",
+ "decyzje": [
+  {
+   "co": "rozstrzygnij",
+   "uwaga": "U1",
+   "decyzja": "przyjeta",
+   "powod": "Uwaga sluszna: wedlug kontraktu numer idzie do API doslownie, a plus dochodzi jako spacja",
+   "kiedy": "2026-12-25T06:15:41.253Z"
+  },
+  {
+   "co": "odblokuj",
+   "stan": "master",
+   "wynik_przed": "ESKALACJA",
+   "powod": "Dopisalem dwa testy wymagania: plus w numerze oraz wyglad pola i przycisku",
+   "kiedy": "2026-12-25T06:29:16.370Z"
+  },
+  {
+   "co": "zalatwione",
+   "pozycje": [
+    "master:punkt-testy-jednostkowe"
+   ],
+   "powod": "Dopisalem dwa testy wymagania: plus w numerze oraz wyglad pola i przycisku",
+   "kiedy": "2026-12-25T06:29:18.065Z"
+  },
+  {
+   "co": "odblokuj",
+   "stan": "poprawka",
+   "wynik_przed": "ESKALACJA",
+   "powod": "Zatwierdzilem zmiane wymagania wlasnym commitem, w drzewie zostaje szesc plikow zadania",
+   "kiedy": "2026-12-25T06:35:01.864Z"
+  },
+  {
+   "co": "zalatwione",
+   "pozycje": [
+    "P1"
+   ],
+   "powod": "Zatwierdzilem zmiane wymagania wlasnym commitem, w drzewie zostaje szesc plikow zadania",
+   "kiedy": "2026-12-25T06:35:03.894Z"
+  }
+ ],
+ "petla": {
+  "maks_rund": 2,
+  "dozwolone": 4,
+  "budzet_usd": 8.5049,
+  "runda": 2,
+  "koszt": 2.5049,
+  "wynik": null,
+  "rundy": [
+   {
+    "nr": 1,
+    "start": "2026-12-25T06:15:43.863Z",
+    "koniec": "2026-12-25T06:29:18.234Z",
+    "wyzwalacz": {
+     "stan": "review",
+     "werdykt": "DO_CZLOWIEKA"
+    },
+    "limity": {
+     "maks_tur": 30,
+     "maks_prob": 2
+    },
+    "lista": [
+     {
+      "id": "P1",
+      "z": "review:U1",
+      "plik": "src/app/zwrot/zwrot.service.ts",
+      "linia": 16,
+      "kryterium": 1,
+      "tytul": "Numer zamówienia ze znakiem '+' nie trafia do API w niezmienionej postaci, bo HttpParams zostawia '+' niezakodowany",
+      "wywolanie": "W polu historia-numer wpisać 'ZAM+17' i kliknąć 'pokaż zwroty'. Domyślny HttpUrlEncodingCodec (standardEncoding) zamienia %2B z powrotem na '+', więc wychodzi GET /api/zwroty?numerZamowienia=ZAM+17. Backend Spring/Tomcat dekoduje '+' w query string jako spację.",
+      "oczekiwane": "Wymaganie (kryterium 1 i docs/api.md: 'Numer jest brany dosłownie', 'każdy inny numer idzie do API dosłownie') mówi, że API dostaje numerZamowienia='ZAM+17' i zwraca historię tego zamówienia.",
+      "test": null
+     }
+    ],
+    "migawka": {
+     "katalog": "petla/ZWROTYF-30/runda-1/migawka",
+     "sha": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "hash": "2003de5ccdbf722f",
+     "drzewo": "82e6abcdbcf7",
+     "pliki": [
+      "src/app/app.component.ts",
+      "src/app/zwrot/zwrot.model.ts",
+      "src/app/zwrot/zwrot.service.ts",
+      "src/app/zwrot/historia.component.css",
+      "src/app/zwrot/historia.component.html",
+      "src/app/zwrot/historia.component.ts"
+     ],
+     "usuniete": []
+    },
+    "dowod_naprawy": [
+     {
+      "id": "P1",
+      "klasa": null,
+      "polecenie": null,
+      "przed": "BEZ_TESTU",
+      "rekord_przed": null,
+      "po": "BEZ_TESTU",
+      "rekord_po": null,
+      "exit": null
+     }
+    ],
+    "wynik": "NOWE_UWAGI",
+    "koszt": 2.0821,
+    "hash_po": "0a6a9d81f15a07c5"
+   },
+   {
+    "nr": 2,
+    "start": "2026-12-25T06:30:07.033Z",
+    "koniec": "2026-12-25T06:32:31.354Z",
+    "wyzwalacz": {
+     "stan": "bramki",
+     "werdykt": "FAIL"
+    },
+    "limity": {
+     "maks_tur": 30,
+     "maks_prob": 2
+    },
+    "lista": [
+     {
+      "id": "P1",
+      "z": "bramka:zakres",
+      "plik": null,
+      "linia": null,
+      "kryterium": null,
+      "tytul": "bramka zakres nie przechodzi: zmienione: 7 · dozwolone z analizy: 6",
+      "szczegoly": [
+       "zmienione: 7 · dozwolone z analizy: 6",
+       "poza zakresem: src/app/zwrot/historia.component.spec.ts"
+      ],
+      "test": null
+     }
+    ],
+    "migawka": {
+     "katalog": "petla/ZWROTYF-30/runda-2/migawka",
+     "sha": "394a3d3720abfcdecf3982437eb2bf064f41dbb8",
+     "hash": "0a6a9d81f15a07c5",
+     "drzewo": "77ab41f8eb19",
+     "pliki": [
+      "src/app/app.component.ts",
+      "src/app/zwrot/historia.component.spec.ts",
+      "src/app/zwrot/zwrot.model.ts",
+      "src/app/zwrot/zwrot.service.ts",
+      "src/app/zwrot/historia.component.css",
+      "src/app/zwrot/historia.component.html",
+      "src/app/zwrot/historia.component.ts"
+     ],
+     "usuniete": []
+    },
+    "dowod_naprawy": [
+     {
+      "id": "P1",
+      "klasa": null,
+      "polecenie": null,
+      "przed": "BEZ_TESTU",
+      "rekord_przed": null,
+      "po": null,
+      "rekord_po": null,
+      "exit": null
+     }
+    ],
+    "wynik": "NIEUDANA",
+    "koszt": 0.4228,
+    "hash_po": "0a6a9d81f15a07c5"
+   }
+  ],
+  "odblokowania": [
+   {
+    "kiedy": "2026-12-25T06:29:18.064Z",
+    "kto": "czlowiek",
+    "po_rundzie": 1,
+    "limit_przed": 2,
+    "limit_po": 3,
+    "rund": 2
+   },
+   {
+    "kiedy": "2026-12-25T06:35:03.893Z",
+    "kto": "czlowiek",
+    "po_rundzie": 2,
+    "limit_przed": 3,
+    "limit_po": 4,
+    "rund": 2
+   }
+  ],
+  "eskalacja": null,
+  "puste": 1,
+  "eskalacje": [
+   {
+    "kiedy": "2026-12-25T06:23:34.934Z",
+    "rodzaj": "nie-dla-developera",
+    "powod": "sprawa nie dla developera: kryterium 12 nie ma testu (testy wymagan pisze czlowiek)",
+    "stan": "master",
+    "runda": 1,
+    "otwarte": [
+     {
+      "z": "master:punkt-testy-jednostkowe",
+      "plik": null,
+      "linia": null,
+      "kryterium": null,
+      "tytul": "punkt testy-jednostkowe: Kryteria 1-11 mają testy PASS w reports/junit/testy.xml:6-16. Kryterium 12 (historia.component.css:4) nie ma testu, a poprawka P1 (kodowanie '+', zwrot.service.ts:8-26) też nie ma testu.",
+      "test": null
+     }
+    ],
+    "do_czlowieka": [
+     "kryterium 12 nie ma testu (testy wymagan pisze czlowiek)"
+    ],
+    "plik": "../runtime/zwroty-frontend/workflow/ZWROTYF-30.eskalacja.md",
+    "polecenia": [
+     "node scripts/asf.mjs petla ZWROTYF-30",
+     "node scripts/asf.mjs resume ZWROTYF-30 --odblokuj",
+     "node scripts/asf.mjs resume ZWROTYF-30 --rozstrzygnij U1=odrzucona"
+    ]
+   },
+   {
+    "kiedy": "2026-12-25T06:32:31.354Z",
+    "rodzaj": "nie-dla-developera",
+    "powod": "sprawa nie dla developera: developer zglosil blokade: Bramka zakresu nie przejdzie, dopóki zmiana w src/app/zwrot/historia.component.spec.ts jest w drzewie roboczym. Człowiek musi ją zatwierdzić (commit wymagania albo poszerzenie zakresu analizy o ten plik) albo sam ją cofnąć. Żadna rola tego nie zrobi. (+1)",
+    "stan": "poprawka",
+    "runda": 2,
+    "otwarte": [
+     {
+      "z": "bramka:zakres",
+      "plik": null,
+      "linia": null,
+      "kryterium": null,
+      "tytul": "bramka zakres nie przechodzi: zmienione: 7 · dozwolone z analizy: 6",
+      "szczegoly": [
+       "zmienione: 7 · dozwolone z analizy: 6",
+       "poza zakresem: src/app/zwrot/historia.component.spec.ts"
+      ],
+      "test": null,
+      "poprzednio": "P1 w rundzie 2"
+     }
+    ],
+    "do_czlowieka": [
+     "developer zglosil blokade: Bramka zakresu nie przejdzie, dopóki zmiana w src/app/zwrot/historia.component.spec.ts jest w drzewie roboczym. Człowiek musi ją zatwierdzić (commit wymagania albo poszerzenie zakresu analizy o ten plik) albo sam ją cofnąć. Żadna rola tego nie zrobi.",
+     "pozycja P1 sporna: P1 da się zamknąć tylko przez cofnięcie albo edycję src/app/zwrot/historia.component.spec.ts: git diff HEAD pokazuje tam +22 linie, czyli dwa nowe testy. Zasada repo z CLAUDE.md brzmi „Testy *.spec.ts opisują wymagania. Naprawiamy kod, nie testy”, a developer nie edytuje spec. Pierwszy nowy test (plus w numerze kodowany jako %2B) doprecyzowuje kryteria 1 i 7. Drugi (ta sama czcionka i wcięcia pola i przycisku) jest testem kryterium 12, które analiza opisała jako bez testu. Dziennik audytu poprzedniej sesji nie ma zapisu tego pliku przez żadną rolę, więc zmianę wprowadził ktoś spoza ról. Decyzja należy do człowieka: zatwierdzić wymaganie albo poszerzyć zakres o spec, albo cofnąć zmianę."
+    ],
+    "plik": "../runtime/zwroty-frontend/workflow/ZWROTYF-30.eskalacja.md",
+    "polecenia": [
+     "node scripts/asf.mjs petla ZWROTYF-30",
+     "node scripts/asf.mjs resume ZWROTYF-30 --odblokuj",
+     "node scripts/asf.mjs resume ZWROTYF-30 --rozstrzygnij U1=odrzucona"
+    ]
+   }
+  ]
+ },
+ "master": {
+  "werdykt": "ZATWIERDZONE",
+  "hash_drzewa": "9628aa067cf4a7a2",
+  "model": "claude-opus-5-5",
+  "effort": "xhigh",
+  "sesja": "d577247f-3fdc-4590-b9ff-4d4853b59476",
+  "kiedy": "2026-12-25T06:41:08.499Z"
+ },
+ "dod": {
+  "kiedy": "2026-12-25T06:41:11.238Z",
+  "definicja": "dod/zadanie.json",
+  "spelnione": 10,
+  "wszystkie": 12,
+  "braki": [
+   "kryteria-z-testem",
+   "blokery-zamkniete"
+  ],
+  "protokol": "../runtime/zwroty-frontend/dod/ZWROTYF-30/ocena.md"
+ },
+ "dod_historia": [
+  {
+   "kiedy": "2026-12-25T06:41:11.238Z",
+   "spelnione": 10,
+   "wszystkie": 12,
+   "braki": [
+    "kryteria-z-testem",
+    "blokery-zamkniete"
+   ]
+  }
+ ],
+ "wymagania_rewizje": [
+  {
+   "tresc": "Widok historii zwrotow zamowienia wedlug docs/api.md i testu historia.component.spec.ts",
+   "do": "2026-12-25T06:43:58.943Z"
+  }
+ ],
+ "routing": {
+  "klasa": "wysokie",
+  "powod": "pieniadze, dane albo bezpieczenstwo: „zwrot” w tresci zadania"
+ },
+ "uniewaznienia": [
+  {
+   "nr": 1,
+   "kiedy": "2026-12-25T06:44:01.481Z",
+   "akceptacja": null,
+   "zmienione": [
+    "wymagania"
+   ],
+   "wraca_do": "analiza",
+   "pliki": [],
+   "kod_poza_fabryka": [],
+   "odcisk": {
+    "drzewo": "77ab41f8eb192f569f721a7abf040a989b0c11d5",
+    "baza": "ffb17fce4be9cd68d6028cc5f015176a54c809d1",
+    "kod": "a3264713ed9d66fa",
+    "wymagania": "bfff46c929c8757e",
+    "reguly": "d7a769e142a511bd",
+    "kiedy": "2026-12-25T06:44:01.475Z"
+   },
+   "powod": "tresc zadania zmieniona przez czlowieka (--wymaganie)",
+   "wersja": "0.30.0",
+   "wynik": null
+  }
+ ]
+}

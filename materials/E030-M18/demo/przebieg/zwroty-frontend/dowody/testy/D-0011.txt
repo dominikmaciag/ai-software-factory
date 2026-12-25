@@ -1,0 +1,16 @@
+PASS HistoriaComponent#HistoriaComponent samo wpisanie numeru nie wysyła zapytania: pyta dopiero przycisk
+PASS HistoriaComponent#HistoriaComponent ekran aplikacji: historia leży w tej samej kolumnie i ma tę samą czcionkę co formularz
+PASS HistoriaComponent#HistoriaComponent kryterium 6: po zmianie numeru pokazuje tylko zwroty nowego zamówienia
+PASS HistoriaComponent#HistoriaComponent numer ze spacjami na brzegach idzie do API dosłownie, bez przycinania
+PASS HistoriaComponent#HistoriaComponent błąd API: pokazuje komunikat i chowa poprzednią listę
+PASS HistoriaComponent#HistoriaComponent kryterium 4: pokazuje komunikat i zero, gdy zamówienie nie ma zwrotów
+PASS HistoriaComponent#HistoriaComponent ekran aplikacji pokazuje formularz zwrotu i historię zwrotów
+PASS HistoriaComponent#HistoriaComponent kryterium 5: nie wysyła zapytania bez numeru ani z numerem dłuższym niż 30 znaków
+PASS HistoriaComponent#HistoriaComponent kryterium 2: pokazuje sumę z odpowiedzi i sam jej nie liczy
+PASS HistoriaComponent#HistoriaComponent kryterium 3: pokazuje kwoty z dwoma miejscami po przecinku i walutą
+PASS HistoriaComponent#HistoriaComponent kryterium 1: pyta API o zwroty wpisanego zamówienia i pokazuje kwotę oraz powód każdego w kolejności z odpowiedzi
+PASS ZwrotComponent#ZwrotComponent wysyła numer zamówienia, kwotę i powód
+PASS ZwrotComponent#ZwrotComponent nie przyjmuje ułamka grosza
+PASS ZwrotComponent#ZwrotComponent przyjmuje powód do 200 znaków
+PASS ZwrotComponent#ZwrotComponent nie wysyła formularza bez kwoty
+PASS AppComponent#AppComponent pokazuje formularz zwrotu
