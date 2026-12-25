@@ -1,0 +1,18 @@
+{
+ "id": "D-0008",
+ "zadanie": "MAG-9",
+ "projekt": "magazyn-demo",
+ "typ": "kompilacja",
+ "zrodlo": "czysta-kopia",
+ "polecenie": "mvnw -q compile",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": null,
+ "zakres": null,
+ "kod": { "commit": "151d62526677", "drzewo": "a4a370202039", "hash_drzewa": "5ee39f4454c0aa22", "zmienione": 1 },
+ "konfiguracja": { "orkiestrator": "0.28.0", "odcisk": "5c6baf18a37413f0" },
+ "srodowisko": { "gdzie": "czysta kopia", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T02:39:50.246Z", "ms": 6629 },
+ "log": { "plik": "logi/D-0008.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
+}

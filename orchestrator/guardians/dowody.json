@@ -17,6 +17,7 @@
     "guardians/checkstyle.xml",
     "guardians/dowody.json",
     "workflows/<workflow>.json",
+    "dod/<workflow>.json",
     "policies/project-base.json",
     "policies/profil/<profil>.json",
     "routing/modele.json",

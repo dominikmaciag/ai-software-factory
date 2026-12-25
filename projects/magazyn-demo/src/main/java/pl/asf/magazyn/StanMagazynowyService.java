@@ -12,6 +12,7 @@ public class StanMagazynowyService {
 	private static final int PROG_ZAMOWIENIA = 10;
 
 	private final Map<String, Integer> stany = new HashMap<>();
+	private final Map<String, Integer> minima = new HashMap<>();
 
 	public void przyjmij(String sku, int ilosc) {
 		if (ilosc <= 0) {
@@ -50,6 +51,21 @@ public class StanMagazynowyService {
 
 	public int stan(String sku) {
 		return stany.getOrDefault(sku, 0);
+	}
+
+	public void ustawMinimum(String sku, int minimum) {
+		if (minimum < 0) {
+			throw new IllegalArgumentException("Minimum nie moze byc ujemne: " + minimum);
+		}
+		minima.put(sku, minimum);
+	}
+
+	public List<String> braki() {
+		return minima.entrySet().stream()
+				.filter(wpis -> stan(wpis.getKey()) < wpis.getValue())
+				.map(Map.Entry::getKey)
+				.sorted()
+				.collect(Collectors.toList());
 	}
 
 	public List<String> doZamowienia() {

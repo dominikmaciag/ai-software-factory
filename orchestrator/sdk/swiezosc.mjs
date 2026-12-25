@@ -199,8 +199,8 @@ export function pokaz(b, cp, projektId) {
 }
 
 // ---------- polecenie ----------
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli();
-function cli() {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli().catch((e) => { console.error(`swiezosc: ${e?.message ?? e}`); process.exit(2); });
+async function cli() {
   const args = process.argv.slice(2); const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
   const blad = (m) => { console.error(`swiezosc: ${m}`); process.exit(2); };
   const rejestr = czytajRejestr(path.join(root, 'registry', 'projects.yaml'));
@@ -227,6 +227,10 @@ function cli() {
   if (b.ocena.stan !== 'SWIEZA') { for (const l of pokaz(b, cp, projektId)) console.log(l); info(`ODMOWA · ${b.ocena.stan === 'BRAK' ? 'zadanie nie ma akceptacji' : `na dysku lezy inna wersja niz zaakceptowana (${b.ocena.zmienione.join(', ')})`}; commit nie powstal`); process.exit(1); }
   const a = b.ocena.akceptacja; const { teraz } = b;
   if (cp.wynik !== 'GOTOWE') { info(`ODMOWA · na dysku lezy wersja z akceptacji ${a.nr}, ale zadanie ma wynik ${cp.wynik ?? 'w toku'} (trwa ponowne sprawdzanie po uniewaznieniu); najpierw: node scripts/asf.mjs resume ${zadanie} (akceptacja wroci bez sesji)`); process.exit(1); }
+  // E028 (ADR 0028): swieza akceptacja nie wystarcza do commita; definicja ukonczenia liczona teraz (np. sprawa otwarta po akceptacji). Import dopiero tutaj: sdk/dod.mjs nie jest potrzebny do samej kontroli swiezosci
+  { const { ocenZadanie, linie } = await import('./dod.mjs'); const { ocena } = ocenZadanie({ cp, projektDir: dir, runtime, profil: w.profile, wersja: w.orchestrator_version });
+    if (!ocena.gotowe) { for (const l of linie(ocena, zadanie, projektId)) console.log(l); info(`ODMOWA · definicja ukonczenia niespelniona (${ocena.spelnione} z ${ocena.wszystkie}); commit nie powstal`); process.exit(1); }
+    info(`definicja ukonczenia · ${ocena.spelnione} z ${ocena.wszystkie} warunkow · SPELNIONA`); }
   info(`akceptacja ${a.nr} · kod ${teraz.kod} · wymagania ${teraz.wymagania} · reguly ${teraz.reguly} · SWIEZA`);
   const czysty = !String(g(dir, ['status', '--porcelain']).stdout ?? '').trim(); let commit;
   if (czysty) { commit = String(g(dir, ['rev-parse', 'HEAD']).stdout ?? '').trim(); info(`katalog roboczy jest czysty: zaakceptowana tresc jest juz w commicie ${commit.slice(0, 7)}`); }

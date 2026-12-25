@@ -1,0 +1,18 @@
+{
+ "id": "D-0010",
+ "zadanie": "MAG-9",
+ "projekt": "magazyn-demo",
+ "typ": "architektura",
+ "zrodlo": "czysta-kopia",
+ "polecenie": "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 2, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 1, "testy": 2, "lista": "testy/D-0010.txt" },
+ "kod": { "commit": "151d62526677", "drzewo": "a4a370202039", "hash_drzewa": "5ee39f4454c0aa22", "zmienione": 1 },
+ "konfiguracja": { "orkiestrator": "0.28.0", "odcisk": "5c6baf18a37413f0" },
+ "srodowisko": { "gdzie": "czysta kopia", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T02:40:11.276Z", "ms": 11508 },
+ "log": { "plik": "logi/D-0010.log", "sha256": "2fc3fc1427800b0c3db4c69934d7f8aabb3c93fdac48c29c0db0312a4939f321" }
+}

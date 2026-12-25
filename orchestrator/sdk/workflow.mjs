@@ -10,7 +10,9 @@
 //     po ESKALACJI: --odblokuj daje petli nowe rundy (maks_rund z definicji), --rozstrzygnij rozstrzyga uwage bez testu
 //   node sdk/workflow.mjs --check
 //   --json (0.26.2): streszczenie koncowe jako JSON takze w terminalu (w potoku i w pliku jest JSON-em zawsze)
-// Kody wyjscia: 0 GOTOWE (albo nic do zrobienia), 3 BRAMKA (czeka na zgode czlowieka), 4 ZATRZYMANE, 5 ESKALACJA (petla poprawek oddala sprawe czlowiekowi), 2 blad.
+//   --powod "<tekst>" (0.28.0, E028): --odblokuj i --rozstrzygnij sa decyzjami czlowieka i wymagaja powodu; decyzja zostaje w checkpoincie (decyzje[])
+// Kody wyjscia: 0 GOTOWE (definicja ukonczenia spelniona), 3 BRAMKA (czeka na zgode czlowieka), 4 ZATRZYMANE, 5 ESKALACJA (petla poprawek oddala sprawe czlowiekowi),
+//   6 NIEUKONCZONE (wszystkie stany przyjete, ale definicja ukonczenia niespelniona: E028, ADR 0028), 2 blad.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -21,13 +23,15 @@ import { czytajMaster, sprawdzMaster, przedStartemMaster, raportTestowProjektu, 
 import { katalogDowodow, czytajDowody, listaTestow, mapaKonfiguracji, sprawdzTwierdzenie, ocenKryterium, odciskKodu, odciskKonfiguracji, odciskWydania, zDysku, czytajReguly, walidujZadanie, czystaKopia, bramkiWKopii, tabela, podsumowanie } from '../guardians/dowody.mjs';
 import { sprawdzPetle, decyzja, przygotujPetle, rundaOtwarta, ograniczRundy, otworzRunde, zamknijRunde, odblokujPetle, eskaluj, raportEskalacji, migawka, przywroc, przygotujTesty, dowodNaprawy, zapiszDowodNaprawy, zerujStany, indeksOd, indeksSprawdzen, doPowtorzenia, kosztPetli } from './petla.mjs';
 import { zbadaj, uniewaznij, zapiszAkceptacje, przywrocAkceptacje, cudzaZmiana } from './swiezosc.mjs';
+import { czytajDefinicje, sprawdzDefinicje as sprawdzDod, ocenZadanie, werdykt, streszczenie as streszczenieDod, zapiszProtokol, linie as linieDod } from './dod.mjs';
+import { plikBlokerow, czytajZdarzenia, stanBlokerow, otworz, zdecyduj, otwarte, MIN_POWOD } from '../.claude/hooks/blokery.mjs';
 
 process.env.ASF_LOG_PREFIX = 'workflow';
 const info = (m) => console.error(`workflow: ${m}`);
 const blad = (m) => { info(m); process.exit(2); };
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed', '--rundy', '--tury', '--wymaganie']);
+const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed', '--rundy', '--tury', '--wymaganie', '--powod']);
 const pozycyjne = args.filter((a, i) => !a.startsWith('--') && !wartosci.has(args[i - 1]));
 const wznow = args.includes('--wznow'), odNowa = args.includes('--od-nowa'), odblokuj = args.includes('--odblokuj');
 const limity = Object.fromEntries(args.flatMap((a, i) => (a === '--limit' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)]));
@@ -48,6 +52,8 @@ export function sprawdzDefinicje(def) {
   const p = []; const ids = new Set();
   if (!Array.isArray(def.stany) || !def.stany.length) return ['brak listy stanow'];
   if (!def.koniec) p.push('brak stanu koncowego (koniec)');
+  // E028 (ADR 0028): workflow bez definicji ukonczenia nie przechodzi kontroli, bo silnik nie mialby jak wystawic wyniku GOTOWE
+  if (!def.definicja_ukonczenia) p.push('brak pola definicja_ukonczenia (dod/<nazwa>.json)'); else { try { p.push(...sprawdzDod(czytajDefinicje(def.definicja_ukonczenia), def).map((x) => `dod/${def.definicja_ukonczenia}.json: ${x}`)); } catch (e) { p.push(e.message); } }
   for (const s of def.stany) {
     if (!s.id) { p.push('stan bez id'); continue; }
     if (ids.has(s.id)) p.push(`stan ${s.id} powtorzony`); ids.add(s.id);
@@ -77,7 +83,8 @@ const TESTY = { type: 'object', additionalProperties: false, required: ['tests',
 const KRYTERIA = { type: 'array', description: 'E025: kazde kryterium akceptacji osobno, z podstawa oceny', items: { type: 'object', additionalProperties: false, required: ['nr', 'wynik', 'podstawa', 'test'], properties: { nr: { type: 'integer' }, wynik: { type: 'string', enum: ['PASS', 'FAIL'] }, podstawa: { type: 'string', enum: ['test', 'polecenie', 'ocena'], description: 'test = kryterium sprawdza wykonany test; polecenie = inne uruchomienie z rekordem; ocena = wniosek z czytania kodu, bez uruchomienia' }, test: { type: 'string', description: 'Klasa#metoda testu z ostatniego uruchomienia; pusty tekst, gdy podstawa to nie test' }, dowod: { type: 'string', description: 'numer rekordu, jesli inny niz w polu testy.dowod' } } } };
 const SELF_REVIEW = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['punkt', 'wynik', 'dowod'], properties: { punkt: STR, wynik: { type: 'string', enum: ['OK', 'NIE'] }, dowod: STR } }, description: 'E020: punkty samokontroli roli z kontraktu (SELF-REVIEW: w raporcie roli), kazdy z dowodem' };
 export const SCHEMATY = {
-  analiza: { type: 'object', additionalProperties: false, required: ['status', 'kryteria', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, klasyfikacja: STR, kryteria: LISTA, zalozenia: LISTA, pliki: LISTA, dowody: LISTA } },
+  // E028 (ADR 0028): zalozenia sa polem wymaganym (lista moze byc pusta). Schemat wymusza obecnosc pola, nie jego prawdziwosc; kazda pozycja staje sie sprawa do decyzji czlowieka
+  analiza: { type: 'object', additionalProperties: false, required: ['status', 'kryteria', 'zalozenia', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, klasyfikacja: STR, kryteria: LISTA, zalozenia: { ...LISTA, description: 'wszystko, co analityk przyjal bez potwierdzenia w wymaganiu albo w kodzie, po jednym zdaniu na pozycje; pusta lista tylko wtedy, gdy niczego nie zalozyl. Kazda pozycje zamknie albo odrzuci czlowiek' }, pliki: LISTA, dowody: LISTA } },
   implementacja: { type: 'object', additionalProperties: false, required: ['status', 'zmienione_pliki', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, zmienione_pliki: LISTA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
   testy: { type: 'object', additionalProperties: false, required: ['status', 'kryteria_pass', 'kryteria_fail', 'kryteria', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, kryteria_pass: { type: 'integer' }, kryteria_fail: { type: 'integer' }, kryteria: KRYTERIA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
   review: { type: 'object', additionalProperties: false, required: ['status', 'werdykt', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, werdykt: { type: 'string', enum: ['OK', 'POPRAWKI'] }, uwagi: LISTA, dowody: LISTA } },
@@ -159,12 +166,46 @@ const zapisz = (cp) => { const R = rundaOtwarta(cp); if (R && def.petla_poprawek
 const teraz = () => new Date().toISOString();
 let zmianaWymagania = false;
 let cp = existsSync(plikCp) ? JSON.parse(readFileSync(plikCp, 'utf8')) : null;
+
+// ---------- definicja ukonczenia (E028, ADR 0028): reguly w sdk/dod.mjs i .claude/hooks/blokery.mjs, tutaj tylko dzialania na checkpoincie ----------
+const plikSpraw = () => plikBlokerow(ctx.runtime, zadanieId);
+const otwarteSprawy = () => otwarte(stanBlokerow(czytajZdarzenia(plikSpraw())));
+/** kazde zalozenie z przyjetej analizy jest sprawa Z<n> do decyzji czlowieka; ta sama tresc nie otwiera drugiej sprawy. Zwraca identyfikatory nowych spraw. */
+function sprawyZAnalizy() {
+  const nowe = [];
+  for (const st of def.stany.filter((x) => x.schemat === 'analiza')) { const s = cp.stany?.[st.id]; if (s?.status !== 'zakonczony') continue; for (const t of s.raport?.zalozenia ?? []) { if (!String(t ?? '').trim()) continue; const r = otworz(plikSpraw(), { rodzaj: 'zalozenie', zrodlo: `analiza:${st.id}`, tresc: t, sesja: s.proby?.at(-1)?.sesja ?? null }); if (r.nowa) nowe.push(r.id); } }
+  return nowe;
+}
+/** Ocena listy warunkow z plikow. W checkpoincie zostaja liczby i braki (bez flagi "gotowe"), obok protokol odbioru. Wynik zadania bierze sie wylacznie z werdyktu tej oceny. */
+function ocenDod() {
+  const nowe = sprawyZAnalizy(); if (nowe.length) info(`definicja ukonczenia: zalozenia analityka bez sprawy w rejestrze: ${nowe.length} -> otwarte ${nowe.join(', ')}`); // zadanie sprzed 0.28.0 albo rejestr skasowany
+  const { ocena, fakty } = ocenZadanie({ cp, projektDir: ctx.projektDir, runtime: ctx.runtime, profil: ctx.rejestr?.profile ?? 'java-spring', wersja: ctx.wersja });
+  const kiedy = teraz(); cp.dod = streszczenieDod(ocena, kiedy); cp.dod_historia = [...(cp.dod_historia ?? []), { kiedy, spelnione: ocena.spelnione, wszystkie: ocena.wszystkie, braki: ocena.braki }].slice(-30);
+  cp.dod.protokol = path.relative(root, zapiszProtokol(ctx.runtime, ocena, fakty, { projekt: ctx.projekt, kiedy })).replace(/\\/g, '/');
+  return { ocena, w: werdykt(ocena) };
+}
+/** Zadanie z wynikiem GOTOWE przy wznowieniu: definicja liczona od nowa. Sprawa otwarta po akceptacji albo inny brak otwiera zadanie ponownie (NIEUKONCZONE), bez zadnej sesji. */
+function gotoweNadal() {
+  const { ocena, w } = ocenDod();
+  if (w.wynik === 'GOTOWE') { zapisz(cp); info(`definicja ukonczenia: SPELNIONA · ${ocena.spelnione} z ${ocena.wszystkie}`); return; }
+  for (const l of linieDod(ocena, zadanieId, ctx.projekt)) info(l);
+  cp.wynik = w.wynik; cp.powod = w.powod; zapisz(cp);
+  info(`${w.wynik}: zadanie mialo wynik GOTOWE, ale definicja ukonczenia nie jest dzis spelniona; zadnej sesji nie uruchamiam`);
+  if (!process.stdout.isTTY || args.includes('--json')) console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: w.wynik, powod: w.powod, dod: cp.dod, koszt_suma: cp.koszt_suma }, null, 1));
+  process.exit(w.kod);
+}
+
 if (wznow) {
   if (!cp) blad(`brak checkpointu do wznowienia: ${plikCp}`);
+  // E028 (ADR 0028): odblokowanie stanu i rozstrzygniecie uwagi to decyzje czlowieka; bez powodu silnik ich nie przyjmuje, a powod zostaje w checkpoincie
+  const powodCzl = String(opt('--powod') ?? '').replace(/\s+/g, ' ').trim();
+  if ((odblokuj || Object.keys(decyzje).length) && (powodCzl.length < MIN_POWOD || powodCzl.startsWith('--'))) blad(`--odblokuj i --rozstrzygnij to decyzje czlowieka: podaj powod (--powod "<tekst>", co najmniej ${MIN_POWOD} znakow)`);
+  if (odblokuj) { cp.decyzje = [...(cp.decyzje ?? []), { co: 'odblokuj', stan: cp.stan_biezacy, wynik_przed: cp.wynik ?? null, powod: powodCzl, kiedy: teraz() }]; for (const s of otwarteSprawy().filter((x) => x.zrodlo === `stan:${cp.stan_biezacy}`)) zdecyduj(plikSpraw(), s.id, 'zamkniety', `odblokowanie stanu: ${powodCzl}`, { env: {} }); }
+  for (const [u, d] of Object.entries(decyzje)) cp.decyzje = [...(cp.decyzje ?? []), { co: 'rozstrzygnij', uwaga: u, decyzja: d, powod: powodCzl, kiedy: teraz() }];
   // E027 (ADR 0027): tresc zadania zmieniona przez czlowieka = nowa rewizja wymagan; poprzednia zostaje w checkpoincie, a swiezosc cofa zadanie do poczatku
   if (opt('--wymaganie') !== undefined) { const nowa = String(opt('--wymaganie') ?? '').trim(); if (!nowa || nowa.startsWith('--')) blad('--wymaganie: podaj nowa tresc zadania w cudzyslowie'); if (nowa.replace(/\s+/g, ' ') !== String(cp.tresc).replace(/\s+/g, ' ').trim()) { cp.wymagania_rewizje = [...(cp.wymagania_rewizje ?? []), { tresc: cp.tresc, do: teraz() }]; cp.tresc = nowa; delete cp.routing; zmianaWymagania = true; info(`wymaganie: nowa tresc zadania zapisana (rewizja ${cp.wymagania_rewizje.length + 1}); poprzednia zostaje w checkpoincie`); } else info('wymaganie: tresc bez zmian'); }
   // do 0.26.x silnik konczyl tutaj zdaniem "nic do zrobienia" bez patrzenia na dysk; od 0.27.0 zadanie z master review najpierw przechodzi kontrole swiezosci (nizej)
-  if (cp.wynik === 'GOTOWE' && !def.stany.some((x) => x.typ === 'master-review')) { info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); nic do zrobienia, zadnej sesji nie uruchamiam`); console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: 'GOTOWE', nic_do_zrobienia: true, koszt_suma: cp.koszt_suma }, null, 1)); process.exit(0); }
+  if (cp.wynik === 'GOTOWE' && !def.stany.some((x) => x.typ === 'master-review')) { gotoweNadal(); info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); nic do zrobienia, zadnej sesji nie uruchamiam`); console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: 'GOTOWE', nic_do_zrobienia: true, koszt_suma: cp.koszt_suma }, null, 1)); process.exit(0); }
   info(`wznowienie ${zadanieId}: ostatni stan ${cp.stan_biezacy} (${cp.stany[cp.stan_biezacy]?.status ?? '?'}), wynik poprzedni ${cp.wynik ?? 'brak'}`);
   if (cp.wynik === 'ZATRZYMANE' && rundaOtwarta(cp) && odblokuj && cp.stan_biezacy === def.petla_poprawek?.od) info(`${cp.stan_biezacy}: runda ${rundaOtwarta(cp).nr} jest otwarta: --odblokuj zeruje licznik prob poprawki w tej samej rundzie`);
   if (cp.wynik === 'ZATRZYMANE') {
@@ -216,10 +257,10 @@ const kr8 = (x) => String(x ?? '-').slice(0, 8);
 const badanie = () => zbadaj({ cp, dir: ctx.projektDir, profil: PROFIL, wersja: ctx.wersja, runtime: ctx.runtime });
 if (wznow && MA_AKCEPTACJE && (cp.wynik === 'GOTOWE' || zmianaWymagania || (cp.uniewaznienia ?? []).some((u) => !u.wynik))) {
   const b = badanie(); const oc = b.ocena; const a = oc.akceptacja; const jsonKoniec = (x) => console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: 'GOTOWE', nic_do_zrobienia: true, swiezosc: 'SWIEZA', akceptacja: a?.nr ?? null, koszt_suma: cp.koszt_suma, ...x }, null, 1));
-  if (cp.wynik === 'GOTOWE' && oc.stan === 'SWIEZA') { info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); akceptacja ${a.nr} jest swieza (kod ${kr8(b.teraz.kod)} · wymagania ${kr8(b.teraz.wymagania)} · reguly ${kr8(b.teraz.reguly)}); nic do zrobienia, zadnej sesji nie uruchamiam`); jsonKoniec({}); process.exit(0); }
+  if (cp.wynik === 'GOTOWE' && oc.stan === 'SWIEZA') { gotoweNadal(); /* E028: swieza akceptacja nie wystarcza, definicja ukonczenia liczona od nowa */ info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); akceptacja ${a.nr} jest swieza (kod ${kr8(b.teraz.kod)} · wymagania ${kr8(b.teraz.wymagania)} · reguly ${kr8(b.teraz.reguly)}); nic do zrobienia, zadnej sesji nie uruchamiam`); jsonKoniec({}); process.exit(0); }
   const kopia = a ? path.join(katAkc, `${zadanieId}-${a.nr}.json`) : null;
   if (cp.wynik !== 'GOTOWE' && oc.stan === 'SWIEZA' && existsSync(kopia)) { // dysk wrocil do zaakceptowanej wersji: akceptacja wraca bez zadnej sesji
-    const r = przywrocAkceptacje(cp, JSON.parse(readFileSync(kopia, 'utf8')), a); cp.koszt_suma = kosztSuma(); zapisz(cp);
+    const r = przywrocAkceptacje(cp, JSON.parse(readFileSync(kopia, 'utf8')), a); cp.koszt_suma = kosztSuma(); zapisz(cp); gotoweNadal();
     info(`swiezosc: na dysku znow lezy wersja z akceptacji ${a.nr} (kod ${kr8(b.teraz.kod)} · wymagania ${kr8(b.teraz.wymagania)} · reguly ${kr8(b.teraz.reguly)}): zadanie wraca do GOTOWE bez zadnej sesji${r.dodatkowy ? ` · koszt sprawdzen po uniewaznieniu ${r.dodatkowy} USD zostaje w rachunku` : ''}`); jsonKoniec({ przywrocona: true }); process.exit(0);
   }
   if (oc.stan !== 'SWIEZA' && (cp.wynik === 'GOTOWE' || zmianaWymagania)) {
@@ -462,9 +503,15 @@ async function main() {
       else if (out.result.is_error === true) proba.wynik = 'sesja zglosila blad (is_error) mimo wyniku success'; // E025: docs (Agent SDK): is_error bywa prawda takze przy subtype success
       else {
         const raport = out.result.structured_output; const { powody, zatrzymaj } = sprawdzRaport(stan, raport, ['implementacja', 'testy', 'poprawka'].includes(stan.schemat) ? dowodyDla() : null, rundaOtwarta(cp));
+        // E028 (ADR 0028): tester rozlicza KAZDE kryterium z analizy. Do 0.27.x liczby nikt nie porownywal (MAG-8: analiza 6 kryteriow, raport testera 5, wynik GOTOWE)
+        if (stan.schemat === 'testy' && raport && typeof raport === 'object' && Array.isArray(raport.kryteria)) { const an = def.stany.filter((x) => x.schemat === 'analiza').map((x) => cp.stany[x.id]?.raport?.kryteria).find(Array.isArray); if (an && an.length !== raport.kryteria.length) powody.push(`kryteria: analiza podala ${an.length}, raport testera rozlicza ${raport.kryteria.length} (kazde kryterium z analizy ma miec wlasny wiersz)`); }
         if (!powody.length && ROUTING && stan.schemat === 'analiza') { const nowa = podniesKlase(ROUTING, cp.routing, cp.tresc, raport.pliki ?? []); if (nowa !== cp.routing) { cp.routing = nowa; info(`routing modeli: klasa podniesiona do ${nowa.klasa.toUpperCase()} · ${nowa.powod}`); } }
-        if (!powody.length) { proba.wynik = 'OK'; proba.sha_po = git(ctx.projektDir, 'rev-parse', 'HEAD').out; proba.zmiany = git(ctx.projektDir, 'status', '--porcelain').out.split(/\r?\n/).filter(Boolean); if (Z_DOWODAMI) { proba.drzewo = odciskKodu(ctx.projektDir).drzewo; proba.dowod = raport.testy?.dowod ?? null; } s.status = 'zakonczony'; s.raport = raport; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); break; }
+        if (!powody.length) { proba.wynik = 'OK'; proba.sha_po = git(ctx.projektDir, 'rev-parse', 'HEAD').out; proba.zmiany = git(ctx.projektDir, 'status', '--porcelain').out.split(/\r?\n/).filter(Boolean); if (Z_DOWODAMI) { proba.drzewo = odciskKodu(ctx.projektDir).drzewo; proba.dowod = raport.testy?.dowod ?? null; } s.status = 'zakonczony'; s.raport = raport; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`);
+          // E028 (ADR 0028): kazde zalozenie analityka staje sie sprawa do decyzji czlowieka; praca idzie dalej, ale bez decyzji zadanie nie dostanie wyniku GOTOWE
+          if (stan.schemat === 'analiza') { const nowe = sprawyZAnalizy(); const wszystkie = (raport.zalozenia ?? []).length; info(`${stan.id}: zalozenia analityka: ${wszystkie}${wszystkie ? ` · sprawy do decyzji czlowieka: ${nowe.join(', ') || 'juz w rejestrze'} (node scripts/asf.mjs blokery ${zadanieId})` : ' · analityk niczego nie zalozyl'}`); }
+          break; }
         proba.wynik = `odrzucony: ${powody.join('; ')}`; s.raport_odrzucony = raport;
+        if (zatrzymaj && raport?.status === 'BLOKADA') { const r = otworz(plikSpraw(), { rodzaj: 'stan', zrodlo: `stan:${stan.id}`, tresc: `raport stanu ${stan.id} ze statusem BLOKADA: ${powody.filter((x) => !/^status /.test(x)).join('; ').slice(0, 300) || 'rola nie podala przyczyny'}`, sesja: proba.sesja }); info(`${stan.id}: BLOKADA zgloszona w raporcie -> sprawa ${r.id} w rejestrze blokerow`); } // E028: blokada z raportu nie ginie w checkpoincie
         if (zatrzymaj) { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powody.join('; ')} (decyzja czlowieka)`; if (PETLA && stan.id === PETLA.od) { proba.rollback = cofnij(stan, proba); info(`${stan.id}: pozycja sporna albo blokada -> drzewo wraca do migawki rundy: ${proba.rollback.join(', ') || 'nic do cofniecia'}`); wyzw = stan.id; } break; }
       }
       // porazka proby: rollback (gdy stan zmienia repozytorium), potem kolejna proba albo ZATRZYMANE
@@ -483,8 +530,12 @@ async function main() {
   }
   if (!cp.wynik) {
     const R = rundaOtwarta(cp); if (R) { zamknijRunde(cp, R, 'NAPRAWIONE', { hash: hashDrzewa(ctx.projektDir) }); info(`petla: runda ${R.nr} zamknieta: NAPRAWIONE · wszystkie sprawdzenia przeszly na wersji kodu ${R.hash_po} · koszt rundy ${R.koszt.toFixed(2)} USD`); }
-    cp.wynik = 'GOTOWE'; cp.stan_biezacy = def.koniec; cp.zakonczono = teraz();
-    if (MA_AKCEPTACJE) { // E027 (ADR 0027): akceptacja = odcisk tego, co lezy na dysku w chwili zatwierdzenia; kopia checkpointu pozwala wrocic do niej bez sesji
+    // E028 (ADR 0028): koniec listy stanow NIE jest wynikiem. Jedyne miejsce, w ktorym silnik pisze GOTOWE: werdykt oceny definicji ukonczenia (sdk/dod.mjs).
+    // Wszystkie stany przyjete, a lista warunkow niespelniona = NIEUKONCZONE (kod wyjscia 6); wznowienie po decyzjach czlowieka liczy liste od nowa, bez sesji.
+    const { ocena: ocenaDod, w: wd } = ocenDod(); for (const l of linieDod(ocenaDod, zadanieId, ctx.projekt)) info(l);
+    cp.wynik = wd.wynik; cp.powod = wd.powod;
+    if (wd.wynik === 'GOTOWE') { cp.stan_biezacy = def.koniec; cp.zakonczono = teraz(); } else info(`protokol odbioru: ${cp.dod.protokol} · po decyzjach czlowieka: node scripts/asf.mjs resume ${zadanieId}`);
+    if (MA_AKCEPTACJE && wd.wynik === 'GOTOWE') { // E027 (ADR 0027): akceptacja = odcisk tego, co lezy na dysku w chwili zatwierdzenia; kopia checkpointu pozwala wrocic do niej bez sesji
       const b = badanie(); const ms = def.stany.filter((x) => x.typ === 'master-review').map((x) => cp.stany[x.id]?.master).find(Boolean);
       const a = zapiszAkceptacje(cp, b.teraz, { wersja: ctx.wersja, konfiguracja: b.projekt.konfiguracja, protokol: ms?.plik ?? null, werdykt: ms?.werdykt ?? null });
       cp.koszt_suma = kosztSuma(); mkdirSync(katAkc, { recursive: true }); writeFileSync(path.join(katAkc, `${zadanieId}-${a.nr}.json`), JSON.stringify(cp, null, 1) + '\n');
@@ -494,9 +545,9 @@ async function main() {
   cp.koszt_suma = kosztSuma(); zapisz(cp);
   wypisz();
   info(`${cp.wynik}${cp.powod ? ': ' + cp.powod : ''} · koszt ${cp.koszt_suma} USD · checkpoint ${path.relative(root, plikCp).replace(/\\/g, '/')}`);
-  process.exit(cp.wynik === 'GOTOWE' ? 0 : cp.wynik === 'ESKALACJA' ? 5 : 4);
+  process.exit(cp.wynik === 'GOTOWE' ? 0 : cp.wynik === 'ESKALACJA' ? 5 : cp.wynik === 'NIEUKONCZONE' ? 6 : 4);
 }
-const streszczenie = () => ({ projekt: cp.projekt, zadanie: cp.zadanie, workflow: cp.workflow, wynik: cp.wynik, stan_biezacy: cp.stan_biezacy, powod: cp.powod, koszt_suma: cp.koszt_suma, ...(cp.akceptacje?.length || cp.uniewaznienia?.length ? { swiezosc: { akceptacje: cp.akceptacje?.length ?? 0, uniewaznienia: cp.uniewaznienia?.length ?? 0, ostatnia: cp.akceptacje?.at(-1) ? { nr: cp.akceptacje.at(-1).nr, kod: cp.akceptacje.at(-1).odcisk.kod, wymagania: cp.akceptacje.at(-1).odcisk.wymagania, reguly: cp.akceptacje.at(-1).odcisk.reguly } : null } } : {}), ...(cp.petla ? { petla: { runda: cp.petla.runda, dozwolone: cp.petla.dozwolone, wynik: cp.petla.wynik, koszt: kosztPetli(cp), eskalacja: cp.petla.eskalacja?.plik ?? null } } : {}), stany: Object.fromEntries(Object.entries(cp.stany).map(([k, v]) => [k, { status: v.status, proby: v.proby.length, ostatnia: v.proby.at(-1)?.wynik ?? null, sesja: v.proby.at(-1)?.sesja ?? null }])) });
+const streszczenie = () => ({ projekt: cp.projekt, zadanie: cp.zadanie, workflow: cp.workflow, wynik: cp.wynik, stan_biezacy: cp.stan_biezacy, powod: cp.powod, koszt_suma: cp.koszt_suma, ...(cp.dod ? { dod: cp.dod } : {}), ...(cp.akceptacje?.length || cp.uniewaznienia?.length ? { swiezosc: { akceptacje: cp.akceptacje?.length ?? 0, uniewaznienia: cp.uniewaznienia?.length ?? 0, ostatnia: cp.akceptacje?.at(-1) ? { nr: cp.akceptacje.at(-1).nr, kod: cp.akceptacje.at(-1).odcisk.kod, wymagania: cp.akceptacje.at(-1).odcisk.wymagania, reguly: cp.akceptacje.at(-1).odcisk.reguly } : null } } : {}), ...(cp.petla ? { petla: { runda: cp.petla.runda, dozwolone: cp.petla.dozwolone, wynik: cp.petla.wynik, koszt: kosztPetli(cp), eskalacja: cp.petla.eskalacja?.plik ?? null } } : {}), stany: Object.fromEntries(Object.entries(cp.stany).map(([k, v]) => [k, { status: v.status, proby: v.proby.length, ostatnia: v.proby.at(-1)?.wynik ?? null, sesja: v.proby.at(-1)?.sesja ?? null }])) });
 // Streszczenie na koniec przebiegu (0.26.2). W terminalu jedna linia na stan: pelny JSON spychal z ekranu powod zatrzymania i raport eskalacji.
 // W potoku, w pliku i z flaga --json: JSON jak dotad (czytaja go skrypty).
 function wypisz() {

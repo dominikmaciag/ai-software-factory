@@ -1,0 +1,10 @@
+$ git show d2baf3c --stat   (magazyn-demo; linia autora pominieta)
+commit d2baf3c793ee52be349f23357f6eeb6e0ec27731
+Date:   Fri Dec 25 03:59:50 2026 +0100
+
+    MAG-9: Stan minimalny osobno dla towaru
+
+    Akceptacja 1: kod e3be0f56816d4bf5, wymagania 5ab7179716005929, reguly 88fbcd51d0bd46ba
+
+ src/main/java/pl/asf/magazyn/StanMagazynowyService.java | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)

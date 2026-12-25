@@ -363,6 +363,31 @@ if (existsSync(p('policies', 'project-base.json'))) {
   zle.length ? fail('swiezosc akceptacji', zle.join(' · ')) : ok('swiezosc akceptacji', `${(c.stdout ?? '').trim().replace(/^swiezosc: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
+// 8s. definicja ukonczenia (E028, ADR 0028): kazdy workflow ma definicje spojna z lista stanow, definicja wchodzi do odcisku konfiguracji, silnik pisze GOTOWE
+// w jednym miejscu i tylko z werdyktu oceny, wynik NIEUKONCZONE ma wlasny kod wyjscia, decyzje czlowieka wymagaja powodu, hooki podpiete i nie blokuja kodem wyjscia,
+// modul oceny nie ciagnie Agent SDK (uzywa go hook i serwer MCP z kopii wydania bez node_modules), reguly pokryte testami
+{
+  const c = spawnSync(process.execPath, [p('sdk', 'dod.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('sdk', 'dod.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const zle = []; const silnik = czytaj(path.join('sdk', 'workflow.mjs')); const modul = czytaj(path.join('sdk', 'dod.mjs')); const pol = JSON.parse(czytaj(path.join('policies', 'project-base.json'))); const hakiW = (zd) => JSON.stringify(pol.hooks?.[zd] ?? []);
+  if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (u.status !== 0) zle.push('sdk/dod.test.mjs: testy czerwone');
+  if (!JSON.parse(czytaj(path.join('guardians', 'dowody.json'))).konfiguracja.includes('dod/<workflow>.json')) zle.push('guardians/dowody.json: dod/<workflow>.json poza lista konfiguracji');
+  if (/cp\.wynik = 'GOTOWE'/.test(silnik)) zle.push('sdk/workflow.mjs: wynik GOTOWE przypisany wprost, z pominieciem definicji ukonczenia');
+  if ((silnik.match(/cp\.wynik = wd?\.wynik/g) ?? []).length !== 2 || !/const \{ ocena, w \} = ocenDod\(\)/.test(silnik)) zle.push('sdk/workflow.mjs: wynik zadania nie pochodzi z werdyktu oceny (koniec przebiegu i wznowienie zadania GOTOWE)');
+  if (!/cp\.wynik === 'NIEUKONCZONE' \? 6/.test(silnik)) zle.push('sdk/workflow.mjs: NIEUKONCZONE nie ma wlasnego kodu wyjscia');
+  if (!/powodCzl\.length < MIN_POWOD/.test(silnik)) zle.push('sdk/workflow.mjs: --odblokuj i --rozstrzygnij nie wymagaja powodu');
+  if (!/required: \['status', 'kryteria', 'zalozenia'/.test(silnik)) zle.push('sdk/workflow.mjs: schemat analizy nie wymaga pola zalozenia');
+  if (/claude-agent-sdk|from '\.\/(sesja|review|master|workflow)\.mjs'/.test(modul)) zle.push('sdk/dod.mjs: import Agent SDK albo modulu, ktory go wymaga (hook i serwer MCP dzialaja z kopii wydania bez node_modules)');
+  if (!/blokery-z-raportu\.mjs/.test(hakiW('SubagentStop'))) zle.push('polityka: hook blokery-z-raportu nie jest podpiety pod SubagentStop'); if (!/dod-przed-koncem\.mjs/.test(hakiW('Stop'))) zle.push('polityka: hook dod-przed-koncem nie jest podpiety pod Stop');
+  for (const h of ['blokery.mjs', 'blokery-z-raportu.mjs', 'dod-przed-koncem.mjs']) { const t = existsSync(p('.claude', 'hooks', h)) ? czytaj(path.join('.claude', 'hooks', h)) : ''; if (!t) zle.push(`brak pliku .claude/hooks/${h}`); else if (/process\.exit\(2\)/.test(t)) zle.push(`hook ${h}: kod wyjscia 2 (ten hook nie blokuje kodem wyjscia)`); }
+  { const t = czytaj(path.join('.claude', 'hooks', 'dod-przed-koncem.mjs')); if (!/stop_hook_active/.test(t)) zle.push('hook dod-przed-koncem nie sprawdza stop_hook_active'); if (!/ASF_SESJA_RECZNA/.test(t)) zle.push('hook dod-przed-koncem nie rozpoznaje sesji recznej'); }
+  if (!/ASF_SESJA_RECZNA: '1'/.test(czytaj(path.join('scripts', 'launch.mjs')))) zle.push('launcher nie oznacza sesji recznej (ASF_SESJA_RECZNA)'); if (/ASF_SESJA_RECZNA/.test(czytaj(path.join('sdk', 'sesja.mjs')))) zle.push('sdk/sesja.mjs: sesja silnika oznaczona jako reczna');
+  if (!/wSesjiAgenta\(env\)/.test(czytaj(path.join('.claude', 'hooks', 'blokery.mjs')))) zle.push('rejestr blokerow: decyzja nie sprawdza, czy polecenie dziala w sesji agenta');
+  if (!/ocenDod/.test(czytaj(path.join('mcp', 'orkiestrator', 'server.mjs')))) zle.push('serwer MCP: checkpoint_workflow bez pola dod');
+  if (!/import\('\.\/dod\.mjs'\)/.test(czytaj(path.join('sdk', 'swiezosc.mjs')))) zle.push('asf zatwierdz nie sprawdza definicji ukonczenia');
+  for (const k of ["case 'dod'", "case 'blokery'"]) if (!czytaj(path.join('scripts', 'asf.mjs')).includes(k)) zle.push(`asf: brak polecenia (${k})`);
+  zle.length ? fail('definicja ukonczenia', zle.join(' · ')) : ok('definicja ukonczenia', `${(c.stdout ?? '').trim().replace(/^dod: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 // 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,

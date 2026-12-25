@@ -1,0 +1,41 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 25052 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ------------------------< pl.asf:magazyn-demo >-------------------------
+[INFO] Building magazyn-demo 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ magazyn-demo ---
+[INFO] skip non existing resourceDirectory C:\D\KURS\workspace\runtime\magazyn-demo\dowody\MAG-9\kopia\src\main\resources
+[INFO] skip non existing resourceDirectory C:\D\KURS\workspace\runtime\magazyn-demo\dowody\MAG-9\kopia\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ magazyn-demo ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ magazyn-demo ---
+[INFO] skip non existing resourceDirectory C:\D\KURS\workspace\runtime\magazyn-demo\dowody\MAG-9\kopia\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ magazyn-demo ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ magazyn-demo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running pl.asf.magazyn.ArchitekturaTest
+03:40:18.925 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 24.0.1
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.471 s -- in pl.asf.magazyn.ArchitekturaTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.220 s
+[INFO] Finished at: 2026-12-25T03:40:22+01:00
+[INFO] ------------------------------------------------------------------------

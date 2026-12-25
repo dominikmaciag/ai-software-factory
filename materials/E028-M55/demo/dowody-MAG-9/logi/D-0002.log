@@ -1,0 +1,49 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 25052 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ------------------------< pl.asf:magazyn-demo >-------------------------
+[INFO] Building magazyn-demo 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ magazyn-demo ---
+[INFO] skip non existing resourceDirectory C:\D\KURS\workspace\projects\magazyn-demo\src\main\resources
+[INFO] skip non existing resourceDirectory C:\D\KURS\workspace\projects\magazyn-demo\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ magazyn-demo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 2 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ magazyn-demo ---
+[INFO] skip non existing resourceDirectory C:\D\KURS\workspace\projects\magazyn-demo\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ magazyn-demo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ magazyn-demo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running pl.asf.magazyn.DoZamowieniaTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.236 s -- in pl.asf.magazyn.DoZamowieniaTest
+[INFO] Running pl.asf.magazyn.StanMagazynowyServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in pl.asf.magazyn.StanMagazynowyServiceTest
+[INFO] Running pl.asf.magazyn.StanMinimalnyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in pl.asf.magazyn.StanMinimalnyTest
+[INFO] Running pl.asf.magazyn.ArchitekturaTest
+03:38:05.812 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 24.0.1
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.543 s -- in pl.asf.magazyn.ArchitekturaTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.218 s
+[INFO] Finished at: 2026-12-25T03:38:09+01:00
+[INFO] ------------------------------------------------------------------------

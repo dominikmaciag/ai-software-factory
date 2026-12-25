@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { routuj } from '../../.claude/hooks/routing.mjs'; // E012: wspolny routing (ADR 0011)
 // E027 (ADR 0027): swiezosc akceptacji liczona przy kazdym odczycie checkpointu; brak modulu (kopia starszego wydania) nie moze zatrzymac serwera
 let zbadajSwiezosc = null; try { ({ zbadaj: zbadajSwiezosc } = await import('../../sdk/swiezosc.mjs')); } catch { /* wydanie sprzed 0.27.0 */ }
+// E028 (ADR 0028): definicja ukonczenia liczona przy kazdym odczycie checkpointu zadania zakonczonego; rola widzi liczbe warunkow, braki i otwarte sprawy, a nie samo slowo z checkpointu
+let ocenDod = null; try { ({ ocenZadanie: ocenDod } = await import('../../sdk/dod.mjs')); } catch { /* wydanie sprzed 0.28.0 */ }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'); // kopia przypietej wersji (kod)
 // 0.8.1: serwer dziala z KOPII przypietej wersji (runtime/orchestrator/<wersja>/), wiec rejestr i katalog runtime bierze z zywego orkiestratora,
@@ -155,7 +157,12 @@ function wywolaj(nazwa, args) {
         const u = (c.uniewaznienia ?? []).at(-1);
         swiezosc = { stan: b.ocena.stan, akceptacja: b.ocena.akceptacja?.nr ?? null, zmienione: b.ocena.zmienione, wraca_do: b.wraca, pliki: b.pliki.filter((p) => p.kategoria !== 'nieistotne').map((p) => ({ plik: p.plik, kategoria: p.kategoria })), ...(u && !u.wynik ? { uniewaznienie: { nr: u.nr, zmienione: u.zmienione, wraca_do: u.wraca_do, pliki: u.pliki, powod: u.powod ?? null } } : {}) };
       } catch (e) { swiezosc = { stan: 'NIEZNANA', powod: skroc(e?.message ?? e, 80) }; } }
-      return wynikNarzedzia({ projekt, zadanie: c.zadanie, workflow: c.workflow, tresc: c.tresc, wynik: c.wynik, stan_biezacy: c.stan_biezacy, koszt_suma: c.koszt_suma, ...(swiezosc ? { swiezosc } : {}), ...(petla ? { petla } : {}), stany });
+      let dod = null;
+      if (ocenDod && wpis?.path && (c.wynik === 'GOTOWE' || c.wynik === 'NIEUKONCZONE')) { try {
+        const { ocena, fakty } = ocenDod({ cp: c, projektDir: path.resolve(ZYWY_ROOT, wpis.path), runtime: path.join(RUNTIME_BASE, projekt), profil: wpis.profile, wersja: wpis.orchestrator_version, repo: ZYWY_ROOT });
+        dod = { spelniona: ocena.gotowe, spelnione: ocena.spelnione, wszystkie: ocena.wszystkie, braki: ocena.warunki.filter((x) => x.wynik !== 'SPELNIONY').map((x) => ({ id: x.id, wynik: x.wynik, dowod: skroc(x.dowod, 160) })), sprawy_do_decyzji: fakty.blokery.sprawy.filter((s) => s.stan !== 'ZAMKNIETA').map((s) => ({ id: s.id, stan: s.stan, zrodlo: s.zrodlo, tresc: skroc(s.tresc, 160) })) };
+      } catch (e) { dod = { spelniona: false, powod: skroc(e?.message ?? e, 80) }; } }
+      return wynikNarzedzia({ projekt, zadanie: c.zadanie, workflow: c.workflow, tresc: c.tresc, wynik: c.wynik, stan_biezacy: c.stan_biezacy, koszt_suma: c.koszt_suma, ...(swiezosc ? { swiezosc } : {}), ...(dod ? { dod } : {}), ...(petla ? { petla } : {}), stany });
     } catch (e) { return wynikNarzedzia(null, `checkpoint nieczytelny: ${skroc(e?.message ?? e, 80)}`); }
   }
   if (nazwa === 'dziennik_audytu') {

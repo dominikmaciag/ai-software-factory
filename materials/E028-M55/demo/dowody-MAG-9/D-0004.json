@@ -1,0 +1,18 @@
+{
+ "id": "D-0004",
+ "zadanie": "MAG-9",
+ "projekt": "magazyn-demo",
+ "typ": "testy",
+ "zrodlo": "bramka",
+ "polecenie": "mvnw test",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 20, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 4, "testy": 20, "lista": "testy/D-0004.txt" },
+ "kod": { "commit": "151d62526677", "drzewo": "a4a370202039", "hash_drzewa": "5ee39f4454c0aa22", "zmienione": 1 },
+ "konfiguracja": { "orkiestrator": "0.28.0", "odcisk": "5c6baf18a37413f0" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T02:38:32.244Z", "ms": 12788 },
+ "log": { "plik": "logi/D-0004.log", "sha256": "3d493404f83e11ec967c1c238be4c740ad86ab950466fc0a35aeab2e29fbed8e" }
+}

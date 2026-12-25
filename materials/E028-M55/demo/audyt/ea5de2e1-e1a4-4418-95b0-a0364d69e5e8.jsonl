@@ -1,0 +1,5 @@
+{"czas":"2026-12-25T02:52:07.662Z","zdarzenie":"UserPromptSubmit","hook":"straznik-zadania","agent_type":"glowny","decyzja":"allow","zgloszenia":["MAG-9"]}
+{"czas":"2026-12-25T02:52:10.568Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Read","cel":"C:\\D\\KURS\\workspace\\projects\\magazyn-demo\\docs\\stan-minimalny.md"}
+{"czas":"2026-12-25T02:52:29.549Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Bash","cel":"git diff && git status --short && ./mvnw -q test 2>&1 | tail -40","exit":0}
+{"czas":"2026-12-25T02:52:36.333Z","zdarzenie":"Stop","hook":"dod-przed-koncem","agent_type":"glowny","decyzja":"block","zadanie":"MAG-9","spelnione":11,"wszystkie":12,"braki":["blokery-zamkniete"]}
+{"czas":"2026-12-25T02:52:38.983Z","zdarzenie":"SessionEnd","agent_type":"glowny","agent_id":null,"powod":"other"}

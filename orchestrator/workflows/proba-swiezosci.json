@@ -2,6 +2,7 @@
   "nazwa": "proba-swiezosci",
   "opis": "Proba do E027 (swiezosc akceptacji, ADR 0027): analiza i implementacja z delegacja do developera, bez sprawdzen i bez akceptacji. Sluzy do pokazania hookow swiezosc-po-zapisie i swiezosc-przed-koncem: sesja fabryki zapisuje plik w projekcie, w ktorym lezy inne zadanie zaakceptowane i jeszcze niezatwierdzone commitem. Analiza jest potrzebna, bo hook handoff (E020) dopuszcza delegacje do developera dopiero po self-review analityka. Zmiana zostaje w katalogu (rollback: false), sprzata ja czlowiek.",
   "koniec": "gotowe",
+  "definicja_ukonczenia": "proba-swiezosci",
   "stany": [
     {
       "id": "analiza",

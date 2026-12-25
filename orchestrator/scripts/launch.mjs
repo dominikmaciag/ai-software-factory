@@ -146,7 +146,7 @@ const agenci = pluginowa ? {} : czytajAgentow(path.join(wersjaDir, '.claude', 'a
 const plikAgentow = path.join(runtime, 'agents.json');
 writeFileSync(plikAgentow, JSON.stringify(agenci, null, 2));
 
-const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime, ASF_REJESTR: path.join(root, 'registry', 'projects.yaml'), ...(zadanie ? { ASF_ZADANIE: zadanie } : {}) };
+const env = { ...process.env, ASF_PROJECT: id, ASF_PROFILE: wpis.profile ?? '', ASF_ORCHESTRATOR: wersjaDir, ASF_ORCHESTRATOR_VERSION: wersja, ASF_RUNTIME: runtime, ASF_REJESTR: path.join(root, 'registry', 'projects.yaml'), ...(zadanie ? { ASF_ZADANIE: zadanie, ASF_SESJA_RECZNA: '1' } : {}) }; // E028 (ADR 0028): znak sesji prowadzonej recznie dla zadania; sesje silnika go nie maja (hook dod-przed-koncem)
 delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
 // E009 (ADR 0008): --zespol = tor badawczy: Agent Teams (docs: eksperymentalne, CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1), wspolna lista zadan
 // (docs tools-reference: narzedzia TaskCreate/TaskUpdate/TaskList/TaskGet sa domyslnie tylko na starszych modelach; na innych

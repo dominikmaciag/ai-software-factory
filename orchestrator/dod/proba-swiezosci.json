@@ -1,0 +1,34 @@
+{
+  "_opis": "Definicja ukonczenia proby swiezosci (E027): od 0.28.0 kazdy workflow ma definicje (E028, ADR 0028). Proba nie ma sprawdzen ani akceptacji, wiec lista jest krotka: dwa przyjete raporty i brak otwartych spraw. Zalozenia analityka sa sprawami takze tutaj.",
+  "workflow": "proba-swiezosci",
+  "warunki": [
+    {
+      "id": "raport-analiza",
+      "grupa": "raporty",
+      "typ": "raport-stanu",
+      "stan": "analiza",
+      "pola": ["zalozenia"],
+      "niepuste": ["kryteria"],
+      "opis": "Analiza jest przyjeta: kryteria, lista zalozen (moze byc pusta) i komplet self-review analityka.",
+      "napraw": "wznow zadanie od analizy: node scripts/asf.mjs resume <zadanie>"
+    },
+    {
+      "id": "raport-implementacja",
+      "grupa": "raporty",
+      "typ": "raport-stanu",
+      "stan": "implementacja",
+      "niepuste": ["zmienione_pliki"],
+      "testy": true,
+      "opis": "Implementacja jest przyjeta: zmienione pliki, testy PASS z numerem rekordu i komplet self-review developera.",
+      "napraw": "wznow zadanie: node scripts/asf.mjs resume <zadanie>"
+    },
+    {
+      "id": "blokery-zamkniete",
+      "grupa": "blokery",
+      "typ": "blokery",
+      "opis": "W rejestrze zadania nie ma sprawy otwartej ani odrzuconej; kazde zalozenie analityka ma sprawe zamknieta decyzja czlowieka.",
+      "napraw": "zobacz sprawy: node scripts/asf.mjs blokery <zadanie> · zamknij z powodem: node scripts/asf.mjs blokery <zadanie> --zamknij <id> --powod \"<tekst>\""
+    }
+  ],
+  "profile": {}
+}

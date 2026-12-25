@@ -1,0 +1,5 @@
+{"czas":"2026-12-25T02:54:41.013Z","zdarzenie":"UserPromptSubmit","hook":"straznik-zadania","agent_type":"glowny","decyzja":"allow","zgloszenia":["MAG-9"]}
+{"czas":"2026-12-25T02:54:48.609Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Grep","cel":"asf blokery"}
+{"czas":"2026-12-25T02:54:49.501Z","zdarzenie":"PostToolUse","agent_type":"glowny","agent_id":null,"narzedzie":"Grep","cel":"Z3"}
+{"czas":"2026-12-25T02:54:58.589Z","zdarzenie":"Stop","hook":"dod-przed-koncem","agent_type":"glowny","decyzja":"block","zadanie":"MAG-9","spelnione":11,"wszystkie":12,"braki":["blokery-zamkniete"]}
+{"czas":"2026-12-25T02:55:02.344Z","zdarzenie":"SessionEnd","agent_type":"glowny","agent_id":null,"powod":"other"}

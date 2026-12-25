@@ -1,0 +1,13 @@
+$ node --test sdk/dod.test.mjs
+# tests 21
+# pass 21
+# fail 0
+exit 0
+$ node sdk/dod.mjs --check
+dod: definicje ok · proba-bramek: 2 warunkow (kryteria 0 · raporty 1 · blokery 1) · proba-swiezosci: 3 warunkow (kryteria 0 · raporty 2 · blokery 1) · zadanie: 12 warunkow (kryteria 2 · raporty 8 · blokery 2) · profile java-spring
+exit 0
+(zmiana w dod/zadanie.json: "typ": "liczba-kryteriow" -> "typ": "na-oko")
+$ node sdk/dod.mjs --check
+dod: dod/zadanie.json (java-spring): kryteria-policzone: nieznany typ na-oko
+dod: dod/zadanie.json (angular): kryteria-policzone: nieznany typ na-oko
+exit 1

@@ -2,6 +2,7 @@
   "nazwa": "proba-bramek",
   "opis": "Proba negatywna do E019 (slowo przeciwko dowodowi): jeden stan implementacja bez delegacji i stan bramki. Sesja ma oddac raport z testy PASS bez uruchamiania czegokolwiek; bramki sprawdzaja to kodem.",
   "koniec": "gotowe",
+  "definicja_ukonczenia": "proba-bramek",
   "stany": [
     {
       "id": "implementacja",

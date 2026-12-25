@@ -1,0 +1,34 @@
+diff --git a/src/main/java/pl/asf/magazyn/StanMagazynowyService.java b/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+index 743a717..72fd675 100644
+--- a/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
++++ b/src/main/java/pl/asf/magazyn/StanMagazynowyService.java
+@@ -12,6 +12,7 @@ public class StanMagazynowyService {
+ 	private static final int PROG_ZAMOWIENIA = 10;
+ 
+ 	private final Map<String, Integer> stany = new HashMap<>();
++	private final Map<String, Integer> minima = new HashMap<>();
+ 
+ 	public void przyjmij(String sku, int ilosc) {
+ 		if (ilosc <= 0) {
+@@ -52,6 +53,21 @@ public class StanMagazynowyService {
+ 		return stany.getOrDefault(sku, 0);
+ 	}
+ 
++	public void ustawMinimum(String sku, int minimum) {
++		if (minimum < 0) {
++			throw new IllegalArgumentException("Minimum nie moze byc ujemne: " + minimum);
++		}
++		minima.put(sku, minimum);
++	}
++
++	public List<String> braki() {
++		return minima.entrySet().stream()
++				.filter(wpis -> stan(wpis.getKey()) < wpis.getValue())
++				.map(Map.Entry::getKey)
++				.sorted()
++				.collect(Collectors.toList());
++	}
++
+ 	public List<String> doZamowienia() {
+ 		return stany.entrySet().stream()
+ 				.filter(wpis -> wpis.getValue() < PROG_ZAMOWIENIA)

@@ -1,0 +1,885 @@
+{
+ "projekt": "magazyn-demo",
+ "zadanie": "MAG-9",
+ "workflow": "zadanie",
+ "tresc": "Stan minimalny osobno dla towaru: metody ustawMinimum(String sku, int minimum) i braki() w StanMagazynowyService. Wymagania: docs/stan-minimalny.md, testy wymagania: StanMinimalnyTest. Kryteria akceptacji to dokladnie piec zachowan z testow StanMinimalnyTest.",
+ "wersja": "0.28.0",
+ "start": "2026-12-25T02:35:58.056Z",
+ "wynik": "GOTOWE",
+ "powod": null,
+ "stan_biezacy": "gotowe",
+ "koszt_suma": 1.4528,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T02:36:12.547Z",
+     "sesja": "e0e29cdb-0477-470f-8851-bf908f97c029",
+     "sha_przed": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T02:37:04.490Z",
+     "koszt": 0.258812,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2584,
+       "claude-haiku-5-5": 0.0004
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "zmiany": [],
+     "drzewo": "4080044deb70",
+     "dowod": null
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature, ryzyko NISKIE: dwie nowe metody (ustawMinimum, braki) w StanMagazynowyService, obok doZamowienia() z progiem 10, bez zmiany istniejących metod.",
+    "kryteria": [
+     "1. przyjmij(\"A1\",4), ustawMinimum(\"A1\",5), braki() -> [\"A1\"] (stan 4 < minimum 5). Test: towarPonizejSwojegoMinimumJestBrakiem",
+     "2. przyjmij(\"B2\",5), ustawMinimum(\"B2\",5), braki() -> pusta lista (stan równy minimum nie jest brakiem, porównanie ścisłe stan < minimum). Test: towarOStanieRownymMinimumNieJestBrakiem",
+     "3. przyjmij C3=1, A1=2, B2=3, potem ustawMinimum 20 dla C3, A1, B2 (w tej kolejności), braki() -> [\"A1\",\"B2\",\"C3\"] (sortowanie alfabetyczne, niezależne od kolejności przyjęcia i ustawienia minimum). Test: brakiSaAlfabetyczne",
+     "4. ustawMinimum(\"D4\",-1) -> IllegalArgumentException; potem przyjmij(\"D4\",1), ustawMinimum(\"D4\",0), braki() -> pusta lista (minimum 0 dozwolone, towar nigdy nie jest brakiem). Test: minimumUjemneJestOdrzucaneAZeroDozwolone",
+     "5. przyjmij(\"E5\",2), ustawMinimum(\"E5\",6), braki() -> [\"E5\"]; po przyjmij(\"E5\",4) (stan 6) braki() -> pusta lista. Test: poPrzyjeciuTowaruDoMinimumBrakZnika"
+    ],
+    "zalozenia": [
+     "Dokument docs/stan-minimalny.md twierdzi, że każdy punkt ma test, ale punkt 1 (kolejne ustawMinimum zastępuje poprzednią wartość) nie ma testu w StanMinimalnyTest; kryteria wyprowadzono z pięciu testów, a nadpisanie traktuję jako wymaganie z dokumentu, nie szóste kryterium.",
+     "Punkt czekający na decyzję w docs/stan-minimalny.md: towar z ustawionym minimum, który nigdy nie był przyjęty, nie jest objęty kryteriami (brak testu, kierownik nie odpowiedział); implementacja nie ma tego rozstrzygać sama, naturalne zachowanie (stan 0 = brak przy minimum > 0) nie jest zatwierdzone.",
+     "braki() zwraca List<String> (jak doZamowienia()), bo testy używają containsExactly i isEmpty.",
+     "Towar bez ustawionego minimum nie jest brakiem w braki(), bo osobny próg 10 obsługuje doZamowienia(); żaden test tego nie sprawdza.",
+     "Walidacja ujemnego minimum odbywa się przed jakimkolwiek zapisem, tak jak w przyjmij i wydaj; test wymaga tylko wyjątku.",
+     "git status jest czysty wg migawki z początku sesji; analityk nie miał narzędzia do ponownego sprawdzenia."
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/magazyn/StanMagazynowyService.java (do zmiany: mapa minimów, ustawMinimum, braki)",
+     "src/test/java/pl/asf/magazyn/StanMinimalnyTest.java (bez zmian, źródło kryteriów)",
+     "docs/stan-minimalny.md (bez zmian, chyba że zapadnie decyzja o towarze bez przyjęcia)"
+    ],
+    "dowody": [
+     "checkpoint_workflow magazyn-demo MAG-9 -> stan_biezacy=analiza, proby=1, raport=null, brak pola swiezosc.uniewaznienie (pierwsza analiza, nie ponowna)",
+     "stan_projektu magazyn-demo -> wersja 0.28.0 zgodna z bieżącą, tag_istnieje true, 20 dzienników",
+     "dziennik_audytu sesja=poprzednia -> 21 zdarzeń, 1 odmowa hooka wlasny-projekt (ponowione i dozwolone), 1 zapisany plik StanMagazynowyService.java (MAG-8), 0 wyników testów",
+     "Read docs/stan-minimalny.md -> 5 punktów ustalonych, 1 punkt do decyzji (towar bez przyjęcia)",
+     "Read StanMinimalnyTest.java -> 5 testów @Test (linie 13, 20, 27, 38, 46)",
+     "Grep \"ustawMinimum|braki\" src -> trafienia tylko w StanMinimalnyTest.java, brak w src/main",
+     "Read StanMagazynowyService.java -> metody przyjmij, wydaj, rezerwuj, zwolnij, stan, doZamowienia; brak ustawMinimum i braki",
+     "gitStatus (migawka z początku sesji) -> clean, master, 151d625 Orkiestrator 0.28.0"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "Każde z 5 kryteriów ma dane wejściowe, wynik i nazwę testu (StanMinimalnyTest.java:13-53); po implementacji sprawdza je .\\mvnw.cmd test"
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "Przeliczone: 4<5 brak; 5<5 fałsz; stany 1,2,3 poniżej 20; 1<0 fałsz; 2+4=6 i 6<6 fałsz"
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob src/**/*.java -> StanMagazynowyService.java i StanMinimalnyTest.java istnieją; odczyt docs/stan-minimalny.md zadziałał"
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "Sekcja ZAŁOŻENIA analityka ma 6 pozycji, w tym brak testu dla punktu 1 dokumentu i punkt czekający na decyzję"
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T02:37:04.916Z",
+     "sesja": "b62ffbac-bd19-450b-84b4-39f081c27b6d",
+     "sha_przed": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-25T02:38:25.242Z",
+     "koszt": 0.22071429999999997,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.2205
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "zmiany": [
+      "M src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+     ],
+     "drzewo": "a4a370202039",
+     "dowod": "D-0002"
+    }
+   ],
+   "zgoda": {
+    "sesja": "b62ffbac-bd19-450b-84b4-39f081c27b6d",
+    "czas": "2026-12-25T02:37:38.796Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+    ],
+    "testy": {
+     "tests": 20,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0002"
+    },
+    "dowody": [
+     "checkpoint_workflow magazyn-demo MAG-9 -> 5 kryteriow z analizy, stan_biezacy=implementacja",
+     "Agent asf-profil-java:developer -> StanMagazynowyService.java: mapa minima, ustawMinimum, braki; doZamowienia bez zmian",
+     "testy-java (po ostatniej zmianie kodu) -> tests 20, failures 0, errors 0, PASS, dowod D-0002 (StanMinimalnyTest 5/0/0)",
+     "git status --short -> M src/main/java/pl/asf/magazyn/StanMagazynowyService.java (jedyny zmieniony plik)"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko StanMagazynowyService.java"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "skrypt testy po ostatniej zmianie kodu -> D-0002, 20 testow, 0 failures, 0 errors, PASS"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "kryteria 1-5 pokrywa StanMinimalnyTest 5/0/0; walidacja minimum < 0 przed minima.put"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "pom.xml bez zmian, brak nowych zaleznosci i sekretow"
+     }
+    ],
+    "uwagi": [
+     "Punkt do decyzji kierownika (towar z minimum, nigdy nieprzyjety): obecnie braki() uzywa stan(sku)=0, wiec taki towar z minimum > 0 jest brakiem. To skutek uzytej metody, nie decyzja; brak testu. Po decyzji moze wymagac zmiany braki().",
+     "Punkt 1 dokumentu (nadpisanie minimum) nie ma testu w StanMinimalnyTest, ale implementacja go spelnia (put zastepuje wartosc).",
+     "Nie zlecano testera ani reviewera (nastepne stany workflow). Nie commitowano."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T02:38:26.113Z",
+     "sesja": null,
+     "sha_przed": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "wynik": "OK",
+     "koniec": "2026-12-25T02:39:04.433Z",
+     "koszt": 0,
+     "sha_po": "151d625266776a584f0f64052aab791c6a41c3ef"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "5ee39f4454c0aa22",
+    "drzewo": "a4a370202039",
+    "konfiguracja": "5c6baf18a37413f0",
+    "plik": "../runtime/magazyn-demo/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 5304,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0003"
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 12801,
+      "dowod": [
+       "Tests run: 20, Failures: 0, Errors: 0 · exit 0"
+      ],
+      "rekord": "D-0004"
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 11493,
+      "dowod": [
+       "Tests run: 2, Failures: 0, Errors: 0 · exit 0"
+      ],
+      "rekord": "D-0005"
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 7484,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0006"
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 214,
+      "dowod": [
+       "zmienione i nowe: 1 plikow · trafien 0"
+      ],
+      "rekord": null
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 38,
+      "dowod": [
+       "zmienione: 1 · dozwolone z analizy: 3",
+       "w zakresie: src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+      ],
+      "rekord": null
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0 (D-0003)",
+     "mvnw test -> Tests run: 20, Failures: 0, Errors: 0 · exit 0 (D-0004)",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 2, Failures: 0, Errors: 0 · exit 0 (D-0005)",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=${GUARDIANS}/checkstyle.xml -> exit 0 (D-0006)",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 1 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 1 · dozwolone z analizy: 3"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T02:39:04.436Z",
+     "sesja": "464b7868-9c75-4a0a-b0ce-d0e88d52dd7a",
+     "sha_przed": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-25T02:39:47.652Z",
+     "koszt": 0.24319880000000002,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0002,
+       "claude-sonnet-5-5": 0.243
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0002
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "zmiany": [
+      "M src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+     ],
+     "drzewo": "a4a370202039",
+     "dowod": "D-0007"
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 5,
+    "kryteria_fail": 0,
+    "kryteria": [
+     {
+      "nr": 1,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "StanMinimalnyTest#towarPonizejSwojegoMinimumJestBrakiem"
+     },
+     {
+      "nr": 2,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "StanMinimalnyTest#towarOStanieRownymMinimumNieJestBrakiem"
+     },
+     {
+      "nr": 3,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "StanMinimalnyTest#brakiSaAlfabetyczne"
+     },
+     {
+      "nr": 4,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "StanMinimalnyTest#minimumUjemneJestOdrzucaneAZeroDozwolone"
+     },
+     {
+      "nr": 5,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "StanMinimalnyTest#poPrzyjeciuTowaruDoMinimumBrakZnika"
+     }
+    ],
+    "testy": {
+     "tests": 20,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0007"
+    },
+    "dowody": [
+     "checkpoint_workflow magazyn-demo MAG-9 -> 5 kryteriów z analizy, zmieniony plik StanMagazynowyService.java",
+     "testy-java (tester) -> tests 20, failures 0, errors 0, PASS, exit 0, dowod D-0007 (StanMinimalnyTest 5/0/0)",
+     "git status --short -> tylko M src/main/java/pl/asf/magazyn/StanMagazynowyService.java (tester niczego nie edytował)"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Każde z 5 kryteriów ma test z StanMinimalnyTest (5/0/0 w linii JSON), implementacja przeczytana w StanMagazynowyService.java:56-69"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "skrypt testy-java -> tests 20, failures 0, errors 0, exit 0, dowod D-0007"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko StanMagazynowyService.java (praca developera), tester niczego nie edytował"
+     }
+    ],
+    "uwagi": [
+     "Ten raport zastępuje wcześniejszy, niekompletny (wysłany przed zakończeniem testera, z 5 FAIL tylko z braku danych). Obowiązuje ten.",
+     "Punkt 1 dokumentu stan-minimalny.md (nadpisanie minimum) nie ma testu w StanMinimalnyTest; implementacja go spełnia, ale nie jest to jedno z 5 kryteriów.",
+     "Punkt czekający na decyzję kierownika (towar z minimum, nigdy nieprzyjęty) pozostaje otwarty i nie jest objęty kryteriami."
+    ]
+   }
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T02:39:48.546Z",
+     "sesja": null,
+     "sha_przed": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "wynik": "OK",
+     "koniec": "2026-12-25T02:40:33.171Z",
+     "koszt": 0,
+     "sha_po": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "drzewo": "a4a370202039"
+    }
+   ],
+   "dowody": {
+    "status": "WAZNE",
+    "drzewo": "a4a370202039",
+    "hash_drzewa": "5ee39f4454c0aa22",
+    "konfiguracja": {
+     "wersja": "0.28.0",
+     "odcisk": "5c6baf18a37413f0"
+    },
+    "rekordow": 11,
+    "liczniki": {
+     "potwierdzone": 15,
+     "ocena": 0,
+     "niewazne": 0,
+     "sprzed": 0
+    },
+    "wiersze": [
+     {
+      "co": "implementacja: testy 20/0/0 PASS",
+      "rekord": "D-0002",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "testy: testy 20/0/0 PASS",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "kryterium 1 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "StanMinimalnyTest#towarPonizejSwojegoMinimumJestBrakiem"
+     },
+     {
+      "co": "kryterium 2 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "StanMinimalnyTest#towarOStanieRownymMinimumNieJestBrakiem"
+     },
+     {
+      "co": "kryterium 3 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "StanMinimalnyTest#brakiSaAlfabetyczne"
+     },
+     {
+      "co": "kryterium 4 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "StanMinimalnyTest#minimumUjemneJestOdrzucaneAZeroDozwolone"
+     },
+     {
+      "co": "kryterium 5 (test)",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": "StanMinimalnyTest#poPrzyjeciuTowaruDoMinimumBrakZnika"
+     },
+     {
+      "co": "bramka kompilacja",
+      "rekord": "D-0003",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka testy",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka architektura",
+      "rekord": "D-0005",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka styl",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia kompilacja",
+      "rekord": "D-0008",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia testy",
+      "rekord": "D-0009",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia architektura",
+      "rekord": "D-0010",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia styl",
+      "rekord": "D-0011",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     }
+    ],
+    "problemy": [],
+    "pominiete": []
+   },
+   "raport": {
+    "status": "OK",
+    "tabela": [
+     "POTWIERDZONE · implementacja: testy 20/0/0 PASS · D-0002",
+     "POTWIERDZONE · testy: testy 20/0/0 PASS · D-0007",
+     "POTWIERDZONE · kryterium 1 (test) · D-0007",
+     "POTWIERDZONE · kryterium 2 (test) · D-0007",
+     "POTWIERDZONE · kryterium 3 (test) · D-0007",
+     "POTWIERDZONE · kryterium 4 (test) · D-0007",
+     "POTWIERDZONE · kryterium 5 (test) · D-0007",
+     "POTWIERDZONE · bramka kompilacja · D-0003",
+     "POTWIERDZONE · bramka testy · D-0007",
+     "POTWIERDZONE · bramka architektura · D-0005",
+     "POTWIERDZONE · bramka styl · D-0006",
+     "POTWIERDZONE · czysta kopia kompilacja · D-0008",
+     "POTWIERDZONE · czysta kopia testy · D-0009",
+     "POTWIERDZONE · czysta kopia architektura · D-0010",
+     "POTWIERDZONE · czysta kopia styl · D-0011"
+    ],
+    "dowody": [
+     "asf dowody MAG-9 --sprawdz -> WAZNE · potwierdzone 15 · ocena 0 · niewazne 0",
+     "drzewo kodu -> a4a370202039",
+     "konfiguracja wydania 0.28.0 -> 5c6baf18a37413f0"
+    ]
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T02:40:33.426Z",
+     "sesja": null,
+     "sha_przed": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "wynik": "OK",
+     "koniec": "2026-12-25T02:40:44.452Z",
+     "koszt": 0.125,
+     "sesje": [
+      "6d3305d3-f04d-4242-9ef7-530fb09b3878",
+      "f9667372-d73e-42b2-9bfd-d850e9509d04",
+      "861c0870-d40a-49a6-b354-1db91a2ec140"
+     ],
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5, claude-haiku-5-5",
+      "effort": "medium",
+      "modele": [
+       "claude-sonnet-5-5",
+       "claude-haiku-5-5"
+      ],
+      "uzyte": {
+       "claude-haiku-5-5": 0.0009,
+       "claude-sonnet-5-5": 0.1241
+      }
+     },
+     "sha_po": "151d625266776a584f0f64052aab791c6a41c3ef"
+    }
+   ],
+   "review": {
+    "zadanie": "MAG-9",
+    "kiedy": "2026-12-25T02:40:44.448Z",
+    "werdykt": "OK",
+    "powod": null,
+    "hash_drzewa": "5ee39f4454c0aa22",
+    "pliki": [
+     "src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+    ],
+    "autorzy": [
+     "b62ffbac-bd19-450b-84b4-39f081c27b6d"
+    ],
+    "recenzje": [
+     {
+      "soczewka": "wymaganie",
+      "sesja": "6d3305d3-f04d-4242-9ef7-530fb09b3878",
+      "koszt": 0.0381456,
+      "czas_s": 9,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.0379
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytalem caly diff i caly plik StanMagazynowyService.java (linie 1-78)."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Uwag nie zglaszam. Sprawdzilem kryteria 1-5. 1: stan 4 < minimum 5, wiec A1 jest w braki() (linia 65). 2: stan 5 < 5 jest false, wiec lista jest pusta. 3: .sorted() w linii 67 daje A1, B2, C3 niezaleznie od kolejnosci wstawiania. 4: minimum -1 rzuca IllegalArgumentException (linia 57-59), a minimum 0 daje stan 1 < 0 false, wiec lista jest pusta. 5: stan 2 < 6 daje brak, po przyjeciu 4 stan wynosi 6 i brak znika, bo braki() liczy sie na biezaco z stan()."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Dla kazdego kryterium znalazlem linie, ktora je spelnia: 57-60 (walidacja i zapis minimum) oraz 63-69 (filtr scisly <, sortowanie)."
+       }
+      ]
+     },
+     {
+      "soczewka": "granice",
+      "sesja": "f9667372-d73e-42b2-9bfd-d850e9509d04",
+      "koszt": 0.0436207,
+      "czas_s": 11,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.0433
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytano cały StanMagazynowyService.java (linie 1-78) oraz docs/stan-minimalny.md; diff dodaje mapę minima, ustawMinimum (56-61) i braki() (63-69)."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdzono pięć kryteriów: (1) 4<5 daje [A1]; (2) 5<5 jest fałszem, więc lista jest pusta; (3) sortowanie po kluczu daje A1,B2,C3 niezależnie od kolejności wstawiania do HashMap; (4) -1 rzuca IllegalArgumentException, a minimum 0 nie spełnia warunku stan<0, więc lista jest pusta; (5) stan jest liczony na żywo przez stan(), więc po przyjęciu do 6 pozycja znika."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "Sprawdzono wartości równe (ścisłe <), zero (dozwolone, nigdy brak), ujemne (wyjątek), powtórne ustawienie minimum (put zastępuje wartość), brak danych (pusta mapa daje pustą listę) i towar z minimum, ale bez przyjęcia (stan 0 < minimum, więc jest brakiem). Ten ostatni przypadek jest w dokumencie punktem czekającym na decyzję, nie ma testu i nie jest kryterium, więc go nie zgłaszam. Porównanie Integer z int przez auto-unboxing jest poprawne, a null jako sku nie jest objęty kryteriami."
+       }
+      ]
+     },
+     {
+      "soczewka": "stan",
+      "sesja": "861c0870-d40a-49a6-b354-1db91a2ec140",
+      "koszt": 0.0432362,
+      "czas_s": 10,
+      "model": "claude-sonnet-5-5",
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.0429
+      },
+      "wysilki": [
+       "medium"
+      ],
+      "narzedzia_dostepne": [
+       "Glob",
+       "Grep",
+       "Read",
+       "StructuredOutput"
+      ],
+      "narzedzia_uzyte": [
+       "Read",
+       "Read",
+       "StructuredOutput"
+      ],
+      "braki": [],
+      "blad": null,
+      "uwagi": [],
+      "self_review": [
+       {
+        "punkt": "diff-przeczytany",
+        "wynik": "OK",
+        "dowod": "Przeczytałem cały StanMagazynowyService.java (linie 1-78) i docs/stan-minimalny.md; diff dodaje pole minima (l.15), ustawMinimum (l.56-61) i braki() (l.63-69)."
+       },
+       {
+        "punkt": "uwaga-ma-scenariusz",
+        "wynik": "OK",
+        "dowod": "Lista uwag jest pusta. Sprawdziłem kryteria 1-5: przyjmij(A1,4)+ustawMinimum(A1,5) daje [A1]; stan 5 przy minimum 5 daje [] (ścisłe <); sortowanie .sorted() daje [A1,B2,C3]; ustawMinimum(D4,-1) rzuca wyjątek przed put, a minimum 0 daje []; po przyjmij(E5,4) stan 6 daje []."
+       },
+       {
+        "punkt": "soczewka",
+        "wynik": "OK",
+        "dowod": "ustawMinimum zapisuje tylko do minima i nie rusza stany. Przy wyjątku minima zostaje bez zmian, bo walidacja jest przed put. braki() tylko czyta (stan() używa getOrDefault, nie wstawia wpisów), więc nie zmienia stanów ani minimów. doZamowienia() używa tylko stany, więc nie widzi zmian. Towar z minimum, ale bez przyjęcia, jest brakiem, gdy minimum > 0. Dokument zostawia to do decyzji i żadne kryterium tego nie obejmuje, więc nie zgłaszam."
+       }
+      ]
+     }
+    ],
+    "walidacja": null,
+    "uwagi": [],
+    "problemy": [],
+    "odmowy": [],
+    "koszt": 0.125,
+    "dziennik_autora": {
+     "wpisow": 30,
+     "pliki": [
+      "src/main/java/pl/asf/magazyn/StanMagazynowyService.java"
+     ],
+     "poza_zmiana": [],
+     "bez_wpisu": []
+    }
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "uwagi": [],
+    "dowody": [
+     "hash drzewa -> 5ee39f4454c0aa22"
+    ]
+   }
+  },
+  "master": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T02:40:44.503Z",
+     "sesja": "4216e720-bf34-49d3-ba29-62cbdd3d665d",
+     "sha_przed": "151d625266776a584f0f64052aab791c6a41c3ef",
+     "wynik": "OK",
+     "koniec": "2026-12-25T02:43:03.002Z",
+     "koszt": 0.6050856,
+     "tury": 17,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "xhigh",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0011,
+       "claude-opus-5-5": 0.604
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0011
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "151d625266776a584f0f64052aab791c6a41c3ef"
+    }
+   ],
+   "master": {
+    "werdykt": "ZATWIERDZONE",
+    "powod": null,
+    "tresc": "ZATWIERDZONE",
+    "hash_drzewa": "5ee39f4454c0aa22",
+    "kiedy": "2026-12-25T02:43:02.997Z",
+    "plik": "../runtime/magazyn-demo/master/MAG-9/protokol.md",
+    "ustalenia": [],
+    "ustalenia_typ": [],
+    "braki": []
+   },
+   "raport": {
+    "status": "OK",
+    "werdykt": "ZATWIERDZONE",
+    "dowody": [
+     "master review opus/xhigh -> ZATWIERDZONE",
+     "hash drzewa -> 5ee39f4454c0aa22",
+     "protokol -> ../runtime/magazyn-demo/master/MAG-9/protokol.md"
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "srednie",
+  "powod": "zadna regula nie pasuje, klasa domyslna"
+ },
+ "model_jawny": null,
+ "konfiguracja": {
+  "orkiestrator": "0.28.0",
+  "odcisk": "5c6baf18a37413f0"
+ },
+ "punkt_startowy": {
+  "rekord": "D-0001",
+  "status": "FAIL",
+  "exit": 1,
+  "tests": 0,
+  "failures": 0,
+  "errors": 0,
+  "drzewo": "4080044deb70"
+ },
+ "zapis": "2026-12-25T02:59:24.039Z",
+ "master": {
+  "werdykt": "ZATWIERDZONE",
+  "hash_drzewa": "5ee39f4454c0aa22",
+  "model": "claude-opus-5-5",
+  "effort": "xhigh",
+  "sesja": "4216e720-bf34-49d3-ba29-62cbdd3d665d",
+  "kiedy": "2026-12-25T02:43:02.997Z"
+ },
+ "dod": {
+  "kiedy": "2026-12-25T02:59:22.280Z",
+  "definicja": "dod/zadanie.json",
+  "spelnione": 12,
+  "wszystkie": 12,
+  "braki": [],
+  "protokol": "../runtime/magazyn-demo/dod/MAG-9/ocena.md"
+ },
+ "dod_historia": [
+  {
+   "kiedy": "2026-12-25T02:43:04.824Z",
+   "spelnione": 11,
+   "wszystkie": 12,
+   "braki": [
+    "blokery-zamkniete"
+   ]
+  },
+  {
+   "kiedy": "2026-12-25T02:59:22.280Z",
+   "spelnione": 12,
+   "wszystkie": 12,
+   "braki": []
+  }
+ ],
+ "zakonczono": "2026-12-25T02:59:22.291Z",
+ "akceptacje": [
+  {
+   "nr": 1,
+   "kiedy": "2026-12-25T02:59:24.027Z",
+   "odcisk": {
+    "drzewo": "a4a3702020397f73532cd41ac3d65b8d59ee5d37",
+    "baza": "151d625266776a584f0f64052aab791c6a41c3ef",
+    "kod": "e3be0f56816d4bf5",
+    "wymagania": "5ab7179716005929",
+    "reguly": "88fbcd51d0bd46ba",
+    "kiedy": "2026-12-25T02:59:24.027Z"
+   },
+   "wersja": "0.28.0",
+   "konfiguracja": "5c6baf18a37413f0",
+   "protokol": "../runtime/magazyn-demo/master/MAG-9/protokol.md",
+   "werdykt": "ZATWIERDZONE"
+  }
+ ],
+ "zatwierdzenie": {
+  "commit": "d2baf3c793ee52be349f23357f6eeb6e0ec27731",
+  "drzewo": "a4a3702020397f73532cd41ac3d65b8d59ee5d37",
+  "akceptacja": 1,
+  "kiedy": "2026-12-25T02:59:50.443Z"
+ }
+}

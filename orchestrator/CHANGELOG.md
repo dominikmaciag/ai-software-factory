@@ -61,6 +61,10 @@
 
 
 
+
+## [0.28.0] - 2026-12-25
+- Definicja ukonczenia: zadanie dostaje GOTOWE dopiero po odhaczeniu listy warunkow z dod/zadanie.json; wynik NIEUKONCZONE z kodem 6; rejestr blokerow zamykany przez czlowieka z powodem; asf dod, asf blokery; resume --odblokuj i --rozstrzygnij wymagaja --powod
+
 ## [0.27.2] - 2026-12-25
 - Hook audyt zapisuje skrot tresci po zapisie pliku; ktoZapisal uznaje sesje za autora tylko przy zgodnym skrocie, wiec zmiana reka po sesji fabryki nie trafia do petli poprawek (blad z przebiegu MAG-8)
 
