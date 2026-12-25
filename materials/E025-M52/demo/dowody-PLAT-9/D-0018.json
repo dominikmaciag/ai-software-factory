@@ -1,0 +1,18 @@
+{
+ "id": "D-0018",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "testy",
+ "zrodlo": "bramka",
+ "polecenie": "mvnw test",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 16, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 3, "testy": 16, "lista": "testy/D-0018.txt" },
+ "kod": { "commit": "aed51d3d1e9e", "drzewo": "eac6f5f0d939", "hash_drzewa": "45011156e49ae5d1", "zmienione": 2 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:50:03.472Z", "ms": 8833 },
+ "log": { "plik": "logi/D-0018.log", "sha256": "d453c30db37ce8d575e7876978933a09c4c830df5b50f5093c9ccf92e4194e2e" }
+}

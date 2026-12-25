@@ -1,0 +1,18 @@
+{
+ "id": "D-0011",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "architektura",
+ "zrodlo": "czysta-kopia",
+ "polecenie": "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 2, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 1, "testy": 2, "lista": "testy/D-0011.txt" },
+ "kod": { "commit": "aed51d3d1e9e", "drzewo": "eac6f5f0d939", "hash_drzewa": "45011156e49ae5d1", "zmienione": 2 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "czysta kopia", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:40:16.735Z", "ms": 8075 },
+ "log": { "plik": "logi/D-0011.log", "sha256": "9ba5d9c1c7626b73136ed2999f55af1b38dee0a9a233773631c362037f6218c5" }
+}

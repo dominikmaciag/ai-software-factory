@@ -68,6 +68,10 @@ public class PlatnoscService {
 				.reduce((pierwsza, kolejna) -> kolejna.compareTo(pierwsza) > 0 ? kolejna : pierwsza);
 	}
 
+	public Zestawienie zestawienie(String numerZamowienia) {
+		return new Zestawienie(numerZamowienia, historia(numerZamowienia));
+	}
+
 	public BigDecimal anuluj(String numerZamowienia) {
 		BigDecimal kwotaZwrotu = sumaDlaZamowienia(numerZamowienia);
 		platnosci.removeIf(platnosc -> platnosc.numerZamowienia().equals(numerZamowienia));

@@ -26,6 +26,11 @@ if (zd === 'PostToolUse' || zd === 'PostToolUseFailure') {
   else if (wejscie.tool_name === 'TaskUpdate') wpis.cel = skroc(`zadanie #${ti.taskId ?? ti.task_id ?? '?'} -> ${ti.status ?? ''}${ti.owner ? ' (' + ti.owner + ')' : ''}`);
   else wpis.cel = skroc(ti.file_path ?? ti.command ?? ti.pattern ?? ti.subagent_type ?? ti.skill ?? ti.description);
   if (wejscie.tool_name?.startsWith('mcp__')) { wpis.serwer = wejscie.mcp_server?.name ?? null; wpis.argumenty = skroc(JSON.stringify(ti), 120); const tr = wejscie.tool_response; const txt = typeof tr === 'string' ? tr : Array.isArray(tr?.content) ? tr.content.map((c) => c.text ?? '').join(' ') : JSON.stringify(tr ?? ''); if (tr?.isError || /^BLAD:/.test(txt)) wpis.blad = skroc(txt, 120); } // E010: tasma bilingowa centrali
+  if (wejscie.tool_name === 'Bash') { // E025 (ADR 0025): wejscie haka nie ma pola z kodem wyjscia; przy bledzie tekst zaczyna sie od "Exit code N" (docs: hooks)
+    const tr = wejscie.tool_response; const out = typeof tr === 'string' ? tr : String(tr?.stdout ?? ''); const err = String(wejscie.error ?? '');
+    const m = /Exit code (\d+)/.exec(err.slice(0, 200)); wpis.exit = m ? Number(m[1]) : zd === 'PostToolUse' ? 0 : null;
+    const d = /"dowod":\s*"(D-\d{4})"/.exec(out + err); if (d) wpis.dowod = d[1]; // numer rekordu z linii JSON skryptu skilla testow
+  }
   if (zd === 'PostToolUseFailure') wpis.blad = skroc(wejscie.error ?? wejscie.tool_response?.error ?? wejscie.tool_response);
   else if (wejscie.tool_name === 'Edit' || wejscie.tool_name === 'Write' || wejscie.tool_name === 'MultiEdit') wpis.zmiana = 'plik zapisany';
 }

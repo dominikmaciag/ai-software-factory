@@ -1,0 +1,21 @@
+[ERROR] COMPILATION ERROR : 
+[ERROR] /C:/D/KURS/workspace/runtime/platnosci-demo/dowody/PLAT-9/kopia/src/main/java/pl/asf/platnosci/PlatnoscService.java:[71,16] cannot find symbol
+  symbol:   class Zestawienie
+  location: class pl.asf.platnosci.PlatnoscService
+[ERROR] /C:/D/KURS/workspace/runtime/platnosci-demo/dowody/PLAT-9/kopia/src/main/java/pl/asf/platnosci/PlatnoscService.java:[72,28] cannot find symbol
+  symbol:   class Zestawienie
+  location: class pl.asf.platnosci.PlatnoscService
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:compile (default-compile) on project platnosci-demo: Compilation failure: Compilation failure: 
+[ERROR] /C:/D/KURS/workspace/runtime/platnosci-demo/dowody/PLAT-9/kopia/src/main/java/pl/asf/platnosci/PlatnoscService.java:[71,16] cannot find symbol
+[ERROR]   symbol:   class Zestawienie
+[ERROR]   location: class pl.asf.platnosci.PlatnoscService
+[ERROR] /C:/D/KURS/workspace/runtime/platnosci-demo/dowody/PLAT-9/kopia/src/main/java/pl/asf/platnosci/PlatnoscService.java:[72,28] cannot find symbol
+[ERROR]   symbol:   class Zestawienie
+[ERROR]   location: class pl.asf.platnosci.PlatnoscService
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

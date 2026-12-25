@@ -39,7 +39,7 @@ try {
   rmSync(path.join(cwd, 'target', 'surefire-reports'), { recursive: true, force: true });
   const mvn = process.platform === 'win32' ? path.join(cwd, 'mvnw.cmd') : './mvnw'; // mvnw.cmd nie jest na PATH: pelna sciezka
   const r = spawnSync(`"${mvn}"`, ['-q', 'test'], { cwd, encoding: 'utf8', shell: true, timeout: 300_000, env: { ...process.env, MAVEN_OPTS: '-Djansi.passthrough=false' } });
-  const t = spawnSync(process.execPath, [path.join(orch, ...(process.env.CLAUDE_PLUGIN_ROOT ? [] : ['.claude']), 'skills', 'testy-java', 'scripts', 'testy.mjs'), cwd], { encoding: 'utf8' });
+  const t = spawnSync(process.execPath, [path.join(orch, ...(process.env.CLAUDE_PLUGIN_ROOT ? [] : ['.claude']), 'skills', 'testy-java', 'scripts', 'testy.mjs'), cwd, '--raport'], { encoding: 'utf8' }); // 0.25.0: --raport = samo podsumowanie raportow; bez flagi skrypt uruchamia testy i zapisuje rekord dowodu
   try { wynik = JSON.parse(t.stdout.trim().split('\n').pop()); } catch { wynik = { status: 'BRAK_RAPORTOW', tests: 0, failures: 0, errors: 0 }; }
   wynik.mvn_exit = r.status;
   if (r.status !== 0 && wynik.status === 'PASS') wynik.status = 'MVN_BLAD'; // np. blad kompilacji w innym module: zielone raporty nie wystarcza

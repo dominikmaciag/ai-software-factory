@@ -1,0 +1,2 @@
+20b1b24 PLAT-9: brakujacy plik
+9d03c48 PLAT-9: zestawienie platnosci w CSV

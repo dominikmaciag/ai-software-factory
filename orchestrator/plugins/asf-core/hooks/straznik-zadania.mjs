@@ -18,6 +18,10 @@ const loguj = (dane) => {
   } catch {}
 };
 if (!projekt || !Object.keys(rejestr).length) process.exit(0);
+// Od 0.25.1 (przebieg PLAT-9, proba evidence/hak-prompt.jsonl w E025): powiadomienie o zakonczeniu zadania w tle (subagent) tez przechodzi
+// przez UserPromptSubmit i zaczyna sie od <task-notification>. To nie jest zlecenie czlowieka: raport roli moze cytowac dane testowe
+// podobne do numeru zgloszenia (numer zamowienia ZAM-1 w tescie platnosci). Zablokowane powiadomienie = sesja bez raportu roli.
+if (/^\s*<task-notification>/.test(String(wejscie.prompt ?? ''))) { loguj({ decyzja: 'allow', powod: 'powiadomienie o zadaniu w tle, nie zlecenie' }); process.exit(0); }
 
 const zgloszenia = zgloszeniaWTekscie(wejscie.prompt, rejestr);
 const obce = zgloszenia.filter((z) => z.projekty.length !== 1 || z.projekty[0] !== projekt);

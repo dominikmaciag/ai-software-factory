@@ -1,0 +1,26 @@
+dowody: PLAT-9 · 25 rekordow · runtime/platnosci-demo/dowody/PLAT-9
+  D-0001  testy         rola          exit 1  FAIL    0 testow  drzewo 0ac270a5  konfig 79b0d0b3
+  D-0002  testy         start         exit 1  FAIL    0 testow  drzewo 0ac270a5  konfig 79b0d0b3
+  D-0003  testy         rola          exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0004  kompilacja    bramka        exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0005  testy         bramka        exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0006  architektura  bramka        exit 0  PASS    2 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0007  styl          bramka        exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0008  testy         rola          exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0009  kompilacja    czysta-kopia  exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0010  testy         czysta-kopia  exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0011  architektura  czysta-kopia  exit 0  PASS    2 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0012  styl          czysta-kopia  exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0013  testy         bramka        exit 0  PASS    2 testow  drzewo eac6f5f0  konfig 79b0d0b3  ZAWEZONY (ZestawienieCsvTest)
+  D-0014  kompilacja    bramka        exit 0  PASS              drzewo eac6f5f0  konfig 2a4ae9f9
+  D-0015  testy         bramka        exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 2a4ae9f9
+  D-0016  styl          bramka        exit 0  PASS              drzewo eac6f5f0  konfig 2a4ae9f9
+  D-0017  kompilacja    bramka        exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0018  testy         bramka        exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0019  architektura  bramka        exit 0  PASS    2 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0020  styl          bramka        exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0021  kompilacja    commit        exit 1  FAIL              drzewo 3c9bbcb1  konfig 79b0d0b3
+  D-0022  kompilacja    commit        exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0023  testy         commit        exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0024  architektura  commit        exit 0  PASS    2 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0025  styl          commit        exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3

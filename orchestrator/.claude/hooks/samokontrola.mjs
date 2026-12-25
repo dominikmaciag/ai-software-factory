@@ -1,5 +1,6 @@
 // SubagentStop (E020, ADR 0020): SELF-REVIEW kazdej roli. Ostatnia wiadomosc subagenta musi miec sekcje "SELF-REVIEW:" z linia
 // "- <id>: OK|NIE · <dowod>" dla kazdego punktu z kontrakty/<rola>.json ("samokontrola"). Brak punktu, punkt bez dowodu albo bez OK/NIE
+// (od 0.25.0 takze brak numeru rekordu dowodu D-NNNN, gdy kontrakt roli ma "dowod_wymagany")
 // -> {"decision":"block","reason":...}: subagent dostaje liste brakow i dopelnia raport. stop_hook_active = true -> przepuszczamy (bez petli),
 // ale wynik zapisujemy jako "wymuszony". Wynik (OK / NIE / BRAK) trafia do dziennika audytu: czyta go hook handoff (PreToolUse Agent). Exit zawsze 0.
 import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'node:fs';
@@ -22,6 +23,9 @@ const wyniki = {};
 for (const l of linie) { const m = /^-\s*([a-z0-9-]+)\s*:\s*(OK|NIE)\b\s*(?:[·:\-–]\s*)?(.*)$/i.exec(l); if (m) wyniki[m[1].toLowerCase()] = { wynik: m[2].toUpperCase(), dowod: m[3].trim() }; }
 const braki = [];
 for (const p of punkty) { const w = wyniki[p.id]; if (!w) braki.push(`${p.id} (brak linii)`); else if (w.wynik === 'OK' && w.dowod.length < 4) braki.push(`${p.id} (OK bez dowodu)`); }
+// E025 (ADR 0025): rola z "dowod_wymagany" w kontrakcie (uruchamia testy) podaje numer rekordu dowodu ze skryptu skilla testow
+const bezRekordu = Boolean(kontrakt.dowod_wymagany) && !/\bD-\d{4}\b/.test(raport) && !raport.includes('BRAK_FABRYKI');
+if (bezRekordu) braki.push('numer rekordu dowodu D-NNNN w linii DOWÓD: (pole "dowod" z linii JSON skryptu skilla testow)');
 const nie = punkty.filter((p) => wyniki[p.id]?.wynik === 'NIE').map((p) => p.id);
 const status = !raport.includes('SELF-REVIEW:') ? 'BRAK' : braki.length ? 'NIEPELNY' : nie.length ? 'NIE' : 'OK';
 const wymuszony = Boolean(wejscie.stop_hook_active);

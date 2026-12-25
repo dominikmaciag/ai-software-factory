@@ -1,0 +1,18 @@
+{
+ "id": "D-0024",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "architektura",
+ "zrodlo": "commit",
+ "polecenie": "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 2, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 1, "testy": 2, "lista": "testy/D-0024.txt" },
+ "kod": { "commit": "20b1b2431471", "drzewo": "eac6f5f0d939", "hash_drzewa": "5ffcb75b637dfa42", "zmienione": 0 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "czysta kopia commita", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:52:52.590Z", "ms": 9978 },
+ "log": { "plik": "logi/D-0024.log", "sha256": "50c439a547f282ca23e8aa9421986a90cb7829faffd3ef8658f52d41a34bce62" }
+}

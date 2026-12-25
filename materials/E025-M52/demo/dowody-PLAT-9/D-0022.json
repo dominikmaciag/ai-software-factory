@@ -1,0 +1,18 @@
+{
+ "id": "D-0022",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "kompilacja",
+ "zrodlo": "commit",
+ "polecenie": "mvnw -q compile",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": null,
+ "zakres": null,
+ "kod": { "commit": "20b1b2431471", "drzewo": "eac6f5f0d939", "hash_drzewa": "5ffcb75b637dfa42", "zmienione": 0 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "czysta kopia commita", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:52:33.986Z", "ms": 6086 },
+ "log": { "plik": "logi/D-0022.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Rekord dowodu (E025, ADR 0025)",
+  "description": "Jeden plik runtime/<projekt>/dowody/<zadanie>/D-NNNN.json. Zapisuje go program, ktory uruchomil polecenie (guardians/bramki.mjs), nigdy model. Skrot rekordu i skrot logu sa w lancuch.jsonl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "zadanie", "projekt", "typ", "zrodlo", "polecenie", "exit", "status", "wynik", "zakres", "kod", "konfiguracja", "srodowisko", "ci", "czas", "log"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^D-[0-9]{4}$" },
+    "zadanie": { "type": ["string", "null"], "description": "numer zadania albo null (rekord luzem)" },
+    "projekt": { "type": "string" },
+    "typ": { "type": "string", "description": "identyfikator bramki z guardians/bramki.json: kompilacja, testy, architektura, styl" },
+    "zrodlo": { "type": "string", "enum": ["start", "rola", "bramka", "czysta-kopia", "commit", "ci"], "description": "kto uruchomil: silnik przed zmiana, skrypt skilla w sesji roli, runner bramek, runner w czystej kopii drzewa roboczego, runner w czystej kopii commita, potok CI" },
+    "polecenie": { "type": "string" },
+    "exit": { "type": "integer", "description": "kod wyjscia polecenia odczytany przez runner" },
+    "status": { "type": "string", "enum": ["PASS", "FAIL"] },
+    "wynik": { "type": ["object", "null"], "description": "liczby z raportu narzedzia (JUnit XML z tego uruchomienia); null dla bramek bez testow", "required": ["tests", "failures", "errors", "skipped"], "properties": { "tests": { "type": "integer" }, "failures": { "type": "integer" }, "errors": { "type": "integer" }, "skipped": { "type": "integer" } } },
+    "zakres": { "type": ["object", "null"], "description": "co sie uruchomilo: filtr podany przez czlowieka (null = pelny przebieg), liczba klas i testow, plik z lista testow", "required": ["filtr", "klasy", "testy", "lista"], "properties": { "filtr": { "type": ["string", "null"] }, "klasy": { "type": "integer" }, "testy": { "type": "integer" }, "lista": { "type": ["string", "null"] } } },
+    "kod": { "type": "object", "description": "wersja kodu: commit (HEAD), drzewo (skrot tresci calego drzewa plikow liczony Gitem, taki sam przed commitem i po nim), hash_drzewa (definicja z E019), liczba zmienionych plikow", "required": ["commit", "drzewo", "hash_drzewa", "zmienione"], "properties": { "commit": { "type": "string" }, "drzewo": { "type": "string" }, "hash_drzewa": { "type": "string" }, "zmienione": { "type": "integer" } } },
+    "konfiguracja": { "type": "object", "description": "wersja fabryki i odcisk plikow konfiguracji, ktorych uzyl runner; mapa plikow w konfiguracje/<odcisk>.json", "required": ["orkiestrator", "odcisk"], "properties": { "orkiestrator": { "type": "string" }, "odcisk": { "type": "string" } } },
+    "srodowisko": { "type": "object", "required": ["gdzie"], "properties": { "gdzie": { "type": "string", "enum": ["katalog roboczy", "czysta kopia", "czysta kopia commita", "ci"] }, "java": { "type": ["string", "null"] }, "node": { "type": "string" }, "os": { "type": "string" } } },
+    "ci": { "type": ["object", "null"], "description": "puste do poziomu 3; potem system, numer przebiegu, adres i status potoku", "properties": { "system": { "type": "string" }, "przebieg": { "type": "string" }, "url": { "type": "string" }, "status": { "type": "string" } } },
+    "czas": { "type": "object", "required": ["start", "ms"], "properties": { "start": { "type": "string" }, "ms": { "type": "integer" } } },
+    "log": { "type": "object", "required": ["plik", "sha256"], "properties": { "plik": { "type": "string" }, "sha256": { "type": "string" } } }
+  }
+}

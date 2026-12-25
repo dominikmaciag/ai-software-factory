@@ -1,0 +1,105 @@
+TAP version 13
+# Subtest: rekord: kolejne numery, lancuch caly, plik czytelny dla czlowieka
+ok 1 - rekord: kolejne numery, lancuch caly, plik czytelny dla czlowieka
+  ---
+  duration_ms: 19.4828
+  ...
+# Subtest: rekord: exit musi byc liczba, zrodlo z listy
+ok 2 - rekord: exit musi byc liczba, zrodlo z listy
+  ---
+  duration_ms: 2.1615
+  ...
+# Subtest: lancuch: reczna zmiana kodu wyjscia w rekordzie wychodzi na jaw
+ok 3 - lancuch: reczna zmiana kodu wyjscia w rekordzie wychodzi na jaw
+  ---
+  duration_ms: 8.8146
+  ...
+# Subtest: lancuch: zmiana koncow linii przez edytor niczego nie zrywa
+ok 4 - lancuch: zmiana koncow linii przez edytor niczego nie zrywa
+  ---
+  duration_ms: 8.2621
+  ...
+# Subtest: lancuch: usuniety rekord, podmieniony log i rekord dopisany recznie
+ok 5 - lancuch: usuniety rekord, podmieniony log i rekord dopisany recznie
+  ---
+  duration_ms: 8.3321
+  ...
+# Subtest: kod: drzewo jest takie samo przed commitem i po nim, a indeks projektu zostaje nietkniety
+ok 6 - kod: drzewo jest takie samo przed commitem i po nim, a indeks projektu zostaje nietkniety
+  ---
+  duration_ms: 966.3869
+  ...
+# Subtest: kod: plik nowy, ktorego commit nie objal, rozni drzewo commita od drzewa z dowodow
+ok 7 - kod: plik nowy, ktorego commit nie objal, rozni drzewo commita od drzewa z dowodow
+  ---
+  duration_ms: 814.5192
+  ...
+# Subtest: czysta kopia: ma pliki zmienione i nowe, nie ma ignorowanych; kopia commita nie ma tego, czego commit nie objal
+ok 8 - czysta kopia: ma pliki zmienione i nowe, nie ma ignorowanych; kopia commita nie ma tego, czego commit nie objal
+  ---
+  duration_ms: 1020.1123
+  ...
+# Subtest: konfiguracja: odcisk nie zalezy od koncow linii, zalezy od tresci i wskazuje plik
+ok 9 - konfiguracja: odcisk nie zalezy od koncow linii, zalezy od tresci i wskazuje plik
+  ---
+  duration_ms: 8.1144
+  ...
+# Subtest: reguly fabryki sa spojne
+ok 10 - reguly fabryki sa spojne
+  ---
+  duration_ms: 1.0797
+  ...
+# Subtest: twierdzenie roli: PASS bez rekordu, z rekordem o kodzie wyjscia 1, z zerem testow, z innymi liczbami
+ok 11 - twierdzenie roli: PASS bez rekordu, z rekordem o kodzie wyjscia 1, z zerem testow, z innymi liczbami
+  ---
+  duration_ms: 0.3931
+  ...
+# Subtest: walidacja: komplet waznych rekordow daje WAZNE
+ok 12 - walidacja: komplet waznych rekordow daje WAZNE
+  ---
+  duration_ms: 0.6137
+  ...
+# Subtest: walidacja: przebieg zawezony filtrem nie zastepuje pelnego i jest wypisany
+ok 13 - walidacja: przebieg zawezony filtrem nie zastepuje pelnego i jest wypisany
+  ---
+  duration_ms: 0.2672
+  ...
+# Subtest: walidacja: bramki uruchomione na poluzowanej konfiguracji sa niewazne, az przejda na konfiguracji wydania
+ok 14 - walidacja: bramki uruchomione na poluzowanej konfiguracji sa niewazne, az przejda na konfiguracji wydania
+  ---
+  duration_ms: 0.3985
+  ...
+# Subtest: walidacja: zmiana kodu po dowodach uniewaznia je jednym komunikatem ze wskazaniem pliku
+ok 15 - walidacja: zmiana kodu po dowodach uniewaznia je jednym komunikatem ze wskazaniem pliku
+  ---
+  duration_ms: 0.2091
+  ...
+# Subtest: walidacja: czerwony wynik w czystej kopii to NIEPOWTARZALNE, a zadanie niskiego ryzyka kopii nie wymaga
+ok 16 - walidacja: czerwony wynik w czystej kopii to NIEPOWTARZALNE, a zadanie niskiego ryzyka kopii nie wymaga
+  ---
+  duration_ms: 0.1776
+  ...
+# Subtest: walidacja: najnowszy pelny przebieg testow czerwony albo z mniejsza liczba testow
+ok 17 - walidacja: najnowszy pelny przebieg testow czerwony albo z mniejsza liczba testow
+  ---
+  duration_ms: 0.2766
+  ...
+# Subtest: walidacja: raport testera z checkpointu: kryterium z testem, bez testu na liscie i ocena
+ok 18 - walidacja: raport testera z checkpointu: kryterium z testem, bez testu na liscie i ocena
+  ---
+  duration_ms: 0.5295
+  ...
+# Subtest: walidacja: checkpoint sprzed rejestru dowodow nie jest uniewazniany wstecz, nowy raport bez numeru jest
+ok 19 - walidacja: checkpoint sprzed rejestru dowodow nie jest uniewazniany wstecz, nowy raport bez numeru jest
+  ---
+  duration_ms: 0.2433
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2972.8004

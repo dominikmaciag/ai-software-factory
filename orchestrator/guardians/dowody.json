@@ -1,0 +1,27 @@
+{
+  "_opis": "Rejestr dowodow (E025, ADR 0025). rekordy_dla: bramki, ktore uruchamiaja narzedzie z kodem wyjscia i dostaja rekord D-NNNN w runtime/<projekt>/dowody/<zadanie>/. wymagane: bramki, ktorych najnowszy pelny rekord musi byc wazny dla biezacego kodu i konfiguracji wydania. czysta_kopia: dla tych klas ryzyka bramki z listy sa powtarzane w kopii projektu poza katalogiem roboczym. konfiguracja: pliki fabryki wchodzace do odcisku konfiguracji (<profil> i <workflow> podstawia kod; guardians/dowody.json wchodzi zawsze).",
+  "rekordy_dla": ["kompilacja", "testy", "architektura", "styl"],
+  "wymagane": {
+    "java-spring": ["kompilacja", "testy", "architektura", "styl"],
+    "angular": ["kompilacja", "testy", "styl"]
+  },
+  "czysta_kopia": {
+    "klasy": ["srednie", "wysokie"],
+    "bramki": {
+      "java-spring": ["kompilacja", "testy", "architektura", "styl"],
+      "angular": []
+    }
+  },
+  "konfiguracja": [
+    "guardians/bramki.json",
+    "guardians/checkstyle.xml",
+    "guardians/dowody.json",
+    "workflows/<workflow>.json",
+    "policies/project-base.json",
+    "policies/profil/<profil>.json",
+    "routing/modele.json",
+    "review/review.json",
+    "review/master.json",
+    "kontrakty/*.json"
+  ]
+}

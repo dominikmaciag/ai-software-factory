@@ -1,0 +1,18 @@
+{
+ "id": "D-0013",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "testy",
+ "zrodlo": "bramka",
+ "polecenie": "mvnw test -Dtest=ZestawienieCsvTest -Dsurefire.failIfNoSpecifiedTests=true",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 2, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": "ZestawienieCsvTest", "klasy": 1, "testy": 2, "lista": "testy/D-0013.txt" },
+ "kod": { "commit": "aed51d3d1e9e", "drzewo": "eac6f5f0d939", "hash_drzewa": "45011156e49ae5d1", "zmienione": 2 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:46:09.964Z", "ms": 6021 },
+ "log": { "plik": "logi/D-0013.log", "sha256": "746298dc5810acf973848bc8fd400023341a3134c968d6d71a97a9cb44b928d7" }
+}

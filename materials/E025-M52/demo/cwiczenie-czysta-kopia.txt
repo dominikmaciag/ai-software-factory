@@ -1,0 +1,109 @@
+# czysta kopia jak klon monorepo: orchestrator/ z commita cc10d24 (wydanie 0.25.2), projects/platnosci-demo z commita 20b1b24, .gitignore monorepo; bez modelu, bez node_modules, bez runtime/
+$ node scripts/asf.mjs gates PLAT-9
+bramki: PASS      kompilacja    4.4 s · D-0001 · exit 0
+bramki: PASS      testy         8.6 s · D-0002 · Tests run: 16, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      architektura  7.8 s · D-0003 · Tests run: 2, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      styl          5.1 s · D-0004 · exit 0
+bramki: PASS      sekrety       0.1 s · zmienione i nowe: 0 plikow · trafien 0
+bramki: POMINIETA zakres        0.0 s · zmienione: 0 plikow
+bramki: PASS · 5/6 PASS · drzewo eac6f5f0 · konfiguracja 79b0d0b3 · rekordy D-0001..D-0004 · runtime/platnosci-demo/bramki/PLAT-9-2026-12-25T00-06-51-236Z.json
+exit 0
+
+$ node scripts/asf.mjs dowody PLAT-9 --sprawdz --kopia
+dowody: czysta kopia katalogu roboczego: kompilacja, testy, architektura, styl
+bramki: PASS      kompilacja    4.6 s · D-0005 · exit 0
+bramki: PASS      testy         9.4 s · D-0006 · Tests run: 16, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      architektura  8.6 s · D-0007 · Tests run: 2, Failures: 0, Errors: 0 · exit 0
+bramki: PASS      styl          5.9 s · D-0008 · exit 0
+bramki: PASS · 4/4 PASS · drzewo eac6f5f0 · konfiguracja 79b0d0b3 · rekordy D-0005..D-0008
+dowody: PLAT-9 · 8 rekordow · kod w katalogu: drzewo eac6f5f0 · wydanie 0.25.2 (sprzed rejestru dowodow albo bez tagu: konfiguracja niesprawdzona)
+dowody: WAZNE · potwierdzone 8 · ocena 0 · niewazne 0
+exit 0
+
+$ node scripts/asf.mjs gates PLAT-9 --tylko testy --filtr ZestawienieCsvTest
+bramki: PASS      testy         5.9 s · D-0009 · Tests run: 2, Failures: 0, Errors: 0 · exit 0 · ZAWEZONE filtrem ZestawienieCsvTest
+bramki: PASS · 1/1 PASS · drzewo eac6f5f0 · konfiguracja 79b0d0b3 · rekordy D-0009 · runtime/platnosci-demo/bramki/PLAT-9-2026-12-25T00-07-27-841Z.json
+exit 0
+
+$ node scripts/asf.mjs dowody PLAT-9
+dowody: PLAT-9 · 9 rekordow · runtime/platnosci-demo/dowody/PLAT-9
+  D-0001  kompilacja    bramka        exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0002  testy         bramka        exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0003  architektura  bramka        exit 0  PASS    2 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0004  styl          bramka        exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0005  kompilacja    czysta-kopia  exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0006  testy         czysta-kopia  exit 0  PASS   16 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0007  architektura  czysta-kopia  exit 0  PASS    2 testow  drzewo eac6f5f0  konfig 79b0d0b3
+  D-0008  styl          czysta-kopia  exit 0  PASS              drzewo eac6f5f0  konfig 79b0d0b3
+  D-0009  testy         bramka        exit 0  PASS    2 testow  drzewo eac6f5f0  konfig 79b0d0b3  ZAWEZONY (ZestawienieCsvTest)
+exit 0
+
+$ node scripts/asf.mjs dowody PLAT-9 --sprawdz
+dowody: PLAT-9 · 9 rekordow · kod w katalogu: drzewo eac6f5f0 · wydanie 0.25.2 (sprzed rejestru dowodow albo bez tagu: konfiguracja niesprawdzona)
+  POMINIETY      D-0009: zawezony (filtr ZestawienieCsvTest, 2 testow): nie liczy sie jako pelny przebieg
+dowody: WAZNE · potwierdzone 8 · ocena 0 · niewazne 0 · zawezone 1
+exit 0
+
+# po dopisaniu jednej linii komentarza do Zestawienie.java
+$ node scripts/asf.mjs dowody PLAT-9 --sprawdz
+dowody: PLAT-9 · 9 rekordow · kod w katalogu: drzewo 717605a3 · wydanie 0.25.2 (sprzed rejestru dowodow albo bez tagu: konfiguracja niesprawdzona)
+  POMINIETY      D-0009: zawezony (filtr ZestawienieCsvTest, 2 testow): nie liczy sie jako pelny przebieg
+  NIEWAZNE       INNY_KOD · dowody dotycza drzewa eac6f5f0, w katalogu jest 717605a3 · rozni sie: src/main/java/pl/asf/platnosci/Zestawienie.java
+dowody: NIEWAZNE · potwierdzone 0 · ocena 0 · niewazne 4 · zawezone 1
+exit 1
+
+# po cofnieciu zmiany (git checkout)
+$ node scripts/asf.mjs dowody PLAT-9 --sprawdz
+dowody: PLAT-9 · 9 rekordow · kod w katalogu: drzewo eac6f5f0 · wydanie 0.25.2 (sprzed rejestru dowodow albo bez tagu: konfiguracja niesprawdzona)
+  POMINIETY      D-0009: zawezony (filtr ZestawienieCsvTest, 2 testow): nie liczy sie jako pelny przebieg
+dowody: WAZNE · potwierdzone 8 · ocena 0 · niewazne 0 · zawezone 1
+exit 0
+
+# reczna zmiana rekordu D-0001: exit 0 -> 1
+$ node scripts/asf.mjs dowody PLAT-9 --sprawdz
+dowody: PLAT-9 · 9 rekordow · kod w katalogu: drzewo eac6f5f0 · wydanie 0.25.2 (sprzed rejestru dowodow albo bez tagu: konfiguracja niesprawdzona)
+  POMINIETY      D-0009: zawezony (filtr ZestawienieCsvTest, 2 testow): nie liczy sie jako pelny przebieg
+  NIEWAZNE       LANCUCH · D-0001: tresc rekordu zmieniona po zapisie
+  NIEWAZNE       EXIT · bramka kompilacja · D-0001: najnowszy rekord: exit 1, PASS
+dowody: NIEWAZNE · potwierdzone 7 · ocena 0 · niewazne 1 · zawezone 1
+exit 1
+
+# po cofnieciu
+$ node scripts/asf.mjs dowody PLAT-9 --sprawdz
+dowody: PLAT-9 · 9 rekordow · kod w katalogu: drzewo eac6f5f0 · wydanie 0.25.2 (sprzed rejestru dowodow albo bez tagu: konfiguracja niesprawdzona)
+  POMINIETY      D-0009: zawezony (filtr ZestawienieCsvTest, 2 testow): nie liczy sie jako pelny przebieg
+dowody: WAZNE · potwierdzone 8 · ocena 0 · niewazne 0 · zawezone 1
+exit 0
+
+$ node --test guardians/dowody.test.mjs
+TAP version 13
+  duration_ms: 20.2219
+  duration_ms: 3.1045
+  duration_ms: 7.0733
+  duration_ms: 4.8049
+  duration_ms: 9.2685
+  duration_ms: 989.528
+  duration_ms: 863.7176
+  duration_ms: 1069.061
+  duration_ms: 10.1909
+  duration_ms: 1.2472
+  duration_ms: 0.4169
+  duration_ms: 0.6864
+  duration_ms: 0.251
+  duration_ms: 0.4716
+  duration_ms: 0.2107
+  duration_ms: 0.1808
+  duration_ms: 0.2689
+  duration_ms: 0.6145
+  duration_ms: 0.2363
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3100.145
+exit 0
+

@@ -5,6 +5,8 @@
 //   select <identyfikator>                                       ktory projekt (routing)
 //   run <identyfikator|projekt> [--zezwol R]... [-- <claude>]    sesja w projekcie (launcher; numer zgloszenia -> --zadanie)
 //   resume <identyfikator|projekt>                               wznowienie zadania workflow z checkpointu (E018)
+//   gates <projekt|zadanie> [--tylko a,b] [--filtr KlasaTest]    bramki jakosci jako kod (E019); kazda zostawia rekord dowodu (E025)
+//   dowody <zadanie> [--pokaz D-NNNN] [--sprawdz] [--commit]     rejestr dowodow zadania (E025)
 //   status [projekt]                                             stan fabryki albo projektu; bez projektu: bramka poziomu 1
 //   audit <projekt> [sesja|ostatnia]                             dziennik sesji + zaladowane instrukcje
 //   upgrade <projekt> [--wersja X.Y.Z]                           przejscie na wydanie (domyslnie biezace); poprzednia wersja zapamietana
@@ -34,7 +36,8 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   spojnosc <trasa> [--tylko-program]                     te same dane w kilku projektach: porownanie kontraktow, review znaczenia i przebieg od formularza do odbiorcy (E022)
   modele "<zadanie>" | --sprawdz | --rachunek <projekt> <zadanie>   routing modeli: klasa ryzyka i tabela dla rol, sprawdzenie par model i wysilek prawdziwa sesja, rachunek z podzialem na modele (E023)
   master <zadanie> [--pokaz] | --check               master review: koncowy audyt glownego agenta na aktualnym diffie, wymaganiach i dowodach; wymagany wysilek mierzony po sesji (E024)
-  gates <projekt> [--zadanie X] [--tylko a,b]        bramki jakosci jako kod (kompilacja, testy, architektura, styl, sekrety, zakres)
+  gates <projekt|zadanie> [--zadanie X] [--tylko a,b] [--filtr KlasaTest]   bramki jakosci jako kod (kompilacja, testy, architektura, styl, sekrety, zakres); kazda zostawia rekord dowodu
+  dowody <zadanie> [--pokaz D-NNNN] [--sprawdz] [--commit]   rejestr dowodow: rekordy z kodem wyjscia, zakresem, wersja kodu i konfiguracji; --sprawdz: czy sa wazne dla kodu w katalogu; --commit: czy commit zawiera to, co sprawdzono (E025)
   status [projekt]                              stan fabryki (z bramka poziomu 1) albo projektu
   audit <projekt> [sesja|ostatnia]                dziennik sesji i zaladowane instrukcje
   upgrade <projekt> [--wersja X.Y.Z]              przejscie na wydanie; poprzednia wersja zapamietana
@@ -74,8 +77,14 @@ switch (cmd) {
     wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'master.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'gates': { // E019 (ADR 0018): bramki jakosci jako kod
-    const [projekt, ...dalej] = rest; if (!projekt) blad('gates <projekt> [--zadanie X] [--tylko a,b]');
+    let [projekt, ...dalej] = rest; if (!projekt) blad('gates <projekt|zadanie> [--zadanie X] [--tylko a,b] [--filtr KlasaTest]');
+    // 0.25.0: numer zadania zamiast projektu (asf gates PLAT-9) = bramki projektu z rekordami dowodow w rejestrze tego zadania
+    const rej = rejestr(); if (!rej[projekt] && RE_JIRA.test(projekt)) { const r = routuj(projekt, rej, { root }); if (!r.ok) blad(r.powod); dalej = ['--zadanie', projekt, ...dalej]; projekt = r.projekt; }
     wyjdz(spawnSync(process.execPath, [path.join(root, 'guardians', 'bramki.mjs'), projekt, ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
+  }
+  case 'dowody': { // E025 (ADR 0025): rejestr dowodow zadania: lista rekordow, jeden rekord, walidacja, kontrola commita
+    if (!rest[0]) blad('dowody <zadanie|projekt> [--pokaz D-NNNN] [--sprawdz [--tabela]] [--commit] | --check');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'guardians', 'dowody.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'resume': { // E018 (ADR 0017): wznowienie zadania z checkpointu (po bramce, po awarii, po ZATRZYMANE)
     const [cel, ...dalej] = rest; if (!cel) blad('resume <identyfikator|projekt> [--limit <stan>=<sek>]');

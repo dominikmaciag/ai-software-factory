@@ -1,0 +1,18 @@
+{
+ "id": "D-0006",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "architektura",
+ "zrodlo": "bramka",
+ "polecenie": "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 2, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 1, "testy": 2, "lista": "testy/D-0006.txt" },
+ "kod": { "commit": "aed51d3d1e9e", "drzewo": "eac6f5f0d939", "hash_drzewa": "45011156e49ae5d1", "zmienione": 2 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:38:52.176Z", "ms": 9252 },
+ "log": { "plik": "logi/D-0006.log", "sha256": "54c551dd66b5ed43af94a52f8f16c4a6a2b7f011e34f66a4b2af27eeae544b68" }
+}

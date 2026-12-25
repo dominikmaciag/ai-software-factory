@@ -1,0 +1,18 @@
+{
+ "id": "D-0021",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "kompilacja",
+ "zrodlo": "commit",
+ "polecenie": "mvnw -q compile",
+ "exit": 1,
+ "status": "FAIL",
+ "wynik": null,
+ "zakres": null,
+ "kod": { "commit": "9d03c48071db", "drzewo": "3c9bbcb1e26d", "hash_drzewa": "bcc6c5e4392cc1d8", "zmienione": 0 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "czysta kopia commita", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:51:41.272Z", "ms": 4886 },
+ "log": { "plik": "logi/D-0021.log", "sha256": "ea758ab1b6f2c97141822f8d8a13c0b2c9eb46c8ed5c2acdf377f89f323d67d8" }
+}

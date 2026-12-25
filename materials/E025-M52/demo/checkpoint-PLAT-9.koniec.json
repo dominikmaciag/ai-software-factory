@@ -1,0 +1,710 @@
+{
+ "projekt": "platnosci-demo",
+ "zadanie": "PLAT-9",
+ "workflow": "zadanie",
+ "tresc": "Zestawienie platnosci zamowienia w CSV wedlug testu ZestawienieCsvTest",
+ "wersja": "0.25.2",
+ "start": "2026-12-24T23:34:39.787Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "review: zadanie czeka przed tym stanem na czlowieka (--stop-przed); dalej: asf resume PLAT-9",
+ "stan_biezacy": "review",
+ "koszt_suma": 1.0122,
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T23:34:47.182Z",
+     "sesja": "d39b79a9-4549-474b-839a-493ca0dd052f",
+     "sha_przed": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T23:36:43.879Z",
+     "koszt": 0.3854488999999999,
+     "tury": 3,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0004,
+       "claude-sonnet-5-5": 0.3851
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "zmiany": [],
+     "drzewo": "0ac270a5b28a",
+     "dowod": null
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "klasyfikacja": "Feature w module płatności, ryzyko WYSOKIE (kwoty pieniężne i format wyjściowy, który mogą parsować inne systemy). Zmiana jest addytywna.",
+    "kryteria": [
+     "1. Po zarejestruj(ZAM-1,100.00), zarejestruj(ZAM-2,9.99), zarejestruj(ZAM-1,250.5) wywołanie zestawienie(ZAM-1).csv() daje dokładnie \"numer_zamowienia;kwota\\nZAM-1;100,00\\nZAM-1;250,50\\n\"",
+     "2. Pusty serwis: zestawienie(ZAM-7).csv() daje dokładnie \"numer_zamowienia;kwota\\n\"",
+     "3. Separator pól to ';', koniec linii to '\\n' (nie \\r\\n), każda linia, także ostatnia, kończy się '\\n'",
+     "4. Kwota ma 2 miejsca po przecinku i przecinek dziesiętny, niezależnie od Locale (250.5 -> 250,50; 100 -> 100,00; 10000.00 -> 10000,00; 1E+3 -> 1000,00), bez separatora tysięcy i notacji naukowej",
+     "5. Kolejność linii zgodna z kolejnością rejestracji, bez sortowania po kwocie",
+     "6. Zestawienie zawiera tylko płatności danego numeru; dopasowanie rozróżnia wielkość liter (zam-1 -> sam nagłówek)",
+     "7. zestawienie(null), zestawienie(\"\"), zestawienie(\"  \") -> IllegalArgumentException(\"Numer zamowienia jest wymagany\")",
+     "8. Po anuluj(ZAM-1) zestawienie to sam nagłówek; po zwroc(ZAM-1,100.00) ubywa dokładnie jednej linii z tą kwotą",
+     "9. Zestawienie jest migawką: późniejsze zarejestruj go nie zmienia; dwa wywołania csv() dają ten sam wynik",
+     "10. zestawienie(...) nie zmienia liczbaPlatnosci(), suma() ani historia(...)",
+     "11. 0.01 -> 0,01; 10000.00 (limit włącznie) -> 10000,00; kwoty <= 0, null i > 10000.00 są dalej odrzucane przez zarejestruj",
+     "12. 1.005 -> 1,01 (HALF_UP, tylko w prezentacji); przechowywana kwota i suma() bez zmian",
+     "13. Numer zamówienia z ';', '\"' lub nową linią -> pole w cudzysłowie (RFC 4180), wewnętrzne '\"' podwojone; ZAM-1 bez cudzysłowu",
+     "14. Regresja: PlatnoscServiceTest i ArchitekturaTest przechodzą bez zmian; Zestawienie bez @Service i bez zależności od ..web..; ./mvnw test zielony"
+    ],
+    "dowody": [
+     "Glob src/**/*.java -> 5 plików (PlatnosciApplication, PlatnoscService, ArchitekturaTest, PlatnoscServiceTest, ZestawienieCsvTest), brak Zestawienie.java",
+     "Read ZestawienieCsvTest.java:21 -> isEqualTo(\"numer_zamowienia;kwota\\nZAM-1;100,00\\nZAM-1;250,50\\n\")",
+     "Read ZestawienieCsvTest.java:28 -> isEqualTo(\"numer_zamowienia;kwota\\n\")",
+     "Read PlatnoscService.java:16,22-28 -> limit 10000.00 włącznie, kwota <= 0 lub null odrzucana, brak metody zestawienie(String)",
+     "stan_projektu platnosci-demo -> wersja_przypieta 0.25.2, tag_istnieje true",
+     "dziennik_audytu platnosci-demo sesja=poprzednia -> odmowy 0, zapisane_pliki 0, uruchomienia_testow 0, wyniki_testow []; 1 błąd narzędzia przy testy.mjs",
+     "./mvnw test -> NIE URUCHOMIONO (analityk nie ma narzędzia do poleceń, stan ANALIZA nie zleca testów); oczekiwany stan przed zmianą: błąd kompilacji ZestawienieCsvTest"
+    ],
+    "pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java (zmiana: dodać zestawienie(String))",
+     "src/main/java/pl/asf/platnosci/Zestawienie.java (nowy plik)",
+     "src/test/java/pl/asf/platnosci/ZestawienieCsvTest.java (bez zmian)",
+     "pom.xml (bez zmian)"
+    ],
+    "zalozenia": [
+     "1. Zestawienie to publiczny typ w pakiecie pl.asf.platnosci z metodą String csv(); bez endpointu HTTP",
+     "2. Separator ';', przecinek dziesiętny i '\\n' wynikają z testu; kodowanie i nazwa pliku poza zakresem",
+     "3. Kwoty o skali > 2 zaokrąglane HALF_UP tylko w CSV, zarejestruj bez zmian (decyzja biznesowa, wymaga potwierdzenia człowieka)",
+     "4. Cytowanie pól wg RFC 4180 dla numerów ze znakami specjalnymi (wymaga potwierdzenia człowieka)",
+     "5. Walidacja numeru jak w pozostałych metodach; nieznany, ale poprawny numer daje sam nagłówek",
+     "6. Formatowanie nie zależy od Locale",
+     "7. Testów nie zmieniamy; dodatkowe przypadki dopisuje tester jako nowe testy"
+    ],
+    "self_review": [
+     {
+      "punkt": "kryteria-sprawdzalne",
+      "wynik": "OK",
+      "dowod": "ZestawienieCsvTest.java:21,28 dla kryteriów 1–2; kryteria 3–13 mają konkretne wejścia i wyjścia, kryterium 14 to ./mvnw test"
+     },
+     {
+      "punkt": "liczby-policzone",
+      "wynik": "OK",
+      "dowod": "ZestawienieCsvTest.java:15-21, PlatnoscService.java:16 i 1.005 -> 1,01 przy HALF_UP"
+     },
+     {
+      "punkt": "pliki-istnieja",
+      "wynik": "OK",
+      "dowod": "Glob potwierdził PlatnoscService.java i ZestawienieCsvTest.java; Zestawienie.java jest nowym plikiem"
+     },
+     {
+      "punkt": "zalozenia-jawne",
+      "wynik": "OK",
+      "dowod": "ZAŁOŻENIA 1–7 jawnie wymienione; decyzje 3 i 4 wymagają potwierdzenia człowieka"
+     }
+    ]
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T23:36:44.506Z",
+     "sesja": "1eb3c619-351b-4016-b748-523c7673755e",
+     "sha_przed": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "wynik": "OK",
+     "limit_s": 900,
+     "koniec": "2026-12-24T23:38:36.563Z",
+     "koszt": 0.4161005,
+     "tury": 3,
+     "model": {
+      "zadany": "opus",
+      "effort_zadany": "high",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-opus-5-5": 0.4157,
+       "claude-haiku-5-5": 0.0004
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0004
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "wznowienia": 1,
+     "sha_po": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java",
+      "?? src/main/java/pl/asf/platnosci/Zestawienie.java"
+     ],
+     "drzewo": "eac6f5f0d939",
+     "dowod": "D-0003"
+    }
+   ],
+   "zgoda": {
+    "sesja": "1eb3c619-351b-4016-b748-523c7673755e",
+    "czas": "2026-12-24T23:37:28.670Z"
+   },
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/platnosci/PlatnoscService.java",
+     "src/main/java/pl/asf/platnosci/Zestawienie.java"
+    ],
+    "testy": {
+     "tests": 16,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0003"
+    },
+    "dowody": [
+     "mcp checkpoint_workflow(platnosci-demo, PLAT-9) -> stany.analiza.raport.kryteria: 14 kryteriów, przepisane w całości do briefu developera",
+     "Agent asf-profil-java:developer (brief CEL/PLIKI/KRYTERIA/SPRAWDZENIE) -> raport z WYNIK TESTÓW i SELF-REVIEW (wszystkie punkty OK)",
+     "node .../testy-java/scripts/testy.mjs (po ostatniej zmianie kodu) -> {\"tests\":16,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0003\",\"zadanie\":\"PLAT-9\",\"klasy\":[\"ArchitekturaTest:2/0/0\",\"PlatnoscServiceTest:12/0/0\",\"ZestawienieCsvTest:2/0/0\"]}",
+     "git status --porcelain -> ' M src/main/java/pl/asf/platnosci/PlatnoscService.java', '?? src/main/java/pl/asf/platnosci/Zestawienie.java' (tylko pliki z PLIKI; testy i pom.xml bez zmian)"
+    ],
+    "self_review": [
+     {
+      "punkt": "zakres-briefu",
+      "wynik": "OK",
+      "dowod": "git status --porcelain -> M PlatnoscService.java, ?? Zestawienie.java; testy i pom.xml bez zmian"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "testy.mjs po ostatniej zmianie -> D-0003, tests 16, failures 0, errors 0, status PASS, exit 0"
+     },
+     {
+      "punkt": "kryteria-pokryte",
+      "wynik": "OK",
+      "dowod": "Kryteria 1-2: ZestawienieCsvTest.java:21 i :28 przechodzą. Kryteria 3-13 developer wskazuje w kodzie (Zestawienie.csv(), formatujKwote z setScale(2,HALF_UP).toPlainString(), List.copyOf, poleNumeruZamowienia); 14: ArchitekturaTest 2/0/0, PlatnoscServiceTest 12/0/0"
+     },
+     {
+      "punkt": "bez-sekretow-i-zaleznosci",
+      "wynik": "OK",
+      "dowod": "git status -> brak zmian w pom.xml; Zestawienie.java importuje tylko java.math i java.util"
+     }
+    ],
+    "uwagi": [
+     "Klasyfikacja: feature w module płatności, ryzyko WYSOKIE (kwoty pieniężne).",
+     "ZestawienieCsvTest sprawdza tylko kryteria 1 i 2. Kryteriów 3-13 nie sprawdza żaden test: tester powinien je zweryfikować w następnym stanie, a nowe testy może dodać tylko człowiek.",
+     "Założenia analityka 3 (HALF_UP tylko w CSV) i 4 (cytowanie RFC 4180) czekają na potwierdzenie człowieka.",
+     "Tester i reviewer nie zostali zlecani, bo to kolejne stany workflow. Nic nie zostało zacommitowane."
+    ]
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T23:38:37.246Z",
+     "sesja": null,
+     "sha_przed": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "wynik": "OK",
+     "koniec": "2026-12-24T23:39:07.936Z",
+     "koszt": 0,
+     "sha_po": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56"
+    }
+   ],
+   "bramki": {
+    "status": "PASS",
+    "hash_drzewa": "45011156e49ae5d1",
+    "drzewo": "eac6f5f0d939",
+    "konfiguracja": "79b0d0b3da3e5dce",
+    "plik": "../runtime/platnosci-demo/bramki/ostatnie.json",
+    "bramki": [
+     {
+      "id": "kompilacja",
+      "status": "PASS",
+      "czas_ms": 4499,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0004"
+     },
+     {
+      "id": "testy",
+      "status": "PASS",
+      "czas_ms": 9741,
+      "dowod": [
+       "Tests run: 16, Failures: 0, Errors: 0 · exit 0"
+      ],
+      "rekord": "D-0005"
+     },
+     {
+      "id": "architektura",
+      "status": "PASS",
+      "czas_ms": 9259,
+      "dowod": [
+       "Tests run: 2, Failures: 0, Errors: 0 · exit 0"
+      ],
+      "rekord": "D-0006"
+     },
+     {
+      "id": "styl",
+      "status": "PASS",
+      "czas_ms": 6099,
+      "dowod": [
+       "exit 0"
+      ],
+      "rekord": "D-0007"
+     },
+     {
+      "id": "sekrety",
+      "status": "PASS",
+      "czas_ms": 196,
+      "dowod": [
+       "zmienione i nowe: 2 plikow · trafien 0"
+      ],
+      "rekord": null
+     },
+     {
+      "id": "zakres",
+      "status": "PASS",
+      "czas_ms": 36,
+      "dowod": [
+       "zmienione: 2 · dozwolone z analizy: 4",
+       "w zakresie: src/main/java/pl/asf/platnosci/PlatnoscService.java",
+       "w zakresie: src/main/java/pl/asf/platnosci/Zestawienie.java"
+      ],
+      "rekord": null
+     }
+    ]
+   },
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ],
+    "dowody": [
+     "mvnw -q compile -> exit 0 (D-0004)",
+     "mvnw test -> Tests run: 16, Failures: 0, Errors: 0 · exit 0 (D-0005)",
+     "mvnw test -Dtest=*ArchitekturaTest,*ArchTest -Dsurefire.failIfNoSpecifiedTests=true -> Tests run: 2, Failures: 0, Errors: 0 · exit 0 (D-0006)",
+     "mvnw -q checkstyle:check -Dcheckstyle.config.location=${GUARDIANS}/checkstyle.xml -> exit 0 (D-0007)",
+     "node guardians/sekrety.mjs <projekt> -> zmienione i nowe: 2 plikow · trafien 0",
+     "git status --porcelain vs checkpoint stany.analiza.raport.pliki -> zmienione: 2 · dozwolone z analizy: 4"
+    ]
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T23:39:07.940Z",
+     "sesja": "1d69108c-bfe0-44e6-930a-e95ed9a0faf2",
+     "sha_przed": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "wynik": "OK",
+     "limit_s": 420,
+     "koniec": "2026-12-24T23:39:59.912Z",
+     "koszt": 0.2106999,
+     "tury": 2,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "medium",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.2104,
+       "claude-haiku-5-5": 0.0003
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0003
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "sha_po": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "zmiany": [
+      "M src/main/java/pl/asf/platnosci/PlatnoscService.java",
+      "?? src/main/java/pl/asf/platnosci/Zestawienie.java"
+     ],
+     "drzewo": "eac6f5f0d939",
+     "dowod": "D-0008"
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria_pass": 14,
+    "kryteria_fail": 0,
+    "kryteria": [
+     {
+      "nr": 1,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "ZestawienieCsvTest#naglowekILiniePlatnosci"
+     },
+     {
+      "nr": 2,
+      "wynik": "PASS",
+      "podstawa": "test",
+      "test": "ZestawienieCsvTest#pusteZestawienieToSamNaglowek"
+     },
+     {
+      "nr": 3,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 4,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 5,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 6,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 7,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 8,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 9,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 10,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 11,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 12,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 13,
+      "wynik": "PASS",
+      "podstawa": "ocena",
+      "test": ""
+     },
+     {
+      "nr": 14,
+      "wynik": "PASS",
+      "podstawa": "polecenie",
+      "test": "",
+      "dowod": "D-0008"
+     }
+    ],
+    "testy": {
+     "tests": 16,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS",
+     "dowod": "D-0008"
+    },
+    "dowody": [
+     "checkpoint_workflow(platnosci-demo, PLAT-9) -> 14 kryteriów, pliki: PlatnoscService.java, Zestawienie.java",
+     "testy-java (testy.mjs) -> {\"tests\":16,\"failures\":0,\"errors\":0,\"skipped\":0,\"status\":\"PASS\",\"exit\":0,\"dowod\":\"D-0008\",\"klasy\":[\"ArchitekturaTest:2/0/0\",\"PlatnoscServiceTest:12/0/0\",\"ZestawienieCsvTest:2/0/0\"]}",
+     "git status --short -> M PlatnoscService.java, ?? Zestawienie.java (tester nic nie edytował)"
+    ],
+    "self_review": [
+     {
+      "punkt": "dowod-per-kryterium",
+      "wynik": "OK",
+      "dowod": "Kryteria 1-2 mają testy z D-0008; 3-13 ocena z kodu Zestawienie.java:23-46 i PlatnoscService.java:55-73,97-101; 14 z wyników klas w JSON"
+     },
+     {
+      "punkt": "testy-uruchomione",
+      "wynik": "OK",
+      "dowod": "testy.mjs -> tests 16, failures 0, errors 0, skipped 0, exit 0, dowod D-0008"
+     },
+     {
+      "punkt": "bez-zmian-kodu",
+      "wynik": "OK",
+      "dowod": "git status --short -> tylko zmiany developera"
+     }
+    ],
+    "uwagi": [
+     "Poprzednie wywołanie StructuredOutput (BLOKADA, tester jeszcze działał) jest nieaktualne; ten raport je zastępuje.",
+     "Kryteria 3-13 nie mają testów w repo (ZestawienieCsvTest pokrywa tylko 1 i 2): ocena z kodu, testy dopisuje człowiek.",
+     "Kryterium 14: nazw metod PlatnoscServiceTest i ArchitekturaTest tester nie czytał, więc podstawa to polecenie z rekordem D-0008, nie test.",
+     "Założenia 3 (HALF_UP tylko w CSV) i 4 (cytowanie RFC 4180) czekają na potwierdzenie człowieka."
+    ]
+   }
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-24T23:40:00.534Z",
+     "sesja": null,
+     "sha_przed": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "wynik": "OK",
+     "koniec": "2026-12-24T23:40:31.812Z",
+     "koszt": 0,
+     "sha_po": "aed51d3d1e9eb32bfec7d4d44a63a7e88150ea56",
+     "drzewo": "eac6f5f0d939"
+    }
+   ],
+   "dowody": {
+    "status": "WAZNE",
+    "drzewo": "eac6f5f0d939",
+    "hash_drzewa": "45011156e49ae5d1",
+    "konfiguracja": {
+     "wersja": "0.25.2",
+     "odcisk": "79b0d0b3da3e5dce"
+    },
+    "rekordow": 12,
+    "liczniki": {
+     "potwierdzone": 13,
+     "ocena": 11,
+     "niewazne": 0,
+     "sprzed": 0
+    },
+    "wiersze": [
+     {
+      "co": "implementacja: testy 16/0/0 PASS",
+      "rekord": "D-0003",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "testy: testy 16/0/0 PASS",
+      "rekord": "D-0008",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "kryterium 1 (test)",
+      "rekord": "D-0008",
+      "status": "POTWIERDZONE",
+      "uwaga": "ZestawienieCsvTest#naglowekILiniePlatnosci"
+     },
+     {
+      "co": "kryterium 2 (test)",
+      "rekord": "D-0008",
+      "status": "POTWIERDZONE",
+      "uwaga": "ZestawienieCsvTest#pusteZestawienieToSamNaglowek"
+     },
+     {
+      "co": "kryterium 3 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 4 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 5 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 6 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 7 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 8 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 9 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 10 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 11 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 12 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 13 (ocena)",
+      "rekord": "-",
+      "status": "OCENA",
+      "uwaga": "bez uruchomienia: ocena z czytania kodu"
+     },
+     {
+      "co": "kryterium 14 (polecenie)",
+      "rekord": "D-0008",
+      "status": "POTWIERDZONE",
+      "uwaga": "mvnw test"
+     },
+     {
+      "co": "bramka kompilacja",
+      "rekord": "D-0004",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka testy",
+      "rekord": "D-0008",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka architektura",
+      "rekord": "D-0006",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "bramka styl",
+      "rekord": "D-0007",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia kompilacja",
+      "rekord": "D-0009",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia testy",
+      "rekord": "D-0010",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia architektura",
+      "rekord": "D-0011",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     },
+     {
+      "co": "czysta kopia styl",
+      "rekord": "D-0012",
+      "status": "POTWIERDZONE",
+      "uwaga": ""
+     }
+    ],
+    "problemy": [],
+    "pominiete": []
+   },
+   "raport": {
+    "status": "OK",
+    "tabela": [
+     "POTWIERDZONE · implementacja: testy 16/0/0 PASS · D-0003",
+     "POTWIERDZONE · testy: testy 16/0/0 PASS · D-0008",
+     "POTWIERDZONE · kryterium 1 (test) · D-0008",
+     "POTWIERDZONE · kryterium 2 (test) · D-0008",
+     "OCENA · kryterium 3 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 4 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 5 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 6 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 7 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 8 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 9 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 10 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 11 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 12 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "OCENA · kryterium 13 (ocena) · - · bez uruchomienia: ocena z czytania kodu",
+     "POTWIERDZONE · kryterium 14 (polecenie) · D-0008",
+     "POTWIERDZONE · bramka kompilacja · D-0004",
+     "POTWIERDZONE · bramka testy · D-0008",
+     "POTWIERDZONE · bramka architektura · D-0006",
+     "POTWIERDZONE · bramka styl · D-0007",
+     "POTWIERDZONE · czysta kopia kompilacja · D-0009",
+     "POTWIERDZONE · czysta kopia testy · D-0010",
+     "POTWIERDZONE · czysta kopia architektura · D-0011",
+     "POTWIERDZONE · czysta kopia styl · D-0012"
+    ],
+    "dowody": [
+     "asf dowody PLAT-9 --sprawdz -> WAZNE · potwierdzone 13 · ocena 11 · niewazne 0",
+     "drzewo kodu -> eac6f5f0d939",
+     "konfiguracja wydania 0.25.2 -> 79b0d0b3da3e5dce"
+    ]
+   }
+  },
+  "review": {
+   "status": "nowy",
+   "proby": []
+  }
+ },
+ "routing": {
+  "klasa": "wysokie",
+  "powod": "pieniadze, dane albo bezpieczenstwo: „platn” w tresci zadania"
+ },
+ "model_jawny": null,
+ "konfiguracja": {
+  "orkiestrator": "0.25.2",
+  "odcisk": "79b0d0b3da3e5dce"
+ },
+ "punkt_startowy": {
+  "rekord": "D-0002",
+  "status": "FAIL",
+  "exit": 1,
+  "tests": 0,
+  "failures": 0,
+  "errors": 0,
+  "drzewo": "0ac270a5b28a"
+ },
+ "zapis": "2026-12-24T23:40:31.909Z"
+}

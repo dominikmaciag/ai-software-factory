@@ -14,6 +14,7 @@
 // Kod wyjscia: 0 ok, 2 blad rejestru/argumentow/wersji.
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -200,7 +201,9 @@ if (!pluginowa) console.error(`launch: skille: ${skille.join(', ') || 'brak'}${s
 const katalogPluginow = path.join(wersjaDir, 'plugins');
 if (pluginowa) console.error(`launch: odczyt plikow pluginow: --add-dir ${katalogPluginow}`);
 const argumenty = [...(pluginowa ? ['--add-dir', cytuj(katalogPluginow)] : skille.length ? ['--add-dir', cytuj(wersjaDir)] : []), '--settings', cytuj(plikEfektywny), ...(Object.keys(agenci).length ? ['--agents', cytuj(agentsArg)] : []), '--mcp-config', cytuj(plikMcp), '--strict-mcp-config', ...claudeArgs.map(cytuj)];
-console.error(`launch: claude: ${natywny ? gdzie + ' (bez powloki)' : 'przez powloke'} · agenci: ${trybP ? 'z pliku (-p)' : 'inline JSON (sesja interaktywna)'}`);
+// od 0.25.2: sciezka w katalogu domowym jest skracana do ~ (nazwa konta nie trafia na ekran ani do logow)
+const bezDomu = (s) => (String(s).toLowerCase().startsWith(os.homedir().toLowerCase()) ? '~' + String(s).slice(os.homedir().length) : s);
+console.error(`launch: claude: ${natywny ? bezDomu(gdzie) + ' (bez powloki)' : 'przez powloke'} · agenci: ${trybP ? 'z pliku (-p)' : 'inline JSON (sesja interaktywna)'}`);
 const r = natywny
   ? spawnSync(gdzie, argumenty, { cwd: projektDir, env, stdio: 'inherit' })
   : spawnSync(['claude', ...argumenty].join(' '), { cwd: projektDir, env, stdio: 'inherit', shell: true });

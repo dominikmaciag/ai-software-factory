@@ -14,6 +14,7 @@ import { przygotuj, sesja, git, podsumuj, root } from './sesja.mjs';
 import { czytajTabele, klasaRyzyka, podniesKlase, dobierz, kontrola, pomocniczy, zgodnyModel, sprawdzone, przedStartem, KLASY } from './modele.mjs';
 import { review, rozstrzygnij, dziennikAutora, hashDrzewa, sprawdzReview } from './review.mjs';
 import { czytajMaster, sprawdzMaster, przedStartemMaster, raportTestowProjektu, master } from './master.mjs';
+import { katalogDowodow, czytajDowody, listaTestow, mapaKonfiguracji, sprawdzTwierdzenie, ocenKryterium, odciskKodu, odciskKonfiguracji, odciskWydania, zDysku, czytajReguly, walidujZadanie, czystaKopia, bramkiWKopii, tabela, podsumowanie } from '../guardians/dowody.mjs';
 
 process.env.ASF_LOG_PREFIX = 'workflow';
 const info = (m) => console.error(`workflow: ${m}`);
@@ -44,6 +45,8 @@ export function sprawdzDefinicje(def) {
     if (!s.id) { p.push('stan bez id'); continue; }
     if (ids.has(s.id)) p.push(`stan ${s.id} powtorzony`); ids.add(s.id);
     if (s.typ === 'bramki') { if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); continue; } // E019: stan bez sesji (runner bramek)
+    // E025 (ADR 0025): stan bez sesji: czysta kopia i walidacja rekordow dowodow; stoi po bramkach i przed pierwszym review (review ocenia kod, ktorego dowody sa juz wazne)
+    if (s.typ === 'dowody') { const i = def.stany.indexOf(s); if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); if (!def.stany.slice(0, i).some((x) => x.typ === 'bramki')) p.push(`${s.id}: stan dowodow musi stac po stanie bramek`); if (def.stany.slice(0, i).some((x) => ['review-niezalezne', 'master-review'].includes(x.typ))) p.push(`${s.id}: stan dowodow musi stac przed pierwszym review`); continue; }
     // E024 (ADR 0024): master review to ostatni stan; konfiguracja z review/master.json
     if (s.typ === 'master-review') { if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); if (def.stany.at(-1) !== s) p.push(`${s.id}: master review musi byc ostatnim stanem`); try { p.push(...sprawdzMaster(czytajMaster()).map((x) => `${s.id}: ${x}`)); } catch (e) { p.push(`${s.id}: review/master.json: ${e.message}`); } continue; }
     // E021 (ADR 0021): autor zmiany nie ocenia wlasnej zmiany
@@ -59,17 +62,32 @@ export function sprawdzDefinicje(def) {
   return p;
 }
 const STR = { type: 'string' }, LISTA = { type: 'array', items: { type: 'string' } }, STATUS = { type: 'string', enum: ['OK', 'BLOKADA', 'BLAD'] };
-const TESTY = { type: 'object', additionalProperties: false, required: ['tests', 'failures', 'errors', 'status'], properties: { tests: { type: 'integer' }, failures: { type: 'integer' }, errors: { type: 'integer' }, status: { type: 'string', enum: ['PASS', 'FAIL', 'BRAK'] } } };
+// E025 (ADR 0025): wynik testow w raporcie roli wskazuje rekord dowodu; liczby i status kod porownuje z rekordem
+const TESTY = { type: 'object', additionalProperties: false, required: ['tests', 'failures', 'errors', 'status', 'dowod'], properties: { tests: { type: 'integer' }, failures: { type: 'integer' }, errors: { type: 'integer' }, status: { type: 'string', enum: ['PASS', 'FAIL', 'BRAK'] }, dowod: { type: 'string', description: 'numer rekordu dowodu z pola "dowod" w linii JSON skryptu skilla testow, np. D-0007; pusty tekst tylko wtedy, gdy skrypt nie podal numeru' } } };
+const KRYTERIA = { type: 'array', description: 'E025: kazde kryterium akceptacji osobno, z podstawa oceny', items: { type: 'object', additionalProperties: false, required: ['nr', 'wynik', 'podstawa', 'test'], properties: { nr: { type: 'integer' }, wynik: { type: 'string', enum: ['PASS', 'FAIL'] }, podstawa: { type: 'string', enum: ['test', 'polecenie', 'ocena'], description: 'test = kryterium sprawdza wykonany test; polecenie = inne uruchomienie z rekordem; ocena = wniosek z czytania kodu, bez uruchomienia' }, test: { type: 'string', description: 'Klasa#metoda testu z ostatniego uruchomienia; pusty tekst, gdy podstawa to nie test' }, dowod: { type: 'string', description: 'numer rekordu, jesli inny niz w polu testy.dowod' } } } };
 const SELF_REVIEW = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['punkt', 'wynik', 'dowod'], properties: { punkt: STR, wynik: { type: 'string', enum: ['OK', 'NIE'] }, dowod: STR } }, description: 'E020: punkty samokontroli roli z kontraktu (SELF-REVIEW: w raporcie roli), kazdy z dowodem' };
 export const SCHEMATY = {
   analiza: { type: 'object', additionalProperties: false, required: ['status', 'kryteria', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, klasyfikacja: STR, kryteria: LISTA, zalozenia: LISTA, pliki: LISTA, dowody: LISTA } },
   implementacja: { type: 'object', additionalProperties: false, required: ['status', 'zmienione_pliki', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, zmienione_pliki: LISTA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
-  testy: { type: 'object', additionalProperties: false, required: ['status', 'kryteria_pass', 'kryteria_fail', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, kryteria_pass: { type: 'integer' }, kryteria_fail: { type: 'integer' }, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
+  testy: { type: 'object', additionalProperties: false, required: ['status', 'kryteria_pass', 'kryteria_fail', 'kryteria', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, kryteria_pass: { type: 'integer' }, kryteria_fail: { type: 'integer' }, kryteria: KRYTERIA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
   review: { type: 'object', additionalProperties: false, required: ['status', 'werdykt', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, werdykt: { type: 'string', enum: ['OK', 'POPRAWKI'] }, uwagi: LISTA, dowody: LISTA } },
 };
 /** powody odrzucenia raportu stanu; `zatrzymaj` = nie ponawiac, czlowiek decyduje */
-export function sprawdzRaport(stan, r) {
+export function sprawdzRaport(stan, r, dow = null) {
   const p = []; let zatrzymaj = false;
+  // E025 (ADR 0025): twierdzenie o testach przeciwko rekordowi. dow = { rekordy, drzewo, wydanie, testy(id), konfig(odcisk) }; bez dow (checkpoint sprzed rejestru) kontroli nie ma.
+  if (dow && r && typeof r === 'object' && r.testy && typeof r.testy === 'object') {
+    const id = r.testy.dowod; const byId = new Map(dow.rekordy.map((x) => [x.id, x]));
+    if (!/^D-\d{4}$/.test(id ?? '')) p.push('dowod: raport bez numeru rekordu (D-NNNN z linii JSON skryptu skilla testow)');
+    else {
+      for (const z of sprawdzTwierdzenie(r.testy, byId.get(id), { drzewo: dow.drzewo, wydanie: dow.wydanie, opisKonfig: (rek) => `rekord ma konfiguracje ${String(rek.konfiguracja?.odcisk).slice(0, 8)}, wydanie ${dow.wydanie?.wersja} ma ${String(dow.wydanie?.odcisk).slice(0, 8)}` })) p.push(`dowod ${id}: ${z.kod}: ${z.opis}`);
+      if (stan.schemat === 'testy') {
+        const kr = Array.isArray(r.kryteria) ? r.kryteria : [];
+        if (kr.filter((k) => k.wynik === 'PASS').length !== r.kryteria_pass || kr.filter((k) => k.wynik === 'FAIL').length !== r.kryteria_fail) p.push(`kryteria: lista (${kr.filter((k) => k.wynik === 'PASS').length} PASS, ${kr.filter((k) => k.wynik === 'FAIL').length} FAIL) nie zgadza sie z licznikami ${r.kryteria_pass}/${r.kryteria_fail}`);
+        for (const k of kr) for (const z of ocenKryterium(k, id, byId, dow.testy).problemy) p.push(`kryterium ${k.nr}: ${z.kod}: ${z.opis}`);
+      }
+    }
+  }
   if (!r || typeof r !== 'object') return { powody: ['brak raportu wedlug schematu'], zatrzymaj };
   if (!Array.isArray(r.dowody) || !r.dowody.length) p.push('brak dowodow');
   else if (!r.dowody.some((d) => /->|=>|:/.test(String(d)))) p.push('dowody nie maja postaci "polecenie -> wynik"');
@@ -146,6 +164,17 @@ if (ROUTING && !wznow) { const braki = przedStartem(ROUTING, cp.routing.klasa, [
 // E024 (ADR 0024): wymagany wysilek master review sprawdzamy juz na starcie zadania, zeby nie placic za piec stanow, po ktorych audyt i tak nie ruszy
 if (!wznow && def.stany.some((x) => x.typ === 'master-review')) { const M = czytajMaster(); const b = M.effort_wymagany ? sprawdzone({ model: M.model, effort: M.effort }) : null; if (b) { info('ZATRZYMANE przed startem, bez kosztu:'); console.log(`  master review: ${b}`); info(`uruchom: node scripts/asf.mjs modele --sprawdz --para ${M.model}/${M.effort}`); process.exit(4); } }
 const dobor = (rola) => (ROUTING ? dobierz(ROUTING, rola, cp.routing.klasa) : null);
+// E025 (ADR 0025): rejestr dowodow zadania. Nowe zadanie startuje tylko w projekcie przypietym do wydania z rejestrem dowodow, a silnik pracuje
+// tylko wtedy, gdy konfiguracja w jego katalogu jest ta sama co w tym wydaniu (inaczej bramki silnika i testy rol liczylyby sie na roznych zasadach).
+const PROFIL = ctx.rejestr?.profile ?? 'java-spring'; const KAT_DOW = katalogDowodow(ctx.runtime, zadanieId);
+const MA_DOWODY = def.stany.some((x) => x.typ === 'dowody'); const WYDANIE = MA_DOWODY ? odciskWydania(root, ctx.wersja, PROFIL, nazwaWf) : null;
+if (MA_DOWODY && !wznow) {
+  if (!WYDANIE) { info('ZATRZYMANE przed startem, bez kosztu:'); console.log(`  projekt ${ctx.projekt} jest przypiety do wydania ${ctx.wersja}, ktore nie ma rejestru dowodow (albo brakuje tagu v${ctx.wersja})`); info(`uruchom: node scripts/asf.mjs upgrade ${ctx.projekt}`); process.exit(4); }
+  cp.konfiguracja = { orkiestrator: WYDANIE.wersja, odcisk: WYDANIE.odcisk };
+}
+if (WYDANIE && cp.konfiguracja) { const rob = odciskKonfiguracji(zDysku(root), PROFIL, nazwaWf); if (rob.odcisk !== WYDANIE.odcisk) { const inne = Object.keys({ ...rob.pliki, ...WYDANIE.pliki }).filter((k) => rob.pliki[k] !== WYDANIE.pliki[k]); info('ZATRZYMANE przed startem, bez kosztu:'); console.log(`  konfiguracja w katalogu orkiestratora (${rob.odcisk.slice(0, 8)}) rozni sie od wydania ${WYDANIE.wersja} przypietego w projekcie (${WYDANIE.odcisk.slice(0, 8)}): ${inne.join(', ')}`); info(`cofnij zmiane albo wydaj wersje i podnies projekt (asf upgrade ${ctx.projekt})`); process.exit(4); } }
+const Z_DOWODAMI = Boolean(cp.konfiguracja) && Boolean(WYDANIE); // checkpoint sprzed 0.25.0 dokancza sie po staremu
+const dowodyDla = () => (Z_DOWODAMI ? { rekordy: czytajDowody(KAT_DOW), drzewo: odciskKodu(ctx.projektDir).drzewo, wydanie: WYDANIE, testy: (id) => listaTestow(KAT_DOW, id), konfig: (o) => mapaKonfiguracji(KAT_DOW, o) } : null);
 // dane do szablonu promptu: TYLKO tresc zadania i adres checkpointu; raporty poprzednich stanow sesja pobiera narzedziem MCP checkpoint_workflow
 // (prompt z kryteriami zawierajacymi numery zamowien ZAM-1 blokowal straznik-zadania: ZAM to klucz Jira innego projektu; proba 3.12.2026)
 // 0.19.0 (ADR 0019): {{paczka}} = plugin profilu projektu (asf-profil-java | asf-profil-angular), {{skill_testy}} = skill testow profilu; prompty workflow nie wymieniaja Javy wprost
@@ -156,6 +185,13 @@ const kosztSuma = () => Number(Object.values(cp.stany).flatMap((s) => [...(s.pro
 // ---------- silnik ----------
 async function main() {
   cp.wynik = null; cp.powod = null;
+  if (Z_DOWODAMI && !cp.punkt_startowy) { // E025: pierwszy rekord zadania = stan testow PRZED zmiana (czerwony test z wymagania ma tu kod wyjscia 1)
+    info(`punkt startowy: testy przed zmiana (guardians/bramki.mjs ${ctx.projekt} --zadanie ${zadanieId} --tylko testy --zrodlo start)`);
+    const r = spawnSync(process.execPath, [path.join(root, 'guardians', 'bramki.mjs'), ctx.projekt, '--zadanie', zadanieId, '--tylko', 'testy', '--zrodlo', 'start', '--json'], { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+    let w = null; try { w = JSON.parse(r.stdout); } catch {} const b = w?.bramki?.[0]; const t = b?.surefire ?? b?.junit;
+    cp.punkt_startowy = b ? { rekord: b.rekord ?? null, status: b.status, exit: b.exit, tests: t?.tests ?? 0, failures: t?.failures ?? 0, errors: t?.errors ?? 0, drzewo: w.drzewo } : { rekord: null, status: 'BRAK', exit: null };
+    info(`punkt startowy: ${cp.punkt_startowy.rekord ?? 'bez rekordu'} · exit ${cp.punkt_startowy.exit} · ${cp.punkt_startowy.status}${b ? ` · ${b.dowod[0] ?? ''}` : ''}`); zapisz(cp);
+  }
   for (const stan of def.stany) {
     const s = (cp.stany[stan.id] ??= { status: 'nowy', proby: [] });
     if (s.status === 'zakonczony') { info(`${stan.id}: zakonczony (proba ${s.proby.length}, ${s.proby.at(-1)?.sha_po?.slice(0, 7) ?? ''}) -> pomijam`); continue; }
@@ -175,11 +211,31 @@ async function main() {
       if (rap && bt && rap.testy?.status === 'PASS' && bt.status === 'FAIL') rozb.push({ twierdzenie: 'raport implementacji: testy PASS', dowod: `bramka testy: ${bt.dowod[0]}` });
       const srT = (rap?.self_review ?? []).find((x) => x.punkt === 'testy-uruchomione'); if (srT && srT.wynik === 'OK' && bt && bt.status === 'FAIL') rozb.push({ twierdzenie: `self-review developera: testy-uruchomione OK (${srT.dowod})`, dowod: `bramka testy: ${bt.dowod[0]}` });
       if (rap && bz && bz.status === 'FAIL') rozb.push({ twierdzenie: `raport implementacji: zmienione_pliki ${JSON.stringify(rap.zmienione_pliki ?? [])}`, dowod: `bramka zakres: ${bz.dowod.slice(1).join(', ')}` });
-      s.bramki = { status: wynik.status, hash_drzewa: wynik.hash_drzewa, plik: path.relative(root, path.join(ctx.runtime, 'bramki', 'ostatnie.json')).replace(/\\/g, '/'), bramki: wynik.bramki.map((b) => ({ id: b.id, status: b.status, czas_ms: b.czas_ms, dowod: b.dowod.slice(0, 4) })) };
+      s.bramki = { status: wynik.status, hash_drzewa: wynik.hash_drzewa, drzewo: wynik.drzewo ?? null, konfiguracja: wynik.konfiguracja ?? null, plik: path.relative(root, path.join(ctx.runtime, 'bramki', 'ostatnie.json')).replace(/\\/g, '/'), bramki: wynik.bramki.map((b) => ({ id: b.id, status: b.status, czas_ms: b.czas_ms, dowod: b.dowod.slice(0, 4), rekord: b.rekord ?? null })) };
       if (rozb.length) { s.rozbieznosc = rozb; for (const x of rozb) info(`${stan.id}: ROZBIEZNOSC · ${x.twierdzenie} · ${x.dowod}`); }
-      if (wynik.status === 'PASS') { proba.wynik = 'OK'; proba.sha_po = proba.sha_przed; s.status = 'zakonczony'; s.raport = { status: 'OK', bramki: wynik.bramki.map((b) => `${b.id}: ${b.status}`), dowody: wynik.bramki.map((b) => `${b.polecenie} -> ${b.dowod[0] ?? b.status}`) }; zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); continue; }
+      if (wynik.status === 'PASS') { proba.wynik = 'OK'; proba.sha_po = proba.sha_przed; s.status = 'zakonczony'; s.raport = { status: 'OK', bramki: wynik.bramki.map((b) => `${b.id}: ${b.status}`), dowody: wynik.bramki.map((b) => `${b.polecenie} -> ${b.dowod[0] ?? b.status}${b.rekord ? ` (${b.rekord})` : ''}`) }; zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); continue; }
       const zle = wynik.bramki.filter((b) => b.status === 'FAIL').map((b) => `${b.id} (${b.dowod[0] ?? ''})`);
       proba.wynik = `FAIL: ${zle.join('; ')}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: nie przeszly: ${zle.join('; ')}${rozb.length ? ' · ROZBIEZNOSC raportu z bramka' : ''} (naprawa i ponowne bramki: E026)`; zapisz(cp); break;
+    }
+    if (stan.typ === 'dowody') { // E025 (ADR 0025): stan bez sesji: czysta kopia + walidacja rekordow; twierdzenia rol przeciwko rekordom, rekordy przeciwko kodowi i konfiguracji
+      const stop = (powod) => { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powod}`; cp.koszt_suma = kosztSuma(); zapisz(cp); };
+      if (!Z_DOWODAMI) { s.status = 'zakonczony'; s.proby.push({ nr: s.proby.length + 1, start: teraz(), koniec: teraz(), sesja: null, koszt: 0, wynik: 'OK' }); s.raport = { status: 'OK', dowody: ['checkpoint sprzed rejestru dowodow (wydanie < 0.25.0) -> SPRZED_DOWODOW: stan pominiety'] }; zapisz(cp); info(`${stan.id}: zadanie rozpoczete przed rejestrem dowodow -> stan pominiety (SPRZED_DOWODOW)`); continue; }
+      if (s.status === 'nieudany' && s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${s.proby.at(-1)?.wynik} (po naprawie: asf gates ${ctx.projekt} --zadanie ${zadanieId}, potem asf resume ${cel} --odblokuj)`; break; }
+      const proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null }; s.proby.push(proba); s.status = 'w_toku'; zapisz(cp);
+      const REG = czytajReguly(root); const lista = REG.czysta_kopia?.bramki?.[PROFIL] ?? []; const h0 = hashDrzewa(ctx.projektDir);
+      if (lista.length && (!cp.routing?.klasa || (REG.czysta_kopia?.klasy ?? []).includes(cp.routing.klasa))) { // ten sam kod poza katalogiem roboczym: bez plikow, ktorych Git nie widzi
+        const kopia = path.join(KAT_DOW, 'kopia'); info(`${stan.id}: czysta kopia projektu (klon HEAD + zmienione i nowe pliki) · bramki: ${lista.join(', ')}`);
+        try { const k = czystaKopia(ctx.projektDir, kopia); const r = bramkiWKopii({ projekt: ctx.projekt, zadanie: zadanieId, kopia, zrodlo: 'czysta-kopia', lista }); info(`${stan.id}: kopia ma ${k.pliki} zmienionych plikow`); for (const b of r?.bramki ?? []) info(`${stan.id}: ${b.status.padEnd(9)} ${b.id.padEnd(13)} ${(b.czas_ms / 1000).toFixed(1)} s · ${b.rekord ?? '-'} · ${b.dowod[0] ?? ''}`); if (!r) info(`${stan.id}: runner w czystej kopii nie oddal wyniku`); }
+        catch (e) { info(`${stan.id}: czysta kopia: ${e.message}`); } finally { rmSync(kopia, { recursive: true, force: true, maxRetries: 5 }); }
+      } else info(`${stan.id}: klasa ryzyka ${cp.routing?.klasa}: czysta kopia nie jest wymagana`);
+      const v = walidujZadanie({ kat: KAT_DOW, cp, projektDir: ctx.projektDir, repo: root, wersja: ctx.wersja, profil: PROFIL });
+      for (const l of tabela(v)) info(`${stan.id}: ${l}`); for (const x of v.pominiete) info(`${stan.id}: POMINIETY      ${x.id}: ${x.opis}`); for (const x of v.problemy) info(`${stan.id}: NIEWAZNE       ${x.kod} · ${x.opis}`);
+      proba.koniec = teraz(); proba.koszt = 0; s.dowody = { status: v.status, drzewo: v.drzewo, hash_drzewa: h0, konfiguracja: v.wydanie, rekordow: v.rekordow, liczniki: v.liczniki, wiersze: v.wiersze, problemy: v.problemy, pominiete: v.pominiete };
+      if (hashDrzewa(ctx.projektDir) !== h0) { proba.wynik = 'katalog roboczy zmienil sie w trakcie sprawdzania dowodow'; stop(proba.wynik); break; }
+      if (v.status !== 'WAZNE') { proba.wynik = `NIEWAZNE: ${v.problemy.slice(0, 3).map((x) => `${x.kod} · ${x.opis}`).join('; ')}`; info(`${stan.id}: ${podsumowanie(v)}`); stop(proba.wynik); break; }
+      proba.wynik = 'OK'; proba.sha_po = proba.sha_przed; proba.drzewo = v.drzewo; s.status = 'zakonczony';
+      s.raport = { status: 'OK', tabela: v.wiersze.map((x) => `${x.status} · ${x.co} · ${x.rekord}${x.status === 'OCENA' ? ' · ' + x.uwaga : ''}`), dowody: [`asf dowody ${zadanieId} --sprawdz -> ${podsumowanie(v)}`, `drzewo kodu -> ${v.drzewo}`, `konfiguracja wydania ${v.wydanie?.wersja} -> ${v.wydanie?.odcisk}`] };
+      cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY · ${podsumowanie(v)} -> checkpoint ${s.proby.length}`); continue;
     }
     if (stan.typ === 'review-niezalezne') { // E021 (ADR 0021): trzy slepe review + walidacja uwag testem; werdykt liczy kod
       const stop = (powod) => { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powod}`; cp.koszt_suma = kosztSuma(); zapisz(cp); };
@@ -261,10 +317,11 @@ async function main() {
       else if (out.przerwane === 'limit') proba.wynik = 'limit';
       else if (out.przerwane === 'blad') proba.wynik = `blad: ${out.blad}`;
       else if (!out.result || out.result.subtype !== 'success') proba.wynik = out.result?.subtype === 'error_max_budget_usd' ? 'budzet' : (out.result?.subtype ?? 'brak wyniku');
+      else if (out.result.is_error === true) proba.wynik = 'sesja zglosila blad (is_error) mimo wyniku success'; // E025: docs (Agent SDK): is_error bywa prawda takze przy subtype success
       else {
-        const raport = out.result.structured_output; const { powody, zatrzymaj } = sprawdzRaport(stan, raport);
+        const raport = out.result.structured_output; const { powody, zatrzymaj } = sprawdzRaport(stan, raport, ['implementacja', 'testy'].includes(stan.schemat) ? dowodyDla() : null);
         if (!powody.length && ROUTING && stan.schemat === 'analiza') { const nowa = podniesKlase(ROUTING, cp.routing, cp.tresc, raport.pliki ?? []); if (nowa !== cp.routing) { cp.routing = nowa; info(`routing modeli: klasa podniesiona do ${nowa.klasa.toUpperCase()} · ${nowa.powod}`); } }
-        if (!powody.length) { proba.wynik = 'OK'; proba.sha_po = git(ctx.projektDir, 'rev-parse', 'HEAD').out; proba.zmiany = git(ctx.projektDir, 'status', '--porcelain').out.split(/\r?\n/).filter(Boolean); s.status = 'zakonczony'; s.raport = raport; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); break; }
+        if (!powody.length) { proba.wynik = 'OK'; proba.sha_po = git(ctx.projektDir, 'rev-parse', 'HEAD').out; proba.zmiany = git(ctx.projektDir, 'status', '--porcelain').out.split(/\r?\n/).filter(Boolean); if (Z_DOWODAMI) { proba.drzewo = odciskKodu(ctx.projektDir).drzewo; proba.dowod = raport.testy?.dowod ?? null; } s.status = 'zakonczony'; s.raport = raport; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); break; }
         proba.wynik = `odrzucony: ${powody.join('; ')}`; s.raport_odrzucony = raport;
         if (zatrzymaj) { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powody.join('; ')} (decyzja czlowieka)`; break; }
       }

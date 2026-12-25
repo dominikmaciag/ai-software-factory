@@ -140,6 +140,14 @@ if (existsSync(p('policies', 'project-base.json'))) {
   const bezId = Object.entries(rej).filter(([, w]) => !w.jira && !w.gitlab).map(([id]) => id);
   if (bezId.length) warn('rejestr routing', `projekty bez identyfikatorow (routing tylko po nazwie i sciezce): ${bezId.join(', ')}`);
   try { const pol8 = JSON.parse(czytaj('policies/project-base.json')); (pol8.hooks?.UserPromptSubmit ?? []).some((g) => (g.hooks ?? []).some((h) => /straznik-zadania\.mjs/.test(h.command ?? ''))) && existsSync(p('scripts', 'route.mjs')) ? ok('straznik zadania', 'hook UserPromptSubmit w polityce · scripts/route.mjs') : fail('straznik zadania', 'brak hooka straznik-zadania (UserPromptSubmit) w polityce albo brak scripts/route.mjs'); } catch (e) { fail('straznik zadania', e.message.split('\n')[0]); }
+  // od 0.25.1: obcy numer w zleceniu czlowieka blokuje, ten sam numer w powiadomieniu o zadaniu w tle (<task-notification>) nie blokuje
+  const zJira = Object.entries(rej).filter(([, w]) => w.jira);
+  const obcy = zJira.find(([, w]) => w.jira !== zJira[0]?.[1].jira);
+  if (obcy) {
+    const hak = (prompt) => spawnSync(process.execPath, [p('.claude', 'hooks', 'straznik-zadania.mjs')], { input: JSON.stringify({ prompt }), encoding: 'utf8', env: { ...process.env, ASF_PROJECT: zJira[0][0], ASF_REJESTR: plikRej, ASF_RUNTIME: '' } }).stdout ?? '';
+    const nr = `${obcy[1].jira}-1`; const blok = /"decision":"block"/.test(hak(`Zrob ${nr}`)); const pow = /"decision":"block"/.test(hak(`<task-notification>\n<result>raport cytuje ${nr}</result>\n</task-notification>`));
+    blok && !pow ? ok('straznik zadania', `proba: zlecenie z ${nr} w sesji ${zJira[0][0]} zablokowane · powiadomienie o zadaniu w tle z tym numerem przepuszczone`) : fail('straznik zadania', `proba: zlecenie z ${nr} ${blok ? 'zablokowane' : 'NIE zablokowane'} · powiadomienie ${pow ? 'ZABLOKOWANE (sesja roli zostaje bez raportu)' : 'przepuszczone'}`);
+  }
 }
 
 // 8c. podlaczenie projektow (E013, ADR 0012): szablon profilu istnieje, projekt ma CLAUDE.md, w projekcie nie ma kopii rol, skilli ani hookow
@@ -304,6 +312,20 @@ if (existsSync(p('policies', 'project-base.json'))) {
   if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (st?.typ !== 'master-review') zle.push('workflow zadanie nie konczy sie stanem master-review'); if (u.status !== 0) zle.push('sdk/master.test.mjs: testy czerwone');
   if (/fallbackModel\s*:/.test(readFileSync(p('sdk', 'master.mjs'), 'utf8'))) zle.push('sdk/master.mjs ustawia fallbackModel');
   zle.length ? fail('master review', zle.join(' · ')) : ok('master review', `${(c.stdout ?? '').trim().replace(/^master: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
+// 8p. rejestr dowodow (E025, ADR 0025): reguly i schemat rekordu spojne, rekordy pisze runner bramek, skrypty skilli testow wolaja runner,
+// raport roli wymaga numeru rekordu, stan dowody stoi w workflow zadanie po bramkach i przed review, reguly pokryte testami
+{
+  const c = spawnSync(process.execPath, [p('guardians', 'dowody.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('guardians', 'dowody.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const stany = JSON.parse(czytaj(path.join('workflows', 'zadanie.json'))).stany; const i = stany.findIndex((s) => s.typ === 'dowody'); const zle = [];
+  if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (u.status !== 0) zle.push('guardians/dowody.test.mjs: testy czerwone');
+  if (i < 0) zle.push('workflow zadanie nie ma stanu dowody'); else { if (!stany.slice(0, i).some((s) => s.typ === 'bramki')) zle.push('stan dowody stoi przed bramkami'); if (stany.slice(0, i).some((s) => ['review-niezalezne', 'master-review'].includes(s.typ))) zle.push('stan dowody stoi po review'); }
+  if (!/zapiszDowod\(/.test(czytaj(path.join('guardians', 'bramki.mjs')))) zle.push('guardians/bramki.mjs nie zapisuje rekordow');
+  for (const s of ['testy-java', 'testy-angular']) if (!/'--zrodlo', 'rola'/.test(czytaj(path.join('.claude', 'skills', s, 'scripts', 'testy.mjs')))) zle.push(`skill ${s}: skrypt nie wola runnera bramek`);
+  for (const r of ['developer', 'tester']) if (JSON.parse(czytaj(path.join('kontrakty', `${r}.json`))).dowod_wymagany !== true) zle.push(`kontrakt ${r}: brak dowod_wymagany`);
+  if (!/required: \['tests', 'failures', 'errors', 'status', 'dowod'\]/.test(czytaj(path.join('sdk', 'workflow.mjs')))) zle.push('sdk/workflow.mjs: schemat testow nie wymaga numeru rekordu');
+  zle.length ? fail('rejestr dowodow', zle.join(' · ')) : ok('rejestr dowodow', `${(c.stdout ?? '').trim().replace(/^dowody: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku

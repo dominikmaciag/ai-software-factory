@@ -1,6 +1,6 @@
 {
   "nazwa": "zadanie",
-  "opis": "Standardowe zadanie programistyczne (role z paczki profilu projektu: {{paczka}} = asf-profil-java albo asf-profil-angular, 0.19.0): analiza -> implementacja (po zgodzie czlowieka) -> testy -> niezalezne review (trzy slepe sesje i walidacja uwag, E021) -> gotowe. Kazdy stan to jedna sesja z kodu z wlasnym schematem raportu (E018, ADR 0017). Dane miedzy stanami ida przez checkpoint czytany narzedziem MCP checkpoint_workflow, nie przez prompt (straznik zadania blokuje prompt z numerami wygladajacymi jak zgloszenia innego projektu).",
+  "opis": "Standardowe zadanie programistyczne (role z paczki profilu projektu: {{paczka}} = asf-profil-java albo asf-profil-angular, 0.19.0): analiza -> implementacja (po zgodzie czlowieka) -> bramki -> testy -> dowody (czysta kopia i walidacja rekordow, E025) -> niezalezne review (trzy slepe sesje i walidacja uwag, E021) -> master review (E024) -> gotowe. Kazdy stan to jedna sesja z kodu z wlasnym schematem raportu (E018, ADR 0017). Dane miedzy stanami ida przez checkpoint czytany narzedziem MCP checkpoint_workflow, nie przez prompt (straznik zadania blokuje prompt z numerami wygladajacymi jak zgloszenia innego projektu).",
   "koniec": "gotowe",
   "stany": [
     {
@@ -22,7 +22,7 @@
       "budzet_usd": 4,
       "rollback": true,
       "schemat": "implementacja",
-      "prompt": "Stan workflow: IMPLEMENTACJA. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}; pole stany.analiza.raport.kryteria) i przepisz je do briefu. Zleć developerowi (subagent {{paczka}}:developer) implementację według procedury delegowania (brief z CEL, PLIKI, KRYTERIA, SPRAWDZENIE). Nie zlecaj testera ani reviewera w tym stanie: to następne stany workflow. Nie commituj. Na koniec oddaj raport według schematu: zmienione pliki, wynik testów ze skryptu {{skill_testy}}, dowody jako \"polecenie -> wynik\". Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
+      "prompt": "Stan workflow: IMPLEMENTACJA. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}; pole stany.analiza.raport.kryteria) i przepisz je do briefu. Zleć developerowi (subagent {{paczka}}:developer) implementację według procedury delegowania (brief z CEL, PLIKI, KRYTERIA, SPRAWDZENIE). Nie zlecaj testera ani reviewera w tym stanie: to następne stany workflow. Nie commituj. Na koniec oddaj raport według schematu: zmienione pliki, wynik testów i dowody jako \"polecenie -> wynik\". Pole testy przepisz z ostatniej linii JSON skryptu {{skill_testy}} uruchomionego po ostatniej zmianie kodu: liczby, status i pole dowod (numer rekordu D-NNNN). Fabryka porównuje raport z rekordem: inne liczby, rekord sprzed ostatniej zmiany albo brak numeru odrzucają raport. Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
     },
     {
       "id": "bramki",
@@ -39,7 +39,14 @@
       "budzet_usd": 2,
       "rollback": false,
       "schemat": "testy",
-      "prompt": "Stan workflow: TESTY. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy i zmienione pliki z implementacji narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}). Zleć testerowi (subagent {{paczka}}:tester) sprawdzenie kryterium po kryterium i uruchomienie testów skryptem {{skill_testy}}. Nie zmieniaj kodu. Na koniec oddaj raport według schematu: liczba kryteriów PASS i FAIL, wynik testów, dowody jako \"polecenie -> wynik\". Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
+      "prompt": "Stan workflow: TESTY. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy i zmienione pliki z implementacji narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}). Zleć testerowi (subagent {{paczka}}:tester) sprawdzenie kryterium po kryterium i uruchomienie testów skryptem {{skill_testy}}. Nie zmieniaj kodu. Na koniec oddaj raport według schematu: liczba kryteriów PASS i FAIL, lista kryteria (dla każdego kryterium: nr, wynik, podstawa i test), wynik testów, dowody jako \"polecenie -> wynik\". Pole testy przepisz z ostatniej linii JSON skryptu {{skill_testy}}: liczby, status i pole dowod (numer rekordu D-NNNN). W liście kryteria podstawa \"test\" wymaga nazwy Klasa#metoda testu, który wykonał się w tym uruchomieniu; kryterium ocenione z samego czytania kodu ma podstawę \"ocena\" i pusty test. Fabryka porównuje raport z rekordem i z listą wykonanych testów. Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
+    },
+    {
+      "id": "dowody",
+      "typ": "dowody",
+      "maks_prob": 1,
+      "rollback": false,
+      "opis": "E025 (ADR 0025): stan bez sesji; bramki powtorzone w czystej kopii projektu (klasy ryzyka z guardians/dowody.json), potem walidacja: twierdzenia rol przeciwko rekordom, rekordy przeciwko kodowi w katalogu i konfiguracji przypietego wydania. NIEWAZNE zatrzymuje zadanie; to samo sprawdza asf dowody <zadanie> --sprawdz"
     },
     {
       "id": "review",

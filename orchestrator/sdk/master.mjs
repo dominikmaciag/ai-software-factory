@@ -143,6 +143,8 @@ export function zlozTeczke({ zadanieId, cp, def, stanyPrzed, hash, sha, diff, pl
   for (const st of stanyPrzed) {
     const s = cp.stany?.[st.id]; if (!s) continue;
     if (st.typ === 'bramki') { cz.push(`### Bramki jakosci (program; wersja kodu ${s.bramki?.hash_drzewa ?? '?'})`, ...(s.bramki?.bramki ?? []).map((b) => `- ${b.id}: ${b.status} · ${(b.dowod ?? []).slice(0, 2).join(' · ')}`)); continue; }
+    // E025 (ADR 0025): tabela z walidacji rekordow dowodow: co potwierdza rekord, a co jest tylko ocena roli
+    if (st.typ === 'dowody') { const d = s.dowody; cz.push(`### Rejestr dowodow (program; drzewo kodu ${d?.drzewo ?? '?'} · konfiguracja wydania ${d?.konfiguracja?.wersja ?? '?'})`, ...(d?.wiersze ?? []).map((x) => `- ${x.status} · ${x.co} · rekord ${x.rekord}${x.uwaga ? ` · ${x.uwaga}` : ''}`)); if (!d) cz.push('- zadanie rozpoczete przed rejestrem dowodow: tabeli nie ma'); continue; }
     if (st.typ === 'review-niezalezne') { const w = s.review; cz.push(`### Niezalezne review (trzy slepe sesje; wersja kodu ${w?.hash_drzewa ?? '?'})`, `werdykt: ${w?.werdykt ?? '?'}`, ...((w?.uwagi ?? []).map((u) => `- ${u.id} [${u.soczewka}] ${u.plik}:${u.linia} ${u.status}: ${u.tytul}`))); if (!(w?.uwagi ?? []).length) cz.push('- bez uwag'); continue; }
     const r = s.raport ?? {}; const pola = Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'kryteria'));
     cz.push(`### Raport stanu ${st.id} (twierdzenie roli ${st.rola ?? '-'}, nie dowod)`, '```json', JSON.stringify(pola, null, 1), '```');

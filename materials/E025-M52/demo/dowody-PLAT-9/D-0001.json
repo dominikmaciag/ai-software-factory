@@ -1,0 +1,18 @@
+{
+ "id": "D-0001",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "testy",
+ "zrodlo": "rola",
+ "polecenie": "mvnw test",
+ "exit": 1,
+ "status": "FAIL",
+ "wynik": { "tests": 0, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 0, "testy": 0, "lista": "testy/D-0001.txt" },
+ "kod": { "commit": "aed51d3d1e9e", "drzewo": "0ac270a5b28a", "hash_drzewa": "3af00dbafa887d79", "zmienione": 0 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:33:11.495Z", "ms": 5967 },
+ "log": { "plik": "logi/D-0001.log", "sha256": "a81e675f73082986a88bb3895447bb7c41f6be3c708c01d74190041012077ee1" }
+}

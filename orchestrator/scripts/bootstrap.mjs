@@ -157,7 +157,7 @@ const zakoncz = () => {
       const t0 = Date.now();
       // pelna sciezka w cudzyslowie: Windows z NoDefaultCurrentDirectoryInExePath=1 nie szuka polecen w biezacym katalogu (0.11.1)
       const t = spawnSync(`"${wrapper}"`, ['-q', 'test'], { cwd: projektDir, encoding: 'utf8', shell: true, timeout: 600000 });
-      const pod = node(path.join(root, '.claude', 'skills', 'testy-java', 'scripts', 'testy.mjs'), projektDir);
+      const pod = node(path.join(root, '.claude', 'skills', 'testy-java', 'scripts', 'testy.mjs'), projektDir, '--raport');
       let w = null; try { w = JSON.parse(pod.out.split(/\r?\n/).filter(Boolean).at(-1)); } catch {}
       p(t.status === 0 && w?.status === 'PASS', `testy projektu: ${w ? `${w.tests} testow, ${w.failures} bledow, ${w.status}` : 'brak raportu'} (${Math.round((Date.now() - t0) / 1000)} s)`);
     }
@@ -168,7 +168,7 @@ const zakoncz = () => {
     else {
       const t0 = Date.now();
       const t = spawnSync(`"${npx}"`, ['ng', 'test', '--watch=false'], { cwd: projektDir, encoding: 'utf8', shell: true, timeout: 600000, env: { ...process.env, CI: 'true', NO_COLOR: '1' } });
-      const pod = node(path.join(root, '.claude', 'skills', 'testy-angular', 'scripts', 'testy.mjs'), projektDir);
+      const pod = node(path.join(root, '.claude', 'skills', 'testy-angular', 'scripts', 'testy.mjs'), projektDir, '--raport');
       let w = null; try { w = JSON.parse(pod.out.split(/\r?\n/).filter(Boolean).at(-1)); } catch {}
       p(t.status === 0 && w?.status === 'PASS', `testy projektu (ng test, JUnit): ${w ? `${w.tests} testow, ${w.failures} bledow, ${w.status}` : 'brak raportu'} (${Math.round((Date.now() - t0) / 1000)} s)`);
     }

@@ -1,0 +1,18 @@
+{
+ "id": "D-0003",
+ "zadanie": "PLAT-9",
+ "projekt": "platnosci-demo",
+ "typ": "testy",
+ "zrodlo": "rola",
+ "polecenie": "mvnw test",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 16, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 3, "testy": 16, "lista": "testy/D-0003.txt" },
+ "kod": { "commit": "aed51d3d1e9e", "drzewo": "eac6f5f0d939", "hash_drzewa": "45011156e49ae5d1", "zmienione": 2 },
+ "konfiguracja": { "orkiestrator": "0.25.2", "odcisk": "79b0d0b3da3e5dce" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-24T23:37:53.959Z", "ms": 12526 },
+ "log": { "plik": "logi/D-0003.log", "sha256": "8ba302b0fba8970abf3ccf9eab8c49584600cf2c31f2c7c76fa9bafeb18c135d" }
+}

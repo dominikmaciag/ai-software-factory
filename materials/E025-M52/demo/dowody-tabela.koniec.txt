@@ -1,0 +1,28 @@
+dowody: PLAT-9 · 25 rekordow · kod w katalogu: drzewo eac6f5f0 · wydanie 0.25.2, konfiguracja 79b0d0b3
+  POTWIERDZONE   implementacja: testy 16/0/0 PASS         D-0003
+  POTWIERDZONE   testy: testy 16/0/0 PASS                 D-0008
+  POTWIERDZONE   kryterium 1 (test)                       D-0008  ZestawienieCsvTest#naglowekILiniePlatnosci
+  POTWIERDZONE   kryterium 2 (test)                       D-0008  ZestawienieCsvTest#pusteZestawienieToSamNaglowek
+  OCENA          kryterium 3 (ocena)                      -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 4 (ocena)                      -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 5 (ocena)                      -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 6 (ocena)                      -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 7 (ocena)                      -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 8 (ocena)                      -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 9 (ocena)                      -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 10 (ocena)                     -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 11 (ocena)                     -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 12 (ocena)                     -       bez uruchomienia: ocena z czytania kodu
+  OCENA          kryterium 13 (ocena)                     -       bez uruchomienia: ocena z czytania kodu
+  POTWIERDZONE   kryterium 14 (polecenie)                 D-0008  mvnw test
+  POTWIERDZONE   bramka kompilacja                        D-0017
+  POTWIERDZONE   bramka testy                             D-0018
+  POTWIERDZONE   bramka architektura                      D-0019
+  POTWIERDZONE   bramka styl                              D-0020
+  POTWIERDZONE   czysta kopia kompilacja                  D-0009
+  POTWIERDZONE   czysta kopia testy                       D-0010
+  POTWIERDZONE   czysta kopia architektura                D-0011
+  POTWIERDZONE   czysta kopia styl                        D-0012
+  POMINIETY      D-0013: zawezony (filtr ZestawienieCsvTest, 2 testow): nie liczy sie jako pelny przebieg
+dowody: WAZNE · potwierdzone 13 · ocena 11 · niewazne 0 · zawezone 1
+sprawdz: exit 0

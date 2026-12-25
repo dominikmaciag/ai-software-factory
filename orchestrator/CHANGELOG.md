@@ -52,6 +52,18 @@
 
 
 
+
+
+
+## [0.25.2] - 2026-12-24
+- launcher skraca sciezke claude w katalogu domowym do ~
+
+## [0.25.1] - 2026-12-24
+- straznik zadania przepuszcza powiadomienia o zadaniach w tle (task-notification); doctor sprawdza to proba
+
+## [0.25.0] - 2026-12-24
+- Rejestr dowodow (E025, ADR 0025): rekord D-NNNN zapisuje runner bramek, raport roli wskazuje rekord, stan dowody z czysta kopia, asf dowody
+
 ## [0.24.4] - 2026-12-24
 - master review: brak raportow testow na dysku (np. po sprzataniu target) to odmowa przed startem, bez kosztu
 

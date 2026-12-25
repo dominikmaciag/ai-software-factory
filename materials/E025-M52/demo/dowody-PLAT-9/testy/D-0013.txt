@@ -1,0 +1,2 @@
+PASS ZestawienieCsvTest#naglowekILiniePlatnosci
+PASS ZestawienieCsvTest#pusteZestawienieToSamNaglowek
