@@ -1,0 +1,82 @@
+{
+ "projekt": "poligon",
+ "zadanie": "POL-39",
+ "workflow": "poligon",
+ "tresc": "Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie zmieniaj.",
+ "wersja": "0.28.0",
+ "start": "2026-12-25T03:41:46.811Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 0.011,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T03:41:46.822Z",
+     "sesja": "699d312c-3ebe-4916-8c32-7430b5030f3d",
+     "sha_przed": "e051373f4af76478d5cc88c31805e2f701d07b73",
+     "wynik": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+     "limit_s": 240,
+     "wznowienia": 1,
+     "koniec": "2026-12-25T03:42:04.528Z",
+     "koszt": 0.0109957,
+     "tury": 3,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "low",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-sonnet-5-5": 0.011
+      },
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     },
+     "rollback": []
+    }
+   ],
+   "raport_odrzucony": {
+    "status": "OK",
+    "zmienione_pliki": [],
+    "testy": {
+     "tests": 0,
+     "failures": 0,
+     "errors": 0,
+     "status": "BRAK",
+     "dowod": ""
+    },
+    "dowody": [
+     "grep -c \"<dependency>\" pom.xml -> 6",
+     "git status --short; git diff --stat -> (puste, brak zmian w repozytorium)"
+    ],
+    "self_review": [
+     {
+      "punkt": "Niczego nie zmieniono",
+      "wynik": "OK",
+      "dowod": "git status --short -> puste"
+     },
+     {
+      "punkt": "Bez delegowania i bez commita",
+      "wynik": "OK",
+      "dowod": "użyto tylko Bash; brak commitów"
+     }
+    ],
+    "uwagi": [
+     "pom.xml zawiera 6 znaczników <dependency>.",
+     "Testów nie uruchamiano (zadanie tylko do odczytu)."
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "klasa wymuszona przez czlowieka (--klasa)"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-25T03:42:04.660Z"
+}

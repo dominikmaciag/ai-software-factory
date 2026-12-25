@@ -1,0 +1,7 @@
+$ node scripts/asf.mjs dowody POL-97 --sprawdz
+dowody: POL-97 · 4 rekordow · kod w katalogu: drzewo a91c0f86 · wydanie 0.29.1, konfiguracja f5376f9c
+  NIEWAZNE       INNY_KOD · dowody dotycza drzewa 86be13de, w katalogu jest a91c0f86 · rozni sie: src/main/java/pl/asf/zwroty/domena/ZwrotService.java
+dowody: NIEWAZNE · potwierdzone 0 · ocena 0 · niewazne 4
+
+
+kod wyjscia: 1

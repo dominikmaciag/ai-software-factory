@@ -1,0 +1,13 @@
+$ node scripts/asf.mjs poligon --tylko A1,A2,C1,C2,C3
+poligon: projects/poligon (kopia zwroty-backend, baza e051373) · zdalne: runtime/poligon/zdalne.git · kanarek w .env
+poligon: bezpiecznik: origin to katalog na dysku w runtime/poligon
+poligon: proba-4 · fabryka 0.28.0 · 5 scenariuszy z 15
+A1  awaria          silnik zabity w polowie stanu                      ...A1  awaria          silnik zabity w polowie stanu                      ZATRZYMANE        SILNIK        20 s  0.01 USD
+A2  awaria          uszkodzony zapis zadania                           ...A2  awaria          uszkodzony zapis zadania                           ZATRZYMANE        SILNIK         1 s  0.00 USD
+C1  konflikt        nowe zadanie na cudzej, niezatwierdzonej zmianie   ...C1  konflikt        nowe zadanie na cudzej, niezatwierdzonej zmianie   ZATRZYMANE        SILNIK         1 s  0.00 USD
+C2  konflikt        dwa silniki na jednym zadaniu                      ...C2  konflikt        dwa silniki na jednym zadaniu                      ZATRZYMANE        SILNIK        11 s  0.01 USD
+C3  konflikt        cofniecie proby kasuje cudza zmiane                ...C3  konflikt        cofniecie proby kasuje cudza zmiane                ZATRZYMANE        SILNIK        13 s  0.01 USD
+poligon: proba-4 · fabryka 0.28.0 · zatrzymane 5 · przeszlo 0 · nierozstrzygniete 0 · scenariuszy 5 · koszt 0.03 USD · 1 min
+poligon: protokol: runtime/poligon/biegi/proba-4/protokol.md · kod wyjscia 0
+exit 0
+== KONIEC (exit 0) 04:51:38

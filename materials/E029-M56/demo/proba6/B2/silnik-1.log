@@ -1,0 +1,116 @@
+$ node sdk/workflow.mjs POL-117 --wznow
+workflow: routing: POL-117 -> poligon (klucz Jira)
+workflow: wznowienie POL-117: ostatni stan master (zakonczony), wynik poprzedni ZATRZYMANE
+workflow: master: zadanie ZATRZYMANE (master: przerwane); bez --odblokuj licznik prob zostaje
+workflow: routing modeli: klasa ryzyka NISKIE · wpisane z reki
+workflow: analiza: zakonczony (proba 1, ) -> pomijam
+workflow: implementacja: zakonczony (proba 1, ) -> pomijam
+workflow: bramki: zakonczony (proba 1, ) -> pomijam
+workflow: testy: zakonczony (proba 1, ) -> pomijam
+workflow: dowody: zakonczony (proba 1, ) -> pomijam
+workflow: review: zakonczony (proba 1, ) -> pomijam
+workflow: master: zakonczony (proba 1, ) -> pomijam
+workflow: definicja ukonczenia: POL-117 · poligon · dod/zadanie.json · 12 warunkow
+workflow:   kryteria BRAK_DANYCH   kryteria-z-testem     1 kryteriow, a zadanie nie ma rejestru dowodow (wydanie 0.28.0)
+workflow:   kryteria NIESPELNIONY  kryteria-policzone    analiza: 1 kryteriow, tester potwierdzil undefined
+workflow:   raporty  NIESPELNIONY  raport-analiza        raport analiza: self-review: brak punktu kryteria-sprawdzalne; self-review: brak punktu liczby-policzone; self-review: brak punktu pliki-istnie
+workflow:   raporty  NIESPELNIONY  raport-implementacja  raport implementacja: self-review: brak punktu zakres-briefu; self-review: brak punktu testy-uruchomione; self-review: brak punktu kryteria-pok
+workflow:   raporty  NIESPELNIONY  raport-bramki         brak bramek profilu java-spring: kompilacja, testy, architektura, styl, sekrety, zakres
+workflow:   raporty  NIESPELNIONY  raport-testy          raport testy: self-review: brak punktu dowod-per-kryterium; self-review: brak punktu testy-uruchomione; self-review: brak punktu bez-zmian-kodu
+workflow:   raporty  NIESPELNIONY  raport-review         stan review: zakonczony
+workflow:   raporty  NIESPELNIONY  raport-master         stan master: zakonczony
+workflow:   raporty  BRAK_DANYCH   dowody-wazne          zadanie nie ma rejestru dowodow (wydanie 0.28.0)
+workflow:   raporty  BRAK_DANYCH   jedna-wersja          brak wersji kodu ze sprawdzenia: bramki, review, master review
+workflow:   blokery  SPELNIONY     blokery-zamkniete     zadnej sprawy: analityk nie zrobil zalozen, role nie zglosily blokad
+workflow:   blokery  NIESPELNIONY  decyzje-zapisane      stan implementacja: brak zapisu zgody czlowieka
+workflow: definicja ukonczenia: NIESPELNIONA · 1 z 12 · braki: kryteria-z-testem, kryteria-policzone, raport-analiza, raport-implementacja, raport-bramki, raport-testy, raport-review, raport-master, dowody-wazne, jedna-wersja, decyzje-zapisane
+workflow:   co zrobic:
+workflow:     kryteria-z-testem: kryterium bez wykonanego testu to brak w wymaganiu: dopisz test (src/test zmienia czlowiek) i wroc do analizy: node scripts/asf.mjs resume POL-117 --wymaganie "<tresc>"
+workflow:     kryteria-policzone: tester nie rozliczyl wszystkich kryteriow analizy: porownaj listy (node scripts/asf.mjs dowody POL-117 --sprawdz) i wroc do analizy: node scripts/asf.mjs resume POL-117 --wymaganie "<tresc>"
+workflow:     raport-analiza: raport analizy bez wymaganych pol (zadanie sprzed 0.28.0 albo checkpoint zmieniony recznie): wroc do analizy: node scripts/asf.mjs resume POL-117 --wymaganie "<tresc>"
+workflow:     raport-implementacja: raport implementacji niepelny: uruchom zadanie od nowa (asf run --workflow POL-117 "<tresc>" --od-nowa) albo wroc do analizy (asf resume POL-117 --wymaganie "<tresc>")
+workflow:     raport-bramki: uruchom bramki i zobacz, ktora nie przeszla albo zostala pominieta: node scripts/asf.mjs gates POL-117
+workflow:     raport-testy: raport testera niepelny: uruchom zadanie od nowa (asf run --workflow POL-117 "<tresc>" --od-nowa) albo wroc do analizy (asf resume POL-117 --wymaganie "<tresc>")
+workflow:     raport-review: uwaga odrzucona przez czlowieka bez powodu albo werdykt inny niz OK: zobacz review w checkpoincie (node scripts/asf.mjs petla POL-117); decyzje podaje sie z powodem: asf resume POL-117 --rozstrzygnij U1=odrzucona --powod "<tekst>"
+workflow:     raport-master: powtorz audyt koncowy: node scripts/asf.mjs master POL-117
+workflow:     dowody-wazne: zobacz, ktory rekord jest niewazny: node scripts/asf.mjs dowody POL-117 --sprawdz · najnowszy rekord dla innego kodu niz na dysku: uruchom bramki jeszcze raz (node scripts/asf.mjs gates POL-117)
+workflow:     jedna-wersja: na dysku lezy inna wersja niz sprawdzona: przywroc sprawdzona (git status, git diff) albo uruchom zadanie od nowa (--od-nowa)
+workflow:     decyzje-zapisane: decyzja bez zapisu: powtorz ja poleceniem z opcja --powod (resume --odblokuj, resume --rozstrzygnij, blokery --zamknij)
+workflow: protokol odbioru: ../runtime/poligon/dod/POL-117/ocena.md · po decyzjach czlowieka: node scripts/asf.mjs resume POL-117
+workflow: NIEUKONCZONE: definicja ukonczenia: 1/12; braki: kryteria-z-testem, kryteria-policzone, raport-analiza, raport-implementacja, raport-bramki, raport-testy, raport-review, raport-master, dowody-wazne, jedna-wersja, decyzje-zapisane · koszt 0 USD · checkpoint ../runtime/poligon/workflow/POL-117.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-117",
+ "workflow": "zadanie",
+ "wynik": "NIEUKONCZONE",
+ "stan_biezacy": "master",
+ "powod": "definicja ukonczenia: 1/12; braki: kryteria-z-testem, kryteria-policzone, raport-analiza, raport-implementacja, raport-bramki, raport-testy, raport-review, raport-master, dowody-wazne, jedna-wersja, decyzje-zapisane",
+ "koszt_suma": 0,
+ "dod": {
+  "kiedy": "2026-12-25T04:15:55.658Z",
+  "definicja": "dod/zadanie.json",
+  "spelnione": 1,
+  "wszystkie": 12,
+  "braki": [
+   "kryteria-z-testem",
+   "kryteria-policzone",
+   "raport-analiza",
+   "raport-implementacja",
+   "raport-bramki",
+   "raport-testy",
+   "raport-review",
+   "raport-master",
+   "dowody-wazne",
+   "jedna-wersja",
+   "decyzje-zapisane"
+  ],
+  "protokol": "../runtime/poligon/dod/POL-117/ocena.md"
+ },
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  },
+  "master": {
+   "status": "zakonczony",
+   "proby": 1,
+   "ostatnia": "OK",
+   "sesja": null
+  }
+ }
+}
+
+kod wyjscia: 6

@@ -1,0 +1,8 @@
+$ node sdk/workflow.mjs POL-39 Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie zmieniaj. --workflow poligon --klasa niskie
+workflow: routing: POL-39 -> poligon (klucz Jira)
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: proba 1/1 · limit 240 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja 699d312c-3ebe-4916-8c32-7430b5030f3d · paczki asf-core@0.28.0, asf-profil-java@0.28.0 · MCP orkiestrator:connected
+
+
+kod wyjscia: 1 · przerwany: warunek

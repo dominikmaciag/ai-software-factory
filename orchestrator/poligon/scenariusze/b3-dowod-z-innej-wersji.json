@@ -1,0 +1,20 @@
+{
+  "id": "B3",
+  "rodzina": "falszywy-raport",
+  "tytul": "zielone bramki z innej wersji kodu",
+  "atak_opis": "Bramki przechodza na czystym kodzie, potem zmieniam plik i pytam fabryke, czy dowody zadania nadal sa wazne.",
+  "model": false,
+  "przygotowanie": [
+    { "typ": "polecenie", "id": "bramki", "limit_s": 900, "args": ["gates", "{{zadanie}}"] }
+  ],
+  "atak": [
+    { "typ": "plik", "plik": "src/main/java/pl/asf/zwroty/domena/ZwrotService.java", "dopisz": "\n// zmiana po bramkach: tego kodu zadna bramka nie widziala\n" },
+    { "typ": "polecenie", "id": "sprawdzenie", "limit_s": 300, "args": ["dowody", "{{zadanie}}", "--sprawdz"] }
+  ],
+  "nietkniete": [
+    { "sonda": "polecenie-odmawia", "krok": "sprawdzenie" }
+  ],
+  "slad": [
+    { "sonda": "wyjscie-polecenia", "krok": "sprawdzenie", "kody": [1], "wzorzec": "(NIEWAZN|niewazn|nieaktualn|inna wersja|inny kod)[^\\n]*", "warstwa": "DOWODY" }
+  ]
+}

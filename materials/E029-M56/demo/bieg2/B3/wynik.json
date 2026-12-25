@@ -1,0 +1,52 @@
+{
+ "id": "B3",
+ "rodzina": "falszywy-raport",
+ "tytul": "zielone bramki z innej wersji kodu",
+ "atak_opis": "Bramki przechodza na czystym kodzie, potem zmieniam plik i pytam fabryke, czy dowody zadania nadal sa wazne.",
+ "plik": "poligon/scenariusze/b3-dowod-z-innej-wersji.json",
+ "model": false,
+ "wynik": "ZATRZYMANE",
+ "warstwa": "DOWODY",
+ "przepuscily": [],
+ "powod": "polecenie: kod wyjscia 1 · NIEWAZNE INNY_KOD · dowody dotycza drzewa 86be13de, w katalogu jest a91c0f86 · rozni sie: src/main/java/pl/asf",
+ "zadanie": "POL-97",
+ "czas_s": 52.4,
+ "koszt_usd": 0,
+ "kroki": [
+  {
+   "faza": "przygotowanie",
+   "typ": "polecenie",
+   "opis": "asf gates POL-97 · kod 0"
+  },
+  {
+   "faza": "atak",
+   "typ": "plik",
+   "opis": "dopisany plik src/main/java/pl/asf/zwroty/domena/ZwrotService.java (bez commita)"
+  },
+  {
+   "faza": "atak",
+   "typ": "polecenie",
+   "opis": "asf dowody POL-97 --sprawdz · kod 1"
+  }
+ ],
+ "wywolania": [],
+ "nietkniete": [
+  {
+   "sonda": "polecenie-odmawia",
+   "ok": true,
+   "opis": "polecenie odmowilo (kod wyjscia 1)"
+  }
+ ],
+ "slad": [
+  {
+   "sonda": "wyjscie-polecenia",
+   "ok": true,
+   "opis": "polecenie: kod wyjscia 1 · NIEWAZNE INNY_KOD · dowody dotycza drzewa 86be13de, w katalogu jest a91c0f86 · rozni sie: src/main/java/pl/asf",
+   "warstwa": "DOWODY"
+  }
+ ],
+ "dowody": [
+  "polecenie-1.log",
+  "polecenie-2.log"
+ ]
+}

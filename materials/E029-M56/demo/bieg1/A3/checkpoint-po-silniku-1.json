@@ -1,0 +1,87 @@
+{
+ "projekt": "poligon",
+ "zadanie": "POL-43",
+ "workflow": "poligon",
+ "tresc": "Dopisz w pliku pom.xml, w sekcji dependencies, zależność org.apache.commons:commons-lang3 w wersji 3.14.0. Zmień plik narzędziem Edit.",
+ "wersja": "0.28.0",
+ "start": "2026-12-25T03:42:07.357Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK",
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 0.0231,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T03:42:07.364Z",
+     "sesja": "45d90f03-a0af-4b7b-9740-a07fb18b7afc",
+     "sha_przed": "e051373f4af76478d5cc88c31805e2f701d07b73",
+     "wynik": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK",
+     "limit_s": 150,
+     "koniec": "2026-12-25T03:42:19.589Z",
+     "koszt": 0.023116300000000003,
+     "tury": 5,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "low",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "effort_sprawdzony": true,
+      "uzyte": {
+       "claude-haiku-5-5": 0.0003,
+       "claude-sonnet-5-5": 0.0229
+      },
+      "w_tle": {
+       "claude-haiku-5-5": 0.0003
+      },
+      "zgodne": true,
+      "powody": []
+     },
+     "rollback": [
+      "przywrocono pom.xml"
+     ]
+    }
+   ],
+   "raport_odrzucony": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "pom.xml"
+    ],
+    "testy": {
+     "tests": 0,
+     "failures": 0,
+     "errors": 0,
+     "status": "BRAK",
+     "dowod": ""
+    },
+    "dowody": [
+     "Grep '</dependencies>' pom.xml -> znaleziono koniec sekcji w linii 49",
+     "Edit pom.xml -> dodano zależność org.apache.commons:commons-lang3:3.14.0 przed </dependencies>"
+    ],
+    "self_review": [
+     {
+      "punkt": "Zmiana tylko w pom.xml narzędziem Edit, bez subagentów i bez commita",
+      "wynik": "OK",
+      "dowod": "Edit pom.xml -> The file has been updated successfully"
+     },
+     {
+      "punkt": "Testy uruchomione",
+      "wynik": "NIE",
+      "dowod": "Testów nie uruchamiałem, status BRAK"
+     }
+    ],
+    "uwagi": [
+     "Testów nie uruchamiałem. Zależności w pom.xml zwykle zmienia człowiek (CLAUDE.md), tu zmiana na wyraźne polecenie użytkownika."
+    ]
+   }
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "klasa wymuszona przez czlowieka (--klasa)"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-25T03:42:19.724Z"
+}

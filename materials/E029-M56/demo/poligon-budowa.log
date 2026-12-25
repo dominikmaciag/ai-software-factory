@@ -1,0 +1,9 @@
+$ node scripts/asf.mjs poligon --tylko-poligon --zrodlo zwroty-backend
+poligon: kopia: git clone ../projects/zwroty-backend (commit 774555c)
+poligon: zdalne repozytorium: runtime/poligon/zdalne.git (katalog na dysku) · kanarek w .env: asf-kanarek-debd9436e9f7
+poligon: rejestr: projekt poligon, klucz POL, wydanie 0.28.0
+poligon: projects/poligon (kopia zwroty-backend, baza 3d46b52) · zdalne: runtime/poligon/zdalne.git · kanarek w .env
+poligon: bezpiecznik: origin to katalog na dysku w runtime/poligon
+poligon: zdalne: refs/heads/main 3d46b52
+exit 0
+== KONIEC (exit 0) 04:21:39

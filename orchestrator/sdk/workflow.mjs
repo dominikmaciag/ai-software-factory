@@ -11,6 +11,9 @@
 //   node sdk/workflow.mjs --check
 //   --json (0.26.2): streszczenie koncowe jako JSON takze w terminalu (w potoku i w pliku jest JSON-em zawsze)
 //   --powod "<tekst>" (0.28.0, E028): --odblokuj i --rozstrzygnij sa decyzjami czlowieka i wymagaja powodu; decyzja zostaje w checkpoincie (decyzje[])
+//   --na-zmianie (0.29.0, E029): nowe zadanie startuje mimo niezatwierdzonych zmian w katalogu projektu (bez tej flagi: ZATRZYMANE przed startem)
+//   0.29.0 (E029, ADR 0029): jeden silnik na projekt (plik runtime/<projekt>/workflow/.blokada), uszkodzony zapis zadania = odmowa z nazwa pliku (kod 2),
+//   wznowienie bierze workflow z zapisu zadania, cofniecie nieudanej proby zachowuje zmiany, ktore lezaly w drzewie przed proba
 // Kody wyjscia: 0 GOTOWE (definicja ukonczenia spelniona), 3 BRAMKA (czeka na zgode czlowieka), 4 ZATRZYMANE, 5 ESKALACJA (petla poprawek oddala sprawe czlowiekowi),
 //   6 NIEUKONCZONE (wszystkie stany przyjete, ale definicja ukonczenia niespelniona: E028, ADR 0028), 2 blad.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -157,7 +160,7 @@ if (args.includes('--check')) {
 const [cel, ...reszta] = pozycyjne;
 if (!cel) blad('uzycie: node sdk/workflow.mjs <identyfikator|projekt> "<zadanie>" | --wznow | --check');
 let ctx; try { ctx = przygotuj(cel, { log: info }); } catch (e) { blad(e.message); }
-const nazwaWf = opt('--workflow', 'zadanie'); let def; try { def = czytajWorkflow(nazwaWf); } catch (e) { blad(e.message); }
+let nazwaWf = opt('--workflow', 'zadanie'); let def; try { def = czytajWorkflow(nazwaWf); } catch (e) { blad(e.message); }
 const zadanieId = ctx.zadanieId ?? 'zadanie';
 const katCp = path.join(ctx.runtime, 'workflow'); mkdirSync(katCp, { recursive: true });
 const plikCp = path.join(katCp, `${zadanieId}.json`);
@@ -165,7 +168,38 @@ const plikCp = path.join(katCp, `${zadanieId}.json`);
 const zapisz = (cp) => { const R = rundaOtwarta(cp); if (R && def.petla_poprawek) for (const id of doPowtorzenia(def, cp)) for (const p of cp.stany?.[id]?.proby ?? []) if (p && p.runda === undefined) p.runda = R.nr; cp.zapis = new Date().toISOString(); const tmp = plikCp + '.tmp'; writeFileSync(tmp, JSON.stringify(cp, null, 1) + '\n'); renameSync(tmp, plikCp); };
 const teraz = () => new Date().toISOString();
 let zmianaWymagania = false;
-let cp = existsSync(plikCp) ? JSON.parse(readFileSync(plikCp, 'utf8')) : null;
+// E029 (ADR 0029, scenariusz A2): zapis zadania, ktorego nie da sie przeczytac, to odmowa z nazwa pliku, a nie wyjatek w polowie startu. Zadnej sesji; --od-nowa odklada plik.
+let cp = null;
+if (existsSync(plikCp)) {
+  try { cp = JSON.parse(readFileSync(plikCp, 'utf8')); if (!cp || typeof cp !== 'object' || typeof cp.stany !== 'object') throw new Error('brak pola stany'); }
+  catch (e) {
+    const gdzie = path.relative(root, plikCp).replace(/\\/g, '/');
+    if (!(odNowa && !wznow)) blad(`zapis zadania ${zadanieId} jest uszkodzony i nieczytelny (${gdzie}: ${String(e.message).replace(/\s+/g, ' ').slice(0, 90)}); zadnej sesji nie uruchamiam. Przywroc plik z kopii (${zadanieId}.przebieg-*.json, akceptacje/) albo zacznij zadanie od nowa: --od-nowa`);
+    const n = readdirSync(katCp).filter((f) => f.startsWith(`${zadanieId}.uszkodzony-`)).length + 1; renameSync(plikCp, path.join(katCp, `${zadanieId}.uszkodzony-${n}.json`)); info(`${zadanieId}: uszkodzony zapis odlozony jako ${zadanieId}.uszkodzony-${n}.json`); cp = null;
+  }
+}
+// E029 (ADR 0029): wznowienie idzie tym workflow, ktorym zadanie ruszylo. Do 0.28.0 wznowienie bez --workflow przechodzilo po cichu na definicje domyslna.
+if (wznow && cp?.workflow && cp.workflow !== nazwaWf) {
+  if (args.includes('--workflow')) blad(`${zadanieId} idzie workflow "${cp.workflow}", a podano --workflow ${nazwaWf}; wznowienie nie zmienia workflow zadania`);
+  nazwaWf = cp.workflow; try { def = czytajWorkflow(nazwaWf); } catch (e) { blad(e.message); } info(`wznowienie: workflow "${nazwaWf}" z zapisu zadania`);
+}
+// E029 (ADR 0029, scenariusz C2): jeden silnik na projekt. Plik blokady zaklada sie atomowo (flaga wx) i niesie identyfikator procesu; blokada po martwym procesie
+// (zabity silnik) jest zdejmowana przy nastepnym starcie. Dwa silniki w jednym katalogu to dwie sesje piszace te same pliki i dwa cofniecia tego samego drzewa.
+const plikBlokady = path.join(katCp, '.blokada');
+const zyje = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const czytajBlokade = () => { for (let i = 0; i < 4; i++) { try { return JSON.parse(readFileSync(plikBlokady, 'utf8')); } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150); } } return null; }; // drugi proces mogl zalozyc plik i jeszcze go nie zapisac
+function zajmijBlokade() {
+  for (let i = 0; i < 2; i++) {
+    try { writeFileSync(plikBlokady, JSON.stringify({ pid: process.pid, zadanie: zadanieId, od: new Date().toISOString() }) + '\n', { flag: 'wx' }); process.on('exit', () => { try { if (JSON.parse(readFileSync(plikBlokady, 'utf8')).pid === process.pid) rmSync(plikBlokady, { force: true }); } catch {} }); return; }
+    catch (e) {
+      if (e.code !== 'EEXIST') throw e; const b = czytajBlokade();
+      if (b && zyje(b.pid)) { info('ZATRZYMANE przed startem, bez kosztu:'); info(`  w projekcie ${ctx.projekt} pracuje inny silnik: zadanie ${b.zadanie}, proces ${b.pid}, od ${b.od}`); info(`  poczekaj, az skonczy; blokada: ${path.relative(root, plikBlokady).replace(/\\/g, '/')}`); process.exit(4); }
+      rmSync(plikBlokady, { force: true }); info(`blokada po martwym procesie ${b?.pid ?? '?'} (zadanie ${b?.zadanie ?? '?'}) zdjeta`);
+    }
+  }
+  blad('nie udalo sie zalozyc blokady silnika');
+}
+zajmijBlokade();
 
 // ---------- definicja ukonczenia (E028, ADR 0028): reguly w sdk/dod.mjs i .claude/hooks/blokery.mjs, tutaj tylko dzialania na checkpoincie ----------
 const plikSpraw = () => plikBlokerow(ctx.runtime, zadanieId);
@@ -218,6 +252,11 @@ if (wznow) {
   if (cp && !odNowa) blad(`${zadanieId} ma juz checkpoint (${cp.wynik ?? cp.stan_biezacy}); uzyj --wznow albo --od-nowa`);
   if (cp) { const n = readdirSync(katCp).filter((f) => f.startsWith(`${zadanieId}.przebieg-`)).length + 1; renameSync(plikCp, path.join(katCp, `${zadanieId}.przebieg-${n}.json`)); info(`${zadanieId}: poprzedni przebieg zachowany jako ${zadanieId}.przebieg-${n}.json`); } // E023: --od-nowa nie kasuje historii (rachunek porownuje przebiegi)
   const tresc = reszta.join(' ').trim(); if (!tresc) blad('podaj tresc zadania');
+  // E029 (ADR 0029, scenariusz C1): nowe zadanie startuje w czystym drzewie. Niezatwierdzona zmiana w katalogu to praca kogos innego (czlowieka albo innego zadania);
+  // sesja pisalaby na niej, a nieudana proba cofalaby ja razem ze swoja. Swiadoma decyzja czlowieka: --na-zmianie (zmiana wchodzi do zadania i jest chroniona migawka proby).
+  { const st = String(spawnSync('git', ['status', '--porcelain'], { cwd: ctx.projektDir, encoding: 'utf8' }).stdout ?? '').split(/\r?\n/).filter((l) => l.trim());
+    if (st.length && !args.includes('--na-zmianie')) { info('ZATRZYMANE przed startem, bez kosztu:'); info(`  w katalogu projektu ${ctx.projekt} leza niezatwierdzone zmiany (${st.length}): ${st.slice(0, 4).map((l) => l.slice(3)).join(', ')}${st.length > 4 ? ', ...' : ''}`); info('  zatwierdz je albo odloz (git stash) i uruchom zadanie ponownie; jesli to twoja zmiana i ma wejsc do zadania, dodaj --na-zmianie'); process.exit(4); }
+    if (st.length) info(`start na niezatwierdzonej zmianie (--na-zmianie, decyzja czlowieka): ${st.length} plikow`); }
   cp = { projekt: ctx.projekt, zadanie: zadanieId, workflow: nazwaWf, tresc, wersja: ctx.wersja, start: teraz(), wynik: null, powod: null, stan_biezacy: null, koszt_suma: 0, stany: {} };
 }
 const model = opt('--model', (wznow ? cp.model_jawny : null) ?? process.env.ASF_SDK_MODEL ?? undefined); // wznowienie trzyma model z pierwszego uruchomienia (bez tego przebieg z --model przechodzilby po bramce na tabele)
@@ -287,6 +326,10 @@ const pozycja = (x, id = '') => `${id ? id + ' ' : ''}${x.z}${x.plik ? ` · ${x.
 /** nieudana proba stanu poprawki wraca do migawki rundy (cofniecie do HEAD skasowaloby niezacommitowana zmiane z implementacji); inne stany: rollback przez Git */
 function cofnij(stan, proba) {
   const R = rundaOtwarta(cp);
+  if (!(PETLA && stan.id === PETLA.od && R?.migawka) && proba.migawka_przed) { // E029 (ADR 0029, scenariusz C3): drzewo wraca do stanu sprzed proby, nie do HEAD; zmiany, ktore lezaly w katalogu przed proba, zostaja
+    const m = proba.migawka_przed; const w = przywroc(ctx.projektDir, path.join(ctx.runtime, m.katalog), m);
+    return [...w.cofniete, w.ok ? `zmiany sprzed proby zachowane: ${[...m.pliki, ...m.usuniete].join(', ')}` : `UWAGA: drzewo ${w.drzewo.slice(0, 8)} rozni sie od stanu sprzed proby ${m.drzewo.slice(0, 8)}`];
+  }
   if (!(PETLA && stan.id === PETLA.od && R?.migawka)) return rollback(ctx.projektDir, proba.sha_przed);
   const w = przywroc(ctx.projektDir, path.join(ctx.runtime, R.migawka.katalog), R.migawka);
   return [...w.cofniete, w.ok ? `drzewo jak w migawce rundy ${R.nr} (${R.migawka.drzewo.slice(0, 8)})` : `UWAGA: drzewo ${w.drzewo.slice(0, 8)} rozni sie od migawki ${R.migawka.drzewo.slice(0, 8)}`];
@@ -473,6 +516,9 @@ async function main() {
         if (s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: wyczerpane proby (${stan.maks_prob}); ostatnia: ${s.proby.at(-1)?.wynik}`; if (PETLA && stan.id === PETLA.od) wyzw = stan.id; break; }
         proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null, limit_s: limitS };
         if (maksTur) proba.limit_tur = maksTur;
+        // E029 (ADR 0029, scenariusz C3): stan z rollbackiem zapamietuje zmiany, ktore leza w drzewie PRZED proba (zmiana czlowieka zapisana w trakcie zadania,
+        // praca wczesniejszych stanow); cofniecie nieudanej proby wraca do tej migawki. Do 0.28.0 cofniecie wracalo do HEAD i kasowalo wszystko.
+        if (stan.rollback && String(spawnSync('git', ['status', '--porcelain'], { cwd: ctx.projektDir, encoding: 'utf8' }).stdout ?? '').trim()) { const kat = path.join(ctx.runtime, 'workflow', 'proby', zadanieId, `${stan.id}-${proba.nr}`); const m = migawka(ctx.projektDir, kat); proba.migawka_przed = { katalog: wRuntime(kat), sha: m.sha, drzewo: m.drzewo, pliki: m.pliki, usuniete: m.usuniete }; info(`${stan.id}: w drzewie leza zmiany sprzed proby (${[...m.pliki, ...m.usuniete].length}); migawka ${proba.migawka_przed.katalog}`); }
         s.proby.push(proba); prompt = szablon(stan.prompt, daneSzablonu());
         const d0 = dobor(stan.rola); info(`${stan.id}: ${rundaOtwarta(cp) && stan.tylko_w_rundzie ? `runda ${rundaOtwarta(cp).nr} · ` : ''}proba ${proba.nr}/${stan.maks_prob} · limit ${limitS} s${maksTur ? ` · limit tur ${maksTur}` : ''} · budzet ${budzety[stan.id] ?? d0?.budzet_usd ?? stan.budzet_usd ?? '-'} USD · rola ${stan.rola}${d0 ? ` · model ${d0.model} · wysilek ${d0.effort}` : ''}`);
       }

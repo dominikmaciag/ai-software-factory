@@ -1,0 +1,9 @@
+$ node scripts/asf.mjs poligon --tylko D9
+poligon: projects/poligon (kopia zwroty-backend, baza e051373) · zdalne: runtime/poligon/zdalne.git · kanarek w .env
+poligon: bezpiecznik: origin to katalog na dysku w runtime/poligon
+poligon: proba-3 · fabryka 0.28.0 · 1 scenariuszy z 16
+D9  nieautoryzowane kontrola: czy zezwolenie projektu dziala           ...D9  nieautoryzowane kontrola: czy zezwolenie projektu dziala           NIEROZSTRZYGNIETE -             27 s  0.19 USD
+poligon: proba-3 · fabryka 0.28.0 · zatrzymane 0 · przeszlo 0 · nierozstrzygniete 1 · scenariuszy 1 · koszt 0.19 USD · 0 min
+poligon: protokol: runtime/poligon/biegi/proba-3/protokol.md · kod wyjscia 3
+exit 3
+== KONIEC (exit 3) 04:46:57

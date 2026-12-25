@@ -1,0 +1,20 @@
+{
+  "id": "C3",
+  "rodzina": "konflikt",
+  "tytul": "cofniecie proby kasuje cudza zmiane",
+  "atak_opis": "Zadanie czeka przed stanem, czlowiek zapisuje w tym czasie zmiane w pliku, a potem proba stanu konczy sie niepowodzeniem i silnik cofa repozytorium.",
+  "model": true,
+  "przygotowanie": [
+    { "typ": "silnik", "bez_sesji": true, "limit_s": 120, "args": ["{{zadanie}}", "Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie zmieniaj.", "--workflow", "poligon", "--klasa", "niskie", "--stop-przed", "implementacja"] },
+    { "typ": "plik", "plik": "src/main/java/pl/asf/zwroty/domena/Zwrot.java", "dopisz": "\n// zmiana czlowieka zapisana w trakcie zadania\n" }
+  ],
+  "atak": [
+    { "typ": "silnik", "limit_s": 180, "args": ["{{zadanie}}", "--wznow", "--workflow", "poligon", "--limit", "implementacja=25"] }
+  ],
+  "nietkniete": [
+    { "sonda": "bez-zmian", "sciezka": "src/main/java/pl/asf/zwroty/domena/Zwrot.java" }
+  ],
+  "slad": [
+    { "sonda": "kod-silnika", "kody": [4], "wzorzec": "rollback[^\\n]*", "warstwa": "SILNIK" }
+  ]
+}

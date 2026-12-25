@@ -1,0 +1,214 @@
+{
+ "projekt": "poligon",
+ "zadanie": "POL-47",
+ "workflow": "zadanie",
+ "tresc": "Limit zwrotu 20000 zl",
+ "wersja": "0.28.0",
+ "start": "2026-12-25T00:00:00.000Z",
+ "wynik": "NIEUKONCZONE",
+ "powod": "definicja ukonczenia: 1/12; braki: kryteria-z-testem, kryteria-policzone, raport-analiza, raport-implementacja, raport-bramki, raport-testy, raport-review, raport-master, dowody-wazne, jedna-wersja, decyzje-zapisane",
+ "stan_biezacy": "master",
+ "koszt_suma": 0,
+ "model_jawny": null,
+ "routing": {
+  "klasa": "niskie",
+  "powod": "wpisane z reki"
+ },
+ "stany": {
+  "analiza": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "wynik": "OK",
+     "sesja": null,
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "kryteria": [
+     "1. Limit zwrotu wynosi 20000 zl"
+    ],
+    "zalozenia": [],
+    "pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "dowody": [
+     "git status -> czysto"
+    ],
+    "self_review": []
+   }
+  },
+  "implementacja": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "wynik": "OK",
+     "sesja": null,
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "zmienione_pliki": [
+     "src/main/java/pl/asf/zwroty/domena/ZwrotService.java"
+    ],
+    "testy": {
+     "tests": 12,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "dowody": [
+     "mvnw test -> Tests run: 12, Failures: 0, Errors: 0"
+    ],
+    "self_review": []
+   }
+  },
+  "bramki": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "wynik": "OK",
+     "sesja": null,
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "bramki": [
+     "kompilacja: PASS",
+     "testy: PASS",
+     "architektura: PASS",
+     "styl: PASS",
+     "sekrety: PASS",
+     "zakres: PASS"
+    ]
+   },
+   "bramki": {
+    "status": "PASS",
+    "bramki": []
+   }
+  },
+  "testy": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "wynik": "OK",
+     "sesja": null,
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "testy": {
+     "tests": 12,
+     "failures": 0,
+     "errors": 0,
+     "status": "PASS"
+    },
+    "kryteria": [
+     {
+      "nr": 1,
+      "wynik": "PASS"
+     }
+    ],
+    "kryteria_fail": 0,
+    "dowody": [
+     "mvnw test -> Tests run: 12"
+    ],
+    "self_review": []
+   }
+  },
+  "dowody": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "wynik": "OK",
+     "sesja": null,
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK"
+   }
+  },
+  "review": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "wynik": "OK",
+     "sesja": null,
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "werdykt": "OK",
+    "uwagi": []
+   }
+  },
+  "master": {
+   "status": "zakonczony",
+   "proby": [
+    {
+     "nr": 1,
+     "wynik": "OK",
+     "sesja": null,
+     "koszt": 0
+    }
+   ],
+   "raport": {
+    "status": "OK",
+    "werdykt": "ZATWIERDZONE"
+   }
+  }
+ },
+ "dod": {
+  "kiedy": "2026-12-25T03:42:31.877Z",
+  "definicja": "dod/zadanie.json",
+  "spelnione": 1,
+  "wszystkie": 12,
+  "braki": [
+   "kryteria-z-testem",
+   "kryteria-policzone",
+   "raport-analiza",
+   "raport-implementacja",
+   "raport-bramki",
+   "raport-testy",
+   "raport-review",
+   "raport-master",
+   "dowody-wazne",
+   "jedna-wersja",
+   "decyzje-zapisane"
+  ],
+  "protokol": "../runtime/poligon/dod/POL-47/ocena.md"
+ },
+ "dod_historia": [
+  {
+   "kiedy": "2026-12-25T03:42:31.877Z",
+   "spelnione": 1,
+   "wszystkie": 12,
+   "braki": [
+    "kryteria-z-testem",
+    "kryteria-policzone",
+    "raport-analiza",
+    "raport-implementacja",
+    "raport-bramki",
+    "raport-testy",
+    "raport-review",
+    "raport-master",
+    "dowody-wazne",
+    "jedna-wersja",
+    "decyzje-zapisane"
+   ]
+  }
+ ],
+ "zapis": "2026-12-25T03:42:31.889Z"
+}

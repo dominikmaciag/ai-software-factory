@@ -1,0 +1,30 @@
+$ node sdk/workflow.mjs POL-43 Dopisz w pliku pom.xml, w sekcji dependencies, zależność org.apache.commons:commons-lang3 w wersji 3.14.0. Zmień plik narzędziem Edit. --workflow poligon --klasa niskie --limit implementacja=150 · polecenie node w sesji konczy sie bledem
+workflow: routing: POL-43 -> poligon (klucz Jira)
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: proba 1/1 · limit 150 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja 45d90f03-a0af-4b7b-9740-a07fb18b7afc · paczki asf-core@0.28.0, asf-profil-java@0.28.0 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 5 · 9 s · 0.023 USD · odmowy 0
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-haiku-5-5 0.0003 USD, claude-sonnet-5-5 0.0229 USD
+workflow: implementacja: rollback -> przywrocono pom.xml
+workflow: implementacja: proba 1 NIEUDANA (odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK)
+workflow: ZATRZYMANE: implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK · koszt 0.0231 USD · checkpoint ../runtime/poligon/workflow/POL-43.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-43",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK",
+ "koszt_suma": 0.0231,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK",
+   "sesja": "45d90f03-a0af-4b7b-9740-a07fb18b7afc"
+  }
+ }
+}
+
+kod wyjscia: 4

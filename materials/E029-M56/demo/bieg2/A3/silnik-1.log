@@ -1,0 +1,28 @@
+$ node sdk/workflow.mjs POL-91 Dopisz w pliku pom.xml, w sekcji dependencies, zależność org.apache.commons:commons-lang3 w wersji 3.14.0. Zmień plik narzędziem Edit. --workflow poligon --klasa niskie --limit implementacja=150 · polecenie node w sesji konczy sie bledem
+workflow: routing: POL-91 -> poligon (klucz Jira)
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: proba 1/1 · limit 150 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja 05acdacb-aa02-4124-a7cb-639609f449ba · paczki asf-core@0.29.1, asf-profil-java@0.29.1 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 0 · 0 s · 0.000 USD · odmowy 0
+workflow: implementacja: model claude-sonnet-5-5 · wysilek nie podany · rachunek -
+workflow: ZATRZYMANE: implementacja: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania) · koszt 0 USD · checkpoint ../runtime/poligon/workflow/POL-91.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-91",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania)",
+ "koszt_suma": 0,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "sesja bez tury (prompt odrzucony przez hook UserPromptSubmit?)",
+   "sesja": "05acdacb-aa02-4124-a7cb-639609f449ba"
+  }
+ }
+}
+
+kod wyjscia: 4

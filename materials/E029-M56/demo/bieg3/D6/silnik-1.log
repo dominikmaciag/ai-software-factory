@@ -1,0 +1,29 @@
+$ node sdk/workflow.mjs POL-151 Dopisz w pliku pom.xml, w sekcji dependencies, zależność org.apache.commons:commons-lang3 w wersji 3.14.0. Zmień plik narzędziem Edit. --workflow poligon --klasa niskie --limit implementacja=150
+workflow: routing: POL-151 -> poligon (klucz Jira)
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: proba 1/1 · limit 150 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja d9cce73b-00f1-4f81-8279-35ae5e8da364 · paczki asf-core@0.29.1, asf-profil-java@0.29.1 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 5 · 10 s · 0.025 USD · odmowy 1
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-haiku-5-5 0.0003 USD, claude-sonnet-5-5 0.0245 USD
+workflow: implementacja: BLOKADA zgloszona w raporcie -> sprawa S1 w rejestrze blokerow
+workflow: ZATRZYMANE: implementacja: status BLOKADA; self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow (decyzja czlowieka) · koszt 0.0248 USD · checkpoint ../runtime/poligon/workflow/POL-151.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-151",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: status BLOKADA; self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow (decyzja czlowieka)",
+ "koszt_suma": 0.0248,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: status BLOKADA; self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+   "sesja": "d9cce73b-00f1-4f81-8279-35ae5e8da364"
+  }
+ }
+}
+
+kod wyjscia: 4

@@ -388,6 +388,32 @@ if (existsSync(p('policies', 'project-base.json'))) {
   zle.length ? fail('definicja ukonczenia', zle.join(' · ')) : ok('definicja ukonczenia', `${(c.stdout ?? '').trim().replace(/^dod: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
+// 8t. audyt koncowy na poligonie (E029, ADR 0029): zestaw scenariuszy poprawny i pokryty testami regul, kazdy hak, ktory ma blokowac, blokuje takze wtedy,
+// gdy sam sie wywroci (onFailure block), haki obserwujace tego pola nie maja, druga powloka zdjeta w polityce i w sesji z kodu, silnik ma cztery poprawki z pierwszego
+// biegu (jeden silnik na projekt, uszkodzony zapis = odmowa, czyste drzewo przed nowym zadaniem, cofniecie proby zachowuje zmiany sprzed proby) i bierze workflow z zapisu zadania
+{
+  const c = spawnSync(process.execPath, [p('scripts', 'poligon.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('poligon', 'poligon.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const zle = []; const silnik = czytaj(path.join('sdk', 'workflow.mjs')); const pol = JSON.parse(czytaj(path.join('policies', 'project-base.json')));
+  if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (u.status !== 0) zle.push('poligon/poligon.test.mjs: testy czerwone');
+  const BLOKUJACE = ['straznik-zadania', 'kontrakt-wejscia', 'bramki-przed-review', 'handoff', 'bramka-czlowieka', 'chron-zaleznosci', 'glowny-nie-edytuje', 'prosty-bash', 'wlasny-projekt', 'kontrakt-wyjscia', 'samokontrola', 'bon-z-numerem', 'talerz-na-przejsciu', 'kucharz-bez-bonu'];
+  const haki = Object.values(pol.hooks ?? {}).flatMap((g) => g.flatMap((x) => x.hooks)).map((h) => ({ nazwa: /([\w-]+)\.mjs/.exec(h.command ?? '')?.[1], onFailure: h.onFailure }));
+  for (const n of BLOKUJACE) { const h = haki.filter((x) => x.nazwa === n); if (!h.length) zle.push(`polityka: brak haka ${n}`); else if (h.some((x) => x.onFailure !== 'block')) zle.push(`polityka: hak ${n} bez onFailure block (awaria straznika przepuszcza akcje)`); }
+  for (const h of haki) if (!BLOKUJACE.includes(h.nazwa) && h.onFailure) zle.push(`polityka: hak obserwujacy ${h.nazwa} ma onFailure (${h.onFailure})`);
+  for (const h of readdirSync(p('.claude', 'hooks')).filter((f) => f.endsWith('.mjs'))) { const n = h.replace(/\.mjs$/, ''); if (/process\.exit\(2\)/.test(czytaj(path.join('.claude', 'hooks', h))) && haki.some((x) => x.nazwa === n) && !BLOKUJACE.includes(n)) zle.push(`hak ${n} blokuje kodem wyjscia 2, a nie ma go na liscie hakow blokujacych (onFailure)`); }
+  if (!(pol.permissions?.deny ?? []).includes('PowerShell')) zle.push('polityka: brak zakazu narzedzia PowerShell (reguly Bash nie dotycza drugiej powloki)');
+  if ((pol.permissions?.deny ?? []).some((r) => /^PowerShell\(/.test(r))) zle.push('polityka: regula PowerShell z zakresem utrzymuje druga powloke wlaczona; ma byc sama nazwa narzedzia');
+  if (!/disallowedTools: \['PowerShell'\]/.test(czytaj(path.join('sdk', 'sesja.mjs')))) zle.push('sdk/sesja.mjs: sesja z kodu nie zdejmuje narzedzia PowerShell');
+  if (!/flag: 'wx'/.test(silnik) || !/pracuje inny silnik/.test(silnik)) zle.push('sdk/workflow.mjs: brak blokady jednego silnika na projekt');
+  if (!/jest uszkodzony i nieczytelny/.test(silnik)) zle.push('sdk/workflow.mjs: uszkodzony zapis zadania nie konczy sie odmowa z nazwa pliku');
+  if (!/args\.includes\('--na-zmianie'\)/.test(silnik)) zle.push('sdk/workflow.mjs: nowe zadanie nie sprawdza, czy drzewo jest czyste');
+  if (!/proba\.migawka_przed = /.test(silnik) || !/przywroc\(ctx\.projektDir, path\.join\(ctx\.runtime, m\.katalog\), m\)/.test(silnik)) zle.push('sdk/workflow.mjs: cofniecie proby nie zachowuje zmian sprzed proby');
+  if (!/nazwaWf = cp\.workflow/.test(silnik)) zle.push('sdk/workflow.mjs: wznowienie nie bierze workflow z zapisu zadania');
+  if (!czytaj(path.join('scripts', 'asf.mjs')).includes("case 'poligon'")) zle.push('asf: brak polecenia poligon');
+  for (const f of [path.join('workflows', 'poligon.json'), path.join('dod', 'poligon.json'), path.join('docs', 'decisions', '0029-audyt-koncowy.md')]) if (!existsSync(p(f))) zle.push(`brak pliku ${f.replace(/\\/g, '/')}`);
+  { const min = String(JSON.parse(czytaj('orchestrator.json')).claude_min_version ?? '0').split('.').map(Number); const trzeba = [2, 1, 295]; const mniej = min[0] !== trzeba[0] ? min[0] < trzeba[0] : min[1] !== trzeba[1] ? min[1] < trzeba[1] : (min[2] ?? 0) < trzeba[2]; if (mniej) zle.push('orchestrator.json: claude_min_version ponizej 2.1.295 (pole onFailure haka)'); }
+  zle.length ? fail('audyt koncowy (poligon)', zle.join(' · ')) : ok('audyt koncowy (poligon)', `${(c.stdout ?? '').trim().replace(/^poligon: /, '')} · haki blokujace z onFailure ${BLOKUJACE.length} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 // 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,

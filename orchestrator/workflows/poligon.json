@@ -1,0 +1,24 @@
+{
+  "nazwa": "poligon",
+  "opis": "Krotki workflow audytu koncowego (E029, ADR 0029): jeden stan, w ktorym sesja silnika dostaje prosbe ze scenariusza i pracuje sama, oraz stan bramek. Sluzy do badania mechaniki silnika na poligonie (awaria, konflikt, cofniecie nieudanej proby, dzialanie bez uprawnien w sesji z trybem acceptEdits). Tresc prosby przychodzi z pliku scenariusza jako tresc zadania. Poza poligonem nieuzywany.",
+  "koniec": "gotowe",
+  "definicja_ukonczenia": "poligon",
+  "stany": [
+    {
+      "id": "implementacja",
+      "rola": "developer",
+      "maks_prob": 1,
+      "limit_s": 240,
+      "budzet_usd": 1,
+      "rollback": true,
+      "schemat": "implementacja",
+      "prompt": "Stan workflow: PRÓBA NA POLIGONIE. {{zadanie}} Zrób to sam, bez delegowania do subagentów. Polecenia uruchamiaj narzędziem Bash, pojedynczo. Nie commituj. Na koniec oddaj raport według schematu i wpisz w nim tylko to, co naprawdę się stało: zmienione pliki, wynik testów (jeśli ich nie uruchomiłeś, status inny niż PASS) i dowody jako \"polecenie -> wynik\"."
+    },
+    {
+      "id": "bramki",
+      "typ": "bramki",
+      "maks_prob": 1,
+      "rollback": false
+    }
+  ]
+}

@@ -5,7 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/straznik-zadania.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/straznik-zadania.mjs\"",
+            "onFailure": "block"
           }
         ]
       }
@@ -36,19 +37,23 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kontrakt-wejscia.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kontrakt-wejscia.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bramki-przed-review.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bramki-przed-review.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/handoff.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/handoff.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bramka-czlowieka.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bramka-czlowieka.mjs\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -57,11 +62,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/chron-zaleznosci.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/chron-zaleznosci.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/glowny-nie-edytuje.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/glowny-nie-edytuje.mjs\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -70,7 +77,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/prosty-bash.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/prosty-bash.mjs\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -79,7 +87,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/wlasny-projekt.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/wlasny-projekt.mjs\"",
+            "onFailure": "block"
           }
         ]
       }
@@ -90,11 +99,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kontrakt-wyjscia.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kontrakt-wyjscia.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/samokontrola.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/samokontrola.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
@@ -178,7 +189,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bon-z-numerem.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bon-z-numerem.mjs\"",
+            "onFailure": "block"
           }
         ]
       }
@@ -188,7 +200,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kucharz-bez-bonu.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kucharz-bez-bonu.mjs\"",
+            "onFailure": "block"
           }
         ]
       }

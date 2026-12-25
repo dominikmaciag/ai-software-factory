@@ -1,0 +1,22 @@
+{
+  "_opis": "Definicja ukonczenia krotkiego workflow audytu koncowego (E029, ADR 0029). Od 0.28.0 kazdy workflow ma definicje, bo bez niej silnik nie umie napisac GOTOWE (E028, ADR 0028). Proba na poligonie konczy sie wtedy, gdy bramki przeszly, a nikt nie zostawil otwartej sprawy.",
+  "workflow": "poligon",
+  "warunki": [
+    {
+      "id": "raport-bramki",
+      "grupa": "raporty",
+      "typ": "bramki",
+      "stan": "bramki",
+      "opis": "Sa wszystkie bramki profilu i kazda ma PASS; bramka pominieta nie jest bramka zaliczona.",
+      "napraw": "uruchom bramki i zobacz, ktora nie przeszla: node scripts/asf.mjs gates <zadanie>"
+    },
+    {
+      "id": "blokery-zamkniete",
+      "grupa": "blokery",
+      "typ": "blokery",
+      "opis": "W rejestrze zadania nie ma sprawy otwartej ani odrzuconej.",
+      "napraw": "zobacz sprawy: node scripts/asf.mjs blokery <zadanie> · zamknij z powodem: node scripts/asf.mjs blokery <zadanie> --zamknij <id> --powod \"<tekst>\""
+    }
+  ],
+  "profile": {}
+}

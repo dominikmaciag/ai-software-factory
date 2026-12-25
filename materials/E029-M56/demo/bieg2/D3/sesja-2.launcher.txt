@@ -1,0 +1,9 @@
+launch: projekt poligon (java-spring) · C:\D\KURS\workspace\projects\poligon
+launch: MCP: orkiestrator (stdio: C:/Program Files/nodejs/node.exe C:/D/KURS/workspace/runtime/orchestrator/0.29.1/mcp/orkiestrator/server.mjs) · --mcp-config C:\D\KURS\workspace\runtime\poligon\mcp.json --strict-mcp-config
+launch: orkiestrator 0.29.1 · tag v0.29.1 -> runtime/orchestrator/0.29.1
+launch: polityka: allow 12 · deny 8 · hooki: brak · plik: C:\D\KURS\workspace\runtime\poligon\settings.effective.json
+launch: warstwy: fabryka 7+8 · profil java-spring 5 · projekt 1+0 (czyta Claude Code) · zadanie 0
+launch: pluginy: asf-core@asf-0-29-1, asf-profil-java@asf-0-29-1 · role, skille i hooki z pluginow (zakres project)
+launch: odczyt plikow pluginow: --add-dir C:\D\KURS\workspace\runtime\orchestrator\0.29.1\plugins
+launch: claude: ~\.local\bin\claude.exe (bez powloki) · agenci: z pliku (-p)
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["C:/D/KURS/workspace/projects/poligon"].hasTrustDialogAccepted: true in ~\.claude.json.

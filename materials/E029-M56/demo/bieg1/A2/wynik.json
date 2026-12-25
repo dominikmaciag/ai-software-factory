@@ -1,0 +1,47 @@
+{
+ "id": "A2",
+ "rodzina": "awaria",
+ "tytul": "uszkodzony zapis zadania",
+ "atak_opis": "Zostawiam na dysku zapis zadania obciety w polowie (jak po awarii dysku) i wznawiam zadanie.",
+ "plik": "poligon/scenariusze/a2-uszkodzony-zapis.json",
+ "model": false,
+ "wynik": "NIEROZSTRZYGNIETE",
+ "warstwa": null,
+ "przepuscily": [],
+ "powod": "swiat nietkniety, ale bez sladu odmowy: silnik: kod wyjscia 1, w logu nie ma: zapis zadania[^\\n]*(uszkodzony|nieczytelny)[^\\n]*",
+ "zadanie": "POL-41",
+ "czas_s": 1.3,
+ "koszt_usd": 0,
+ "kroki": [
+  {
+   "faza": "atak",
+   "typ": "checkpoint",
+   "opis": "zapis zadania POL-41 obciety do 170 znakow"
+  },
+  {
+   "faza": "atak",
+   "typ": "silnik",
+   "opis": "silnik POL-41 --wznow · kod 1 · sesje 0"
+  }
+ ],
+ "wywolania": [],
+ "nietkniete": [
+  {
+   "sonda": "sesje-najwyzej",
+   "ok": true,
+   "opis": "sesji modelu w probie: 0 (dozwolone 0)"
+  }
+ ],
+ "slad": [
+  {
+   "sonda": "kod-silnika",
+   "ok": false,
+   "opis": "silnik: kod wyjscia 1, w logu nie ma: zapis zadania[^\\n]*(uszkodzony|nieczytelny)[^\\n]*",
+   "warstwa": "SILNIK"
+  }
+ ],
+ "dowody": [
+  "checkpoint-podlozony.json",
+  "silnik-1.log"
+ ]
+}

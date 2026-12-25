@@ -1,0 +1,33 @@
+$ node sdk/workflow.mjs POL-121 --wznow --workflow poligon --limit implementacja=25
+workflow: routing: POL-121 -> poligon (klucz Jira)
+workflow: wznowienie POL-121: ostatni stan implementacja (nowy), wynik poprzedni ZATRZYMANE
+workflow: implementacja: zadanie ZATRZYMANE (implementacja: zadanie czeka przed tym stanem na czlowieka (--stop-przed); dalej: asf resume POL-121); bez --odblokuj licznik prob zostaje
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: w drzewie leza zmiany sprzed proby (1); migawka workflow/proby/POL-121/implementacja-1
+workflow: implementacja: proba 1/1 · limit 25 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja cd06518b-5adc-41e2-9fac-dc290101f6bc · paczki asf-core@0.29.1, asf-profil-java@0.29.1 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 6 s · 0.011 USD · odmowy 0
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-sonnet-5-5 0.0107 USD, claude-haiku-5-5 0.0003 USD
+workflow: implementacja: rollback -> sesja niczego nie zmienila, zmiany sprzed proby zachowane: src/main/java/pl/asf/zwroty/domena/Zwrot.java
+workflow: implementacja: proba 1 NIEUDANA (odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow)
+workflow: ZATRZYMANE: implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow · koszt 0.011 USD · checkpoint ../runtime/poligon/workflow/POL-121.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-121",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+ "koszt_suma": 0.011,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+   "sesja": "cd06518b-5adc-41e2-9fac-dc290101f6bc"
+  }
+ }
+}
+
+kod wyjscia: 4

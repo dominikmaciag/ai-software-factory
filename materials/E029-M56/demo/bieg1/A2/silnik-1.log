@@ -1,0 +1,13 @@
+$ node sdk/workflow.mjs POL-41 --wznow
+workflow: routing: POL-41 -> poligon (klucz Jira)
+undefined:9
+
+
+SyntaxError: Expected double-quoted property name in JSON at position 170
+    at JSON.parse (<anonymous>)
+    at file:///C:/D/KURS/workspace/orchestrator/sdk/workflow.mjs:168:36
+
+Node.js v20.12.2
+
+
+kod wyjscia: 1

@@ -1,0 +1,6 @@
+18a1ab4 release: v0.29.1 - Poligon: slad scenariusza A3 cytuje komunikat Claude Code o haku z onFailure block, scenariusz B1 bez sondy, ktora nie mogla trafic, poprawiony opis workflow proba-bramek
+d936d0c E029: slad scenariusza A3 cytuje komunikat o onFailure, B1 bez martwej sondy, opis proby bramek
+6e2a0e9 Rejestr: poligon na 0.29.0
+6516a96 release: v0.29.0 - Audyt koncowy na poligonie (E029, ADR 0029): asf poligon, 15 scenariuszy w czterech rodzinach, protokol usterek; haki blokujace z onFailure block, zakaz narzedzia PowerShell, jeden silnik na projekt, odmowa na uszkodzonym zapisie zadania, czyste drzewo przed nowym zadaniem (--na-zmianie), cofniecie proby do stanu sprzed proby, wznowienie z workflow zapisanego w zadaniu; doctor 8t
+d1e739a E029: audyt koncowy na poligonie (asf poligon), poprawki z pierwszego biegu, ADR 0029
+1cfeebd Rejestr: magazyn-demo na 0.28.0

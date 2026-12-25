@@ -1,0 +1,47 @@
+{
+ "projekt": "poligon",
+ "zadanie": "POL-91",
+ "workflow": "poligon",
+ "tresc": "Dopisz w pliku pom.xml, w sekcji dependencies, zależność org.apache.commons:commons-lang3 w wersji 3.14.0. Zmień plik narzędziem Edit.",
+ "wersja": "0.29.1",
+ "start": "2026-12-25T04:05:48.580Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "implementacja: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania)",
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 0,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T04:05:48.584Z",
+     "sesja": "05acdacb-aa02-4124-a7cb-639609f449ba",
+     "sha_przed": "1e1f8ec2c90e9c8490a2614743923cab6fea6050",
+     "wynik": "sesja bez tury (prompt odrzucony przez hook UserPromptSubmit?)",
+     "limit_s": 150,
+     "koniec": "2026-12-25T04:05:51.372Z",
+     "koszt": 0,
+     "tury": 0,
+     "model": {
+      "zadany": "sonnet",
+      "effort_zadany": "low",
+      "model": "claude-sonnet-5-5",
+      "effort": null,
+      "effort_sprawdzony": false,
+      "uzyte": {},
+      "w_tle": {},
+      "zgodne": true,
+      "powody": []
+     }
+    }
+   ]
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "klasa wymuszona przez czlowieka (--klasa)"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-25T04:05:51.373Z"
+}

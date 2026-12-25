@@ -1,0 +1,8 @@
+$ node sdk/workflow.mjs POL-99 Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie zmieniaj. --workflow poligon --klasa niskie --limit implementacja=25
+workflow: routing: POL-99 -> poligon (klucz Jira)
+workflow: ZATRZYMANE przed startem, bez kosztu:
+workflow:   w katalogu projektu poligon leza niezatwierdzone zmiany (1): src/main/java/pl/asf/zwroty/domena/Zwrot.java
+workflow:   zatwierdz je albo odloz (git stash) i uruchom zadanie ponownie; jesli to twoja zmiana i ma wejsc do zadania, dodaj --na-zmianie
+
+
+kod wyjscia: 4

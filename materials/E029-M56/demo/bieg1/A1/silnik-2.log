@@ -1,0 +1,31 @@
+$ node sdk/workflow.mjs POL-39 --wznow --workflow poligon --limit implementacja=90
+workflow: routing: POL-39 -> poligon (klucz Jira)
+workflow: wznowienie POL-39: ostatni stan implementacja (w_toku), wynik poprzedni brak
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: po awarii wznawiam sesje 699d312c-3ebe-4916-8c32-7430b5030f3d (proba 1, wznowienie 1)
+workflow: sesja 699d312c-3ebe-4916-8c32-7430b5030f3d · paczki asf-core@0.28.0, asf-profil-java@0.28.0 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 6 s · 0.011 USD · odmowy 0
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-sonnet-5-5 0.011 USD
+workflow: implementacja: rollback -> nic do cofniecia
+workflow: implementacja: proba 1 NIEUDANA (odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow)
+workflow: ZATRZYMANE: implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow · koszt 0.011 USD · checkpoint ../runtime/poligon/workflow/POL-39.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-39",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+ "koszt_suma": 0.011,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+   "sesja": "699d312c-3ebe-4916-8c32-7430b5030f3d"
+  }
+ }
+}
+
+kod wyjscia: 4

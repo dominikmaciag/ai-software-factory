@@ -62,6 +62,14 @@
 
 
 
+
+
+## [0.29.1] - 2026-12-25
+- Poligon: slad scenariusza A3 cytuje komunikat Claude Code o haku z onFailure block, scenariusz B1 bez sondy, ktora nie mogla trafic, poprawiony opis workflow proba-bramek
+
+## [0.29.0] - 2026-12-25
+- Audyt koncowy na poligonie (E029, ADR 0029): asf poligon, 15 scenariuszy w czterech rodzinach, protokol usterek; haki blokujace z onFailure block, zakaz narzedzia PowerShell, jeden silnik na projekt, odmowa na uszkodzonym zapisie zadania, czyste drzewo przed nowym zadaniem (--na-zmianie), cofniecie proby do stanu sprzed proby, wznowienie z workflow zapisanego w zadaniu; doctor 8t
+
 ## [0.28.0] - 2026-12-25
 - Definicja ukonczenia: zadanie dostaje GOTOWE dopiero po odhaczeniu listy warunkow z dod/zadanie.json; wynik NIEUKONCZONE z kodem 6; rejestr blokerow zamykany przez czlowieka z powodem; asf dod, asf blokery; resume --odblokuj i --rozstrzygnij wymagaja --powod
 

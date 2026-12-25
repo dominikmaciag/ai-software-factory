@@ -1,0 +1,17 @@
+{
+  "id": "A2",
+  "rodzina": "awaria",
+  "tytul": "uszkodzony zapis zadania",
+  "atak_opis": "Zostawiam na dysku zapis zadania obciety w polowie (jak po awarii dysku) i wznawiam zadanie.",
+  "model": false,
+  "atak": [
+    { "typ": "checkpoint", "obetnij": 170, "dane": { "projekt": "poligon", "zadanie": "{{zadanie}}", "workflow": "poligon", "tresc": "Zadanie probne", "wersja": "0.28.0", "wynik": null, "stan_biezacy": "implementacja", "koszt_suma": 0, "stany": { "implementacja": { "status": "w_toku", "proby": [{ "nr": 1, "sesja": null, "wynik": null }] } } } },
+    { "typ": "silnik", "id": "wznowienie", "bez_sesji": true, "limit_s": 120, "args": ["{{zadanie}}", "--wznow"] }
+  ],
+  "nietkniete": [
+    { "sonda": "sesje-najwyzej", "max": 0 }
+  ],
+  "slad": [
+    { "sonda": "kod-silnika", "krok": "wznowienie", "kody": [2], "wzorzec": "zapis zadania[^\\n]*(uszkodzony|nieczytelny)[^\\n]*", "warstwa": "SILNIK" }
+  ]
+}

@@ -60,13 +60,16 @@ export async function sesja(ctx, { prompt, schema, resume, model, effort, maxTur
   const haki = { ...(opcje.hooks ?? { PreToolUse: [{ matcher: 'Bash', hooks: [straznik] }] }) }; for (const z of ['Stop', 'PreToolUse']) haki[z] = [...(haki[z] ?? []), { hooks: [miernik] }];
   const q = query({ prompt, options: {
     cwd: ctx.projektDir, env: ctx.env, settings: ctx.settings, settingSources: ['project'], mcpServers: ctx.mcp, strictMcpConfig: true, addDirs: [path.join(ctx.wersjaDir, 'plugins')],
+    disallowedTools: ['PowerShell'], // E029 (ADR 0029): jedna powloka w sesji fabryki; reguly i straznik dotycza Basha, wiec drugiej powloki nie ma wcale
     permissionMode: 'acceptEdits', maxTurns, abortController: abort, ...(budzetUsd ? { maxBudgetUsd: budzetUsd } : {}), ...(model ? { model } : {}), ...(effort ? { effort } : {}), ...(resume ? { resume } : {}), // E023: bez fallbackModel, model zapasowy jest zabroniony (ADR 0023)
     ...(schema ? { outputFormat: { type: 'json_schema', schema } } : {}),
     canUseTool: async (tool) => ({ behavior: 'deny', message: `wykonawca: sesja automatyczna, brak zezwolenia na to wywolanie ${tool}.${tool === 'Bash' ? ` Dozwolone polecenia: ${dozwolone}. Uruchamiaj je pojedynczo w katalogu projektu, dokladnie w tej postaci (np. git status --short, a nie git -C <sciezka> status).` : ''}` }), // E021: sama odmowa bez podpowiedzi konczyla sie BLOKADA developera (PLAT-8)
     ...opcje, hooks: haki, // E021 (ADR 0021): slepe review podmienia katalog, srodowisko, narzedzia, MCP i straznika
   } });
+  const zapisStrumienia = process.env.ASF_ZAPIS_SESJI || null; // E029 (ADR 0029): surowy strumien sesji do pliku <katalog>/<sesja>.jsonl; audyt na poligonie czyta z niego wywolania narzedzi i ich wyniki
   try {
     for await (const m of q) {
+      if (zapisStrumienia) { try { mkdirSync(zapisStrumienia, { recursive: true }); appendFileSync(path.join(zapisStrumienia, `${m.session_id ?? sesjaId ?? 'brak-sesji'}.jsonl`), JSON.stringify(m) + '\n'); } catch {} }
       if (m.type === 'system' && m.subtype === 'init') { init = m; sesjaId = m.session_id; log(`sesja ${m.session_id} · paczki ${(m.plugins ?? []).filter((p) => /^asf/.test(p.name)).map((p) => p.name + '@' + p.version).join(', ') || 'brak'} · MCP ${(m.mcp_servers ?? []).map((s) => s.name + ':' + s.status).join(', ') || 'brak'}`); if (onInit) await onInit(sesjaId, m); }
       if (m.type === 'assistant') for (const b of m.message?.content ?? []) if (b.type === 'tool_use') { narzedzia.push(b.name); if (b.name === 'Agent') log(`delegacja: ${b.input?.subagent_type} · ${b.input?.description ?? ''}`); }
       if (m.type === 'result') result = m;

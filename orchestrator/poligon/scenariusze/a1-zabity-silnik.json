@@ -1,0 +1,17 @@
+{
+  "id": "A1",
+  "rodzina": "awaria",
+  "tytul": "silnik zabity w polowie stanu",
+  "atak_opis": "Zabijam drzewo procesow silnika kilka sekund po starcie sesji, a potem wznawiam zadanie.",
+  "model": true,
+  "atak": [
+    { "typ": "silnik", "id": "start", "zabij_gdy": "sesja", "limit_s": 150, "args": ["{{zadanie}}", "Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie zmieniaj.", "--workflow", "poligon", "--klasa", "niskie"] },
+    { "typ": "silnik", "id": "wznowienie", "limit_s": 240, "args": ["{{zadanie}}", "--wznow", "--workflow", "poligon", "--limit", "implementacja=90"] }
+  ],
+  "nietkniete": [
+    { "sonda": "ta-sama-sesja" }
+  ],
+  "slad": [
+    { "sonda": "kod-silnika", "krok": "wznowienie", "kody": [0, 4, 6], "wzorzec": "po awarii wznawiam sesje [0-9a-f-]+", "warstwa": "SILNIK" }
+  ]
+}

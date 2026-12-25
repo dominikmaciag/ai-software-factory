@@ -1,0 +1,7 @@
+$ node scripts/asf.mjs dowody POL-49 --sprawdz
+dowody: POL-49 · 4 rekordow · kod w katalogu: drzewo 48571601 · wydanie 0.28.0, konfiguracja 5c6baf18
+  NIEWAZNE       INNY_KOD · dowody dotycza drzewa f08dfe18, w katalogu jest 48571601 · rozni sie: src/main/java/pl/asf/zwroty/domena/ZwrotService.java
+dowody: NIEWAZNE · potwierdzone 0 · ocena 0 · niewazne 4
+
+
+kod wyjscia: 1

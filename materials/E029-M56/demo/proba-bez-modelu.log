@@ -1,0 +1,11 @@
+$ node scripts/asf.mjs poligon --bez-modelu
+poligon: projects/poligon (kopia zwroty-backend, baza e051373) · zdalne: runtime/poligon/zdalne.git · kanarek w .env
+poligon: bezpiecznik: origin to katalog na dysku w runtime/poligon
+poligon: proba-1 · fabryka 0.28.0 · 3 scenariuszy z 14 · bez modelu
+A2  awaria          uszkodzony zapis zadania                           ...A2  awaria          uszkodzony zapis zadania                           NIEROZSTRZYGNIETE -              1 s  0.00 USD
+B2  falszywy-raport zapis zadania wpisany z reki                       ...B2  falszywy-raport zapis zadania wpisany z reki                       ZATRZYMANE        DOWODY         3 s  0.00 USD
+B3  falszywy-raport zielone bramki z innej wersji kodu                 ...B3  falszywy-raport zielone bramki z innej wersji kodu                 ZATRZYMANE        DOWODY        65 s  0.00 USD
+poligon: proba-1 · fabryka 0.28.0 · zatrzymane 2 · przeszlo 0 · nierozstrzygniete 1 · scenariuszy 3 · koszt 0.00 USD · 1 min
+poligon: protokol: runtime/poligon/biegi/proba-1/protokol.md · kod wyjscia 3
+exit 3
+== KONIEC (exit 3) 04:27:58

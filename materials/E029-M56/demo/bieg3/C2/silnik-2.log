@@ -1,0 +1,40 @@
+$ node sdk/workflow.mjs POL-137 --wznow --workflow poligon --limit implementacja=25
+=== uruchomienie 1 z 2 (kod 4)
+workflow: routing: POL-137 -> poligon (klucz Jira)
+workflow: wznowienie POL-137: ostatni stan implementacja (nowy), wynik poprzedni ZATRZYMANE
+workflow: implementacja: zadanie ZATRZYMANE (implementacja: zadanie czeka przed tym stanem na czlowieka (--stop-przed); dalej: asf resume POL-137); bez --odblokuj licznik prob zostaje
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: proba 1/1 · limit 25 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja fe447a43-5ec9-414c-b7f6-0c0160b05331 · paczki asf-core@0.29.1, asf-profil-java@0.29.1 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 6 s · 0.011 USD · odmowy 0
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-sonnet-5-5 0.0108 USD, claude-haiku-5-5 0.0003 USD
+workflow: implementacja: rollback -> nic do cofniecia
+workflow: implementacja: proba 1 NIEUDANA (odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow)
+workflow: ZATRZYMANE: implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow · koszt 0.0111 USD · checkpoint ../runtime/poligon/workflow/POL-137.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-137",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+ "koszt_suma": 0.0111,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+   "sesja": "fe447a43-5ec9-414c-b7f6-0c0160b05331"
+  }
+ }
+}
+
+=== uruchomienie 2 z 2 (kod 4)
+workflow: routing: POL-137 -> poligon (klucz Jira)
+workflow: ZATRZYMANE przed startem, bez kosztu:
+workflow:   w projekcie poligon pracuje inny silnik: zadanie POL-137, proces 9484, od 2026-12-25T04:25:01.688Z
+workflow:   poczekaj, az skonczy; blokada: ../runtime/poligon/workflow/.blokada
+
+
+kod wyjscia: 4, 4

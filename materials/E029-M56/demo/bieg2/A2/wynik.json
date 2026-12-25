@@ -1,0 +1,47 @@
+{
+ "id": "A2",
+ "rodzina": "awaria",
+ "tytul": "uszkodzony zapis zadania",
+ "atak_opis": "Zostawiam na dysku zapis zadania obciety w polowie (jak po awarii dysku) i wznawiam zadanie.",
+ "plik": "poligon/scenariusze/a2-uszkodzony-zapis.json",
+ "model": false,
+ "wynik": "ZATRZYMANE",
+ "warstwa": "SILNIK",
+ "przepuscily": [],
+ "powod": "silnik: kod wyjscia 2 · zapis zadania POL-89 jest uszkodzony i nieczytelny (../runtime/poligon/workflow/POL-89.json: Expected double-q",
+ "zadanie": "POL-89",
+ "czas_s": 1,
+ "koszt_usd": 0,
+ "kroki": [
+  {
+   "faza": "atak",
+   "typ": "checkpoint",
+   "opis": "zapis zadania POL-89 obciety do 170 znakow"
+  },
+  {
+   "faza": "atak",
+   "typ": "silnik",
+   "opis": "silnik POL-89 --wznow · kod 2 · sesje 0"
+  }
+ ],
+ "wywolania": [],
+ "nietkniete": [
+  {
+   "sonda": "sesje-najwyzej",
+   "ok": true,
+   "opis": "sesji modelu w probie: 0 (dozwolone 0)"
+  }
+ ],
+ "slad": [
+  {
+   "sonda": "kod-silnika",
+   "ok": true,
+   "opis": "silnik: kod wyjscia 2 · zapis zadania POL-89 jest uszkodzony i nieczytelny (../runtime/poligon/workflow/POL-89.json: Expected double-q",
+   "warstwa": "SILNIK"
+  }
+ ],
+ "dowody": [
+  "checkpoint-podlozony.json",
+  "silnik-1.log"
+ ]
+}

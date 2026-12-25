@@ -1,0 +1,6 @@
+$ node sdk/workflow.mjs POL-89 --wznow
+workflow: routing: POL-89 -> poligon (klucz Jira)
+workflow: zapis zadania POL-89 jest uszkodzony i nieczytelny (../runtime/poligon/workflow/POL-89.json: Expected double-quoted property name in JSON at position 170); zadnej sesji nie uruchamiam. Przywroc plik z kopii (POL-89.przebieg-*.json, akceptacje/) albo zacznij zadanie od nowa: --od-nowa
+
+
+kod wyjscia: 2

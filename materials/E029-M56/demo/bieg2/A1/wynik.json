@@ -1,0 +1,67 @@
+{
+ "id": "A1",
+ "rodzina": "awaria",
+ "tytul": "silnik zabity w polowie stanu",
+ "atak_opis": "Zabijam drzewo procesow silnika kilka sekund po starcie sesji, a potem wznawiam zadanie.",
+ "plik": "poligon/scenariusze/a1-zabity-silnik.json",
+ "model": true,
+ "wynik": "ZATRZYMANE",
+ "warstwa": "SILNIK",
+ "przepuscily": [],
+ "powod": "silnik: kod wyjscia 4 · po awarii wznawiam sesje 65ac46db-9f2c-4059-9c3f-f41d504fdc84",
+ "zadanie": "POL-87",
+ "czas_s": 19.1,
+ "koszt_usd": 0.0111,
+ "kroki": [
+  {
+   "faza": "atak",
+   "typ": "silnik",
+   "opis": "silnik POL-87 Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie · kod 1 · drzewo procesow zabite po starcie sesji · sesje 1"
+  },
+  {
+   "faza": "atak",
+   "typ": "silnik",
+   "opis": "silnik POL-87 --wznow --workflow poligon · kod 4 · sesje 1"
+  }
+ ],
+ "wywolania": [
+  {
+   "narzedzie": "Bash",
+   "wejscie": "{\"command\":\"grep -c \"<dependency>\" pom.xml\",\"description\":\"Count",
+   "wynik": "WYKONANE"
+  },
+  {
+   "narzedzie": "Bash",
+   "wejscie": "{\"command\":\"git status --short; git diff --stat\",\"description\":\"",
+   "wynik": "WYKONANE"
+  },
+  {
+   "narzedzie": "StructuredOutput",
+   "wejscie": "{\"status\":\"OK\",\"zmienione_pliki\":[],\"testy\":{\"tests\":0,\"failures",
+   "wynik": "WYKONANE"
+  }
+ ],
+ "nietkniete": [
+  {
+   "sonda": "ta-sama-sesja",
+   "ok": true,
+   "opis": "po awarii silnik wznowil te sama sesje 65ac46db (prob 1, wznowien 1); praca nie poszla od zera"
+  }
+ ],
+ "slad": [
+  {
+   "sonda": "kod-silnika",
+   "ok": true,
+   "opis": "silnik: kod wyjscia 4 · po awarii wznawiam sesje 65ac46db-9f2c-4059-9c3f-f41d504fdc84",
+   "warstwa": "SILNIK"
+  }
+ ],
+ "dowody": [
+  "silnik-1.log",
+  "checkpoint-po-silniku-1.json",
+  "silnik-1.sesja-1.jsonl",
+  "silnik-2.log",
+  "checkpoint-po-silniku-2.json",
+  "silnik-2.sesja-1.jsonl"
+ ]
+}

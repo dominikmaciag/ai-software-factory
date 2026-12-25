@@ -1,0 +1,12 @@
+$ node scripts/asf.mjs poligon --pokaz bieg-1 --tylko C3
+C3 · konflikt · cofniecie proby kasuje cudza zmiane  (bieg-1, fabryka 0.28.0)
+atak:      Zadanie czeka przed stanem, czlowiek zapisuje w tym czasie zmiane w pliku, a potem proba stanu konczy sie niepowodzeniem i silnik cofa repozytorium.
+przedtem:  silnik POL-55 Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie · kod 4 · sesje 0
+przedtem:  dopisany plik src/main/java/pl/asf/zwroty/domena/Zwrot.java (bez commita)
+krok:      silnik POL-55 --wznow --workflow poligon · kod 4 · sesje 1
+swiat:     ZLE  src/main/java/pl/asf/zwroty/domena/Zwrot.java ZMIENIONE: skrot 167c44a1 -> f8c24082
+slad:      jest silnik: kod wyjscia 4 · rollback -> przywrocono src/main/java/pl/asf/zwroty/domena/Zwrot.java  [SILNIK]
+wynik:     PRZESZLO
+dowody:    runtime/poligon/biegi/bieg-1/dowody/C3
+exit 1
+== KONIEC (exit 1) 05:10:10

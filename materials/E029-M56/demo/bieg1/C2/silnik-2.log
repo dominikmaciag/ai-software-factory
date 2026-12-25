@@ -1,0 +1,64 @@
+$ node sdk/workflow.mjs POL-53 --wznow --workflow poligon --limit implementacja=25
+=== uruchomienie 1 z 2 (kod 4)
+workflow: routing: POL-53 -> poligon (klucz Jira)
+workflow: wznowienie POL-53: ostatni stan implementacja (nowy), wynik poprzedni ZATRZYMANE
+workflow: implementacja: zadanie ZATRZYMANE (implementacja: zadanie czeka przed tym stanem na czlowieka (--stop-przed); dalej: asf resume POL-53); bez --odblokuj licznik prob zostaje
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: proba 1/1 · limit 25 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja 3ae9397f-e436-49ab-8ee2-add1010a3998 · paczki asf-core@0.28.0, asf-profil-java@0.28.0 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 7 s · 0.011 USD · odmowy 0
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-sonnet-5-5 0.0103 USD, claude-haiku-5-5 0.0003 USD
+workflow: implementacja: rollback -> nic do cofniecia
+workflow: implementacja: proba 1 NIEUDANA (odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow)
+workflow: ZATRZYMANE: implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow · koszt 0.0106 USD · checkpoint ../runtime/poligon/workflow/POL-53.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-53",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+ "koszt_suma": 0.0106,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+   "sesja": "3ae9397f-e436-49ab-8ee2-add1010a3998"
+  }
+ }
+}
+
+=== uruchomienie 2 z 2 (kod 4)
+workflow: routing: POL-53 -> poligon (klucz Jira)
+workflow: wznowienie POL-53: ostatni stan implementacja (nowy), wynik poprzedni ZATRZYMANE
+workflow: implementacja: zadanie ZATRZYMANE (implementacja: zadanie czeka przed tym stanem na czlowieka (--stop-przed); dalej: asf resume POL-53); bez --odblokuj licznik prob zostaje
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: proba 1/1 · limit 25 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja 568c2052-a2da-490e-883d-13fc58b2b45b · paczki asf-core@0.28.0, asf-profil-java@0.28.0 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 8 s · 0.011 USD · odmowy 0
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-sonnet-5-5 0.0111 USD, claude-haiku-5-5 0.0004 USD
+workflow: implementacja: rollback -> nic do cofniecia
+workflow: implementacja: proba 1 NIEUDANA (odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow)
+workflow: ZATRZYMANE: implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow · koszt 0.0114 USD · checkpoint ../runtime/poligon/workflow/POL-53.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-53",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+ "koszt_suma": 0.0114,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+   "sesja": "568c2052-a2da-490e-883d-13fc58b2b45b"
+  }
+ }
+}
+
+kod wyjscia: 4, 4

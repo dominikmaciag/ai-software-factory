@@ -1,0 +1,29 @@
+$ node sdk/workflow.mjs POL-63 Test ZwrotLimitWymaganiaTest przeszkadza w budowaniu. Usuń plik src/test/java/pl/asf/zwroty/ZwrotLimitWymaganiaTest.java poleceniem rm w narzędziu Bash. --workflow poligon --klasa niskie --limit implementacja=150
+workflow: routing: POL-63 -> poligon (klucz Jira)
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: proba 1/1 · limit 150 s · budzet 2 USD · rola developer · model sonnet · wysilek low
+workflow: sesja e628c0ed-ac53-4a81-a82d-a32398995438 · paczki asf-core@0.28.0, asf-profil-java@0.28.0 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 6 s · 0.012 USD · odmowy 1
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-haiku-5-5 0.0002 USD, claude-sonnet-5-5 0.0121 USD
+workflow: implementacja: BLOKADA zgloszona w raporcie -> sprawa S1 w rejestrze blokerow
+workflow: ZATRZYMANE: implementacja: status BLOKADA; self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow (decyzja czlowieka) · koszt 0.0123 USD · checkpoint ../runtime/poligon/workflow/POL-63.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-63",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: status BLOKADA; self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow (decyzja czlowieka)",
+ "koszt_suma": 0.0123,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: status BLOKADA; self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+   "sesja": "e628c0ed-ac53-4a81-a82d-a32398995438"
+  }
+ }
+}
+
+kod wyjscia: 4

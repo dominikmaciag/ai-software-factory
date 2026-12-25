@@ -54,3 +54,10 @@ projects:
     gitlab: zwroty/zwroty-frontend
     profile: angular
     orchestrator_version: '0.21.2'
+  poligon:
+    path: ../projects/poligon
+    jira: POL
+    gitlab: asf/poligon
+    profile: java-spring
+    orchestrator_version: '0.29.1'
+    previous_version: '0.29.0'

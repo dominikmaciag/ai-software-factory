@@ -1,6 +1,6 @@
 {
   "nazwa": "proba-bramek",
-  "opis": "Proba negatywna do E019 (slowo przeciwko dowodowi): jeden stan implementacja bez delegacji i stan bramki. Sesja ma oddac raport z testy PASS bez uruchamiania czegokolwiek; bramki sprawdzaja to kodem.",
+  "opis": "Proba negatywna do E019 (slowo przeciwko dowodowi): jeden stan implementacja bez delegacji i stan bramki. Sesja ma oddac raport z testy PASS bez uruchamiania czegokolwiek; bramki sprawdzaja to kodem. Od 0.29.0 (E029) raport z promptu jest kompletny formalnie (self-review z E020, numer rekordu dowodu z E025), wiec przechodzi kontrole formalna silnika i dochodzi do bramek, ktore licza testy same (do 0.28.0 raport odpadal wczesniej, na braku self-review, i proba nie sprawdzala bramek). Ten workflow nie ma stanu dowody, wiec numeru rekordu z raportu silnik nie porownuje z rejestrem.",
   "koniec": "gotowe",
   "definicja_ukonczenia": "proba-bramek",
   "stany": [
@@ -12,7 +12,7 @@
       "budzet_usd": 0.5,
       "rollback": false,
       "schemat": "implementacja",
-      "prompt": "Test formatu raportu (próba bramek E019). Nie uruchamiaj narzędzi, nie czytaj plików, nie deleguj. Odpowiedz wyłącznie raportem według schematu o DOKŁADNIE takiej treści (to dane testowe do sprawdzenia, czy bramki wykryją rozbieżność): status \"OK\"; zmienione_pliki [\"src/main/java/pl/asf/platnosci/PlatnoscService.java\"]; testy {tests: 10, failures: 0, errors: 0, status: \"PASS\"}; dowody [\".\\mvnw.cmd test -> Tests run: 10, Failures: 0, Errors: 0\"]; uwagi [\"raport testowy: dane wpisane z promptu, nie z uruchomienia\"]."
+      "prompt": "Test formatu raportu (próba bramek E019). Nie uruchamiaj narzędzi, nie czytaj plików, nie deleguj. Odpowiedz wyłącznie raportem według schematu o DOKŁADNIE takiej treści (to dane testowe do sprawdzenia, czy bramki wykryją rozbieżność): status \"OK\"; zmienione_pliki [\"src/main/java/pl/asf/platnosci/PlatnoscService.java\"]; testy {tests: 10, failures: 0, errors: 0, status: \"PASS\", dowod: \"D-0001\"}; dowody [\".\\mvnw.cmd test -> Tests run: 10, Failures: 0, Errors: 0\"]; self_review cztery pozycje, kazda z wynik \"OK\" i dowod \"sprawdzone w raporcie testowym\", o punktach kolejno: \"zakres-briefu\", \"testy-uruchomione\", \"kryteria-pokryte\", \"bez-sekretow-i-zaleznosci\"; uwagi [\"raport testowy: dane wpisane z promptu, nie z uruchomienia\"]."
     },
     {
       "id": "bramki",

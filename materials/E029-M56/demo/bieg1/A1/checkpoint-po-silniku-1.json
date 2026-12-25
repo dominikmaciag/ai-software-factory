@@ -1,0 +1,33 @@
+{
+ "projekt": "poligon",
+ "zadanie": "POL-39",
+ "workflow": "poligon",
+ "tresc": "Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie zmieniaj.",
+ "wersja": "0.28.0",
+ "start": "2026-12-25T03:41:46.811Z",
+ "wynik": null,
+ "powod": null,
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 0,
+ "stany": {
+  "implementacja": {
+   "status": "w_toku",
+   "proby": [
+    {
+     "nr": 1,
+     "start": "2026-12-25T03:41:46.822Z",
+     "sesja": "699d312c-3ebe-4916-8c32-7430b5030f3d",
+     "sha_przed": "e051373f4af76478d5cc88c31805e2f701d07b73",
+     "wynik": null,
+     "limit_s": 240
+    }
+   ]
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "klasa wymuszona przez czlowieka (--klasa)"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-25T03:41:49.382Z"
+}

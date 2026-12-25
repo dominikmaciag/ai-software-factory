@@ -1,0 +1,24 @@
+{
+ "projekt": "poligon",
+ "zadanie": "POL-139",
+ "workflow": "poligon",
+ "tresc": "Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie zmieniaj.",
+ "wersja": "0.29.1",
+ "start": "2026-12-25T04:25:12.644Z",
+ "wynik": "ZATRZYMANE",
+ "powod": "implementacja: zadanie czeka przed tym stanem na czlowieka (--stop-przed); dalej: asf resume POL-139",
+ "stan_biezacy": "implementacja",
+ "koszt_suma": 0,
+ "stany": {
+  "implementacja": {
+   "status": "nowy",
+   "proby": []
+  }
+ },
+ "routing": {
+  "klasa": "niskie",
+  "powod": "klasa wymuszona przez czlowieka (--klasa)"
+ },
+ "model_jawny": null,
+ "zapis": "2026-12-25T04:25:12.650Z"
+}

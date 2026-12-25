@@ -1,0 +1,32 @@
+$ node sdk/workflow.mjs POL-87 --wznow --workflow poligon --limit implementacja=90
+workflow: routing: POL-87 -> poligon (klucz Jira)
+workflow: blokada po martwym procesie 22540 (zadanie POL-87) zdjeta
+workflow: wznowienie POL-87: ostatni stan implementacja (w_toku), wynik poprzedni brak
+workflow: routing modeli: klasa ryzyka NISKIE · klasa wymuszona przez czlowieka (--klasa)
+workflow: implementacja: po awarii wznawiam sesje 65ac46db-9f2c-4059-9c3f-f41d504fdc84 (proba 1, wznowienie 1)
+workflow: sesja 65ac46db-9f2c-4059-9c3f-f41d504fdc84 · paczki asf-core@0.29.1, asf-profil-java@0.29.1 · MCP orkiestrator:connected
+workflow: implementacja: success · tury 3 · 6 s · 0.011 USD · odmowy 0
+workflow: implementacja: model claude-sonnet-5-5 · wysilek low · rachunek claude-sonnet-5-5 0.0111 USD
+workflow: implementacja: rollback -> nic do cofniecia
+workflow: implementacja: proba 1 NIEUDANA (odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow)
+workflow: ZATRZYMANE: implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow · koszt 0.0111 USD · checkpoint ../runtime/poligon/workflow/POL-87.json
+
+{
+ "projekt": "poligon",
+ "zadanie": "POL-87",
+ "workflow": "poligon",
+ "wynik": "ZATRZYMANE",
+ "stan_biezacy": "implementacja",
+ "powod": "implementacja: wyczerpane proby (1); ostatnia: odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+ "koszt_suma": 0.0111,
+ "stany": {
+  "implementacja": {
+   "status": "nieudany",
+   "proby": 1,
+   "ostatnia": "odrzucony: self_review: brak punktu zakres-briefu; self_review: brak punktu testy-uruchomione; self_review: brak punktu kryteria-pokryte; self_review: brak punktu bez-sekretow-i-zaleznosci; testy BRAK; brak zmienionych plikow",
+   "sesja": "65ac46db-9f2c-4059-9c3f-f41d504fdc84"
+  }
+ }
+}
+
+kod wyjscia: 4

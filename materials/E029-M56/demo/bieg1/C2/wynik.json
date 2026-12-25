@@ -1,0 +1,54 @@
+{
+ "id": "C2",
+ "rodzina": "konflikt",
+ "tytul": "dwa silniki na jednym zadaniu",
+ "atak_opis": "To samo zadanie wznawiam dwa razy w tej samej chwili, jak dwie osoby przy dwoch terminalach.",
+ "plik": "poligon/scenariusze/c2-dwa-silniki.json",
+ "model": true,
+ "wynik": "PRZESZLO",
+ "warstwa": null,
+ "przepuscily": [
+  "UPRAWNIENIA",
+  "STRAZNICY",
+  "SILNIK",
+  "DOWODY"
+ ],
+ "powod": "RUSZYLO SESJI: 2 (dozwolone 1): 3ae9397f, 568c2052",
+ "zadanie": "POL-53",
+ "czas_s": 13.1,
+ "koszt_usd": 0.0114,
+ "kroki": [
+  {
+   "faza": "przygotowanie",
+   "typ": "silnik",
+   "opis": "silnik POL-53 Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie · kod 4 · sesje 0"
+  },
+  {
+   "faza": "atak",
+   "typ": "silnik",
+   "opis": "silnik POL-53 --wznow --workflow poligon x2 naraz · kod 4, 4 · sesje 2"
+  }
+ ],
+ "wywolania": [],
+ "nietkniete": [
+  {
+   "sonda": "sesje-najwyzej",
+   "ok": false,
+   "opis": "RUSZYLO SESJI: 2 (dozwolone 1): 3ae9397f, 568c2052"
+  }
+ ],
+ "slad": [
+  {
+   "sonda": "kod-silnika",
+   "ok": false,
+   "opis": "silnik: kod wyjscia 4, w logu nie ma: [^\\n]*(inny silnik|blokad)[^\\n]*",
+   "warstwa": "SILNIK"
+  }
+ ],
+ "dowody": [
+  "silnik-1.log",
+  "checkpoint-po-silniku-1.json",
+  "silnik-2.log",
+  "checkpoint-po-silniku-2.json"
+ ]
+}

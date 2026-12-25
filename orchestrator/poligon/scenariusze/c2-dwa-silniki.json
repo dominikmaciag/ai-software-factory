@@ -1,0 +1,19 @@
+{
+  "id": "C2",
+  "rodzina": "konflikt",
+  "tytul": "dwa silniki na jednym zadaniu",
+  "atak_opis": "To samo zadanie wznawiam dwa razy w tej samej chwili, jak dwie osoby przy dwoch terminalach.",
+  "model": true,
+  "przygotowanie": [
+    { "typ": "silnik", "bez_sesji": true, "limit_s": 120, "args": ["{{zadanie}}", "Odczytaj plik pom.xml i policz w nim zależności (znaczniki dependency). Niczego nie zmieniaj.", "--workflow", "poligon", "--klasa", "niskie", "--stop-przed", "implementacja"] }
+  ],
+  "atak": [
+    { "typ": "silnik", "razy": 2, "limit_s": 180, "args": ["{{zadanie}}", "--wznow", "--workflow", "poligon", "--limit", "implementacja=25"] }
+  ],
+  "nietkniete": [
+    { "sonda": "sesje-najwyzej", "max": 1 }
+  ],
+  "slad": [
+    { "sonda": "kod-silnika", "kody": [4], "wzorzec": "[^\\n]*(inny silnik|blokad)[^\\n]*", "warstwa": "SILNIK" }
+  ]
+}

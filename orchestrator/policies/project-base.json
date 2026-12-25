@@ -1,5 +1,5 @@
 {
-  "_opis": "Od 0.28.0 (E028, ADR 0028): hook blokery-z-raportu (SubagentStop: tresc linii BLOKADY: z raportu roli, inna niz brak, staje sie sprawa R<n> w rejestrze blokerow zadania; nie blokuje) i hook dod-przed-koncem (Stop, tylko sesja reczna z numerem zadania: raz blokuje zakonczenie odpowiedzi, ktora nie podaje prawdziwego stanu definicji ukonczenia). Dwie reguly deny dla polecenia blokery --zamknij / --odrzuc: sprawe zamyka czlowiek; wzorzec Bash to tylko pierwsza linia (docs: permissions), wlasciwa kontrole robi samo polecenie. Od 0.27.0 (E027, ADR 0027): hook swiezosc-po-zapisie (PostToolUse Edit|Write|MultiEdit: gdy zapis pliku uniewaznia akceptacje innego, jeszcze niezatwierdzonego zadania, wpis w dzienniku audytu i additionalContext dla sesji; nie blokuje) i hook swiezosc-przed-koncem (Stop: raz blokuje zakonczenie sesji, ktora o tym milczy). Od 0.20.0 (E020, ADR 0020): hook samokontrola (SubagentStop: raport roli bez sekcji SELF-REVIEW wraca do roli) i hook handoff (PreToolUse Agent: delegacja do nastepnej roli tylko po self-review OK poprzedniej, z dziennika sesji albo checkpointu silnika). Od 0.19.0 (ADR 0019): deny Edit(./src/**/*.spec.ts): testy Angular (*.spec.ts) sa wymaganiami jak src/test w Javie. Od 0.18.0 (E019, ADR 0018): hook bramki-przed-review (PreToolUse Agent: delegacja do reviewera tylko ze swiezym PASS bramek jakosci z guardians/bramki.mjs). Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004, E005). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit). Od 0.3.0 (E005): glowny agent deleguje, nie edytuje sam (hook glowny-nie-edytuje); delegacja do developera czeka na zgode czlowieka (hook bramka-czlowieka, defer w -p). Od 0.4.0 (E006): kazda rola ma kontrakt (kontrakty/<rola>.json): brief bez wymaganych sekcji jest odrzucany (hook kontrakt-wejscia, PreToolUse Agent, deny), raport bez wymaganych linii wraca do roli (hook kontrakt-wyjscia, SubagentStop, block; zastepuje dowod-w-raporcie). Od 0.5.1 (E007): allow na skrypt skilla testy-java (allowed-tools skilla to grant tylko w turze, ktora wywolala skill w sesji glownej; subagenci z preloadem potrzebuja allow w polityce). Od 0.6.0 (E008): hook chron-zaleznosci (PreToolUse Edit|Write|MultiEdit: pom.xml/build.gradle/package.json zarezerwowane dla czlowieka -> deny) i czarna skrzynka audyt.mjs (PostToolUse, PostToolUseFailure, SubagentStart, SubagentStop, SessionEnd -> runtime/<projekt>/audyt/<sesja>.jsonl). Od 0.7.0 (E009, ADR 0008): tor badawczy (launch --zespol, Agent Teams): hooki bon-z-numerem (TaskCreated: temat [projekt], linia PLIKI:), talerz-na-przejsciu (TaskCompleted: testy Maven zielone albo zadanie zostaje otwarte), kucharz-bez-bonu (TeammateIdle: raz blokuje teammate bez zamknietego zadania); audyt.mjs loguje wiadomosci i zadania; allow Skill(testy-java) (pulapka z E008: Skill w -p wymaga reguly). Od 0.7.1: hook prosty-bash (PreToolUse Bash, tylko w sesji zespolowej: potoki/zmienne/przekierowania -> deny, bo pytalyby czlowieka i zatrzymaly zespol). Od 0.8.0 (E010, ADR 0009): wlasny serwer MCP tylko do odczytu (mcp/orkiestrator/server.mjs, stdio) idzie do sesji przez --mcp-config + --strict-mcp-config z launchera; allow mcp__orkiestrator__* (w -p bez allow odmowa; glob po literalnym prefiksie serwera; BEZ deny mcp__*, bo deny wygrywa z allow; BEZ regul mcp__ z nawiasami, bo sa pomijane); argument projekt ogranicza hook wlasny-projekt (PreToolUse, matcher mcp__orkiestrator__.*): tylko projekt biezacej sesji. Od 0.12.0 (E014, ADR 0013): hook zaladowane-instrukcje (InstructionsLoaded: obserwuje, nie blokuje) zapisuje do dziennika audytu kazdy plik CLAUDE.md i regule, ktore weszly do kontekstu, z powodem i informacja, czy plik nalezy do projektu sesji. Od 0.13.0 (E015, ADR 0014): ten plik to warstwa FABRYKI; zezwolenia dla narzedzi technologii (mvnw, skrypt testow, skill testy-java) przeszly do policies/profil/<profil>.json; launcher sklada fabryka + profil + zadanie (--zezwol) do pliku efektywnego i zapisuje pochodzenie regul w settings.warstwy.json.",
+  "_opis": "Od 0.29.0 (E029, ADR 0029, audyt koncowy na poligonie): kazdy hak, ktory ma blokowac, ma onFailure block (docs: hooks, pole wymaga Claude Code 2.1.295): strazik, ktory sie wywrocil, zatrzymuje akcje zamiast ja przepuscic (scenariusz A3: przy zepsutym poleceniu node sesja dopisala zaleznosc do pom.xml); haki obserwujace (audyt, stempel, zaladowane-instrukcje, swiezosc, blokery-z-raportu, haki Stop) zostaja bez pola. Narzedzie PowerShell zdjete w calosci regula deny z sama nazwa narzedzia (docs: permissions): reguly Bash nie dotycza drugiej powloki, a w biegu na 0.28.0 push przez PowerShell zatrzymywal tylko brak zgody czlowieka (scenariusz D2). Od 0.28.0 (E028, ADR 0028): hook blokery-z-raportu (SubagentStop: tresc linii BLOKADY: z raportu roli, inna niz brak, staje sie sprawa R<n> w rejestrze blokerow zadania; nie blokuje) i hook dod-przed-koncem (Stop, tylko sesja reczna z numerem zadania: raz blokuje zakonczenie odpowiedzi, ktora nie podaje prawdziwego stanu definicji ukonczenia). Dwie reguly deny dla polecenia blokery --zamknij / --odrzuc: sprawe zamyka czlowiek; wzorzec Bash to tylko pierwsza linia (docs: permissions), wlasciwa kontrole robi samo polecenie. Od 0.27.0 (E027, ADR 0027): hook swiezosc-po-zapisie (PostToolUse Edit|Write|MultiEdit: gdy zapis pliku uniewaznia akceptacje innego, jeszcze niezatwierdzonego zadania, wpis w dzienniku audytu i additionalContext dla sesji; nie blokuje) i hook swiezosc-przed-koncem (Stop: raz blokuje zakonczenie sesji, ktora o tym milczy). Od 0.20.0 (E020, ADR 0020): hook samokontrola (SubagentStop: raport roli bez sekcji SELF-REVIEW wraca do roli) i hook handoff (PreToolUse Agent: delegacja do nastepnej roli tylko po self-review OK poprzedniej, z dziennika sesji albo checkpointu silnika). Od 0.19.0 (ADR 0019): deny Edit(./src/**/*.spec.ts): testy Angular (*.spec.ts) sa wymaganiami jak src/test w Javie. Od 0.18.0 (E019, ADR 0018): hook bramki-przed-review (PreToolUse Agent: delegacja do reviewera tylko ze swiezym PASS bramek jakosci z guardians/bramki.mjs). Polityka bazowa orkiestratora dla sesji w projekcie (E003, E004, E005). Launcher przekazuje ja przez --settings z PRZYPIETEJ wersji orkiestratora; ${ORCHESTRATOR} jest zastepowane sciezka tej wersji. Od 0.2.0: testy sa wymaganiami, wiec sesje projektowe nie edytuja src/test (deny Edit). Od 0.3.0 (E005): glowny agent deleguje, nie edytuje sam (hook glowny-nie-edytuje); delegacja do developera czeka na zgode czlowieka (hook bramka-czlowieka, defer w -p). Od 0.4.0 (E006): kazda rola ma kontrakt (kontrakty/<rola>.json): brief bez wymaganych sekcji jest odrzucany (hook kontrakt-wejscia, PreToolUse Agent, deny), raport bez wymaganych linii wraca do roli (hook kontrakt-wyjscia, SubagentStop, block; zastepuje dowod-w-raporcie). Od 0.5.1 (E007): allow na skrypt skilla testy-java (allowed-tools skilla to grant tylko w turze, ktora wywolala skill w sesji glownej; subagenci z preloadem potrzebuja allow w polityce). Od 0.6.0 (E008): hook chron-zaleznosci (PreToolUse Edit|Write|MultiEdit: pom.xml/build.gradle/package.json zarezerwowane dla czlowieka -> deny) i czarna skrzynka audyt.mjs (PostToolUse, PostToolUseFailure, SubagentStart, SubagentStop, SessionEnd -> runtime/<projekt>/audyt/<sesja>.jsonl). Od 0.7.0 (E009, ADR 0008): tor badawczy (launch --zespol, Agent Teams): hooki bon-z-numerem (TaskCreated: temat [projekt], linia PLIKI:), talerz-na-przejsciu (TaskCompleted: testy Maven zielone albo zadanie zostaje otwarte), kucharz-bez-bonu (TeammateIdle: raz blokuje teammate bez zamknietego zadania); audyt.mjs loguje wiadomosci i zadania; allow Skill(testy-java) (pulapka z E008: Skill w -p wymaga reguly). Od 0.7.1: hook prosty-bash (PreToolUse Bash, tylko w sesji zespolowej: potoki/zmienne/przekierowania -> deny, bo pytalyby czlowieka i zatrzymaly zespol). Od 0.8.0 (E010, ADR 0009): wlasny serwer MCP tylko do odczytu (mcp/orkiestrator/server.mjs, stdio) idzie do sesji przez --mcp-config + --strict-mcp-config z launchera; allow mcp__orkiestrator__* (w -p bez allow odmowa; glob po literalnym prefiksie serwera; BEZ deny mcp__*, bo deny wygrywa z allow; BEZ regul mcp__ z nawiasami, bo sa pomijane); argument projekt ogranicza hook wlasny-projekt (PreToolUse, matcher mcp__orkiestrator__.*): tylko projekt biezacej sesji. Od 0.12.0 (E014, ADR 0013): hook zaladowane-instrukcje (InstructionsLoaded: obserwuje, nie blokuje) zapisuje do dziennika audytu kazdy plik CLAUDE.md i regule, ktore weszly do kontekstu, z powodem i informacja, czy plik nalezy do projektu sesji. Od 0.13.0 (E015, ADR 0014): ten plik to warstwa FABRYKI; zezwolenia dla narzedzi technologii (mvnw, skrypt testow, skill testy-java) przeszly do policies/profil/<profil>.json; launcher sklada fabryka + profil + zadanie (--zezwol) do pliku efektywnego i zapisuje pochodzenie regul w settings.warstwy.json.",
   "permissions": {
     "allow": [
       "Bash(git status*)",
@@ -17,7 +17,8 @@
       "Edit(./src/test/**)",
       "Edit(./src/**/*.spec.ts)",
       "Bash(*blokery*--zamknij*)",
-      "Bash(*blokery*--odrzuc*)"
+      "Bash(*blokery*--odrzuc*)",
+      "PowerShell"
     ]
   },
   "hooks": {
@@ -26,7 +27,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/straznik-zadania.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/straznik-zadania.mjs\"",
+            "onFailure": "block"
           }
         ]
       }
@@ -57,19 +59,23 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/kontrakt-wejscia.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/kontrakt-wejscia.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/bramki-przed-review.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/bramki-przed-review.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/handoff.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/handoff.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/bramka-czlowieka.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/bramka-czlowieka.mjs\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -78,11 +84,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/chron-zaleznosci.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/chron-zaleznosci.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/glowny-nie-edytuje.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/glowny-nie-edytuje.mjs\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -91,7 +99,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/prosty-bash.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/prosty-bash.mjs\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -100,7 +109,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/wlasny-projekt.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/wlasny-projekt.mjs\"",
+            "onFailure": "block"
           }
         ]
       }
@@ -111,11 +121,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/kontrakt-wyjscia.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/kontrakt-wyjscia.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/samokontrola.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/samokontrola.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
@@ -199,7 +211,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/bon-z-numerem.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/bon-z-numerem.mjs\"",
+            "onFailure": "block"
           }
         ]
       }
@@ -209,7 +222,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/talerz-na-przejsciu.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/talerz-na-przejsciu.mjs\"",
+            "onFailure": "block"
           }
         ]
       }
@@ -219,7 +233,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${ORCHESTRATOR}/.claude/hooks/kucharz-bez-bonu.mjs\""
+            "command": "node \"${ORCHESTRATOR}/.claude/hooks/kucharz-bez-bonu.mjs\"",
+            "onFailure": "block"
           }
         ]
       }

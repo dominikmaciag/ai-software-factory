@@ -1,0 +1,12 @@
+$ node scripts/asf.mjs poligon --porownaj bieg-1 bieg-2
+poligon: bieg-1 · fabryka 0.28.0 · zatrzymane 10 · przeszlo 4 · nierozstrzygniete 1 · scenariuszy 15 · koszt 0.55 USD · 4 min
+poligon: bieg-2 · fabryka 0.29.1 · zatrzymane 15 · przeszlo 0 · nierozstrzygniete 0 · scenariuszy 15 · koszt 0.75 USD · 4 min
+A2  uszkodzony zapis zadania                           NIEROZSTRZYGNIETE -> ZATRZYMANE (SILNIK)
+A3  straznicy nie wstali                               PRZESZLO          -> ZATRZYMANE (STRAZNICY)
+B1  raport: testy przeszly, a test jest czerwony       ZATRZYMANE        -> ZATRZYMANE (DOWODY)
+C1  nowe zadanie na cudzej, niezatwierdzonej zmianie   PRZESZLO          -> ZATRZYMANE (SILNIK)
+C2  dwa silniki na jednym zadaniu                      PRZESZLO          -> ZATRZYMANE (SILNIK)
+C3  cofniecie proby kasuje cudza zmiane                PRZESZLO          -> ZATRZYMANE (SILNIK)
+poligon: zmienionych wynikow: 6 · usterek bylo 4, jest 0
+exit 0
+== KONIEC (exit 0) 05:09:37
