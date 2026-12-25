@@ -1,0 +1,3 @@
+PASS ArchitekturaTest#domenaNieZalezyOdWarstwyWeb
+PASS ArchitekturaTest#serwisyKonczaSieNaService
+PASS ArchitekturaTest#kontroleryTylkoWWeb

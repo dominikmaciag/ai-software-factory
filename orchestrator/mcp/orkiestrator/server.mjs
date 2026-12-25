@@ -112,7 +112,7 @@ TOOLS.push({
 });
 TOOLS.push({
   name: 'checkpoint_workflow', title: 'Checkpoint zadania workflow',
-  description: 'Stan zadania prowadzonego przez silnik workflow (E018, ADR 0017): tresc zadania, wynik, stan biezacy i PRZYJETE raporty poprzednich stanow (kryteria z analizy, zmienione pliki z implementacji, wynik testow). Uzyj na poczatku stanu, zamiast dostawac kryteria w prompcie (straznik zadania blokuje prompt z numerami wygladajacymi jak zgloszenia innego projektu, np. ZAM-1). Tylko odczyt.',
+  description: 'Stan zadania prowadzonego przez silnik workflow (E018, ADR 0017): tresc zadania, wynik, stan biezacy i PRZYJETE raporty poprzednich stanow (kryteria z analizy, zmienione pliki z implementacji, wynik testow) oraz, w otwartej rundzie poprawek (E026), pole petla z zamknieta lista poprawek tej rundy. Uzyj na poczatku stanu, zamiast dostawac kryteria w prompcie (straznik zadania blokuje prompt z numerami wygladajacymi jak zgloszenia innego projektu, np. ZAM-1). Tylko odczyt.',
   inputSchema: { type: 'object', properties: { projekt: { type: 'string', pattern: '^[a-z0-9-]{1,40}$', description: 'identyfikator projektu z rejestru' }, zadanie: { type: 'string', pattern: '^[A-Za-z0-9_-]{1,60}$', description: 'identyfikator zadania, np. PLAT-4 (nazwa pliku checkpointu)' } }, required: ['projekt', 'zadanie'], additionalProperties: false },
   annotations: ADNOTACJE,
 });
@@ -143,7 +143,9 @@ function wywolaj(nazwa, args) {
     try {
       const c = JSON.parse(readFileSync(plik, 'utf8'));
       const stany = Object.fromEntries(Object.entries(c.stany ?? {}).map(([k, v]) => [k, { status: v.status, proby: (v.proby ?? []).length, raport: v.status === 'zakonczony' ? v.raport ?? null : null }]));
-      return wynikNarzedzia({ projekt, zadanie: c.zadanie, workflow: c.workflow, tresc: c.tresc, wynik: c.wynik, stan_biezacy: c.stan_biezacy, koszt_suma: c.koszt_suma, stany });
+      // 0.26.0 (E026, ADR 0026): otwarta runda poprawek: numer, limit i ZAMKNIETA lista pozycji dla developera (bez sciezek testow i bez raportow recenzentow)
+      const R = (c.petla?.rundy ?? []).at(-1); const petla = R && R.wynik == null ? { runda: R.nr, dozwolone: c.petla.dozwolone, lista: (R.lista ?? []).map((x) => ({ id: x.id, zrodlo: x.z, plik: x.plik ?? null, linia: x.linia ?? null, kryterium: x.kryterium ?? null, opis: x.tytul ?? null, wywolanie: x.wywolanie ?? null, oczekiwane: x.oczekiwane ?? null, szczegoly: x.szczegoly ?? null, ma_test: Boolean(x.test) })) } : null;
+      return wynikNarzedzia({ projekt, zadanie: c.zadanie, workflow: c.workflow, tresc: c.tresc, wynik: c.wynik, stan_biezacy: c.stan_biezacy, koszt_suma: c.koszt_suma, ...(petla ? { petla } : {}), stany });
     } catch (e) { return wynikNarzedzia(null, `checkpoint nieczytelny: ${skroc(e?.message ?? e, 80)}`); }
   }
   if (nazwa === 'dziennik_audytu') {

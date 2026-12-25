@@ -92,6 +92,8 @@ export const schemat = (def) => ({ type: 'object', additionalProperties: false, 
  */
 export function weryfikuj({ raport, def, kryteria, projektDir, testy }) {
   const braki = [], ustalenia = [], wiersze = []; const R = raport ?? {};
+  // 0.26.0 (E026): kazde ustalenie ma tez postac z typem; petla poprawek rozroznia po nim, co moze naprawic developer, a co idzie do czlowieka (kryterium bez testu)
+  const ustalenia_typ = []; const ust = (tekst, typ, pola = {}) => { ustalenia.push(tekst); ustalenia_typ.push({ typ, ...pola, tekst }); };
   const miejsce = (plik, linia) => {
     const f = path.join(projektDir, posix(plik).replace(/^\.\//, '')); if (!plik || !existsSync(f) || !statSync(f).isFile()) return `plik ${plik || '(pusty)'} nie istnieje`;
     const n = readFileSync(f, 'utf8').split(/\r?\n/).length; return linia >= 1 && linia <= n ? null : `linia ${linia} poza plikiem ${posix(plik)} (${n} linii)`;
@@ -103,21 +105,21 @@ export function weryfikuj({ raport, def, kryteria, projektDir, testy }) {
     wiersze.push({ nr, tresc: String(kryteria[nr - 1]).replace(/^\s*\d+[.)]\s*/, ''), spelnione: x.spelnione, plik: posix(x.plik), linia: x.linia, test: test || null, test_status: !test ? 'BRAK' : st ?? 'NIE_MA', uzasadnienie: x.uzasadnienie });
     if (x.spelnione === 'TAK') { const z = miejsce(x.plik, x.linia); if (z) braki.push(`kryterium ${nr}: ${z}`); }
     if (test && !st) braki.push(`kryterium ${nr}: testu ${test} nie ma w raporcie testow`);
-    if (x.spelnione === 'NIE') ustalenia.push(`kryterium ${nr} niespelnione: ${x.uzasadnienie}`);
-    if (!test) ustalenia.push(`kryterium ${nr} bez testu: ${x.uzasadnienie}`); else if (st && st !== 'PASS') ustalenia.push(`kryterium ${nr} z testem ${st}: test ${test} ma status ${st}`);
+    if (x.spelnione === 'NIE') ust(`kryterium ${nr} niespelnione: ${x.uzasadnienie}`, 'kryterium-niespelnione', { nr, plik: posix(x.plik) || null, linia: x.linia ?? null });
+    if (!test) ust(`kryterium ${nr} bez testu: ${x.uzasadnienie}`, 'kryterium-bez-testu', { nr }); else if (st && st !== 'PASS') ust(`kryterium ${nr} z testem ${st}: test ${test} ma status ${st}`, 'test-nie-przechodzi', { nr, test });
   }
   for (const x of R.kryteria ?? []) if (!(x.nr >= 1 && x.nr <= kryteria.length)) braki.push(`raport ma kryterium ${x.nr}, ktorego nie ma w analizie`);
   for (const pk of def.punkty) {
     const x = (R.punkty ?? []).filter((y) => y.id === pk.id);
     if (x.length !== 1) { braki.push(`punkt ${pk.id}: ${x.length ? 'powtorzony' : 'brak'} w raporcie`); continue; }
     if (String(x[0].dowod ?? '').trim().length < 8) braki.push(`punkt ${pk.id}: ${x[0].wynik} bez ${x[0].wynik === 'ND' ? 'uzasadnienia' : 'dowodu'}`);
-    if (x[0].wynik === 'NIE') ustalenia.push(`punkt ${pk.id}: ${x[0].dowod}`);
+    if (x[0].wynik === 'NIE') ust(`punkt ${pk.id}: ${x[0].dowod}`, 'punkt', { punkt: pk.id });
   }
   for (const u of R.uwagi ?? []) {
     if (u.plik) { const z = miejsce(u.plik, u.linia); if (z) braki.push(`uwaga (${u.punkt}): ${z}`); }
-    if (u.blokuje) ustalenia.push(`uwaga (${u.punkt}) ${posix(u.plik)}:${u.linia}: ${u.opis}`);
+    if (u.blokuje) ust(`uwaga (${u.punkt}) ${posix(u.plik)}:${u.linia}: ${u.opis}`, 'uwaga', { punkt: u.punkt, plik: posix(u.plik) || null, linia: u.linia ?? null });
   }
-  return { braki, ustalenia, wiersze };
+  return { braki, ustalenia, wiersze, ustalenia_typ };
 }
 
 /** werdykt liczy kod; kolejnosc: najpierw to, co uniewaznia audyt, potem tresc */
@@ -145,6 +147,8 @@ export function zlozTeczke({ zadanieId, cp, def, stanyPrzed, hash, sha, diff, pl
     if (st.typ === 'bramki') { cz.push(`### Bramki jakosci (program; wersja kodu ${s.bramki?.hash_drzewa ?? '?'})`, ...(s.bramki?.bramki ?? []).map((b) => `- ${b.id}: ${b.status} · ${(b.dowod ?? []).slice(0, 2).join(' · ')}`)); continue; }
     // E025 (ADR 0025): tabela z walidacji rekordow dowodow: co potwierdza rekord, a co jest tylko ocena roli
     if (st.typ === 'dowody') { const d = s.dowody; cz.push(`### Rejestr dowodow (program; drzewo kodu ${d?.drzewo ?? '?'} · konfiguracja wydania ${d?.konfiguracja?.wersja ?? '?'})`, ...(d?.wiersze ?? []).map((x) => `- ${x.status} · ${x.co} · rekord ${x.rekord}${x.uwaga ? ` · ${x.uwaga}` : ''}`)); if (!d) cz.push('- zadanie rozpoczete przed rejestrem dowodow: tabeli nie ma'); continue; }
+    // E026 (ADR 0026): w rundzie poprawek audytor widzi, ktore pozycje mialy test i jaki byl jego wynik przed poprawka i po niej
+    if (st.typ === 'dowod-naprawy') { const d = s.dowod_naprawy; cz.push(`### Dowod naprawy (program; runda poprawek ${d?.runda ?? '?'})`, ...((d?.pozycje ?? []).map((x) => `- ${x.id}: ${x.klasa ? `test ${x.klasa} przed poprawka ${x.przed} (rekord ${x.rekord_przed ?? '-'}), po poprawce ${x.po} (rekord ${x.rekord_po ?? '-'})` : 'bez testu: naprawe sprawdzaja bramki i review'}`))); continue; }
     if (st.typ === 'review-niezalezne') { const w = s.review; cz.push(`### Niezalezne review (trzy slepe sesje; wersja kodu ${w?.hash_drzewa ?? '?'})`, `werdykt: ${w?.werdykt ?? '?'}`, ...((w?.uwagi ?? []).map((u) => `- ${u.id} [${u.soczewka}] ${u.plik}:${u.linia} ${u.status}: ${u.tytul}`))); if (!(w?.uwagi ?? []).length) cz.push('- bez uwag'); continue; }
     const r = s.raport ?? {}; const pola = Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'kryteria'));
     cz.push(`### Raport stanu ${st.id} (twierdzenie roli ${st.rola ?? '-'}, nie dowod)`, '```json', JSON.stringify(pola, null, 1), '```');
@@ -207,7 +211,7 @@ export async function master({ ctx, cp, def = czytajMaster(), stanyPrzed, zadani
   const k = kontrola(tabela ?? {}, { model: def.model, effort: def.effort }, out.init, out.result, out.wysilki ?? []); const hashPo = hashDrzewa(ctx.projektDir);
   log(`pomiar: model ${k.model ?? 'brak'} · wysilek zmierzony ${k.effort ?? 'brak pomiaru'} (wymagany ${def.effort}) · rachunek ${Object.entries(k.uzyte).map(([m, c]) => `${m} ${c} USD`).join(', ') || '-'}`);
   const raport = out.result?.subtype === 'success' ? out.result.structured_output ?? null : null;
-  const w = raport ? weryfikuj({ raport, def, kryteria, projektDir: ctx.projektDir, testy: testyZRaportu(path.join(ctx.projektDir, katTestow)) }) : { braki: [], ustalenia: [], wiersze: [] };
+  const w = raport ? weryfikuj({ raport, def, kryteria, projektDir: ctx.projektDir, testy: testyZRaportu(path.join(ctx.projektDir, katTestow)) }) : { braki: [], ustalenia: [], wiersze: [], ustalenia_typ: [] };
   const tresc = !raport ? null : w.braki.length ? 'NIEPELNA' : w.ustalenia.length ? 'POPRAWKI' : 'ZATWIERDZONE';
   const v = werdyktMaster({ def, k, hashPrzed, hashPo, sesjaOk: Boolean(raport), powodSesji: out.blad ?? out.result?.subtype ?? out.przerwane, braki: w.braki, ustalenia: w.ustalenia });
   const punkty = def.punkty.map((pk) => { const x = (raport?.punkty ?? []).find((y) => y.id === pk.id); return { id: pk.id, grupa: pk.grupa, wynik: x?.wynik ?? 'BRAK', dowod: x?.dowod ?? '' }; });
@@ -218,7 +222,7 @@ export async function master({ ctx, cp, def = czytajMaster(), stanyPrzed, zadani
     log(`tresc audytu: ${tresc}`);
   }
   const protokol = { zadanie: zadanieId, projekt: ctx.projekt, kiedy: new Date().toISOString(), werdykt: v.werdykt, powod: v.powod, tresc, hash_drzewa: hashPrzed, sha_head: sha, pliki, effort_wymagany: def.effort_wymagany, model: k, sesja: out.sesjaId, koszt: out.result?.total_cost_usd ?? 0, czas_s, tury: out.result?.num_turns ?? null,
-    narzedzia: def.narzedzia, narzedzia_uzyte: out.narzedzia.length, odmowy, kryteria: w.wiersze, punkty, uwagi: raport?.uwagi ?? [], ustalenia: w.ustalenia, braki: w.braki, podsumowanie: raport?.podsumowanie ?? null };
+    narzedzia: def.narzedzia, narzedzia_uzyte: out.narzedzia.length, odmowy, kryteria: w.wiersze, punkty, uwagi: raport?.uwagi ?? [], ustalenia: w.ustalenia, ustalenia_typ: w.ustalenia_typ, braki: w.braki, podsumowanie: raport?.podsumowanie ?? null };
   // poprzedni protokol zostaje jako protokol.proba-N (kazde uruchomienie audytu ma slad)
   if (existsSync(path.join(kat, 'protokol.json'))) { const n = readdirSync(kat).filter((f) => /^protokol\.proba-\d+\.json$/.test(f)).length + 1; for (const r of ['json', 'md']) if (existsSync(path.join(kat, `protokol.${r}`))) renameSync(path.join(kat, `protokol.${r}`), path.join(kat, `protokol.proba-${n}.${r}`)); }
   writeFileSync(path.join(kat, 'protokol.json'), JSON.stringify(protokol, null, 1) + '\n'); writeFileSync(path.join(kat, 'protokol.md'), protokolMd(protokol));
@@ -245,7 +249,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const cp = JSON.parse(readFileSync(plikCp, 'utf8')); const wf = JSON.parse(readFileSync(path.join(root, 'workflows', `${cp.workflow ?? 'zadanie'}.json`), 'utf8')); const i = wf.stany.findIndex((s) => s.typ === 'master-review');
   if (i < 0) { info(`workflow ${cp.workflow} nie ma stanu master-review`); process.exit(2); }
   if (cp.wynik === 'GOTOWE') { info(`${zadanie}: zatwierdzone ${cp.master?.kiedy ?? ''} na wersji kodu ${cp.master?.hash_drzewa ?? '?'}; protokol: asf master ${zadanie} --pokaz`); process.exit(0); }
-  const przed = wf.stany.slice(0, i).filter((s) => cp.stany?.[s.id]?.status !== 'zakonczony');
+  const wRundzie = cp.petla?.rundy?.at(-1)?.wynik === null; // 0.26.0 (E026): stany poprawki i dowodu naprawy licza sie tylko w otwartej rundzie
+  if (cp.wynik === 'ESKALACJA') { info(`ODMOWA: ${zadanie} jest po eskalacji petli poprawek (${cp.powod}); najpierw decyzja czlowieka: asf petla ${zadanie}`); process.exit(4); }
+  const przed = wf.stany.slice(0, i).filter((s) => !s.tylko_w_rundzie || wRundzie).filter((s) => cp.stany?.[s.id]?.status !== 'zakonczony');
   if (przed.length) { info(`ODMOWA: ${zadanie} nie doszlo do master review; niezakonczone stany: ${przed.map((s) => `${s.id} (${cp.stany?.[s.id]?.status ?? 'brak'})`).join(', ')}`); process.exit(4); }
   // ponowny audyt = czlowiek swiadomie zeruje licznik prob stanu master; streszczenie JSON silnika (stdout) pomijamy, komunikaty ida na stderr
   const ponowny = (cp.stany?.[wf.stany[i].id]?.proby ?? []).length > 0;

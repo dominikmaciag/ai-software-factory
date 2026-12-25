@@ -328,6 +328,22 @@ if (existsSync(p('policies', 'project-base.json'))) {
   zle.length ? fail('rejestr dowodow', zle.join(' · ')) : ok('rejestr dowodow', `${(c.stdout ?? '').trim().replace(/^dowody: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
 }
 
+// 8q. petla poprawek (E026, ADR 0026): definicja petli spojna (limit rund pod sufitem, budzet, stan poprawki z migawka i limitem tur, dowod naprawy zaraz po nim),
+// silnik zna wynik ESKALACJA i nie ma dla niego automatycznego wyjscia, runner zna zrodlo "naprawa", brief developera w rundzie wymaga listy, reguly pokryte testami
+{
+  const c = spawnSync(process.execPath, [p('sdk', 'petla.mjs'), '--check'], { cwd: p(), encoding: 'utf8' }); const u = spawnSync(process.execPath, ['--test', p('sdk', 'petla.test.mjs')], { cwd: p(), encoding: 'utf8' });
+  const wf = JSON.parse(czytaj(path.join('workflows', 'zadanie.json'))); const P = wf.petla_poprawek; const zle = []; const silnik = czytaj(path.join('sdk', 'workflow.mjs'));
+  if (c.status !== 0) zle.push((c.stdout + c.stderr).trim().slice(0, 200)); if (u.status !== 0) zle.push('sdk/petla.test.mjs: testy czerwone');
+  if (!P) zle.push('workflow zadanie nie ma bloku petla_poprawek'); else { const od = wf.stany.find((s) => s.id === P.od); if (od?.rola !== 'developer') zle.push('stan poprawki nie jest stanem developera'); if (!wf.stany.some((s) => s.typ === 'master-review' && P.wyzwalacze.includes(s.id))) zle.push('master review nie jest wyzwalaczem petli'); }
+  if (!/cp\.wynik === 'ESKALACJA' \? 5/.test(silnik)) zle.push('sdk/workflow.mjs: ESKALACJA nie ma wlasnego kodu wyjscia');
+  if (!/niczego nie uruchamia/.test(silnik)) zle.push('sdk/workflow.mjs: wznowienie po eskalacji nie zatrzymuje sie na czlowieku');
+  if (!JSON.parse(czytaj(path.join('guardians', 'dowod.schema.json'))).properties.zrodlo.enum.includes('naprawa')) zle.push('schemat rekordu nie zna zrodla naprawa');
+  if (!(JSON.parse(czytaj(path.join('kontrakty', 'developer.json'))).wejscie_w_rundzie ?? []).includes('POPRAWKI')) zle.push('kontrakt developer: brak wejscie_w_rundzie POPRAWKI');
+  if (!/wejscie_w_rundzie/.test(czytaj(path.join('.claude', 'hooks', 'kontrakt-wejscia.mjs')))) zle.push('hook kontrakt-wejscia nie sprawdza listy poprawek');
+  for (const f of ['developer.md', path.join('angular', 'developer.md')]) if (!/POPRAWKI:/.test(czytaj(path.join('.claude', 'agents', f)))) zle.push(`karta ${f.replace(/\\/g, '/')}: brak zasady rundy poprawek`);
+  zle.length ? fail('petla poprawek', zle.join(' · ')) : ok('petla poprawek', `${(c.stdout ?? '').trim().replace(/^petla: /, '')} · testy regul ${/^# pass (\d+)/m.exec(u.stdout ?? '')?.[1] ?? 'ok'} PASS`);
+}
+
 // 9b. subagenci orkiestratora (E005): frontmatter z name i description, name = nazwa pliku
 const agentsDir = p('.claude', 'agents');
 // 0.19.0 (ADR 0019): role profilu angular leza w .claude/agents/angular/ (Claude Code skanuje agents/ rekurencyjnie; tozsamosc daje name,

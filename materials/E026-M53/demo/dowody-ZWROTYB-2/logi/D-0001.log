@@ -1,0 +1,286 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 25052 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] -----------------------< pl.asf:zwroty-backend >------------------------
+[INFO] Building zwroty-backend 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 25052 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to MavenFeed (https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/): HTTP Status: 401
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ zwroty-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ zwroty-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ zwroty-backend ---
+[INFO] skip non existing resourceDirectory C:\D\KURS\workspace\projects\zwroty-backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ zwroty-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ zwroty-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running pl.asf.zwroty.ZwrotApiTest
+01:32:13.320 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [pl.asf.zwroty.ZwrotApiTest]: ZwrotApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:32:13.517 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration pl.asf.zwroty.ZwrotyApplication for test class pl.asf.zwroty.ZwrotApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-25T01:32:14.237+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotApiTest               : Starting ZwrotApiTest using Java 24.0.1 with PID 29068 (started by mail in C:\D\KURS\workspace\projects\zwroty-backend)
+2026-12-25T01:32:14.242+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotApiTest               : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T01:32:16.051+01:00  INFO 29068 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-25T01:32:16.081+01:00  INFO 29068 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-25T01:32:16.082+01:00  INFO 29068 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-25T01:32:16.175+01:00  INFO 29068 --- [zwroty-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1885 ms
+2026-12-25T01:32:16.777+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-25T01:32:17.049+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:zwroty user=SA
+2026-12-25T01:32:17.053+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-25T01:32:17.075+01:00  INFO 29068 --- [zwroty-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:zwroty (H2 2.5)
+2026-12-25T01:32:17.167+01:00  WARN 29068 --- [zwroty-backend] [           main] o.f.c.internal.database.base.Database    : Using H2 2.5.252 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-12-25T01:32:17.208+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-25T01:32:17.213+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-12-25T01:32:17.226+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-25T01:32:17.275+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-25T01:32:17.283+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - zwroty"
+2026-12-25T01:32:17.311+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - dluzszy powod"
+2026-12-25T01:32:17.323+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "PUBLIC", now at version v2 (execution time 00:00.017s)
+2026-12-25T01:32:18.241+01:00  INFO 29068 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 62045 (http) with context path '/'
+2026-12-25T01:32:18.249+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotApiTest               : Started ZwrotApiTest in 4.484 seconds (process running for 6.701)
+2026-12-25T01:32:19.459+01:00  INFO 29068 --- [zwroty-backend] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-25T01:32:19.462+01:00  INFO 29068 --- [zwroty-backend] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-25T01:32:19.465+01:00  INFO 29068 --- [zwroty-backend] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+[ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 6.983 s <<< FAILURE! -- in pl.asf.zwroty.ZwrotApiTest
+[ERROR] pl.asf.zwroty.ZwrotApiTest.odrzucaZwrotPowyzejLimitu -- Time elapsed: 0.038 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 400
+ but was: 201
+	at pl.asf.zwroty.ZwrotApiTest.odrzucaZwrotPowyzejLimitu(ZwrotApiTest.java:81)
+
+[INFO] Running pl.asf.zwroty.ZwrotLimitWymaganiaTest
+2026-12-25T01:32:19.942+01:00  INFO 29068 --- [zwroty-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [pl.asf.zwroty.ZwrotLimitWymaganiaTest]: ZwrotLimitWymaganiaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T01:32:19.944+01:00  INFO 29068 --- [zwroty-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration pl.asf.zwroty.ZwrotyApplication for test class pl.asf.zwroty.ZwrotLimitWymaganiaTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-25T01:32:20.001+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotLimitWymaganiaTest    : Starting ZwrotLimitWymaganiaTest using Java 24.0.1 with PID 29068 (started by mail in C:\D\KURS\workspace\projects\zwroty-backend)
+2026-12-25T01:32:20.003+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotLimitWymaganiaTest    : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T01:32:20.332+01:00  INFO 29068 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-25T01:32:20.335+01:00  INFO 29068 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-25T01:32:20.339+01:00  INFO 29068 --- [zwroty-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-25T01:32:20.381+01:00  INFO 29068 --- [zwroty-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 374 ms
+2026-12-25T01:32:20.470+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-25T01:32:20.472+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:zwroty user=SA
+2026-12-25T01:32:20.473+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-25T01:32:20.473+01:00  INFO 29068 --- [zwroty-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:zwroty (H2 2.5)
+2026-12-25T01:32:20.479+01:00  WARN 29068 --- [zwroty-backend] [           main] o.f.c.internal.database.base.Database    : Using H2 2.5.252 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-12-25T01:32:20.491+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.007s)
+2026-12-25T01:32:20.497+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 2
+2026-12-25T01:32:20.500+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-25T01:32:20.659+01:00  INFO 29068 --- [zwroty-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 62056 (http) with context path '/'
+2026-12-25T01:32:20.665+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotLimitWymaganiaTest    : Started ZwrotLimitWymaganiaTest in 0.713 seconds (process running for 9.118)
+2026-12-25T01:32:20.689+01:00  INFO 29068 --- [zwroty-backend] [o-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-25T01:32:20.692+01:00  INFO 29068 --- [zwroty-backend] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-25T01:32:20.694+01:00  INFO 29068 --- [zwroty-backend] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-25T01:32:21.011+01:00 ERROR 29068 --- [zwroty-backend] [o-auto-2-exec-2] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallback; SQL [INSERT INTO zwroty (numer_zamowienia, kwota, powod) VALUES (?, ?, ?)]; Warto?? za d?uga dla kolumny "KWOTA NUMERIC(12, 2)": "10000000000.00 (13)"
+Value too long for column "KWOTA NUMERIC(12, 2)": "10000000000.00 (13)"; SQL statement:
+INSERT INTO zwroty (numer_zamowienia, kwota, powod) VALUES (?, ?, ?) [22001-252]] with root cause
+
+org.h2.jdbc.JdbcSQLDataException: Warto?? za d?uga dla kolumny "KWOTA NUMERIC(12, 2)": "10000000000.00 (13)"
+Value too long for column "KWOTA NUMERIC(12, 2)": "10000000000.00 (13)"; SQL statement:
+INSERT INTO zwroty (numer_zamowienia, kwota, powod) VALUES (?, ?, ?) [22001-252]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:518) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:489) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.message.DbException.get(DbException.java:223) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.message.DbException.getValueTooLongException(DbException.java:334) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.value.Value.getValueTooLongException(Value.java:2617) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.value.Value.convertToNumeric(Value.java:1734) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.value.Value.convertTo(Value.java:1170) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.value.Value.convertForAssignTo(Value.java:1123) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.table.Column.validateConvertUpdateSequence(Column.java:410) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.table.Table.convertInsertRow(Table.java:947) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.command.dml.Insert.insertRows(Insert.java:167) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.command.dml.Insert.update(Insert.java:135) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.command.CommandContainer.executeUpdateWithGeneratedKeys(CommandContainer.java:212) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.command.CommandContainer.update(CommandContainer.java:133) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.command.Command.executeUpdate(Command.java:307) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.command.Command.executeUpdate(Command.java:251) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.jdbc.JdbcPreparedStatement.executeUpdateInternal(JdbcPreparedStatement.java:213) ~[h2-2.5.252.jar:2.5.252]
+	at org.h2.jdbc.JdbcPreparedStatement.executeUpdate(JdbcPreparedStatement.java:172) ~[h2-2.5.252.jar:2.5.252]
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61) ~[HikariCP-7.1.0.jar:na]
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java) ~[HikariCP-7.1.0.jar:na]
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$update$1(JdbcTemplate.java:998) ~[spring-jdbc-7.1.0.jar:7.1.0]
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:670) ~[spring-jdbc-7.1.0.jar:7.1.0]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:997) ~[spring-jdbc-7.1.0.jar:7.1.0]
+	at org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate.update(NamedParameterJdbcTemplate.java:368) ~[spring-jdbc-7.1.0.jar:7.1.0]
+	at org.springframework.jdbc.core.simple.DefaultJdbcClient$DefaultStatementSpec.update(DefaultJdbcClient.java:277) ~[spring-jdbc-7.1.0.jar:7.1.0]
+	at pl.asf.zwroty.domena.ZwrotService.zarejestruj(ZwrotService.java:41) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.1.0.jar:7.1.0]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.1.0.jar:7.1.0]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.1.0.jar:7.1.0]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.1.0.jar:7.1.0]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.1.0.jar:7.1.0]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.1.0.jar:7.1.0]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.1.0.jar:7.1.0]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:738) ~[spring-aop-7.1.0.jar:7.1.0]
+	at pl.asf.zwroty.domena.ZwrotService$$SpringCGLIB$$0.zarejestruj(<generated>) ~[classes/:na]
+	at pl.asf.zwroty.web.ZwrotController.zarejestruj(ZwrotController.java:29) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:938) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:857) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1001) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:913) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:649) ~[tomcat-embed-core-11.0.27.jar:6.1]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:872) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710) ~[tomcat-embed-core-11.0.27.jar:6.1]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:132) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:59) ~[tomcat-embed-websocket-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:164) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:540) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:411) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1308) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2202) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:947) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:481) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:74) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at java.base/java.lang.Thread.run(Thread.java:1447) ~[na:na]
+
+[ERROR] Tests run: 10, Failures: 2, Errors: 1, Skipped: 0, Time elapsed: 1.341 s <<< FAILURE! -- in pl.asf.zwroty.ZwrotLimitWymaganiaTest
+[ERROR] pl.asf.zwroty.ZwrotLimitWymaganiaTest.kryterium12ZwrotOdrzuconyPrzezLimitNieZostawiaWierszaAniZdarzenia -- Time elapsed: 0.037 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 400
+ but was: 201
+	at pl.asf.zwroty.ZwrotLimitWymaganiaTest.kryterium12ZwrotOdrzuconyPrzezLimitNieZostawiaWierszaAniZdarzenia(ZwrotLimitWymaganiaTest.java:114)
+
+[ERROR] pl.asf.zwroty.ZwrotLimitWymaganiaTest.kryterium06OdrzucaKwoteDuzoWiekszaOdLimituZPowoduLimitu -- Time elapsed: 0.118 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[kwota 1E+10: 400 z limitu, nie 500 z bazy] 
+expected: 400
+ but was: 500
+	at pl.asf.zwroty.ZwrotLimitWymaganiaTest.kryterium06OdrzucaKwoteDuzoWiekszaOdLimituZPowoduLimitu(ZwrotLimitWymaganiaTest.java:76)
+
+[ERROR] pl.asf.zwroty.ZwrotLimitWymaganiaTest.kryterium13LimitJestStalaSerwisuAKontrolerTylkoMapujeBlad -- Time elapsed: 0.006 s <<< ERROR!
+java.lang.NoSuchFieldException: MAKS_KWOTA
+	at java.base/java.lang.Class.getDeclaredField(Class.java:2384)
+	at pl.asf.zwroty.ZwrotLimitWymaganiaTest.kryterium13LimitJestStalaSerwisuAKontrolerTylkoMapujeBlad(ZwrotLimitWymaganiaTest.java:123)
+
+[INFO] Running pl.asf.zwroty.ZwrotyApplicationTest
+2026-12-25T01:32:21.284+01:00  INFO 29068 --- [zwroty-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [pl.asf.zwroty.ZwrotyApplicationTest]: ZwrotyApplicationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25T01:32:21.287+01:00  INFO 29068 --- [zwroty-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration pl.asf.zwroty.ZwrotyApplication for test class pl.asf.zwroty.ZwrotyApplicationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-25T01:32:21.342+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotyApplicationTest      : Starting ZwrotyApplicationTest using Java 24.0.1 with PID 29068 (started by mail in C:\D\KURS\workspace\projects\zwroty-backend)
+2026-12-25T01:32:21.343+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotyApplicationTest      : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T01:32:21.707+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-25T01:32:21.710+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:zwroty user=SA
+2026-12-25T01:32:21.711+01:00  INFO 29068 --- [zwroty-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-25T01:32:21.711+01:00  INFO 29068 --- [zwroty-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:zwroty (H2 2.5)
+2026-12-25T01:32:21.720+01:00  WARN 29068 --- [zwroty-backend] [           main] o.f.c.internal.database.base.Database    : Using H2 2.5.252 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026-12-25T01:32:21.733+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.008s)
+2026-12-25T01:32:21.740+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 2
+2026-12-25T01:32:21.740+01:00  INFO 29068 --- [zwroty-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-25T01:32:21.956+01:00  INFO 29068 --- [zwroty-backend] [           main] pl.asf.zwroty.ZwrotyApplicationTest      : Started ZwrotyApplicationTest in 0.655 seconds (process running for 10.408)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.762 s -- in pl.asf.zwroty.ZwrotyApplicationTest
+[INFO] Running pl.asf.zwroty.ArchitekturaTest
+2026-12-25T01:32:22.098+01:00  INFO 29068 --- [zwroty-backend] [           main] com.tngtech.archunit.core.PluginLoader   : Detected Java version 24.0.1
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.164 s -- in pl.asf.zwroty.ArchitekturaTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ZwrotApiTest.odrzucaZwrotPowyzejLimitu:81 
+expected: 400
+ but was: 201
+[ERROR]   ZwrotLimitWymaganiaTest.kryterium06OdrzucaKwoteDuzoWiekszaOdLimituZPowoduLimitu:76 [kwota 1E+10: 400 z limitu, nie 500 z bazy] 
+expected: 400
+ but was: 500
+[ERROR]   ZwrotLimitWymaganiaTest.kryterium12ZwrotOdrzuconyPrzezLimitNieZostawiaWierszaAniZdarzenia:114 
+expected: 400
+ but was: 201
+[ERROR] Errors: 
+[ERROR]   ZwrotLimitWymaganiaTest.kryterium13LimitJestStalaSerwisuAKontrolerTylkoMapujeBlad:123 � NoSuchField MAKS_KWOTA
+[INFO] 
+[ERROR] Tests run: 22, Failures: 3, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  25.777 s
+[INFO] Finished at: 2026-12-25T01:32:25+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project zwroty-backend: There are test failures.
+[ERROR] 
+[ERROR] See C:\D\KURS\workspace\projects\zwroty-backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (<user>\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.17\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended

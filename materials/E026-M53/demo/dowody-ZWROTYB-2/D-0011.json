@@ -1,0 +1,18 @@
+{
+ "id": "D-0011",
+ "zadanie": "ZWROTYB-2",
+ "projekt": "zwroty-backend",
+ "typ": "testy",
+ "zrodlo": "bramka",
+ "polecenie": "mvnw test",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 22, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 4, "testy": 22, "lista": "testy/D-0011.txt" },
+ "kod": { "commit": "6c1cfc9100b3", "drzewo": "084cc47a66bf", "hash_drzewa": "978672101b84d55b", "zmienione": 1 },
+ "konfiguracja": { "orkiestrator": "0.26.2", "odcisk": "d40b6489621ccc2c" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T00:49:10.752Z", "ms": 16731 },
+ "log": { "plik": "logi/D-0011.log", "sha256": "2d4718a91038b2c9ccac3692aef3bac1ad3dcc2bf43591ad9edf3af331590a4a" }
+}

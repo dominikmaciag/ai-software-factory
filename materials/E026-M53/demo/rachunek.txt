@@ -1,0 +1,30 @@
+modele: ZWROTYB-2 · przebieg 1 · routing, klasa ryzyka WYSOKIE · wynik GOTOWE
+  analiza        proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0003 USD
+  analiza        proba 1  claude-sonnet-5-5    wysilek medium       0.1941 USD
+  implementacja  proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0002 USD
+  implementacja  proba 1  claude-opus-5-5      wysilek high         0.4515 USD
+  testy          proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0002 USD
+  testy          proba 1  claude-sonnet-5-5    wysilek medium       0.2911 USD
+  testy          proba 1  claude-sonnet-5-5    wysilek medium       0.3328 USD
+  testy          proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0004 USD
+  review         proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0010 USD
+  review         proba 1  claude-opus-5-5      wysilek high         0.3404 USD
+  review         proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0017 USD
+  review         proba 1  claude-opus-5-5      wysilek high         0.3767 USD
+  review         proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0012 USD
+  review         proba 1  claude-opus-5-5      wysilek high         0.3703 USD
+  poprawka       proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0004 USD
+  poprawka       proba 1  claude-opus-5-5      wysilek high         0.0720 USD
+  poprawka       proba 2  claude-haiku-5-5     w tle (pomocniczy)   0.0003 USD
+  poprawka       proba 2  claude-opus-5-5      wysilek high         0.0067 USD
+  poprawka       proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0002 USD
+  poprawka       proba 1  claude-opus-5-5      wysilek high         0.3242 USD
+  master         proba 1  claude-haiku-5-5     w tle (pomocniczy)   0.0014 USD
+  master         proba 1  claude-opus-5-5      wysilek xhigh        0.8385 USD
+  ----------------------------------------------------------------------------
+  claude-opus-5-5                                                   2.7803 USD
+  claude-sonnet-5-5                                                 0.8180 USD
+  claude-haiku-5-5                                                  0.0073 USD
+  RAZEM                                                             3.6056 USD
+
+modele: koszty sa szacunkiem liczonym po stronie klienta

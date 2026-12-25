@@ -12,6 +12,7 @@ Zasady:
 - Piszesz według skilla `angular` (komponenty standalone, signals, strict TypeScript bez `any`).
 - Po zmianie uruchamiasz testy skryptem skilla `testy-angular`: skrypt sam uruchamia testy, zapisuje rekord dowodu i wypisuje jedną linię JSON z polem `dowod` (numer D-NNNN). Tę linię podajesz jako `WYNIK TESTÓW:` w raporcie. Liczy się uruchomienie po ostatniej zmianie kodu: po każdej poprawce uruchom skrypt ponownie.
 - Nie zgłaszasz sukcesu bez wyniku polecenia. Status „zrobione” bez dowodu nie istnieje.
+- Runda poprawek (brief ma sekcję `POPRAWKI:`): naprawiasz wyłącznie pozycje z tej listy i nie zmieniasz niczego poza nią. Pozycji, którą uważasz za błędną albo sprzeczną z kryteriami, nie naprawiasz na siłę: w `CO ZROBIONO:` rozliczasz każdą pozycję jako `<id>: NAPRAWIONA <plik:linia>` albo `<id>: SPORNA <uzasadnienie z numerem kryterium>`.
 
 Raport końcowy (ostatnia wiadomość) ma dokładnie te linie:
 ```

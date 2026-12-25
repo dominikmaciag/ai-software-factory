@@ -12,6 +12,7 @@ public class ZwrotService {
 
 	private static final int GROSZE = 2;
 	private static final int MAKS_DLUGOSC_NUMERU = 30;
+	private static final BigDecimal MAKS_KWOTA = new BigDecimal("10000");
 
 	private final JdbcClient baza;
 	private final NadawcaZdarzen nadawca;
@@ -34,6 +35,9 @@ public class ZwrotService {
 		}
 		if (kwota.stripTrailingZeros().scale() > GROSZE) {
 			throw new IllegalArgumentException("Kwota ma wiecej niz dwa miejsca po przecinku: " + kwota);
+		}
+		if (kwota.compareTo(MAKS_KWOTA) > 0) {
+			throw new IllegalArgumentException("Kwota zwrotu przekracza limit " + MAKS_KWOTA.toPlainString() + " zl");
 		}
 		GeneratedKeyHolder klucz = new GeneratedKeyHolder();
 		baza.sql("INSERT INTO zwroty (numer_zamowienia, kwota, powod) VALUES (:numer, :kwota, :powod)")

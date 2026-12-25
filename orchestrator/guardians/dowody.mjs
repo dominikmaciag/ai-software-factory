@@ -24,7 +24,7 @@ const lf = (t) => String(t).replace(/^﻿/, '').replace(/\r\n/g, '\n');
 const g = (dir, a, o = {}) => spawnSync('git', a, { cwd: dir, encoding: 'utf8', windowsHide: true, ...o });
 const czytajJson = (p) => JSON.parse(lf(readFileSync(p, 'utf8')));
 const kr = (x) => String(x ?? '?').slice(0, 8);
-export const ZRODLA = ['start', 'rola', 'bramka', 'czysta-kopia', 'commit', 'ci'];
+export const ZRODLA = ['start', 'rola', 'bramka', 'czysta-kopia', 'commit', 'naprawa', 'ci']; // 0.26.0 (E026): naprawa = test pozycji z listy poprawek, uruchomiony przez petle w czystej kopii (zawsze z filtrem)
 const ROBOCZE = ['rola', 'bramka']; // rekordy z uruchomien w katalogu roboczym (czysta kopia jest sprawdzana osobno)
 export const KODY = ['BRAK_REKORDU', 'LANCUCH', 'EXIT', 'ZERO_TESTOW', 'LICZBY', 'ZAKRES', 'INNA_KONFIGURACJA', 'INNY_KOD', 'NIEPOWTARZALNE'];
 

@@ -1,0 +1,62 @@
+# czysta kopia jak klon monorepo: orchestrator/ z commita 4f35bec (wydanie 0.26.2), materials/E026-M53/demo z trzema checkpointami zadania ZWROTYB-2; bez modelu, bez node_modules, bez runtime/
+$ node --test sdk/petla.test.mjs
+TAP version 13
+  duration_ms: 3.3516
+  duration_ms: 0.3214
+  duration_ms: 0.8537
+  duration_ms: 0.2042
+  duration_ms: 0.2952
+  duration_ms: 0.7971
+  duration_ms: 0.223
+  duration_ms: 2.5931
+  duration_ms: 2.114
+  duration_ms: 0.6985
+  duration_ms: 0.7003
+  duration_ms: 15.0245
+  duration_ms: 1.0703
+  duration_ms: 0.3013
+  duration_ms: 0.1484
+  duration_ms: 2957.8054
+  duration_ms: 13.7501
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3157.6013
+exit 0
+
+$ node sdk/petla.mjs --check
+petla: zadanie.json: runda od stanu poprawka (rola developer, limit 30 tur, 2 proby) · wyzwalacze dowod-naprawy, bramki, review, master · limit 2 rund (sufit 3) · budzet 6 USD · powtarzane stany 7 ok
+exit 0
+
+$ node sdk/petla.mjs --decyzja ../materials/E026-M53/demo/przed-petla.json
+petla: ZWROTYB-2 · stan review · wykonane rundy 0 z 2 · koszt petli 0.00 USD
+petla: decyzja: RUNDA 1 z 2
+  P1 review:U1 · ZwrotService.java:41 · kryterium 6 · toPlainString() w komunikacie limitu przy ogromnym wykładniku daje OutOfMemoryE… · test WalidacjaU1Test
+petla: zadna sesja nie zostala uruchomiona; koszt 0 USD
+exit 0
+
+$ node sdk/petla.mjs --decyzja ../materials/E026-M53/demo/przed-petla.json --rundy 1
+petla: limit rund na tym checkpoincie: 1
+petla: ZWROTYB-2 · stan review · wykonane rundy 0 z 1 · koszt petli 0.00 USD
+petla: decyzja: RUNDA 1 z 1
+  P1 review:U1 · ZwrotService.java:41 · kryterium 6 · toPlainString() w komunikacie limitu przy ogromnym wykładniku daje OutOfMemoryE… · test WalidacjaU1Test
+petla: zadna sesja nie zostala uruchomiona; koszt 0 USD
+exit 0
+
+$ node sdk/petla.mjs --decyzja ../materials/E026-M53/demo/po-eskalacji.json
+petla: ZWROTYB-2 · stan poprawka · wykonane rundy 1 z 1 · koszt petli 0.08 USD
+petla: decyzja: BRAK · wynik stanu nie nalezy do petli
+petla: zadna sesja nie zostala uruchomiona; koszt 0 USD
+exit 0
+
+$ node sdk/petla.mjs --decyzja ../materials/E026-M53/demo/koniec.json
+petla: ZWROTYB-2 · stan gotowe · wykonane rundy 2 z 3 · koszt petli 1.95 USD
+petla: decyzja: BRAK · stan gotowe nie jest wyzwalaczem petli
+petla: zadna sesja nie zostala uruchomiona; koszt 0 USD
+exit 0
+

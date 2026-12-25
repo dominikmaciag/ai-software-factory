@@ -1,0 +1,94 @@
+# Docs-check E026 (M53) — Review Remediation Loop
+
+Sprawdzone 24.12.2026 w oficjalnej dokumentacji (`code.claude.com/docs`). Każdy punkt ma adres strony. Oznaczenia: **[D]** cytat dosłowny odczytany ze strony, **[S]** treść znana tylko ze streszczenia strony zrobionego przez narzędzie pobierające (długie strony są obcinane) i wymaga potwierdzenia przed użyciem w narracji. Do lektora idą wyłącznie punkty [D] oraz własne dowody z `evidence/`.
+
+Wersje na komputerze autora w dniu sprawdzenia: Claude Code 2.1.332 (z E023). Wersję pakietu Agent SDK trzeba odczytać z `orchestrator/sdk/package.json` przed produkcją.
+
+## 1. Wznawianie sesji
+
+1. **[D] Sesja przechowuje rozmowę, nie pliki.** „Sessions persist the **conversation**, not the filesystem. To snapshot and revert file changes the agent made, use file checkpointing.” — [agent-sdk/sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
+2. **[D] Wznowienie po identyfikatorze.** „**Resume** takes a specific session ID. You track the ID.” Opcje SDK: `resume` („Session ID to resume”), `forkSession` („When resuming with `resume`, fork to a new session ID instead of continuing the original session”), `continue`, `persistSession`, `resumeSessionAt`. — [agent-sdk/sessions](https://code.claude.com/docs/en/agent-sdk/sessions), [agent-sdk/typescript](https://code.claude.com/docs/en/agent-sdk/typescript)
+3. **[D] Rozgałęzienie (fork).** „**Fork** is different: it creates a new session that starts with a copy of the original's history. The original stays unchanged. Use fork to try a different direction while keeping the option to go back.” — [agent-sdk/sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
+4. **[D] Wznowienie po limicie jest udokumentowane.** „**Recover from a limit.** The first run ended with `error_max_turns` or `error_max_budget_usd` (see Handle the result); resume with a higher limit. In a single-shot `query()` call the SDK raises after yielding that error result, so catch the error before resuming.” — [agent-sdk/sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
+5. **[D] CLI.** `--continue` i `--resume` działają z `-p`: „Use `--continue` to continue the most recent conversation, or `--resume` with a session ID to continue a specific conversation.” `--fork-session`: „When resuming, create a new session ID instead of reusing the original (use with `--resume` or `--continue`)”. `--no-session-persistence`: „Disable session persistence so sessions are not saved to disk and cannot be resumed. Print mode only.” `--continue` pomija sesje utworzone przez `claude -p` i Agent SDK. — [headless](https://code.claude.com/docs/en/headless), [cli-reference](https://code.claude.com/docs/en/cli-reference)
+6. **[S] Flagi do podania ponownie przy wznowieniu:** `--mcp-config`, `--plugin-dir`, `--add-dir`, `--settings`, `--fallback-model`, `--tools`, `--allowedTools`, `--disallowedTools` nie są przywracane z sesji. — [sessions](https://code.claude.com/docs/en/sessions)
+7. **[D] Kiedy zacząć od nowa zamiast poprawiać w tej samej rozmowie.** „Watch the first minute, press `Esc` the moment Claude drifts, and after two failed corrections run `/clear` and write a better prompt instead of a third.” oraz „If you've corrected the same thing twice and it's still wrong, a third correction mostly adds to a conversation that already contains two failed attempts for Claude to keep re-reading. `/clear` plus one new prompt that folds in what you learned works better almost every time.” — [best-practices](https://code.claude.com/docs/en/best-practices), sekcja „Steer the session”
+
+## 2. Subagenci i ich limity
+
+8. **[D] Własny kontekst.** „Each subagent runs in its own context window with a custom system prompt, specific tool access, and your permission rules.” oraz „each subagent runs in its own conversation, which starts fresh unless the subagent is a fork”. — [sub-agents](https://code.claude.com/docs/en/sub-agents), [agent-sdk/subagents](https://code.claude.com/docs/en/agent-sdk/subagents)
+9. **[D] Co wraca do rodzica.** „The parent agent receives a subagent's final report, but may summarize it in its own response.” — [agent-sdk/subagents](https://code.claude.com/docs/en/agent-sdk/subagents)
+10. **[D] Zagnieżdżanie jest domyślnie włączone.** „a subagent can spawn subagents of its own, so one prompt can grow into a tree of agents.” Głębokość: `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, domyślnie „`3` layers of subagents below your main agent. `1` stops your subagents from spawning any of their own”. — [agent-sdk/subagents](https://code.claude.com/docs/en/agent-sdk/subagents), sekcja „Cap subagent depth, concurrency, and spend”
+11. **[D] Limit równoległych subagentów.** `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`: „Up to `64` subagents at once”; po przekroczeniu: „Refuses to spawn another subagent, returning `Concurrent subagent limit reached`.” — [agent-sdk/subagents](https://code.claude.com/docs/en/agent-sdk/subagents). **[S]** Strona `sub-agents` podaje, że od v2.1.349 domyślna wartość zależy od pamięci (64 powyżej 4 GB, 32 przy 4 GB lub mniej). Rozbieżność między stronami; w filmie nie podajemy liczby.
+12. **[D] Limit tur subagenta.** Pole `maxTurns` we frontmatterze: „Maximum number of agentic turns before the subagent stops. When the subagent reaches the limit, Claude Code returns its output marked as partial, and Claude can resume it to continue. The partial marking requires Claude Code v2.1.246 or later”. — [sub-agents](https://code.claude.com/docs/en/sub-agents)
+13. **[D] Wznowienie subagenta.** „A resumed subagent retains its full conversation history, including all previous tool calls, results, and reasoning.” Identyfikator: „When a subagent completes, the Agent tool result includes a text block containing `agentId: <id>`.” — [agent-sdk/subagents](https://code.claude.com/docs/en/agent-sdk/subagents). **[S]** W sesji interaktywnej wznowienie idzie narzędziem `SendMessage`.
+14. **[D] Pola frontmattera subagenta (kolejność z tabeli):** `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `autoCompactWindow`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `omitClaudeMd`, `effort`, `isolation`, `color`, `initialPrompt`, `experimental`. — [sub-agents](https://code.claude.com/docs/en/sub-agents)
+15. **[D] Świeży reviewer.** „A fresh reviewer does help, because it hasn't seen your reasoning, which is a different thing from delegating.” — [best-practices](https://code.claude.com/docs/en/best-practices), sekcja „What you can stop doing”
+
+## 3. Hooki, które zatrzymują pracę albo jej nie pozwalają zakończyć
+
+16. **[D] `Stop`: blokada zakończenia.** Tabela „Stop decision control”: `decision` — „`"block"` prevents Claude from stopping. Omit to allow Claude to stop”; `reason` — „Tells Claude why it should continue”. — [hooks](https://code.claude.com/docs/en/hooks)
+17. **[D] `stop_hook_active`.** „In addition to the common input fields, Stop hooks receive `stop_hook_active`, `last_assistant_message`, `background_tasks`, and `session_crons`. The `stop_hook_active` field is `true` when Claude Code is already continuing as a result of a stop hook. Check this value or process the transcript to avoid blocking on a condition that will never resolve.” — [hooks](https://code.claude.com/docs/en/hooks), „Stop input”
+18. **[D] Wbudowany limit blokad z rzędu.** „Claude Code applies an 8-consecutive-continuation cap: after stop hooks have continued the turn eight times in a row, Claude Code overrides the next block and ends the turn. The count of consecutive continuations resets each time Claude calls a tool. To raise the cap, set `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`.” — [hooks](https://code.claude.com/docs/en/hooks), „Stop input”. To samo w [best-practices](https://code.claude.com/docs/en/best-practices): „If the hook blocks eight stops in a row with no tool call between them, Claude Code overrides the next block and ends the turn.”
+19. **[D] `SubagentStop`.** Wejście: „SubagentStop hooks receive `stop_hook_active`, `agent_id`, `agent_type`, `agent_transcript_path`, and `last_assistant_message`.” Zawrócenie: „To keep the subagent running, return `decision: "block"` with a `reason` field, or return a `hookSpecificOutput.additionalContext` field, as for Stop hooks. The subagent receives that text.” — [hooks](https://code.claude.com/docs/en/hooks)
+20. **[D] `PreToolUse` i `defer`.** „`"defer"` ends the turn so the tool can be resumed later, and requires non-interactive mode with the `-p` flag.” Przebieg: „The hook returns `permissionDecision: "defer"`. The tool doesn't execute. The turn ends with a result carrying `stop_reason: "tool_deferred"`, and the pending tool call stays in the transcript.” → „The calling process reads `deferred_tool_use` from the SDK result…” → „The calling process runs `claude -p --resume <session-id>` with the same permission host.” → „The hook returns `permissionDecision: "allow"`… The tool executes and Claude continues.” Dodatkowo: „There is no timeout or retry limit.” — [hooks](https://code.claude.com/docs/en/hooks), „Defer a tool call for later”
+21. **[D] Pierwszeństwo decyzji.** „When multiple PreToolUse hooks return different decisions, precedence is `deny` > `defer` > `ask` > `allow`.” — [hooks](https://code.claude.com/docs/en/hooks)
+22. **[D] `continue: false` wygrywa z kodem 2.** „**JSON that sets `continue: false`**: on events such as `Stop` and `SubagentStop`, the field takes precedence over exit code 2, so Claude or the subagent ends its turn.” — [hooks](https://code.claude.com/docs/en/hooks), „Exit code 2”
+23. **[D] Pole `effort` w wejściu haka** jest obecne dla „`PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop`, and other events with a tool-use context, on models with effort.” — [hooks](https://code.claude.com/docs/en/hooks), „Common input fields”
+24. **[S] Tabela kodu wyjścia 2:** blokują `PreToolUse`, `UserPromptSubmit`, `Stop`, `SubagentStop`, `TaskCreated`, `TaskCompleted`, `TeammateIdle`; nie blokują `PostToolUse`, `PostToolUseFailure`, `StopFailure`. **[S]** Pola uniwersalne: `continue` (domyślnie `true`; `false` kończy turę po haku, ale nie blokuje wywołania w `PreToolUse`) i `stopReason` (komunikat dla użytkownika). — [hooks](https://code.claude.com/docs/en/hooks)
+
+## 4. Limity tur i budżetu
+
+25. **[D] Tura.** „A turn is one pass through the loop: Claude produces output, and if it includes tool calls, the SDK executes them and the results feed back to Claude automatically.” Liczenie: „Count each turn with tool calls, plus one for the final text-only response.” — [agent-sdk/agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop)
+26. **[D] Limity w SDK.** Tabela „Turns and budget”: „Max turns (`max_turns` / `maxTurns`) | Maximum number of turns | No limit” oraz „Max budget (`max_budget_usd` / `maxBudgetUsd`) | Estimated spend at which the loop stops | No limit”. — [agent-sdk/agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop)
+27. **[D] Podtypy wyniku.** `success`: „The loop ended. Check `is_error` and `stop_reason` to see whether Claude finished the task”; `error_max_turns`: „Hit the `maxTurns` limit before finishing”; `error_max_budget_usd`: „Hit the `maxBudgetUsd` limit before finishing”; `error_during_execution`: „An error interrupted the loop (for example, a cancelled request)”; `error_max_structured_output_retries`: „No valid structured output was produced within the configured retry limit…”. — [agent-sdk/agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop), „Handle the result”
+28. **[D] Budżet może zostać przekroczony.** „Spend can therefore pass the cap by up to the cost of that one response, plus anything that subagents still running at that moment spend before they stop. Leave headroom for this when you set the cap.” — [agent-sdk/agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop), „Budget headroom”
+29. **[D] Koszty to szacunek.** „The `total_cost_usd` and `costUSD` fields are client-side estimates, not authoritative billing data.” — [agent-sdk/cost-tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking)
+30. **[D] Budżet liczy jedno wywołanie.** „`maxBudgetUsd` (TypeScript) or `max_budget_usd` (Python) counts only the call's own spend: totals restored from a resumed session don't count against it, and a `/clear` starts the budget over.” — [agent-sdk/cost-tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking)
+31. **[D] CLI.** `--max-turns`: „Limit the number of agentic turns (print mode only). No limit by default.” `--max-budget-usd`: „Stop the run once estimated spend on API calls reaches this amount (print mode only).” oraz „When you return to a conversation with `--continue` or `--resume`, totals restored from earlier runs don't count toward it.” — [cli-reference](https://code.claude.com/docs/en/cli-reference)
+32. **[D] Kod wyjścia `claude -p`.** „Claude Code exits with code 0 on success and a non-zero code when the run fails.” — [headless](https://code.claude.com/docs/en/headless)
+
+## 5. Wbudowana pętla do celu i sprawdzenie „zalicza / nie zalicza”
+
+33. **[D] `/goal`.** „The `/goal` command sets a completion condition and Claude keeps working toward it without you prompting each step.” „After each turn, a model checks whether the condition holds.” — [goal](https://code.claude.com/docs/en/goal)
+34. **[D] Kto ocenia warunek.** „Each time Claude finishes a turn, Claude Code sends the condition and the conversation so far to your configured small fast model.” „It does not call tools, so it can only judge what Claude has already surfaced in the conversation.” — [goal](https://code.claude.com/docs/en/goal), „How evaluation works”
+35. **[D] Limit w `/goal` pisze użytkownik.** „To bound how long a goal runs, include a turn or time clause in the condition, such as `or stop after 20 turns`.” — [goal](https://code.claude.com/docs/en/goal)
+36. **[D] Kiedy `/goal` kończy sam.** „The goal clears automatically once the condition is met, if the model judges the condition impossible to satisfy, or if a turn fails on an error you have to fix.” „If Claude answers the evaluator several turns in a row without using a tool, Claude Code stops the loop and returns control to you with the goal still set.” — [goal](https://code.claude.com/docs/en/goal)
+37. **[D] Tryb bez człowieka.** `claude -p "/goal CHANGELOG.md has an entry for every PR merged this week" --permission-mode auto` — [goal](https://code.claude.com/docs/en/goal), „Run non-interactively”
+38. **[D] Sprawdzenie, które da się uruchomić.** „Give Claude something it can run that comes back pass or fail. Once it has that, it can keep going on its own and you don't have to watch.” — [best-practices](https://code.claude.com/docs/en/best-practices), „Give Claude a check to run”
+
+## 6. Cofanie plików między próbami
+
+39. **[D] Sesja nie cofa plików** (punkt 1). **[S]** Agent SDK ma `enableFileCheckpointing` i `rewindFiles(userMessageId)`, ale nie cofa zmian zrobionych przez Bash ani edycji subagentów i jest przypięty do sesji, która utworzyła punkt. — [agent-sdk/file-checkpointing](https://code.claude.com/docs/en/agent-sdk/file-checkpointing). Przed wpisaniem do ADR potwierdzić cytatem.
+
+## Czego w dokumentacji nie znaleziono
+
+- Liczbowego limitu powtórzeń dla wzorca „popraw i sprawdź ponownie” w pętli agenta. Jedyne liczby to 8 blokad haka `Stop` z rzędu (punkt 18) i rada o dwóch nieudanych korektach (punkt 7).
+- Kodu wyjścia `claude -p` po osiągnięciu `--max-turns` albo `--max-budget-usd` (wiadomo tylko: różny od zera przy porażce).
+- Liczby ponowień structured output przed `error_max_structured_output_retries`.
+- Informacji, czy `--session-id` działa z `-p`.
+- Minimalnej wersji Claude Code dla `/goal`. Trzeba sprawdzić na wersji 2.1.332, czy polecenie jest w menu.
+- Łącznego limitu liczby subagentów w sesji (jest tylko głębokość i równoległość).
+
+## Co jest nasze, nie z dokumentacji
+
+Pojęcia „pętla poprawek”, „runda”, „lista poprawek”, „dowód naprawy”, „eskalacja” i „migawka rundy” są nazwami z kursu (ADR 0026). Z dokumentacji pochodzą: `resume`, `maxTurns` i `error_max_turns`, `maxBudgetUsd`, `defer`, `Stop`/`SubagentStop` z `decision: "block"`, `/goal`.
+
+## Wnioski dla projektu pętli
+
+1. **Poprawka to nowa sesja z nowym briefem, a nie wznowienie sesji autora.** Punkty 1, 7 i 8: sesja nie niesie plików, a trzecia korekta w tej samej rozmowie tylko dokłada nieudane próby do kontekstu. `resume` zostaje tam, gdzie jest od E018: po przerwaniu procesu i po bramce człowieka (punkty 4, 20).
+2. **Limit dwóch rund** ma oparcie w punkcie 7 („after two failed corrections… instead of a third”). To rada dla pracy ręcznej, więc w filmie mówimy „dokumentacja radzi człowiekowi”, a nie „dokumentacja wymaga”.
+3. **Warunek końca sprawdza program.** `/goal` ocenia warunek małym modelem, który nie uruchamia poleceń (punkt 34). Fabryka potrzebuje dowodu z uruchomionego testu, więc własna pętla nie dubluje funkcji wbudowanej.
+4. **Trzy hamulce.** Tury (`maxTurns`, punkty 25–27) i budżet sesji (`maxBudgetUsd`, punkty 28–30) daje SDK. Licznik rund i budżet całej pętli musi liczyć silnik, bo budżet SDK dotyczy jednego wywołania i nie liczy sum z wznowionej sesji (punkt 30).
+5. **Cofanie robi Git, nie SDK.** Developer jest subagentem i uruchamia testy przez Bash, więc `rewindFiles` nie objęłoby jego zmian (punkt 39, do potwierdzenia). Migawka rundy to plik diff.
+6. **Role nie rozrosną się w drzewo.** Zagnieżdżanie subagentów jest domyślnie włączone do trzech warstw (punkt 10). Kontrakty ról fabryki nie dają narzędzia `Agent`, a doctor pilnuje zgodności narzędzi z kontraktem; produkcja ma to potwierdzić wpisem w dzienniku audytu rundy.
+7. **SDK po limicie rzuca wyjątek po oddaniu wyniku** (punkt 4). `sdk/workflow.mjs` sprawdza dziś najpierw `przerwane === 'blad'`; dla `error_max_turns` trzeba najpierw spojrzeć na podtyp wyniku, tak jak zrobiono dla budżetu w E023.
+
+## Do sprawdzenia przebiegiem (przed narracją)
+
+1. Co dokładnie wraca z sesji z `maxTurns: 1` i schematem raportu: `error_max_turns` w wyniku i wyjątek, czy tylko jedno z nich; ile kosztuje.
+2. Czy po `error_max_turns` w stanie z delegacją zostają zmiany w plikach (subagent mógł zdążyć coś zapisać) i czy migawka je cofa.
+3. Czy zgoda człowieka przeniesiona ze stanu `implementacja` wystarcza hakowi `bramka-czlowieka` w nowej sesji stanu `poprawka` (dziś silnik przenosi zgodę tylko między próbami tego samego stanu).
+4. Czy test uwagi U1 uruchomiony w świeżej kopii drzewa jest czerwony na asercji przed poprawką (a nie błędem kompilacji albo brakiem pamięci całej JVM) i ile trwa.
+5. Czy `/goal` jest dostępne w Claude Code 2.1.332 i co pokazuje menu po wpisaniu ukośnika.
+6. Czy developer (subagent) ma w `init.tools` narzędzie `Agent`. Jeśli ma, kontrakt roli trzeba zaostrzyć przed nagraniem.

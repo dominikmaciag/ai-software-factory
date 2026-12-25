@@ -46,8 +46,8 @@ projects:
     jira: ZWROTYB
     gitlab: zwroty/zwroty-backend
     profile: java-spring
-    orchestrator_version: '0.23.7'
-    previous_version: '0.23.6'
+    orchestrator_version: '0.26.2'
+    previous_version: '0.26.1'
   zwroty-frontend:
     path: ../projects/zwroty-frontend
     jira: ZWROTYF

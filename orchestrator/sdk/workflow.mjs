@@ -5,8 +5,12 @@
 //   node sdk/workflow.mjs <identyfikator|projekt> "<zadanie>" [--workflow zadanie] [--model M] [--limit <stan>=<sek>]... [--od-nowa] [--stop-przed <stan>]
 //     --stop-przed <stan> (0.24.1): zadanie staje przed wskazanym stanem i czeka na czlowieka (np. przed master review: dalej asf master <zadanie>); zapamietane w checkpoincie do pierwszego zatrzymania
 //   node sdk/workflow.mjs <identyfikator|projekt> --wznow [--odblokuj] [--rozstrzygnij U5=odrzucona]... [--limit <stan>=<sek>]...   (po bramce, po awarii; po ZATRZYMANE z --odblokuj = czlowiek zeruje licznik prob stanu)
+//     --rundy N (0.26.0, E026): petla poprawek moze od tej chwili otworzyc najwyzej N kolejnych rund (tylko obniza limit z definicji; zostaje w checkpoincie)
+//     --tury <stan>=<N> (0.26.0): limit tur sesji stanu na to jedno uruchomienie (tylko obniza maks_tur z definicji)
+//     po ESKALACJI: --odblokuj daje petli nowe rundy (maks_rund z definicji), --rozstrzygnij rozstrzyga uwage bez testu
 //   node sdk/workflow.mjs --check
-// Kody wyjscia: 0 GOTOWE (albo nic do zrobienia), 3 BRAMKA (czeka na zgode czlowieka), 4 ZATRZYMANE, 2 blad.
+//   --json (0.26.2): streszczenie koncowe jako JSON takze w terminalu (w potoku i w pliku jest JSON-em zawsze)
+// Kody wyjscia: 0 GOTOWE (albo nic do zrobienia), 3 BRAMKA (czeka na zgode czlowieka), 4 ZATRZYMANE, 5 ESKALACJA (petla poprawek oddala sprawe czlowiekowi), 2 blad.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -15,19 +19,21 @@ import { czytajTabele, klasaRyzyka, podniesKlase, dobierz, kontrola, pomocniczy,
 import { review, rozstrzygnij, dziennikAutora, hashDrzewa, sprawdzReview } from './review.mjs';
 import { czytajMaster, sprawdzMaster, przedStartemMaster, raportTestowProjektu, master } from './master.mjs';
 import { katalogDowodow, czytajDowody, listaTestow, mapaKonfiguracji, sprawdzTwierdzenie, ocenKryterium, odciskKodu, odciskKonfiguracji, odciskWydania, zDysku, czytajReguly, walidujZadanie, czystaKopia, bramkiWKopii, tabela, podsumowanie } from '../guardians/dowody.mjs';
+import { sprawdzPetle, decyzja, przygotujPetle, rundaOtwarta, ograniczRundy, otworzRunde, zamknijRunde, odblokujPetle, eskaluj, raportEskalacji, migawka, przywroc, przygotujTesty, dowodNaprawy, zapiszDowodNaprawy, zerujStany, indeksOd, indeksSprawdzen, doPowtorzenia, kosztPetli } from './petla.mjs';
 
 process.env.ASF_LOG_PREFIX = 'workflow';
 const info = (m) => console.error(`workflow: ${m}`);
 const blad = (m) => { info(m); process.exit(2); };
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed']);
+const wartosci = new Set(['--workflow', '--model', '--limit', '--rozstrzygnij', '--klasa', '--budzet', '--stop-przed', '--rundy', '--tury']);
 const pozycyjne = args.filter((a, i) => !a.startsWith('--') && !wartosci.has(args[i - 1]));
 const wznow = args.includes('--wznow'), odNowa = args.includes('--od-nowa'), odblokuj = args.includes('--odblokuj');
 const limity = Object.fromEntries(args.flatMap((a, i) => (a === '--limit' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)]));
 
 const budzety = Object.fromEntries(args.flatMap((a, i) => (a === '--budzet' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)])); // E023: budzet stanu na to jedno uruchomienie (--budzet analiza=0.5)
 const decyzje = Object.fromEntries(args.flatMap((a, i) => (a === '--rozstrzygnij' && args[i + 1] ? [args[i + 1].split('=')] : []))); // E021: decyzje czlowieka o uwagach bez testu
+const tury = Object.fromEntries(args.flatMap((a, i) => (a === '--tury' && args[i + 1] ? [args[i + 1].split('=')] : [])).map(([k, v]) => [k, Number(v)])); // E026: limit tur stanu na to jedno uruchomienie (--tury poprawka=1)
 
 // ---------- definicje i schematy ----------
 export function czytajWorkflow(nazwa) {
@@ -45,6 +51,7 @@ export function sprawdzDefinicje(def) {
     if (!s.id) { p.push('stan bez id'); continue; }
     if (ids.has(s.id)) p.push(`stan ${s.id} powtorzony`); ids.add(s.id);
     if (s.typ === 'bramki') { if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); continue; } // E019: stan bez sesji (runner bramek)
+    if (s.typ === 'dowod-naprawy') { if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); continue; } // E026 (ADR 0026): stan bez sesji: testy pozycji z listy poprawek po poprawce; polozenie sprawdza sprawdzPetle
     // E025 (ADR 0025): stan bez sesji: czysta kopia i walidacja rekordow dowodow; stoi po bramkach i przed pierwszym review (review ocenia kod, ktorego dowody sa juz wazne)
     if (s.typ === 'dowody') { const i = def.stany.indexOf(s); if (!(s.maks_prob >= 1)) p.push(`${s.id}: maks_prob musi byc >= 1`); if (!def.stany.slice(0, i).some((x) => x.typ === 'bramki')) p.push(`${s.id}: stan dowodow musi stac po stanie bramek`); if (def.stany.slice(0, i).some((x) => ['review-niezalezne', 'master-review'].includes(x.typ))) p.push(`${s.id}: stan dowodow musi stac przed pierwszym review`); continue; }
     // E024 (ADR 0024): master review to ostatni stan; konfiguracja z review/master.json
@@ -59,6 +66,8 @@ export function sprawdzDefinicje(def) {
     if (!s.prompt) p.push(`${s.id}: brak promptu`);
   }
   if (ids.has(def.koniec)) p.push('stan koncowy nie moze byc jednym ze stanow');
+  for (const s of def.stany) if (s.maks_tur !== undefined && !(Number.isInteger(s.maks_tur) && s.maks_tur >= 1)) p.push(`${s.id}: maks_tur musi byc liczba calkowita >= 1`);
+  p.push(...sprawdzPetle(def)); // E026 (ADR 0026): petla poprawek: limit rund, budzet, stan poprawki z migawka, wyzwalacze
   return p;
 }
 const STR = { type: 'string' }, LISTA = { type: 'array', items: { type: 'string' } }, STATUS = { type: 'string', enum: ['OK', 'BLOKADA', 'BLAD'] };
@@ -71,9 +80,12 @@ export const SCHEMATY = {
   implementacja: { type: 'object', additionalProperties: false, required: ['status', 'zmienione_pliki', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, zmienione_pliki: LISTA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
   testy: { type: 'object', additionalProperties: false, required: ['status', 'kryteria_pass', 'kryteria_fail', 'kryteria', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, kryteria_pass: { type: 'integer' }, kryteria_fail: { type: 'integer' }, kryteria: KRYTERIA, testy: TESTY, dowody: LISTA, uwagi: LISTA } },
   review: { type: 'object', additionalProperties: false, required: ['status', 'werdykt', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, werdykt: { type: 'string', enum: ['OK', 'POPRAWKI'] }, uwagi: LISTA, dowody: LISTA } },
+  // E026 (ADR 0026): raport rundy poprawek: kazda pozycja listy osobno; SPORNA = developer nie naprawia na sile, decyduje czlowiek
+  poprawka: { type: 'object', additionalProperties: false, required: ['status', 'zmienione_pliki', 'poprawki', 'testy', 'dowody', 'self_review'], properties: { self_review: SELF_REVIEW, status: STATUS, zmienione_pliki: LISTA, testy: TESTY, dowody: LISTA, uwagi: LISTA,
+    poprawki: { type: 'array', description: 'jedna pozycja na kazda pozycje listy poprawek rundy (pole petla.lista w checkpoincie)', items: { type: 'object', additionalProperties: false, required: ['id', 'status', 'dowod'], properties: { id: { type: 'string', description: 'identyfikator pozycji z listy, np. P1' }, status: { type: 'string', enum: ['NAPRAWIONA', 'SPORNA'], description: 'SPORNA = pozycja bledna albo sprzeczna z kryteriami; kodu dla niej nie zmieniono' }, dowod: { type: 'string', description: 'NAPRAWIONA: plik:linia zmiany; SPORNA: uzasadnienie z numerem kryterium' } } } } } },
 };
-/** powody odrzucenia raportu stanu; `zatrzymaj` = nie ponawiac, czlowiek decyduje */
-export function sprawdzRaport(stan, r, dow = null) {
+/** powody odrzucenia raportu stanu; `zatrzymaj` = nie ponawiac, czlowiek decyduje. `runda` = otwarta runda poprawek (stan ze schematem poprawka). */
+export function sprawdzRaport(stan, r, dow = null, runda = null) {
   const p = []; let zatrzymaj = false;
   // E025 (ADR 0025): twierdzenie o testach przeciwko rekordowi. dow = { rekordy, drzewo, wydanie, testy(id), konfig(odcisk) }; bez dow (checkpoint sprzed rejestru) kontroli nie ma.
   if (dow && r && typeof r === 'object' && r.testy && typeof r.testy === 'object') {
@@ -97,6 +109,12 @@ export function sprawdzRaport(stan, r, dow = null) {
   if (stan.schemat === 'analiza' && !(r.kryteria?.length >= 1)) p.push('brak kryteriow');
   if (stan.schemat === 'implementacja') { if (r.testy?.status !== 'PASS') p.push(`testy ${r.testy?.status ?? 'brak'}`); if (!r.zmienione_pliki?.length) p.push('brak zmienionych plikow'); }
   if (stan.schemat === 'testy') { if (r.testy?.status !== 'PASS') p.push(`testy ${r.testy?.status ?? 'brak'}`); if (r.kryteria_fail > 0) { p.push(`kryteria FAIL: ${r.kryteria_fail}`); zatrzymaj = true; } }
+  if (stan.schemat === 'poprawka') { // E026: raport rozlicza KAZDA pozycje listy rundy i zadnej spoza niej
+    const lista = runda?.lista ?? []; const po = Array.isArray(r.poprawki) ? r.poprawki : [];
+    for (const x of lista) { const y = po.filter((z) => z.id === x.id); if (y.length !== 1) p.push(`poprawki: ${y.length ? 'powtorzona pozycja' : 'brak pozycji'} ${x.id}`); else if (y[0].status === 'SPORNA') { p.push(`pozycja ${x.id} sporna: ${y[0].dowod}`); zatrzymaj = true; } else if (String(y[0].dowod ?? '').trim().length < 4) p.push(`poprawki: ${x.id} bez dowodu`); }
+    for (const y of po) if (!lista.some((x) => x.id === y.id)) p.push(`poprawki: pozycja ${y.id} spoza listy rundy`);
+    if (!zatrzymaj) { if (r.testy?.status !== 'PASS') p.push(`testy ${r.testy?.status ?? 'brak'}`); if (!r.zmienione_pliki?.length) p.push('brak zmienionych plikow'); }
+  }
   if (stan.schemat === 'review' && r.werdykt !== 'OK') { p.push(`werdykt ${r.werdykt}: ${(r.uwagi ?? []).slice(0, 3).join(' | ')}`); zatrzymaj = true; }
   return { powody: p, zatrzymaj };
 }
@@ -135,13 +153,15 @@ const nazwaWf = opt('--workflow', 'zadanie'); let def; try { def = czytajWorkflo
 const zadanieId = ctx.zadanieId ?? 'zadanie';
 const katCp = path.join(ctx.runtime, 'workflow'); mkdirSync(katCp, { recursive: true });
 const plikCp = path.join(katCp, `${zadanieId}.json`);
-const zapisz = (cp) => { cp.zapis = new Date().toISOString(); const tmp = plikCp + '.tmp'; writeFileSync(tmp, JSON.stringify(cp, null, 1) + '\n'); renameSync(tmp, plikCp); };
+// E026: proba rozpoczeta w otwartej rundzie poprawek dostaje numer rundy (koszt petli liczy sie z tych prob; stany rundy sa zerowane przy jej otwarciu)
+const zapisz = (cp) => { const R = rundaOtwarta(cp); if (R && def.petla_poprawek) for (const id of doPowtorzenia(def, cp)) for (const p of cp.stany?.[id]?.proby ?? []) if (p && p.runda === undefined) p.runda = R.nr; cp.zapis = new Date().toISOString(); const tmp = plikCp + '.tmp'; writeFileSync(tmp, JSON.stringify(cp, null, 1) + '\n'); renameSync(tmp, plikCp); };
 const teraz = () => new Date().toISOString();
 let cp = existsSync(plikCp) ? JSON.parse(readFileSync(plikCp, 'utf8')) : null;
 if (wznow) {
   if (!cp) blad(`brak checkpointu do wznowienia: ${plikCp}`);
   if (cp.wynik === 'GOTOWE') { info(`${zadanieId}: zadanie zakonczone (${cp.zakonczono}); nic do zrobienia, zadnej sesji nie uruchamiam`); console.log(JSON.stringify({ projekt: ctx.projekt, zadanie: zadanieId, wynik: 'GOTOWE', nic_do_zrobienia: true, koszt_suma: cp.koszt_suma }, null, 1)); process.exit(0); }
   info(`wznowienie ${zadanieId}: ostatni stan ${cp.stan_biezacy} (${cp.stany[cp.stan_biezacy]?.status ?? '?'}), wynik poprzedni ${cp.wynik ?? 'brak'}`);
+  if (cp.wynik === 'ZATRZYMANE' && rundaOtwarta(cp) && odblokuj && cp.stan_biezacy === def.petla_poprawek?.od) info(`${cp.stan_biezacy}: runda ${rundaOtwarta(cp).nr} jest otwarta: --odblokuj zeruje licznik prob poprawki w tej samej rundzie`);
   if (cp.wynik === 'ZATRZYMANE') {
     const sz = cp.stany[cp.stan_biezacy];
     if (odblokuj && sz) { sz.proby_poprzednie = [...(sz.proby_poprzednie ?? []), ...sz.proby]; sz.proby = []; sz.status = 'nowy'; info(`${cp.stan_biezacy}: ODBLOKOWANY przez czlowieka (--odblokuj): licznik prob wyzerowany, historia ${sz.proby_poprzednie.length} prob zachowana`); }
@@ -182,8 +202,73 @@ const PACZKI = { 'java-spring': ['asf-profil-java', 'testy-java'], angular: ['as
 const daneSzablonu = () => ({ zadanie: cp.tresc, projekt: ctx.projekt, zadanie_id: zadanieId, paczka: PACZKI[ctx.rejestr?.profile]?.[0] ?? 'asf-profil-java', skill_testy: PACZKI[ctx.rejestr?.profile]?.[1] ?? 'testy-java' });
 const kosztSuma = () => Number(Object.values(cp.stany).flatMap((s) => [...(s.proby_poprzednie ?? []), ...s.proby]).reduce((a, p) => a + (p.koszt ?? 0), 0).toFixed(4));
 
+// ---------- petla poprawek (E026, ADR 0026): reguly w sdk/petla.mjs, tutaj tylko dzialania na dysku ----------
+const PETLA = def.petla_poprawek ?? null;
+const katRundy = (nr) => path.join(ctx.runtime, 'petla', zadanieId, `runda-${nr}`);
+const wRuntime = (p) => path.relative(ctx.runtime, p).replace(/\\/g, '/');
+const pozycja = (x, id = '') => `${id ? id + ' ' : ''}${x.z}${x.plik ? ` · ${x.plik.split('/').pop()}:${x.linia}` : ''}${x.kryterium ? ` · kryterium ${x.kryterium}` : ''} · ${String(x.tytul ?? '').replace(/\s+/g, ' ').slice(0, 78)}`;
+/** nieudana proba stanu poprawki wraca do migawki rundy (cofniecie do HEAD skasowaloby niezacommitowana zmiane z implementacji); inne stany: rollback przez Git */
+function cofnij(stan, proba) {
+  const R = rundaOtwarta(cp);
+  if (!(PETLA && stan.id === PETLA.od && R?.migawka)) return rollback(ctx.projektDir, proba.sha_przed);
+  const w = przywroc(ctx.projektDir, path.join(ctx.runtime, R.migawka.katalog), R.migawka);
+  return [...w.cofniete, w.ok ? `drzewo jak w migawce rundy ${R.nr} (${R.migawka.drzewo.slice(0, 8)})` : `UWAGA: drzewo ${w.drzewo.slice(0, 8)} rozni sie od migawki ${R.migawka.drzewo.slice(0, 8)}`];
+}
+/**
+ * Po wyniku stanu-wyzwalacza: otwiera runde (true = silnik idzie dalej od stanu poprawki) albo eskaluje (false, cp.wynik = ESKALACJA).
+ * Zwraca false bez zmian, gdy wynik stanu nie nalezy do petli. `z0` = lista po odblokowaniu przez czlowieka.
+ */
+function poWyzwalaczu(stanId, z0 = null) {
+  const d = decyzja(def, cp, stanId, z0); if (d.ruch === 'BRAK' && !z0) return false;
+  const P = przygotujPetle(def, cp); const Rz = rundaOtwarta(cp); const stanW = def.stany.find((x) => x.id === stanId); const wRundzie = def.stany.indexOf(stanW) <= indeksOd(def) + 1; // poprawka albo dowod naprawy
+  info(`petla: ${stanId} -> do poprawy ${d.lista.length}${d.doCzlowieka.length ? ` · do czlowieka ${d.doCzlowieka.length}` : ''} · rundy ${P.runda} z ${P.dozwolone} · koszt petli ${kosztPetli(cp).toFixed(2)} z ${P.budzet_usd} USD`);
+  if (Rz && !(d.ruch === 'ESKALACJA' && d.rodzaj === 'nie-dla-developera' && !wRundzie)) { zamknijRunde(cp, Rz, wRundzie ? 'NIEUDANA' : 'NOWE_UWAGI', { hash: hashDrzewa(ctx.projektDir) }); info(`petla: runda ${Rz.nr} zamknieta: ${Rz.wynik} · koszt rundy ${Rz.koszt.toFixed(2)} USD`); }
+  let lista = d.lista, przed = [], ruch = d.ruch, rodzaj = d.rodzaj, powod = d.powod;
+  if (ruch !== 'ESKALACJA' && lista.length) { // test kazdej pozycji na BIEZACYM drzewie: czerwony = pozycja wchodzi do rundy i ma rekord "przed"; zielony = juz naprawione, pozycja odpada
+    lista = przygotujTesty(lista, ctx.runtime, katRundy(P.runda + 1));
+    if (PROFIL === 'java-spring' && lista.some((x) => x.test)) {
+      info(`petla: testy pozycji przed poprawka (czysta kopia, guardians/bramki.mjs --filtr ${lista.filter((x) => x.test).map((x) => x.test.klasa).join(',')} --zrodlo naprawa)`);
+      przed = dowodNaprawy({ projekt: ctx.projekt, zadanie: zadanieId, projektDir: ctx.projektDir, runtime: ctx.runtime, profil: PROFIL, lista }).wpisy;
+      for (const w of przed.filter((x) => x.klasa)) info(`petla:   ${w.klasa}: ${w.status} · rekord ${w.rekord ?? '-'} · exit ${w.exit}${w.komunikat ? ` · ${String(w.komunikat).slice(0, 110)}` : ''}`);
+      const zielone = new Set(przed.filter((w) => w.status === 'PASS').map((w) => w.z));
+      if (zielone.size) { info(`petla: test przechodzi juz na biezacym drzewie, pozycja odpada: ${[...zielone].join(', ')}`); lista = lista.filter((x) => !zielone.has(x.z)); }
+    }
+  }
+  if (ruch !== 'ESKALACJA' && !lista.length) { // nic do poprawy przez developera: same sprawdzenia od nowa, runda nie jest zuzyta
+    P.puste = (P.puste ?? 0) + 1;
+    if (P.puste > 1 && !z0) { ruch = 'ESKALACJA'; rodzaj = 'sprzecznosc'; powod = `sprawdzenie ${stanId} zglasza pozycje, ktorych testy przechodza na biezacym drzewie`; lista = d.lista; }
+    else { zerujStany(def, cp, indeksSprawdzen(def)); cp.wynik = null; cp.powod = null; cp.koszt_suma = kosztSuma(); zapisz(cp); info('petla: lista poprawek jest pusta -> sprawdzenia od bramek, bez zuzycia rundy'); return true; }
+  }
+  if (ruch === 'RUNDA') {
+    const nr = P.runda + 1; const st = def.stany[indeksOd(def)]; const kat = katRundy(nr); const m = migawka(ctx.projektDir, path.join(kat, 'migawka'));
+    const R = otworzRunde(def, cp, { lista, wyzwalacz: { stan: stanId, werdykt: String(z0 ? 'odblokowanie przez czlowieka' : cp.stany[stanId]?.proby?.at(-1)?.wynik ?? cp.stany[stanId]?.proby_poprzednie?.at(-1)?.wynik ?? '').split(':')[0].slice(0, 60) }, limity: { maks_tur: Math.min(st.maks_tur, tury[st.id] ?? st.maks_tur), maks_prob: st.maks_prob }, przed });
+    R.migawka = { katalog: wRuntime(path.join(kat, 'migawka')), sha: m.sha, hash: m.hash, drzewo: m.drzewo, pliki: m.pliki, usuniete: m.usuniete };
+    cp.wynik = null; cp.powod = null; cp.koszt_suma = kosztSuma(); zapisz(cp);
+    info(`petla: RUNDA ${R.nr} z ${P.dozwolone} · lista poprawek: ${R.lista.length} · migawka drzewa ${m.drzewo.slice(0, 8)} (${m.pliki.length} zmienionych plikow) -> ${path.relative(root, path.join(kat, 'migawka')).replace(/\\/g, '/')}`);
+    for (const x of R.lista) { const dn = R.dowod_naprawy.find((y) => y.id === x.id); info(`petla:   ${pozycja(x, x.id)}`); info(`petla:      dowod naprawy: ${dn?.klasa ? `${dn.klasa} · przed poprawka ${dn.przed}${dn.rekord_przed ? ` (${dn.rekord_przed})` : ''}` : 'bez testu: naprawe sprawdza komplet bramek i review'}`); }
+    return true;
+  }
+  // ESKALACJA: petla nie probuje dalej; raport dla czlowieka i trzy ruchy
+  const plikE = path.join(katCp, `${zadanieId}.eskalacja.md`); const polecenia = [`node scripts/asf.mjs petla ${zadanieId}`, `node scripts/asf.mjs resume ${cel} --odblokuj`, `node scripts/asf.mjs resume ${cel} --rozstrzygnij U1=odrzucona`];
+  eskaluj(cp, { rodzaj, powod, stan: stanId, otwarte: lista, doCzlowieka: d.doCzlowieka, plik: path.relative(root, plikE).replace(/\\/g, '/'), polecenia });
+  const diffStat = String(spawnSync('git', ['diff', '--stat', 'HEAD'], { cwd: ctx.projektDir, encoding: 'utf8' }).stdout ?? '');
+  cp.koszt_suma = kosztSuma(); zapisz(cp); writeFileSync(plikE, raportEskalacji(cp, { def, diffStat, cel }));
+  info(`petla: ESKALACJA · ${powod}`); for (const x of lista) info(`petla:   otwarte: ${pozycja(x)}`); for (const x of d.doCzlowieka) info(`petla:   do czlowieka: ${String(x).slice(0, 120)}`);
+  info(`petla: raport: ${path.relative(root, plikE).replace(/\\/g, '/')}`);
+  return false;
+}
+
 // ---------- silnik ----------
 async function main() {
+  let startPetli = null;
+  if (wznow && cp.wynik === 'ESKALACJA') { // E026: po eskalacji petla czeka na czlowieka; samo wznowienie niczego nie uruchamia
+    const e = cp.petla?.eskalacja ?? null;
+    if (odblokuj) { const o = odblokujPetle(def, cp); startPetli = { stan: e?.stan ?? cp.stan_biezacy, z0: { lista: (e?.otwarte ?? []).map(({ id, ...x }) => x), doCzlowieka: [] } }; info(`petla: ODBLOKOWANA przez czlowieka (--odblokuj): limit rund ${o.poprzednio} -> ${o.dozwolone}, budzet petli ${cp.petla.budzet_usd} USD, historia ${cp.petla.rundy.length} rund zachowana`); }
+    else if (Object.keys(decyzje).length) { cp.petla.eskalacje = [...(cp.petla.eskalacje ?? []), e].filter(Boolean); cp.petla.eskalacja = null; cp.petla.wynik = null; info(`petla: decyzja czlowieka po eskalacji (--rozstrzygnij ${Object.entries(decyzje).map(([k, v]) => `${k}=${v}`).join(' ')})`); }
+    else { info(`${zadanieId}: ESKALACJA (${cp.powod}); petla czeka na czlowieka i niczego nie uruchamia`); for (const l of e?.polecenia ?? []) console.error(`  ${l}`); wypisz(); process.exit(5); }
+  }
+  if (opt('--rundy')) { if (!PETLA) blad(`--rundy: workflow ${nazwaWf} nie ma petli poprawek`); const o = ograniczRundy(def, cp, Number(opt('--rundy'))); info(o.ostrzezenie ? `petla: ${o.ostrzezenie}` : `petla: limit rund ustawiony przez czlowieka (--rundy ${opt('--rundy')}): ${o.dozwolone} (definicja: ${PETLA.maks_rund})`); }
+  for (const [id, n] of Object.entries(tury)) { const st = def.stany.find((x) => x.id === id); if (!st?.maks_tur) blad(`--tury: stan ${id} nie ma limitu tur (maks_tur)`); if (!(Number.isInteger(n) && n >= 1)) blad('--tury: podaj <stan>=<liczba calkowita >= 1>'); if (n > st.maks_tur) info(`--tury ${id}=${n}: flaga moze limit tylko obnizyc, zostaje ${st.maks_tur}`); }
   cp.wynik = null; cp.powod = null;
   if (Z_DOWODAMI && !cp.punkt_startowy) { // E025: pierwszy rekord zadania = stan testow PRZED zmiana (czerwony test z wymagania ma tu kod wyjscia 1)
     info(`punkt startowy: testy przed zmiana (guardians/bramki.mjs ${ctx.projekt} --zadanie ${zadanieId} --tylko testy --zrodlo start)`);
@@ -192,7 +277,11 @@ async function main() {
     cp.punkt_startowy = b ? { rekord: b.rekord ?? null, status: b.status, exit: b.exit, tests: t?.tests ?? 0, failures: t?.failures ?? 0, errors: t?.errors ?? 0, drzewo: w.drzewo } : { rekord: null, status: 'BRAK', exit: null };
     info(`punkt startowy: ${cp.punkt_startowy.rekord ?? 'bez rekordu'} · exit ${cp.punkt_startowy.exit} · ${cp.punkt_startowy.status}${b ? ` · ${b.dowod[0] ?? ''}` : ''}`); zapisz(cp);
   }
+  if (startPetli && !poWyzwalaczu(startPetli.stan, startPetli.z0)) { wypisz(); info(`${cp.wynik}: ${cp.powod} · koszt ${cp.koszt_suma} USD`); process.exit(5); }
+  for (;;) { // E026: po wyniku "do poprawy" petla otwiera runde i lista stanow idzie od nowa (stany zakonczone sa pomijane, stany rundy wyzerowane)
+  let wyzw = null; // stan, ktorego wynik moze otworzyc runde poprawek
   for (const stan of def.stany) {
+    if (stan.tylko_w_rundzie && !rundaOtwarta(cp)) continue; // stany poprawki i dowodu naprawy istnieja tylko w otwartej rundzie
     const s = (cp.stany[stan.id] ??= { status: 'nowy', proby: [] });
     if (s.status === 'zakonczony') { info(`${stan.id}: zakonczony (proba ${s.proby.length}, ${s.proby.at(-1)?.sha_po?.slice(0, 7) ?? ''}) -> pomijam`); continue; }
     cp.stan_biezacy = stan.id; const limitS = limity[stan.id] ?? stan.limit_s;
@@ -206,7 +295,7 @@ async function main() {
       if (!wynik) { proba.wynik = `blad runnera: ${(r.stderr ?? '').trim().slice(-200)}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${proba.wynik}`; zapisz(cp); break; }
       for (const b of wynik.bramki) info(`${stan.id}: ${b.status.padEnd(9)} ${b.id.padEnd(13)} ${(b.czas_ms / 1000).toFixed(1)} s · ${b.dowod[0] ?? ''}`);
       // slowo przeciwko dowodowi: co twierdzil raport implementacji, co mowi bramka
-      const rap = cp.stany.implementacja?.raport ?? null; const bt = wynik.bramki.find((b) => b.id === 'testy'); const bz = wynik.bramki.find((b) => b.id === 'zakres');
+      const rap = (rundaOtwarta(cp) && PETLA ? cp.stany[PETLA.od]?.raport : null) ?? cp.stany.implementacja?.raport ?? null; const bt = wynik.bramki.find((b) => b.id === 'testy'); const bz = wynik.bramki.find((b) => b.id === 'zakres'); // E026: w rundzie twierdzeniem jest raport poprawki
       const rozb = [];
       if (rap && bt && rap.testy?.status === 'PASS' && bt.status === 'FAIL') rozb.push({ twierdzenie: 'raport implementacji: testy PASS', dowod: `bramka testy: ${bt.dowod[0]}` });
       const srT = (rap?.self_review ?? []).find((x) => x.punkt === 'testy-uruchomione'); if (srT && srT.wynik === 'OK' && bt && bt.status === 'FAIL') rozb.push({ twierdzenie: `self-review developera: testy-uruchomione OK (${srT.dowod})`, dowod: `bramka testy: ${bt.dowod[0]}` });
@@ -215,7 +304,19 @@ async function main() {
       if (rozb.length) { s.rozbieznosc = rozb; for (const x of rozb) info(`${stan.id}: ROZBIEZNOSC · ${x.twierdzenie} · ${x.dowod}`); }
       if (wynik.status === 'PASS') { proba.wynik = 'OK'; proba.sha_po = proba.sha_przed; s.status = 'zakonczony'; s.raport = { status: 'OK', bramki: wynik.bramki.map((b) => `${b.id}: ${b.status}`), dowody: wynik.bramki.map((b) => `${b.polecenie} -> ${b.dowod[0] ?? b.status}${b.rekord ? ` (${b.rekord})` : ''}`) }; zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); continue; }
       const zle = wynik.bramki.filter((b) => b.status === 'FAIL').map((b) => `${b.id} (${b.dowod[0] ?? ''})`);
-      proba.wynik = `FAIL: ${zle.join('; ')}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: nie przeszly: ${zle.join('; ')}${rozb.length ? ' · ROZBIEZNOSC raportu z bramka' : ''} (naprawa i ponowne bramki: E026)`; zapisz(cp); break;
+      proba.wynik = `FAIL: ${zle.join('; ')}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: nie przeszly: ${zle.join('; ')}${rozb.length ? ' · ROZBIEZNOSC raportu z bramka' : ''}`; wyzw = stan.id; zapisz(cp); break;
+    }
+    if (stan.typ === 'dowod-naprawy') { // E026 (ADR 0026): stan bez sesji: test kazdej pozycji z listy poprawek po poprawce, w czystej kopii; czerwony test = runda nieudana
+      const R = rundaOtwarta(cp); const proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null }; s.proby.push(proba); s.status = 'w_toku'; zapisz(cp);
+      const zT = R.lista.filter((x) => x.test);
+      info(`${stan.id}: runda ${R.nr} · pozycje z testem: ${zT.length} z ${R.lista.length}${zT.length ? ` · czysta kopia, guardians/bramki.mjs --filtr ${zT.map((x) => x.test.klasa).join(',')} --zrodlo naprawa` : ''}`);
+      let w; try { w = dowodNaprawy({ projekt: ctx.projekt, zadanie: zadanieId, projektDir: ctx.projektDir, runtime: ctx.runtime, profil: PROFIL, lista: R.lista }); } catch (e) { proba.koniec = teraz(); proba.koszt = 0; proba.wynik = `blad: ${e.message}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${proba.wynik}`; zapisz(cp); break; }
+      const zle = zapiszDowodNaprawy(R, w.wpisy); proba.koniec = teraz(); proba.koszt = 0; s.dowod_naprawy = { runda: R.nr, rekord: w.rekord, pozycje: R.dowod_naprawy };
+      for (const x of R.dowod_naprawy) info(`${stan.id}: ${x.id} ${x.klasa ? `${x.klasa}: przed ${x.przed}${x.rekord_przed ? ` (${x.rekord_przed})` : ''} -> po ${x.po}${x.rekord_po ? ` (${x.rekord_po})` : ''} · exit ${x.exit}` : 'bez testu: naprawe sprawdza komplet bramek i review'}`);
+      if (zle.length) { proba.wynik = `FAIL: ${zle.map((x) => `${x.id} ${x.klasa} ${x.po}`).join('; ')}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: po poprawce test pozycji nadal nie przechodzi: ${zle.map((x) => `${x.id} ${x.klasa} ${x.po}`).join('; ')}`; wyzw = stan.id; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: NAPRAWA NIEPOTWIERDZONA -> ${cp.powod}`); break; }
+      proba.wynik = 'OK'; proba.sha_po = proba.sha_przed; s.status = 'zakonczony';
+      s.raport = { status: 'OK', runda: R.nr, dowody: R.dowod_naprawy.map((x) => (x.klasa ? `${x.polecenie} -> przed ${x.przed} (${x.rekord_przed ?? '-'}), po ${x.po} (${x.rekord_po ?? '-'}), exit ${x.exit}` : `${x.id}: bez testu -> sprawdzaja bramki i review`)) };
+      cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY · testy pozycji przechodza -> teraz komplet sprawdzen od bramek`); continue;
     }
     if (stan.typ === 'dowody') { // E025 (ADR 0025): stan bez sesji: czysta kopia + walidacja rekordow; twierdzenia rol przeciwko rekordom, rekordy przeciwko kodowi i konfiguracji
       const stop = (powod) => { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powod}`; cp.koszt_suma = kosztSuma(); zapisz(cp); };
@@ -246,10 +347,11 @@ async function main() {
         if (hashDrzewa(ctx.projektDir) !== s.review.hash_drzewa) { stop('kod zmienil sie po review; decyzja dotyczy innej wersji, potrzebne nowe review (--odblokuj)'); break; }
         if (!s.proby.length) s.proby.push(s.proby_poprzednie.at(-1));
         rozstrzygnij(s.review, decyzje); info(`${stan.id}: decyzje czlowieka ${JSON.stringify(decyzje)} -> ${s.review.werdykt}`);
-        if (s.review.werdykt === 'OK') { przyjmij(s.review); continue; } stop(opisz(s.review)); break;
+        for (const k of Object.keys(decyzje)) delete decyzje[k]; // E026: decyzja dotyczy tego jednego wyniku review; w kolejnej rundzie review liczy sie od nowa
+        if (s.review.werdykt === 'OK') { przyjmij(s.review); continue; } stop(opisz(s.review)); wyzw = stan.id; break;
       }
-      if (s.status === 'nieudany' && s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${s.proby.at(-1)?.wynik} (--rozstrzygnij U5=odrzucona albo --odblokuj)`; break; }
-      const autorzy = def.stany.filter((x) => x.schemat === 'implementacja').flatMap((x) => [...(cp.stany[x.id]?.proby_poprzednie ?? []), ...(cp.stany[x.id]?.proby ?? [])].map((p) => p.sesja)).filter(Boolean);
+      if (s.status === 'nieudany' && s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${s.proby.at(-1)?.wynik} (--rozstrzygnij U5=odrzucona albo --odblokuj)`; if (/^POPRAWKI/.test(s.proby.at(-1)?.wynik ?? '')) wyzw = stan.id; break; }
+      const autorzy = def.stany.filter((x) => ['implementacja', 'poprawka'].includes(x.schemat)).flatMap((x) => [...(cp.stany[x.id]?.proby_poprzednie ?? []), ...(cp.stany[x.id]?.proby ?? [])].map((p) => p.sesja)).filter(Boolean);
       const bram = def.stany.filter((x) => x.typ === 'bramki').map((x) => cp.stany[x.id]?.bramki).find(Boolean); const h = hashDrzewa(ctx.projektDir);
       if (bram && bram.hash_drzewa !== h) { stop(`kod zmienil sie po bramkach (${bram.hash_drzewa} -> ${h})`); break; }
       const proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null }; s.proby.push(proba); s.status = 'w_toku'; zapisz(cp);
@@ -260,28 +362,30 @@ async function main() {
       { const zr = dobor('reviewer') ?? { model: model ?? null, effort: null }; const ses = [...w.recenzje, ...(w.walidacja ? [w.walidacja] : [])]; const modele = [...new Set(ses.flatMap((r) => [r.model, ...Object.entries(r.uzyte ?? {}).filter(([, c]) => c > 0).map(([m]) => m)]).filter(Boolean))]; const uzyte = {}; for (const r of ses) for (const [m, c] of Object.entries(r.uzyte ?? {})) uzyte[m] = Number(((uzyte[m] ?? 0) + c).toFixed(4)); const wys = [...new Set(ses.flatMap((r) => r.wysilki ?? []))];
         proba.model = { zadany: zr.model, effort_zadany: zr.effort, model: modele.join(', '), effort: wys.join(', ') || null, modele, uzyte }; info(`${stan.id}: modele reviewerow: ${modele.filter((m) => zgodnyModel(zr.model, m) || !pomocniczy(ROUTING ?? {}, m)).join(', ') || '-'} (zadany ${zr.model}, wysilek ${zr.effort})`); const inne = !ROUTING ? [] : ses.flatMap((r) => kontrola(ROUTING, { model: zr.model }, { model: r.model }, { modelUsage: Object.fromEntries(Object.entries(r.uzyte ?? {}).map(([m, c]) => [m, { costUSD: c }])) }, []).powody); const innyW = wys.filter((x) => x !== zr.effort); if (ROUTING && (inne.length || innyW.length)) { stop(`rozbieznosc modelu w review: zadany ${zr.model}/${zr.effort}; ${[...inne, ...innyW.map((x) => `sesja pracowala na wysilku ${x}`)].join('; ')} (decyzja czlowieka)`); break; } }
       if (w.werdykt === 'OK') { przyjmij(w); continue; }
-      stop(opisz(w)); break;
+      stop(opisz(w)); if (w.werdykt === 'POPRAWKI') wyzw = stan.id; break;
     }
     if (stan.typ === 'master-review') { // E024 (ADR 0024): koncowy audyt glownego agenta; wymagany wysilek mierzony hakiem, werdykt liczy kod
       const stop = (powod) => { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powod}`; cp.koszt_suma = kosztSuma(); zapisz(cp); };
-      if (s.status === 'nieudany' && s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${s.proby.at(-1)?.wynik} (ponowny audyt: asf master ${zadanieId})`; break; }
-      const M = czytajMaster(); const stanyPrzed = def.stany.slice(0, def.stany.indexOf(stan));
+      if (s.status === 'nieudany' && s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${s.proby.at(-1)?.wynik} (ponowny audyt: asf master ${zadanieId})`; if (s.master?.werdykt === 'POPRAWKI' && /^POPRAWKI/.test(s.proby.at(-1)?.wynik ?? '')) wyzw = stan.id; break; }
+      const M = czytajMaster(); const stanyPrzed = def.stany.slice(0, def.stany.indexOf(stan)).filter((x) => !x.tylko_w_rundzie || rundaOtwarta(cp)); // E026: stany rundy licza sie tylko w otwartej rundzie
       const proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null }; s.proby.push(proba); s.status = 'w_toku'; zapisz(cp);
       info(`${stan.id}: master review · model ${M.model} · wysilek ${M.effort}${M.effort_wymagany ? ' wymagany' : ''} · kontrola przed startem`);
       const odmowy = przedStartemMaster({ def: M, cp, stanyPrzed, hash: hashDrzewa(ctx.projektDir), raportTestow: raportTestowProjektu(M, ctx.rejestr?.profile, ctx.projektDir) });
       if (odmowy.length) { proba.koniec = teraz(); proba.koszt = 0; proba.wynik = `odmowa przed startem: ${odmowy.join('; ')}`; info(`${stan.id}: ODMOWA PRZED STARTEM, bez kosztu:`); for (const o of odmowy) console.error(`  ${o}`); stop(proba.wynik); break; }
       let w; try { w = await master({ ctx, cp, def: M, stanyPrzed, zadanieId, tabela: ROUTING ?? czytajTabele(), log: (m) => info(`${stan.id}: ${m}`), onInit: (id) => { proba.sesja = id; zapisz(cp); } }); } catch (e) { proba.koniec = teraz(); proba.wynik = `blad: ${e.message}`; stop(proba.wynik); break; }
       proba.koniec = teraz(); proba.koszt = w.koszt; proba.tury = w.tury; proba.sesja = w.sesja; proba.model = w.model; proba.wynik = w.werdykt === 'ZATWIERDZONE' ? 'OK' : `${w.werdykt}: ${w.powod}`;
-      s.master = { werdykt: w.werdykt, powod: w.powod, tresc: w.tresc, hash_drzewa: w.hash_drzewa, kiedy: w.kiedy, plik: w.plik, ustalenia: w.ustalenia, braki: w.braki };
-      if (w.werdykt !== 'ZATWIERDZONE') { stop(`${w.werdykt}: ${w.powod}`); break; }
+      s.master = { werdykt: w.werdykt, powod: w.powod, tresc: w.tresc, hash_drzewa: w.hash_drzewa, kiedy: w.kiedy, plik: w.plik, ustalenia: w.ustalenia, ustalenia_typ: w.ustalenia_typ ?? null, braki: w.braki };
+      if (w.werdykt !== 'ZATWIERDZONE') { stop(`${w.werdykt}: ${w.powod}`); if (w.werdykt === 'POPRAWKI') wyzw = stan.id; break; }
       proba.sha_po = proba.sha_przed; s.status = 'zakonczony'; s.raport = { status: 'OK', werdykt: w.werdykt, dowody: [`master review ${M.model}/${w.model.effort} -> ${w.werdykt}`, `hash drzewa -> ${w.hash_drzewa}`, `protokol -> ${w.plik}`] };
       cp.master = { werdykt: w.werdykt, hash_drzewa: w.hash_drzewa, model: w.model.model, effort: w.model.effort, sesja: w.sesja, kiedy: w.kiedy }; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length} · zatwierdzona wersja kodu ${w.hash_drzewa}`); continue;
     }
+    const maksTur = stan.maks_tur ? Math.min(stan.maks_tur, tury[stan.id] ?? stan.maks_tur) : null; // E026: limit tur sesji stanu (docs Agent SDK: maxTurns; po przekroczeniu wynik error_max_turns)
+    const zgodaStanu = () => s.zgoda ?? (stan.zgoda_ze_stanu ? cp.stany[stan.zgoda_ze_stanu]?.zgoda ?? null : null); // E026: poprawka dziedziczy zgode czlowieka z implementacji (ta sama rola, ten sam plan zmiany)
     for (;;) {
       let proba, resume = null, prompt;
       if (s.status === 'bramka' || s.status === 'w_toku') {
         proba = s.proby.at(-1); resume = proba?.sesja ?? null;
-        if (!resume) { info(`${stan.id}: przerwany bez identyfikatora sesji -> rollback i nowa proba`); proba.wynik = 'przerwany'; if (stan.rollback) proba.rollback = rollback(ctx.projektDir, proba.sha_przed); s.status = 'nieudany'; continue; }
+        if (!resume) { info(`${stan.id}: przerwany bez identyfikatora sesji -> rollback i nowa proba`); proba.wynik = 'przerwany'; if (stan.rollback) proba.rollback = cofnij(stan, proba); s.status = 'nieudany'; continue; }
         proba.wznowienia = (proba.wznowienia ?? 0) + 1;
         if (s.status === 'bramka') s.zgoda = { sesja: resume, czas: teraz() }; // zgoda czlowieka dotyczy stanu zadania, nie jednej sesji: kolejne proby tego stanu ja dziedzicza
         prompt = s.status === 'bramka'
@@ -289,55 +393,70 @@ async function main() {
           : 'Sesja została przerwana (proces silnika workflow zginął w trakcie pracy). Sprawdź stan repozytorium (git status, git diff), dokończ tylko ten stan workflow i oddaj raport według schematu z dowodami.';
         info(`${stan.id}: ${s.status === 'bramka' ? 'po zgodzie' : 'po awarii'} wznawiam sesje ${resume} (proba ${proba.nr}, wznowienie ${proba.wznowienia})`);
       } else {
-        if (s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: wyczerpane proby (${stan.maks_prob}); ostatnia: ${s.proby.at(-1)?.wynik}`; break; }
+        if (s.proby.length >= stan.maks_prob) { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: wyczerpane proby (${stan.maks_prob}); ostatnia: ${s.proby.at(-1)?.wynik}`; if (PETLA && stan.id === PETLA.od) wyzw = stan.id; break; }
         proba = { nr: s.proby.length + 1, start: teraz(), sesja: null, sha_przed: git(ctx.projektDir, 'rev-parse', 'HEAD').out, wynik: null, limit_s: limitS };
+        if (maksTur) proba.limit_tur = maksTur;
         s.proby.push(proba); prompt = szablon(stan.prompt, daneSzablonu());
-        const d0 = dobor(stan.rola); info(`${stan.id}: proba ${proba.nr}/${stan.maks_prob} · limit ${limitS} s · budzet ${budzety[stan.id] ?? d0?.budzet_usd ?? stan.budzet_usd ?? '-'} USD · rola ${stan.rola}${d0 ? ` · model ${d0.model} · wysilek ${d0.effort}` : ''}`);
+        const d0 = dobor(stan.rola); info(`${stan.id}: ${rundaOtwarta(cp) && stan.tylko_w_rundzie ? `runda ${rundaOtwarta(cp).nr} · ` : ''}proba ${proba.nr}/${stan.maks_prob} · limit ${limitS} s${maksTur ? ` · limit tur ${maksTur}` : ''} · budzet ${budzety[stan.id] ?? d0?.budzet_usd ?? stan.budzet_usd ?? '-'} USD · rola ${stan.rola}${d0 ? ` · model ${d0.model} · wysilek ${d0.effort}` : ''}`);
       }
       s.status = 'w_toku'; zapisz(cp);
       const d0b = dobor(stan.rola); const d = d0b && budzety[stan.id] ? { ...d0b, budzet_usd: budzety[stan.id] } : d0b; const nies = d && sprawdzone(d); // E023: do pracy ida tylko pary sprawdzone prawdziwa sesja (asf modele --sprawdz)
       if (nies) { proba.koniec = teraz(); proba.koszt = 0; proba.wynik = `obsluga modelu: ${nies}`; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${nies}; uruchom: node scripts/asf.mjs modele --sprawdz`; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: ${cp.powod}`); break; }
       // subagent bez pola model w karcie dziedziczy model przez CLAUDE_CODE_SUBAGENT_MODEL; karta z polem model wygrywa (doctor pilnuje zgodnosci z tabela)
-      const out = await sesja(ctx, { prompt, schema: SCHEMATY[stan.schemat], resume, model: d?.model ?? model, effort: d?.effort, limitS, budzetUsd: d?.budzet_usd ?? budzety[stan.id] ?? stan.budzet_usd, log: info, opcje: d ? { env: { ...ctx.env, CLAUDE_CODE_SUBAGENT_MODEL: d.model } } : {}, onInit: (id) => {
-        proba.sesja = id; zapisz(cp);
-        if (!resume && stan.bramka && s.zgoda) { const kat = path.join(ctx.runtime, 'zgody'); mkdirSync(kat, { recursive: true }); writeFileSync(path.join(kat, `${id}.json`), JSON.stringify({ session_id: id, projekt: ctx.projekt, kto: 'workflow', przeniesiona_z: s.zgoda.sesja, zadanie: zadanieId, stan: stan.id, kiedy: teraz() }, null, 2)); info(`${stan.id}: zgoda czlowieka z sesji ${s.zgoda.sesja.slice(0, 8)} przeniesiona na probe ${proba.nr} (sesja ${id.slice(0, 8)})`); }
+      const out = await sesja(ctx, { prompt, schema: SCHEMATY[stan.schemat], resume, model: d?.model ?? model, effort: d?.effort, limitS, ...(maksTur ? { maxTurns: maksTur } : {}), budzetUsd: d?.budzet_usd ?? budzety[stan.id] ?? stan.budzet_usd, log: info, opcje: d ? { env: { ...ctx.env, CLAUDE_CODE_SUBAGENT_MODEL: d.model } } : {}, onInit: (id) => {
+        proba.sesja = id; zapisz(cp); const zg = zgodaStanu();
+        if (!resume && (stan.bramka || stan.zgoda_ze_stanu) && zg) { const kat = path.join(ctx.runtime, 'zgody'); mkdirSync(kat, { recursive: true }); writeFileSync(path.join(kat, `${id}.json`), JSON.stringify({ session_id: id, projekt: ctx.projekt, kto: 'workflow', przeniesiona_z: zg.sesja, zadanie: zadanieId, stan: stan.id, kiedy: teraz() }, null, 2)); info(`${stan.id}: zgoda czlowieka z sesji ${zg.sesja.slice(0, 8)}${s.zgoda ? '' : ` (stan ${stan.zgoda_ze_stanu})`} przeniesiona na probe ${proba.nr} (sesja ${id.slice(0, 8)})`); }
       } });
       proba.koniec = teraz(); if (out.result) { proba.koszt = out.result.total_cost_usd; proba.tury = out.result.num_turns; info(`${stan.id}: ${podsumuj(out.result)}`); }
       if (!d && out.init) proba.model = kontrola({ modele_pomocnicze: czytajTabele().modele_pomocnicze ?? [] }, { model: model ?? out.init.model }, out.init, out.result, out.wysilki); // bez tabeli: tylko zapis do rachunku
       if (d && out.init) { // E023: czy pracowal zadany model i wysilek; rozbieznosc zatrzymuje zadanie bez ponawiania
         proba.model = kontrola(ROUTING, d, out.init, out.result, out.wysilki); info(`${stan.id}: model ${proba.model.model} · wysilek ${proba.model.effort ?? 'nie podany'} · rachunek ${Object.entries(proba.model.uzyte).map(([m, c]) => `${m} ${c} USD`).join(', ') || '-'}`);
-        if (!proba.model.zgodne) { proba.wynik = `rozbieznosc modelu: ${proba.model.powody.join('; ')}`; if (stan.rollback) proba.rollback = rollback(ctx.projektDir, proba.sha_przed); s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${proba.wynik} (decyzja czlowieka)`; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: ROZBIEZNOSC MODELU -> zadanie zatrzymane`); break; }
+        if (!proba.model.zgodne) { proba.wynik = `rozbieznosc modelu: ${proba.model.powody.join('; ')}`; if (stan.rollback) proba.rollback = cofnij(stan, proba); s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${proba.wynik} (decyzja czlowieka)`; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: ROZBIEZNOSC MODELU -> zadanie zatrzymane`); break; }
       }
       if (out.result?.deferred_tool_use) {
         proba.wynik = 'bramka'; s.status = 'bramka'; cp.wynik = 'BRAMKA'; cp.powod = `${stan.id}: delegacja do ${stan.rola} czeka na zgode czlowieka`; cp.koszt_suma = kosztSuma(); zapisz(cp);
-        info(`BRAMKA: node scripts/zgoda.mjs ${ctx.projekt} ${proba.sesja} · potem: asf resume ${cel}`); console.log(JSON.stringify(streszczenie(), null, 1)); process.exit(3);
+        info(`BRAMKA: node scripts/zgoda.mjs ${ctx.projekt} ${proba.sesja} · potem: asf resume ${cel}`); wypisz(); process.exit(3);
       }
       if (out.result && out.result.num_turns === 0 && !out.przerwane && (out.result.total_cost_usd ?? 0) < 0.001 && !out.result.structured_output) { /* E020: po wewnetrznym ponowieniu structured output num_turns bywa 0 mimo pracy; prompt zablokowany = zero kosztu i zero raportu */ proba.wynik = 'sesja bez tury (prompt odrzucony przez hook UserPromptSubmit?)'; s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: sesja zakonczyla sie bez tury; ponawianie tego samego promptu nie ma sensu (sprawdz dziennik audytu: straznik-zadania)`; break; }
       if (out.result?.subtype === 'error_max_budget_usd' || /maximum budget|Budget limit reached/i.test(out.blad ?? '')) proba.wynik = 'budzet'; // E023: SDK zglasza przekroczony budzet takze jako blad procesu
       else if (out.przerwane === 'limit') proba.wynik = 'limit';
+      else if (out.result?.subtype === 'error_max_turns' || /max(imum)? (number of )?turns/i.test(out.blad ?? '')) proba.wynik = `limit tur (${maksTur ?? 'domyslny'}): sesja przerwana bez raportu`; // E026: docs (Agent SDK): maxTurns -> subtype error_max_turns
       else if (out.przerwane === 'blad') proba.wynik = `blad: ${out.blad}`;
       else if (!out.result || out.result.subtype !== 'success') proba.wynik = out.result?.subtype === 'error_max_budget_usd' ? 'budzet' : (out.result?.subtype ?? 'brak wyniku');
       else if (out.result.is_error === true) proba.wynik = 'sesja zglosila blad (is_error) mimo wyniku success'; // E025: docs (Agent SDK): is_error bywa prawda takze przy subtype success
       else {
-        const raport = out.result.structured_output; const { powody, zatrzymaj } = sprawdzRaport(stan, raport, ['implementacja', 'testy'].includes(stan.schemat) ? dowodyDla() : null);
+        const raport = out.result.structured_output; const { powody, zatrzymaj } = sprawdzRaport(stan, raport, ['implementacja', 'testy', 'poprawka'].includes(stan.schemat) ? dowodyDla() : null, rundaOtwarta(cp));
         if (!powody.length && ROUTING && stan.schemat === 'analiza') { const nowa = podniesKlase(ROUTING, cp.routing, cp.tresc, raport.pliki ?? []); if (nowa !== cp.routing) { cp.routing = nowa; info(`routing modeli: klasa podniesiona do ${nowa.klasa.toUpperCase()} · ${nowa.powod}`); } }
         if (!powody.length) { proba.wynik = 'OK'; proba.sha_po = git(ctx.projektDir, 'rev-parse', 'HEAD').out; proba.zmiany = git(ctx.projektDir, 'status', '--porcelain').out.split(/\r?\n/).filter(Boolean); if (Z_DOWODAMI) { proba.drzewo = odciskKodu(ctx.projektDir).drzewo; proba.dowod = raport.testy?.dowod ?? null; } s.status = 'zakonczony'; s.raport = raport; cp.koszt_suma = kosztSuma(); zapisz(cp); info(`${stan.id}: PRZYJETY -> checkpoint ${s.proby.length}`); break; }
         proba.wynik = `odrzucony: ${powody.join('; ')}`; s.raport_odrzucony = raport;
-        if (zatrzymaj) { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powody.join('; ')} (decyzja czlowieka)`; break; }
+        if (zatrzymaj) { s.status = 'nieudany'; cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: ${powody.join('; ')} (decyzja czlowieka)`; if (PETLA && stan.id === PETLA.od) { proba.rollback = cofnij(stan, proba); info(`${stan.id}: pozycja sporna albo blokada -> drzewo wraca do migawki rundy: ${proba.rollback.join(', ') || 'nic do cofniecia'}`); wyzw = stan.id; } break; }
       }
       // porazka proby: rollback (gdy stan zmienia repozytorium), potem kolejna proba albo ZATRZYMANE
-      if (stan.rollback) { proba.rollback = rollback(ctx.projektDir, proba.sha_przed); info(`${stan.id}: rollback -> ${proba.rollback.length ? proba.rollback.join(', ') : 'nic do cofniecia'}`); }
+      if (stan.rollback) { proba.rollback = cofnij(stan, proba); info(`${stan.id}: rollback -> ${proba.rollback.length ? proba.rollback.join(', ') : 'nic do cofniecia'}`); }
       s.status = 'nieudany'; cp.koszt_suma = kosztSuma(); zapisz(cp);
       info(`${stan.id}: proba ${proba.nr} NIEUDANA (${proba.wynik})`);
       if (ROUTING && proba.wynik === 'budzet') { cp.wynik = 'ZATRZYMANE'; cp.powod = `${stan.id}: budzet ${d?.budzet_usd ?? stan.budzet_usd} USD wyczerpany (model ${d?.model}, wysilek ${d?.effort}); silnik nie ponawia i nie zmienia modelu (decyzja czlowieka)`; break; }
     }
     if (cp.wynik === 'ZATRZYMANE') break;
   }
-  if (!cp.wynik) { cp.wynik = 'GOTOWE'; cp.stan_biezacy = def.koniec; cp.zakonczono = teraz(); }
+  if (cp.wynik === 'ZATRZYMANE' && wyzw && PETLA && poWyzwalaczu(wyzw)) continue; // runda otwarta: lista stanow od nowa
+  break;
+  }
+  if (!cp.wynik) {
+    const R = rundaOtwarta(cp); if (R) { zamknijRunde(cp, R, 'NAPRAWIONE', { hash: hashDrzewa(ctx.projektDir) }); info(`petla: runda ${R.nr} zamknieta: NAPRAWIONE · wszystkie sprawdzenia przeszly na wersji kodu ${R.hash_po} · koszt rundy ${R.koszt.toFixed(2)} USD`); }
+    cp.wynik = 'GOTOWE'; cp.stan_biezacy = def.koniec; cp.zakonczono = teraz();
+  }
   cp.koszt_suma = kosztSuma(); zapisz(cp);
-  console.log(JSON.stringify(streszczenie(), null, 1));
+  wypisz();
   info(`${cp.wynik}${cp.powod ? ': ' + cp.powod : ''} · koszt ${cp.koszt_suma} USD · checkpoint ${path.relative(root, plikCp).replace(/\\/g, '/')}`);
-  process.exit(cp.wynik === 'GOTOWE' ? 0 : 4);
+  process.exit(cp.wynik === 'GOTOWE' ? 0 : cp.wynik === 'ESKALACJA' ? 5 : 4);
 }
-const streszczenie = () => ({ projekt: cp.projekt, zadanie: cp.zadanie, workflow: cp.workflow, wynik: cp.wynik, stan_biezacy: cp.stan_biezacy, powod: cp.powod, koszt_suma: cp.koszt_suma, stany: Object.fromEntries(Object.entries(cp.stany).map(([k, v]) => [k, { status: v.status, proby: v.proby.length, ostatnia: v.proby.at(-1)?.wynik ?? null, sesja: v.proby.at(-1)?.sesja ?? null }])) });
+const streszczenie = () => ({ projekt: cp.projekt, zadanie: cp.zadanie, workflow: cp.workflow, wynik: cp.wynik, stan_biezacy: cp.stan_biezacy, powod: cp.powod, koszt_suma: cp.koszt_suma, ...(cp.petla ? { petla: { runda: cp.petla.runda, dozwolone: cp.petla.dozwolone, wynik: cp.petla.wynik, koszt: kosztPetli(cp), eskalacja: cp.petla.eskalacja?.plik ?? null } } : {}), stany: Object.fromEntries(Object.entries(cp.stany).map(([k, v]) => [k, { status: v.status, proby: v.proby.length, ostatnia: v.proby.at(-1)?.wynik ?? null, sesja: v.proby.at(-1)?.sesja ?? null }])) });
+// Streszczenie na koniec przebiegu (0.26.2). W terminalu jedna linia na stan: pelny JSON spychal z ekranu powod zatrzymania i raport eskalacji.
+// W potoku, w pliku i z flaga --json: JSON jak dotad (czytaja go skrypty).
+function wypisz() {
+  const s = streszczenie();
+  if (!process.stdout.isTTY || args.includes('--json')) { console.log(JSON.stringify(s, null, 1)); return; }
+  for (const [id, v] of Object.entries(s.stany)) console.log(`  ${id.padEnd(14)} ${String(v.status).padEnd(11)} proby ${v.proby} · ${String(v.ostatnia ?? '-').slice(0, 84)}`);
+}
 main().catch((e) => blad(e?.message ?? String(e)));

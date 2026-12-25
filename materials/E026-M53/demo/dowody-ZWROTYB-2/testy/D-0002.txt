@@ -1,0 +1,1 @@
+FAIL WalidacjaU1Test#kwotaZOgromnymWykladnikiemJestOdrzucanaPrzezLimitBezBleduPamieci

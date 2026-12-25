@@ -1,0 +1,28 @@
+commit 774555cdba4e042e3e81b3a71b87cb7ccced335c
+Author: DESKTOP-JUOF4AN\mail <mail@dominikmaciag.com>
+Date:   Fri Dec 25 01:49:48 2026 +0100
+
+    ZWROTYB-2: limit zwrotu 10000 zl
+
+diff --git a/src/main/java/pl/asf/zwroty/domena/ZwrotService.java b/src/main/java/pl/asf/zwroty/domena/ZwrotService.java
+index a654080..d8e96f6 100644
+--- a/src/main/java/pl/asf/zwroty/domena/ZwrotService.java
++++ b/src/main/java/pl/asf/zwroty/domena/ZwrotService.java
+@@ -12,6 +12,7 @@ public class ZwrotService {
+ 
+ 	private static final int GROSZE = 2;
+ 	private static final int MAKS_DLUGOSC_NUMERU = 30;
++	private static final BigDecimal MAKS_KWOTA = new BigDecimal("10000");
+ 
+ 	private final JdbcClient baza;
+ 	private final NadawcaZdarzen nadawca;
+@@ -35,6 +36,9 @@ public class ZwrotService {
+ 		if (kwota.stripTrailingZeros().scale() > GROSZE) {
+ 			throw new IllegalArgumentException("Kwota ma wiecej niz dwa miejsca po przecinku: " + kwota);
+ 		}
++		if (kwota.compareTo(MAKS_KWOTA) > 0) {
++			throw new IllegalArgumentException("Kwota zwrotu przekracza limit " + MAKS_KWOTA.toPlainString() + " zl");
++		}
+ 		GeneratedKeyHolder klucz = new GeneratedKeyHolder();
+ 		baza.sql("INSERT INTO zwroty (numer_zamowienia, kwota, powod) VALUES (:numer, :kwota, :powod)")
+ 				.param("numer", numerZamowienia).param("kwota", kwota).param("powod", powod)

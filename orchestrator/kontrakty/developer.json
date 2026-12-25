@@ -15,6 +15,9 @@
     "KRYTERIA",
     "SPRAWDZENIE"
   ],
+  "wejscie_w_rundzie": [
+    "POPRAWKI"
+  ],
   "wyjscie": [
     "ZMIENIONE PLIKI:",
     "CO ZROBIONO:",
@@ -40,5 +43,5 @@
     }
   ],
   "dowod_wymagany": true,
-  "_opis": ". Od 0.25.0 (E025, ADR 0025): dowod_wymagany = raport roli podaje numer rekordu dowodu D-NNNN ze skryptu skilla testow (hook samokontrola). Od 0.20.0 (E020, ADR 0020): samokontrola = lista self-review roli; w raporcie sekcja SELF-REVIEW: z linia \"- <id>: OK|NIE · <dowod>\" na punkt (hook samokontrola, SubagentStop); handoff do nastepnej roli tylko po OK (hook handoff)."
+  "_opis": ". Od 0.26.0 (E026, ADR 0026): wejscie_w_rundzie = sekcje briefu wymagane dodatkowo w otwartej rundzie poprawek (hook kontrakt-wejscia czyta runde z checkpointu zadania); POPRAWKI: wymienia kazda pozycje listy z identyfikatorem. Od 0.25.0 (E025, ADR 0025): dowod_wymagany = raport roli podaje numer rekordu dowodu D-NNNN ze skryptu skilla testow (hook samokontrola). Od 0.20.0 (E020, ADR 0020): samokontrola = lista self-review roli; w raporcie sekcja SELF-REVIEW: z linia \"- <id>: OK|NIE · <dowod>\" na punkt (hook samokontrola, SubagentStop); handoff do nastepnej roli tylko po OK (hook handoff)."
 }

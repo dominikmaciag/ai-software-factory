@@ -55,6 +55,18 @@
 
 
 
+
+
+
+## [0.26.2] - 2026-12-25
+- silnik workflow: w terminalu streszczenie koncowe to jedna linia na stan, bo pelny JSON spychal z ekranu powod zatrzymania i raport eskalacji; w potoku, w pliku i z --json zostaje JSON (E026)
+
+## [0.26.1] - 2026-12-25
+- petla poprawek: wynik proby po limicie tur bez liczby tur z SDK, cofniecie nie wypisuje plikow, gdy sesja niczego nie zmienila, krotsze opisy prob w historii rund i w raporcie eskalacji (E026)
+
+## [0.26.0] - 2026-12-25
+- petla poprawek po review: runda (migawka, stan poprawka, dowod naprawy, wszystkie sprawdzenia od bramek), limit rund i budzet petli, wynik ESKALACJA z raportem, asf petla, asf resume --odblokuj --rundy --tury (E026, ADR 0026)
+
 ## [0.25.2] - 2026-12-24
 - launcher skraca sciezke claude w katalogu domowym do ~
 

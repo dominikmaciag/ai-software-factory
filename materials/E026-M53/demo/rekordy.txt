@@ -1,0 +1,12 @@
+dowody: ZWROTYB-2 · 11 rekordow · runtime/zwroty-backend/dowody/ZWROTYB-2
+  D-0001  testy         bramka        exit 1  FAIL   22 testow  drzewo cc2facbd  konfig d40b6489
+  D-0002  testy         naprawa       exit 1  FAIL    1 testow  drzewo cb174389  konfig d40b6489  ZAWEZONY (WalidacjaU1Test)
+  D-0003  testy         naprawa       exit 1  FAIL    1 testow  drzewo cb174389  konfig d40b6489  ZAWEZONY (WalidacjaU1Test)
+  D-0004  testy         rola          exit 0  PASS   22 testow  drzewo 084cc47a  konfig d40b6489
+  D-0005  testy         naprawa       exit 0  PASS    1 testow  drzewo 829a6d97  konfig d40b6489  ZAWEZONY (WalidacjaU1Test)
+  D-0006  kompilacja    bramka        exit 0  PASS              drzewo 084cc47a  konfig d40b6489
+  D-0007  testy         bramka        exit 0  PASS   22 testow  drzewo 084cc47a  konfig d40b6489
+  D-0008  architektura  bramka        exit 0  PASS    3 testow  drzewo 084cc47a  konfig d40b6489
+  D-0009  styl          bramka        exit 0  PASS              drzewo 084cc47a  konfig d40b6489
+  D-0010  testy         rola          exit 0  PASS   22 testow  drzewo 084cc47a  konfig d40b6489
+  D-0011  testy         bramka        exit 0  PASS   22 testow  drzewo 084cc47a  konfig d40b6489

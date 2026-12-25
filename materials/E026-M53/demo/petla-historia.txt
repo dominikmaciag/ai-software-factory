@@ -1,0 +1,9 @@
+petla: ZWROTYB-2 · rundy 2 z 3 · koszt petli 1.95 USD z 6.0794 · wynik NAPRAWIONE
+  runda 1 · wyzwalacz review (POPRAWKI) · lista 1 · NIEUDANA · 0.08 USD · proby poprawki 2 (limit tur (1), limit tur (1))
+    P1 review:U1 · ZwrotService.java:41 · kryterium 6 · toPlainString() w komunikacie limitu przy ogromnym wykładniku daje Ou…
+       dowod naprawy: WalidacjaU1Test · przed FAIL (D-0002) -> po nie uruchomiono
+  ESKALACJA · limit rund: wykonano 1 z 1
+  odblokowanie · czlowiek · limit rund 1 -> 3
+  runda 2 · wyzwalacz poprawka (odblokowanie przez czlowieka) · lista 1 · NAPRAWIONE · 1.87 USD · proby poprawki 1 (OK)
+    P1 review:U1 · ZwrotService.java:41 · kryterium 6 · toPlainString() w komunikacie limitu przy ogromnym wykładniku daje Ou…
+       dowod naprawy: WalidacjaU1Test · przed FAIL (D-0003) -> po PASS (D-0005)

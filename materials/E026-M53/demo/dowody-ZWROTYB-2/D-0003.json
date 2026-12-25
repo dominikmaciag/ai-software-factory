@@ -1,0 +1,18 @@
+{
+ "id": "D-0003",
+ "zadanie": "ZWROTYB-2",
+ "projekt": "zwroty-backend",
+ "typ": "testy",
+ "zrodlo": "naprawa",
+ "polecenie": "mvnw test -Dtest=WalidacjaU1Test -Dsurefire.failIfNoSpecifiedTests=true",
+ "exit": 1,
+ "status": "FAIL",
+ "wynik": { "tests": 1, "failures": 1, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": "WalidacjaU1Test", "klasy": 1, "testy": 1, "lista": "testy/D-0003.txt" },
+ "kod": { "commit": "6c1cfc9100b3", "drzewo": "cb1743891743", "hash_drzewa": "fbd68bb5d802758e", "zmienione": 2 },
+ "konfiguracja": { "orkiestrator": "0.26.2", "odcisk": "d40b6489621ccc2c" },
+ "srodowisko": { "gdzie": "czysta kopia", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T00:38:11.913Z", "ms": 14362 },
+ "log": { "plik": "logi/D-0003.log", "sha256": "4cee93328dcfda8fc5ef717e528523370964784bb0c78244ce07ccc1809d0072" }
+}

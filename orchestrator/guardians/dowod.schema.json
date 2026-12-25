@@ -10,7 +10,7 @@
     "zadanie": { "type": ["string", "null"], "description": "numer zadania albo null (rekord luzem)" },
     "projekt": { "type": "string" },
     "typ": { "type": "string", "description": "identyfikator bramki z guardians/bramki.json: kompilacja, testy, architektura, styl" },
-    "zrodlo": { "type": "string", "enum": ["start", "rola", "bramka", "czysta-kopia", "commit", "ci"], "description": "kto uruchomil: silnik przed zmiana, skrypt skilla w sesji roli, runner bramek, runner w czystej kopii drzewa roboczego, runner w czystej kopii commita, potok CI" },
+    "zrodlo": { "type": "string", "enum": ["start", "rola", "bramka", "czysta-kopia", "commit", "naprawa", "ci"], "description": "kto uruchomil: silnik przed zmiana, skrypt skilla w sesji roli, runner bramek, runner w czystej kopii drzewa roboczego, runner w czystej kopii commita, petla poprawek (test pozycji z listy, czysta kopia, zawsze z filtrem; E026), potok CI" },
     "polecenie": { "type": "string" },
     "exit": { "type": "integer", "description": "kod wyjscia polecenia odczytany przez runner" },
     "status": { "type": "string", "enum": ["PASS", "FAIL"] },

@@ -10,7 +10,7 @@
 // Uzycie:
 //   node guardians/bramki.mjs <projekt> [--zadanie PLAT-6] [--tylko kompilacja,testy] [--filtr KlasaTest] [--json]
 //     --filtr <wzorzec>   zaweza bramke "testy" do wskazanych klas; rekord ma to zapisane i nie liczy sie jako pelny przebieg
-//     --zrodlo <start|rola|bramka|czysta-kopia|commit>   kto uruchamia (domyslnie bramka)
+//     --zrodlo <start|rola|bramka|czysta-kopia|commit|naprawa>   kto uruchamia (domyslnie bramka; naprawa = petla poprawek, E026)
 //     --katalog <kopia>   uruchom w kopii projektu zamiast w katalogu roboczym (czysta kopia)
 //     --przerwij-na-fail  nie uruchamiaj kolejnych bramek po pierwszej nieudanej
 //   node guardians/bramki.mjs --check
@@ -51,7 +51,7 @@ if (kopia && !existsSync(dir)) { info(`--katalog: nie ma katalogu ${kopia}`); pr
 const lista = (DEF.profile[profil] ?? []).filter((b) => !opt('--tylko') || opt('--tylko').split(',').includes(b.id));
 if (!lista.length) { info(`brak bramek dla profilu ${profil}`); process.exit(2); }
 const zadanie = opt('--zadanie', process.env.ASF_PROJECT === projekt ? process.env.ASF_ZADANIE ?? null : null);
-const zrodlo = opt('--zrodlo', 'bramka'); if (!ZRODLA.includes(zrodlo) || zrodlo === 'ci') { info(`--zrodlo: start | rola | bramka | czysta-kopia | commit`); process.exit(2); }
+const zrodlo = opt('--zrodlo', 'bramka'); if (!ZRODLA.includes(zrodlo) || zrodlo === 'ci') { info(`--zrodlo: start | rola | bramka | czysta-kopia | commit | naprawa`); process.exit(2); }
 const filtrU = opt('--filtr', null); const przerwij = args.includes('--przerwij-na-fail');
 const runtime = path.resolve(rootRej, '..', 'runtime', projekt);
 const git = (...a) => { const r = spawnSync('git', a, { cwd: dir, encoding: 'utf8' }); return String(r.stdout ?? ''); };

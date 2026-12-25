@@ -4,7 +4,8 @@
 //   register <katalog> --profil P --jira K --gitlab G            rejestracja i instalacja bez testow projektu (bootstrap --bez-testow)
 //   select <identyfikator>                                       ktory projekt (routing)
 //   run <identyfikator|projekt> [--zezwol R]... [-- <claude>]    sesja w projekcie (launcher; numer zgloszenia -> --zadanie)
-//   resume <identyfikator|projekt>                               wznowienie zadania workflow z checkpointu (E018)
+//   resume <identyfikator|projekt> [--odblokuj] [--rundy N]      wznowienie zadania workflow z checkpointu (E018); po eskalacji petli --odblokuj daje nowe rundy (E026)
+//   petla <zadanie> | --decyzja <checkpoint.json> | --check      petla poprawek: historia rund zadania, decyzja na kopii checkpointu bez sesji (E026)
 //   gates <projekt|zadanie> [--tylko a,b] [--filtr KlasaTest]    bramki jakosci jako kod (E019); kazda zostawia rekord dowodu (E025)
 //   dowody <zadanie> [--pokaz D-NNNN] [--sprawdz] [--commit]     rejestr dowodow zadania (E025)
 //   status [projekt]                                             stan fabryki albo projektu; bez projektu: bramka poziomu 1
@@ -31,7 +32,8 @@ const POMOC = `asf <polecenie>  (jedno polecenie fabryki; pod spodem skrypty z s
   register <katalog> --profil P --jira K --gitlab G   rejestracja i instalacja bez testow projektu
   select <identyfikator>                          ktory projekt (routing)
   run [--sdk|--workflow] <identyfikator|projekt> [--zezwol R] [-- ...]   sesja w projekcie (launcher); --sdk = wykonawca (Agent SDK); --workflow = silnik workflow z checkpointami (--stop-przed <stan>: zadanie czeka przed stanem na czlowieka)
-  resume <identyfikator|projekt> [--limit stan=sek]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE)
+  resume <identyfikator|projekt> [--limit stan=sek] [--odblokuj] [--rundy N] [--tury stan=N]   wznowienie zadania z checkpointu (po bramce, awarii, ZATRZYMANE); po werdykcie do poprawy otwiera runde poprawek; po ESKALACJI --odblokuj daje nowe rundy
+  petla <zadanie> | --decyzja <checkpoint.json> [--rundy N] | --check   petla poprawek: rundy, listy poprawek, dowody naprawy i eskalacje zadania; --decyzja: co zrobilaby petla, bez sesji i bez kosztu (E026)
   review <projekt> --wymaganie <plik> [--uwagi <plik>]   niezalezne review zmiany w drzewie roboczym: trzy slepe sesje i walidacja uwag testem (E021)
   spojnosc <trasa> [--tylko-program]                     te same dane w kilku projektach: porownanie kontraktow, review znaczenia i przebieg od formularza do odbiorcy (E022)
   modele "<zadanie>" | --sprawdz | --rachunek <projekt> <zadanie>   routing modeli: klasa ryzyka i tabela dla rol, sprawdzenie par model i wysilek prawdziwa sesja, rachunek z podzialem na modele (E023)
@@ -86,8 +88,12 @@ switch (cmd) {
     if (!rest[0]) blad('dowody <zadanie|projekt> [--pokaz D-NNNN] [--sprawdz [--tabela]] [--commit] | --check');
     wyjdz(spawnSync(process.execPath, [path.join(root, 'guardians', 'dowody.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
-  case 'resume': { // E018 (ADR 0017): wznowienie zadania z checkpointu (po bramce, po awarii, po ZATRZYMANE)
-    const [cel, ...dalej] = rest; if (!cel) blad('resume <identyfikator|projekt> [--limit <stan>=<sek>]');
+  case 'petla': { // E026 (ADR 0026): petla poprawek: historia rund zadania albo decyzja na kopii checkpointu (bez sesji)
+    if (!rest[0]) blad('petla <zadanie> | --decyzja <checkpoint.json> [--rundy N] [--stan id] | --check');
+    wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'petla.mjs'), ...rest], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
+  }
+  case 'resume': { // E018 (ADR 0017): wznowienie zadania z checkpointu (po bramce, po awarii, po ZATRZYMANE; E026: po eskalacji petli z --odblokuj)
+    const [cel, ...dalej] = rest; if (!cel) blad('resume <identyfikator|projekt> [--limit <stan>=<sek>] [--odblokuj] [--rundy N] [--tury <stan>=<N>]');
     wyjdz(spawnSync(process.execPath, [path.join(root, 'sdk', 'workflow.mjs'), cel, '--wznow', ...dalej], { cwd: root, stdio: 'inherit', encoding: 'utf8' }));
   }
   case 'audit': {
@@ -137,7 +143,7 @@ function status(projekt) {
     else console.log('  ostatnia sesja: brak dziennika');
     const wdir = path.resolve(root, '..', 'runtime', id, 'workflow');
     const wcp = existsSync(wdir) ? readdirSync(wdir).filter((f) => f.endsWith('.json')).map((f) => ({ f, m: statSync(path.join(wdir, f)).mtimeMs })).sort((a, b) => b.m - a.m)[0] : null;
-    if (wcp) { try { const c = JSON.parse(readFileSync(path.join(wdir, wcp.f), 'utf8')); console.log(`  workflow: ${c.zadanie} · ${c.wynik ?? 'w toku'} · stan ${c.stan_biezacy ?? '-'} · ${Object.values(c.stany ?? {}).filter((s) => s.status === 'zakonczony').length}/${Object.keys(c.stany ?? {}).length} stanow zakonczonych · ${c.koszt_suma ?? 0} USD${c.powod ? ' · ' + c.powod : ''}`); } catch {} }
+    if (wcp) { try { const c = JSON.parse(readFileSync(path.join(wdir, wcp.f), 'utf8')); console.log(`  workflow: ${c.zadanie} · ${c.wynik ?? 'w toku'} · stan ${c.stan_biezacy ?? '-'} · ${Object.values(c.stany ?? {}).filter((s) => s.status === 'zakonczony').length}/${Object.keys(c.stany ?? {}).length} stanow zakonczonych · ${c.koszt_suma ?? 0} USD${c.petla ? ` · rundy poprawek ${c.petla.runda} z ${c.petla.dozwolone}` : ''}${c.powod ? ' · ' + c.powod : ''}`); } catch {} }
     const bp = path.resolve(root, '..', 'runtime', id, 'bootstrap.json');
     if (existsSync(bp)) { const b = JSON.parse(readFileSync(bp, 'utf8')); console.log(`  bootstrap: ${b.wynik} (${b.czas.slice(0, 16).replace('T', ' ')})`); }
     if (ww.ostrzezenia.length || nad.length) zle++;

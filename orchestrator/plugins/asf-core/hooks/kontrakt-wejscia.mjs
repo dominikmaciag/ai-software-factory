@@ -19,7 +19,15 @@ if (!plik || !existsSync(plik)) { loguj({ rola, kontrakt: 'brak' }); process.exi
 
 const kontrakt = JSON.parse(readFileSync(plik, 'utf8'));
 const brief = String(wejscie.tool_input?.prompt ?? '');
-const braki = (kontrakt.wejscie ?? []).filter((sekcja) => !new RegExp(`(^|\\n)\\s*${sekcja}\\s*:`, 'i').test(brief));
-loguj({ rola, wymagane: kontrakt.wejscie, braki, dlugoscBriefu: brief.length });
-if (!braki.length) process.exit(0);
-odpowiedz('deny', `Kontrakt wejscia roli "${rola}": brief musi miec sekcje ${kontrakt.wejscie.map((s) => s + ':').join(', ')}. Brakuje: ${braki.join(', ')}. ${braki.includes('KRYTERIA') ? 'Kryteria akceptacji przygotowuje subagent analityk: zlec mu to najpierw i wklej jego KRYTERIA do briefu.' : 'Uzupelnij brief i zlec ponownie.'}`);
+// 0.26.0 (E026, ADR 0026): w otwartej rundzie poprawek brief roli z "wejscie_w_rundzie" musi miec tez te sekcje (developer: POPRAWKI: z lista rundy).
+// Runde rozpoznajemy po checkpoincie zadania tej sesji (ASF_RUNTIME, ASF_ZADANIE); bez checkpointu albo bez otwartej rundy wymog nie obowiazuje.
+let runda = null;
+try { const z = process.env.ASF_ZADANIE; if (runtime && z && (kontrakt.wejscie_w_rundzie ?? []).length) { const cp = JSON.parse(readFileSync(path.join(runtime, 'workflow', `${z}.json`), 'utf8')); const R = (cp.petla?.rundy ?? []).at(-1); if (R && R.wynik == null) runda = R; } } catch {}
+const wymagane = [...(kontrakt.wejscie ?? []), ...(runda ? kontrakt.wejscie_w_rundzie : [])];
+const braki = wymagane.filter((sekcja) => !new RegExp(`(^|\\n)\\s*${sekcja}\\s*:`, 'i').test(brief));
+// kazda pozycja listy rundy musi byc wymieniona w briefie z identyfikatorem (P1, P2...): developer nie dostaje listy okrojonej ani poszerzonej "na oko"
+const bezPozycji = runda && !braki.includes('POPRAWKI') ? (runda.lista ?? []).map((x) => x.id).filter((id) => !new RegExp(`\\b${id}\\b`).test(brief)) : [];
+loguj({ rola, wymagane, braki, runda: runda?.nr ?? null, bezPozycji, dlugoscBriefu: brief.length });
+if (!braki.length && !bezPozycji.length) process.exit(0);
+if (!braki.length) odpowiedz('deny', `Kontrakt wejscia roli "${rola}" w rundzie poprawek ${runda.nr}: sekcja POPRAWKI: musi wymieniac kazda pozycje listy z jej identyfikatorem. Brakuje: ${bezPozycji.join(', ')}. Liste pobierz narzedziem MCP checkpoint_workflow (pole petla.lista) i przepisz ja w calosci.`);
+odpowiedz('deny', `Kontrakt wejscia roli "${rola}": brief musi miec sekcje ${wymagane.map((s) => s + ':').join(', ')}. Brakuje: ${braki.join(', ')}. ${braki.includes('KRYTERIA') ? 'Kryteria akceptacji przygotowuje subagent analityk: zlec mu to najpierw i wklej jego KRYTERIA do briefu.' : braki.includes('POPRAWKI') ? `Trwa runda poprawek ${runda.nr}: liste pobierz narzedziem MCP checkpoint_workflow (pole petla.lista) i przepisz ja do sekcji POPRAWKI:.` : 'Uzupelnij brief i zlec ponownie.'}`);

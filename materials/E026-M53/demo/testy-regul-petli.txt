@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: definicja: workflow zadanie ma spojna petle, a bledne warianty sa odrzucane
+ok 1 - definicja: workflow zadanie ma spojna petle, a bledne warianty sa odrzucane
+  ---
+  duration_ms: 3.7011
+  ...
+# Subtest: po poprawce powtarzaja sie WSZYSTKIE sprawdzenia: od stanu poprawki do konca
+ok 2 - po poprawce powtarzaja sie WSZYSTKIE sprawdzenia: od stanu poprawki do konca
+  ---
+  duration_ms: 0.3084
+  ...
+# Subtest: lista poprawek z review: wchodzi tylko uwaga potwierdzona testem; uwaga bez testu idzie do czlowieka
+ok 3 - lista poprawek z review: wchodzi tylko uwaga potwierdzona testem; uwaga bez testu idzie do czlowieka
+  ---
+  duration_ms: 0.9979
+  ...
+# Subtest: lista poprawek z bramek: czerwona bramka dla developera, sekret dla czlowieka
+ok 4 - lista poprawek z bramek: czerwona bramka dla developera, sekret dla czlowieka
+  ---
+  duration_ms: 0.2868
+  ...
+# Subtest: lista poprawek z master review: kryterium bez testu to sprawa dla czlowieka, reszta dla developera
+ok 5 - lista poprawek z master review: kryterium bez testu to sprawa dla czlowieka, reszta dla developera
+  ---
+  duration_ms: 0.2292
+  ...
+# Subtest: decyzja: runda, gdy jest lista z dowodem i limit pozwala; stan spoza wyzwalaczy nie rusza petli
+ok 6 - decyzja: runda, gdy jest lista z dowodem i limit pozwala; stan spoza wyzwalaczy nie rusza petli
+  ---
+  duration_ms: 0.9107
+  ...
+# Subtest: decyzja: sprawa nie dla developera eskaluje od razu, nawet gdy rundy sa wolne
+ok 7 - decyzja: sprawa nie dla developera eskaluje od razu, nawet gdy rundy sa wolne
+  ---
+  duration_ms: 0.2269
+  ...
+# Subtest: runda: identyfikatory P1.., stany od poprawki wyzerowane z historia, wczesniejsze nietkniete
+ok 8 - runda: identyfikatory P1.., stany od poprawki wyzerowane z historia, wczesniejsze nietkniete
+  ---
+  duration_ms: 3.0475
+  ...
+# Subtest: limit rund: po wyczerpaniu petla eskaluje; flaga --rundy tylko obniza limit
+ok 9 - limit rund: po wyczerpaniu petla eskaluje; flaga --rundy tylko obniza limit
+  ---
+  duration_ms: 2.7046
+  ...
+# Subtest: budzet petli: liczy tylko sesje z rund i zatrzymuje petle przed kolejna runda
+ok 10 - budzet petli: liczy tylko sesje z rund i zatrzymuje petle przed kolejna runda
+  ---
+  duration_ms: 0.6253
+  ...
+# Subtest: odblokowanie: nowe rundy daje tylko czlowiek; historia rund i eskalacji zostaje
+ok 11 - odblokowanie: nowe rundy daje tylko czlowiek; historia rund i eskalacji zostaje
+  ---
+  duration_ms: 0.6707
+  ...
+# Subtest: raport eskalacji: powod, tabela rund, otwarte pozycje z testem i trzy ruchy czlowieka
+ok 12 - raport eskalacji: powod, tabela rund, otwarte pozycje z testem i trzy ruchy czlowieka
+  ---
+  duration_ms: 13.9319
+  ...
+# Subtest: dowod naprawy: PASS tylko gdy test sie wykonal i przeszedl; czerwony i niewykonany zostaja na liscie
+ok 13 - dowod naprawy: PASS tylko gdy test sie wykonal i przeszedl; czerwony i niewykonany zostaja na liscie
+  ---
+  duration_ms: 1.205
+  ...
+# Subtest: stan poprawki: pozycja sporna i blokada ida do czlowieka; wyczerpane proby zwracaja liste do kolejnej rundy
+ok 14 - stan poprawki: pozycja sporna i blokada ida do czlowieka; wyczerpane proby zwracaja liste do kolejnej rundy
+  ---
+  duration_ms: 0.3366
+  ...
+# Subtest: zerowanie od sprawdzen: pusta lista powtarza bramki i review, a stan poprawki zostaje w historii
+ok 15 - zerowanie od sprawdzen: pusta lista powtarza bramki i review, a stan poprawki zostaje w historii
+  ---
+  duration_ms: 0.1827
+  ...
+# Subtest: migawka: nieudana proba wraca do stanu rundy, a niezacommitowana zmiana z implementacji zostaje
+ok 16 - migawka: nieudana proba wraca do stanu rundy, a niezacommitowana zmiana z implementacji zostaje
+  ---
+  duration_ms: 1998.6516
+  ...
+# Subtest: testy pozycji sa kopiowane do katalogu rundy (kolejne review kasuje swoj katalog testow)
+ok 17 - testy pozycji sa kopiowane do katalogu rundy (kolejne review kasuje swoj katalog testow)
+  ---
+  duration_ms: 9.9328
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2169.0447
+exit 0

@@ -1,0 +1,18 @@
+{
+ "id": "D-0004",
+ "zadanie": "ZWROTYB-2",
+ "projekt": "zwroty-backend",
+ "typ": "testy",
+ "zrodlo": "rola",
+ "polecenie": "mvnw test",
+ "exit": 0,
+ "status": "PASS",
+ "wynik": { "tests": 22, "failures": 0, "errors": 0, "skipped": 0 },
+ "zakres": { "filtr": null, "klasy": 4, "testy": 22, "lista": "testy/D-0004.txt" },
+ "kod": { "commit": "6c1cfc9100b3", "drzewo": "084cc47a66bf", "hash_drzewa": "978672101b84d55b", "zmienione": 1 },
+ "konfiguracja": { "orkiestrator": "0.26.2", "odcisk": "d40b6489621ccc2c" },
+ "srodowisko": { "gdzie": "katalog roboczy", "java": "24.0.1", "node": "20.12.2", "os": "win32" },
+ "ci": null,
+ "czas": { "start": "2026-12-25T00:39:02.404Z", "ms": 24460 },
+ "log": { "plik": "logi/D-0004.log", "sha256": "2472ee91ca3862c80786f491a8faf15b8f223e6db7647aebb09d724127eb3e89" }
+}

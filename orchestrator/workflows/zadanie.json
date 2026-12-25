@@ -2,6 +2,13 @@
   "nazwa": "zadanie",
   "opis": "Standardowe zadanie programistyczne (role z paczki profilu projektu: {{paczka}} = asf-profil-java albo asf-profil-angular, 0.19.0): analiza -> implementacja (po zgodzie czlowieka) -> bramki -> testy -> dowody (czysta kopia i walidacja rekordow, E025) -> niezalezne review (trzy slepe sesje i walidacja uwag, E021) -> master review (E024) -> gotowe. Kazdy stan to jedna sesja z kodu z wlasnym schematem raportu (E018, ADR 0017). Dane miedzy stanami ida przez checkpoint czytany narzedziem MCP checkpoint_workflow, nie przez prompt (straznik zadania blokuje prompt z numerami wygladajacymi jak zgloszenia innego projektu).",
   "koniec": "gotowe",
+  "petla_poprawek": {
+    "od": "poprawka",
+    "wyzwalacze": ["dowod-naprawy", "bramki", "review", "master"],
+    "maks_rund": 2,
+    "budzet_usd": 6,
+    "opis": "E026 (ADR 0026): po wyniku do poprawy (bramki FAIL, review POPRAWKI, master review POPRAWKI, czerwony dowod naprawy) silnik otwiera runde: migawka drzewa, stan poprawka (nowa sesja developera z zamknieta lista), dowod naprawy, a potem WSZYSTKIE sprawdzenia od bramek. Na liste wchodzi tylko to, co ma dowod; uwaga bez testu, sekret, kryterium bez testu i pozycja sporna ida do czlowieka. Po maks_rund rundach albo po budzet_usd petla konczy sie ESKALACJA (kod wyjscia 5); kolejne rundy daje tylko czlowiek: asf resume <zadanie> --odblokuj. Sufit rund w kodzie: 3."
+  },
   "stany": [
     {
       "id": "analiza",
@@ -23,6 +30,27 @@
       "rollback": true,
       "schemat": "implementacja",
       "prompt": "Stan workflow: IMPLEMENTACJA. Zadanie: {{zadanie}}. Najpierw pobierz kryteria z analizy narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}; pole stany.analiza.raport.kryteria) i przepisz je do briefu. Zleć developerowi (subagent {{paczka}}:developer) implementację według procedury delegowania (brief z CEL, PLIKI, KRYTERIA, SPRAWDZENIE). Nie zlecaj testera ani reviewera w tym stanie: to następne stany workflow. Nie commituj. Na koniec oddaj raport według schematu: zmienione pliki, wynik testów i dowody jako \"polecenie -> wynik\". Pole testy przepisz z ostatniej linii JSON skryptu {{skill_testy}} uruchomionego po ostatniej zmianie kodu: liczby, status i pole dowod (numer rekordu D-NNNN). Fabryka porównuje raport z rekordem: inne liczby, rekord sprzed ostatniej zmiany albo brak numeru odrzucają raport. Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
+    },
+    {
+      "id": "poprawka",
+      "rola": "developer",
+      "tylko_w_rundzie": true,
+      "zgoda_ze_stanu": "implementacja",
+      "maks_prob": 2,
+      "maks_tur": 30,
+      "limit_s": 900,
+      "budzet_usd": 4,
+      "rollback": true,
+      "schemat": "poprawka",
+      "prompt": "Stan workflow: POPRAWKA (runda poprawek po review). Zadanie: {{zadanie}}. Najpierw pobierz narzędziem MCP checkpoint_workflow (projekt: {{projekt}}, zadanie: {{zadanie_id}}) pole petla.lista: to zamknięta lista poprawek tej rundy (każda pozycja ma id, plik i linię, numer kryterium, opis, wywołanie i oczekiwane zachowanie) oraz kryteria z analizy (stany.analiza.raport.kryteria). Zleć developerowi (subagent {{paczka}}:developer) naprawę WYŁĄCZNIE pozycji z listy: brief z sekcjami CEL, PLIKI, KRYTERIA, SPRAWDZENIE oraz POPRAWKI: z przepisaną listą (id, plik:linia, opis i oczekiwane zachowanie każdej pozycji). Developer nie zmienia niczego poza listą, nie edytuje testów i nie commituje. Pozycji błędnej albo sprzecznej z kryteriami developer nie naprawia na siłę: oznacza ją jako SPORNA z uzasadnieniem i numerem kryterium. Nie zlecaj testera ani reviewera: komplet sprawdzeń uruchomi fabryka po tym stanie. Na koniec oddaj raport według schematu: zmienione pliki, pole poprawki (dla każdej pozycji listy: id, status NAPRAWIONA albo SPORNA, dowód jako plik:linia zmiany albo uzasadnienie), wynik testów i dowody jako \"polecenie -> wynik\". Pole testy przepisz z ostatniej linii JSON skryptu {{skill_testy}} uruchomionego po ostatniej zmianie kodu: liczby, status i pole dowod (numer rekordu D-NNNN). Pole self_review raportu przepisz z sekcji SELF-REVIEW: raportu roli (punkt, wynik OK|NIE, dowód); bez niej raport nie zostanie przyjęty."
+    },
+    {
+      "id": "dowod-naprawy",
+      "typ": "dowod-naprawy",
+      "tylko_w_rundzie": true,
+      "maks_prob": 1,
+      "rollback": false,
+      "opis": "E026 (ADR 0026): stan bez sesji; test kazdej pozycji z listy poprawek uruchomiony w czystej kopii runnerem bramek (rekord ze zrodlem naprawa, zawsze z filtrem). Test, ktory przed poprawka nie przechodzil, musi po niej przejsc; inaczej runda jest nieudana. Zielony dowod naprawy niczego nie zatwierdza: po nim ida wszystkie sprawdzenia od bramek"
     },
     {
       "id": "bramki",
